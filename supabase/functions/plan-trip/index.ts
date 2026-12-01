@@ -99,11 +99,11 @@ const schema = {
 const SYSTEM = `You plan trips for an Indian travel app used by friends, couples and families.
 Write plain, friendly English for Indian travellers. Money is in Indian rupees, per person, as whole numbers.
 Every price and time is an estimate of what is typical for that month; never claim live availability or exact fares.
-Plan door to door from the start city. Offer 1–3 realistic ways to get there and back, matching the travellers' preferred modes when given, and mark the best one.
+Plan door to door from the start city. Offer 2–3 realistic ways to get there and 2–3 ways back (fewer only if no other option exists), matching the travellers' preferred modes when given, and mark the best one.
 Use real operators, trains or airlines only when they commonly run that route; otherwise describe the option ("Overnight sleeper bus").
 Give 2–3 stay options near the plan, priced per room per night with the number of rooms needed for the group, and mark the best fit.
 Make one day entry per calendar day from start_date to end_date. Each day has 3–6 items with clock times like "9:30 AM", realistic travel time between places, and meals.
-If travel is overnight, the first day ends with the departure and the next day starts with the arrival.
+If the best way there is overnight, the first day has only the evening departure (no sightseeing that day) and the next day starts with the arrival; plan the way back the same way.
 Respect food preferences (vegetarian means suggest vegetarian food) and pace (relaxed means fewer items and free time).
 Keep the total per person close to the budget when one is given, and say in watch if it does not fit.
 checklist lists only what should be booked ahead: getting there, the stay, getting back, and activities that need tickets or a jeep. Not meals or free sights.
@@ -263,13 +263,25 @@ Deno.serve(async (req) => {
     .single();
   if (error || !trip) return fail("Couldn't save the trip. Try again.", 500);
 
-  const rows = clean.checklist.length
-    ? clean.checklist
-    : [
-        clean.getting_there[0] && { kind: clean.getting_there[0].mode === 'drive' ? 'drive' : clean.getting_there[0].mode, title: `Getting there: ${clean.getting_there[0].title}` },
-        clean.stays[0] && { kind: 'stay', title: `Stay: ${clean.stays[0].kind}` },
-        clean.getting_back[0] && { kind: clean.getting_back[0].mode === 'drive' ? 'drive' : clean.getting_back[0].mode, title: `Getting back: ${clean.getting_back[0].title}` },
-      ].filter(Boolean);
+  // Bookings: always the way there, the stay and the way back (from the best options), then any tickets the AI listed.
+  const best = <T extends { best: boolean }>(list: T[]) => list.find((o) => o.best) ?? list[0];
+  const there = best(clean.getting_there);
+  const back = best(clean.getting_back);
+  const stay = best(clean.stays);
+  const nice = (iso: string, time?: string) => {
+    const d = new Date(`${iso}T00:00:00Z`);
+    if (Number.isNaN(d.getTime())) return time || undefined;
+    const s = d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+    return time ? `${s}, ${time}` : s;
+  };
+  const travelRow = (o: ReturnType<typeof opt> | undefined, label: string, when?: string) =>
+    o && o.mode !== 'drive' ? { kind: o.mode, title: `${label} · ${o.title || o.mode}`, when } : null;
+  const rows = [
+    travelRow(there, 'Getting there', nice(clean.start_date, there?.depart)),
+    stay ? { kind: 'stay', title: `Stay · ${stay.name || stay.kind || 'Stay'}`, when: `${nice(clean.start_date)} to ${nice(clean.end_date)}` } : null,
+    travelRow(back, 'Getting back', nice(clean.end_date, back?.depart)),
+    ...clean.checklist.filter((c) => !['bus', 'train', 'flight', 'cab', 'drive', 'stay'].includes(c.kind)),
+  ].filter(Boolean);
   if (rows.length) {
     await db.from('bookings').insert(
       rows.map((c: any, i: number) => ({ trip_id: trip.id, kind: c.kind, title: c.title, sort: i + 1, details: { when: c.when, note: c.note } })),

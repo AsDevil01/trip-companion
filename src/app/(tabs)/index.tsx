@@ -15,7 +15,7 @@ import { type } from '@/theme/tokens';
 
 export default function Discover() {
   const { c, trip: themeOf } = useTheme();
-  const { profile, setHomeCity } = useAuth();
+  const { profile, setHomeCity, problem } = useAuth();
   const city = profile?.home_city || 'Bengaluru';
   const [text, setText] = useState('');
   const [length, setLength] = useState<'weekend' | 'short' | 'week'>('weekend');
@@ -46,6 +46,22 @@ export default function Discover() {
           <T v="caption">{city}</T>
         </Pressable>
       </Row>
+      {problem ? (
+        <Card gap={8}>
+          <T v="bodyStrong">{"Can't connect right now"}</T>
+          <T v="caption" c="textSecondary">
+            {problem}
+          </T>
+          <Button
+            label="Try again"
+            kind="secondary"
+            grow={false}
+            onPress={() => {
+              if (typeof window !== 'undefined') window.location.reload();
+            }}
+          />
+        </Card>
+      ) : null}
 
       {next ? (
         <Card onPress={() => router.push(`/trip/${next.id}`)} style={{ borderLeftWidth: 4, borderLeftColor: themeOf(next.theme).accent }}>

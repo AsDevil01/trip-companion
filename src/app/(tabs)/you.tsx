@@ -8,7 +8,7 @@ import { useAuth } from '@/lib/auth';
 import { useTheme } from '@/theme';
 
 export default function You() {
-  const { profile, isGuest, user, setName, signInWithGoogle, signOut, problem } = useAuth();
+  const { profile, isGuest, user, setName, signInWithGoogle, signOut, problem, googleEnabled } = useAuth();
   const { mode } = useTheme();
   const toast = useToast();
   const [editing, setEditing] = useState(false);
@@ -37,7 +37,7 @@ export default function You() {
 
       {problem ? <Notice icon="alert" tone="warn">{problem}</Notice> : null}
 
-      {isGuest ? (
+      {isGuest && googleEnabled ? (
         <Card gap={8}>
           <T v="bodyStrong">Keep your trips safe</T>
           <T v="caption" c="textSecondary">

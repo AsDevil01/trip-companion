@@ -83,60 +83,112 @@ function stripFences(t: string) {
 
 export type Part = { text: string } | { inlineData: { mimeType: string; data: string } };
 
-/**
- * Asks Gemini for JSON that matches `schema`. Tries the newest Flash (or Flash-Lite) model first and
- * moves down the list when a model is missing or out of free quota.
- */
-export async function geminiJSON<T>(opts: { system: string; parts: Part[]; schema: Record<string, unknown>; tier?: 'flash' | 'lite'; maxTokens?: number; temperature?: number }): Promise<{ model: string; data: T }> {
-  const key = Deno.env.get('GEMINI_API_KEY');
-  if (!key) throw new Error('The AI key is not set up yet.');
-  const m = await models(key);
-  const order = [...(opts.tier === 'lite' ? [...m.lite, ...m.flash] : [...m.flash, ...m.lite])];
-  const seen = new Set<string>();
+type Opts = { system: string; parts: Part[]; schema: Record<string, unknown>; tier?: 'flash' | 'lite'; maxTokens?: number; temperature?: number };
+
+class AIError extends Error {
+  constructor(message: string, readonly quota = false) {
+    super(message);
+  }
+}
+
+/** One model, trying the newer structured-output field names first and older ones if the request shape is refused. */
+async function ask<T>(key: string, model: string, opts: Opts, stop: AbortSignal, deadline: number): Promise<{ model: string; data: T }> {
   let last = '';
-  const t0 = Date.now();
-  for (const model of order) {
-    if (seen.has(model) || seen.size >= 4) continue;
-    if (Date.now() - t0 > 110_000) break; // stay inside the function's time limit
-    seen.add(model);
-    for (const variant of [0, 1, 2]) {
-      const generationConfig: Record<string, unknown> = { temperature: opts.temperature ?? 0.6, maxOutputTokens: opts.maxTokens ?? 8192 };
-      if (variant === 0) generationConfig.responseFormat = { text: { mimeType: 'APPLICATION_JSON', schema: opts.schema } };
-      else if (variant === 1) {
-        generationConfig.responseMimeType = 'application/json';
-        generationConfig.responseJsonSchema = opts.schema;
-      } else generationConfig.responseMimeType = 'application/json';
-      // Quick answers: little hidden reasoning before the JSON (older field names get the plain request).
-      if (variant < 2) generationConfig.thinkingConfig = /gemini-2\./.test(model) ? { thinkingBudget: 512 } : { thinkingLevel: 'low' };
-      const body = { systemInstruction: { parts: [{ text: opts.system }] }, contents: [{ role: 'user', parts: opts.parts }], generationConfig };
-      let res: Response;
-      const t1 = Date.now();
-      try {
-        const left = Math.max(10_000, 135_000 - (Date.now() - t0));
-        res = await fetch(`${API}/models/${model}:generateContent`, { method: 'POST', headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(Math.min(70_000, left)) });
-      } catch (e) {
-        last = String(e);
-        console.error(`gemini ${model} variant ${variant} (${Date.now() - t1}ms): ${last}`);
-        break;
-      }
+  for (const variant of [0, 1, 2]) {
+    const generationConfig: Record<string, unknown> = { temperature: opts.temperature ?? 0.6, maxOutputTokens: opts.maxTokens ?? 8192 };
+    if (variant === 0) generationConfig.responseFormat = { text: { mimeType: 'APPLICATION_JSON', schema: opts.schema } };
+    else if (variant === 1) {
+      generationConfig.responseMimeType = 'application/json';
+      generationConfig.responseJsonSchema = opts.schema;
+    } else generationConfig.responseMimeType = 'application/json';
+    // Quick answers: little hidden reasoning before the JSON.
+    if (variant < 2) generationConfig.thinkingConfig = /gemini-2\./.test(model) ? { thinkingBudget: 512 } : { thinkingLevel: 'low' };
+    const body = { systemInstruction: { parts: [{ text: opts.system }] }, contents: [{ role: 'user', parts: opts.parts }], generationConfig };
+
+    const ctl = new AbortController();
+    const onStop = () => ctl.abort();
+    stop.addEventListener('abort', onStop);
+    const timer = setTimeout(() => ctl.abort(), Math.max(5_000, Math.min(75_000, deadline - Date.now())));
+    const t1 = Date.now();
+    try {
+      const res = await fetch(`${API}/models/${model}:generateContent`, {
+        method: 'POST',
+        headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: ctl.signal,
+      });
       if (res.ok) {
         const data = await res.json();
         const text = (data.candidates?.[0]?.content?.parts ?? []).filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text ?? '').join('');
         try {
-          return { model, data: JSON.parse(stripFences(text)) as T };
+          const parsed = JSON.parse(stripFences(text)) as T;
+          console.log(`gemini ${model} ok in ${Date.now() - t1}ms`);
+          return { model, data: parsed };
         } catch {
-          last = `unreadable answer from ${model}`;
-          console.error(`gemini ${model}: unreadable JSON, finish=${data.candidates?.[0]?.finishReason}, chars=${text.length}, ms=${Date.now() - t1}`);
-          break;
+          throw new AIError(`unreadable answer from ${model} (finish=${data.candidates?.[0]?.finishReason}, chars=${text.length})`);
         }
       }
       const err = await res.text();
-      last = `${res.status} ${err.slice(0, 240)}`;
-      console.error(`gemini ${model} variant ${variant} (${Date.now() - t1}ms): ${last}`);
-      if (res.status === 400 && variant < 2) continue; // the request shape wasn't accepted; try the older field names
-      break; // quota, missing model or server error: try the next model
+      last = `${res.status} ${err.slice(0, 200)}`;
+      if (res.status === 400 && variant < 2) continue; // the request shape wasn't accepted; try older field names
+      throw new AIError(`${model}: ${last}`, res.status === 429);
+    } catch (e) {
+      if (e instanceof AIError) throw e;
+      throw new AIError(`${model}: ${stop.aborted ? 'stopped' : `no answer after ${Date.now() - t1}ms`}`);
+    } finally {
+      clearTimeout(timer);
+      stop.removeEventListener('abort', onStop);
     }
   }
-  if (/429|RESOURCE_EXHAUSTED|quota/i.test(last)) throw new Error('quota: the free AI limit for today is used up. Try again later.');
-  throw new Error(`AI unavailable (${last.slice(0, 160)})`);
+  throw new AIError(`${model}: ${last}`);
+}
+
+/** Tries models one after another until one answers. */
+async function chain<T>(key: string, list: string[], opts: Opts, stop: AbortSignal, deadline: number, label: string) {
+  const errors: AIError[] = [];
+  for (const model of list.slice(0, 4)) {
+    if (stop.aborted || Date.now() > deadline - 5_000) break;
+    try {
+      return await ask<T>(key, model, opts, stop, deadline);
+    } catch (e) {
+      const err = e instanceof AIError ? e : new AIError(String(e));
+      errors.push(err);
+      if (!stop.aborted) console.error(`gemini ${label}: ${err.message}`);
+    }
+  }
+  throw new AIError(errors.map((e) => e.message).join(' | ') || `${label}: nothing tried`, errors.length > 0 && errors.every((e) => e.quota));
+}
+
+/**
+ * Asks Gemini for JSON that matches `schema`. Starts with the newest model of the chosen tier and, if it is slow,
+ * busy or failing, starts the other tier as a backup and takes whichever answers first.
+ */
+export async function geminiJSON<T>(opts: Opts): Promise<{ model: string; data: T }> {
+  const key = Deno.env.get('GEMINI_API_KEY');
+  if (!key) throw new Error('The AI key is not set up yet.');
+  const m = await models(key);
+  const main = opts.tier === 'lite' ? m.lite : m.flash;
+  const backup = opts.tier === 'lite' ? m.flash : m.lite;
+  const deadline = Date.now() + 130_000; // edge functions stop at 150 s
+  const stop = new AbortController();
+
+  const first = chain<T>(key, main, opts, stop.signal, deadline, 'main');
+  const second = new Promise<void>((go) => {
+    const t = setTimeout(go, opts.tier === 'lite' ? 15_000 : 25_000);
+    first.catch(() => {
+      clearTimeout(t);
+      go();
+    });
+  }).then(() => (stop.signal.aborted ? Promise.reject(new AIError('not needed')) : chain<T>(key, backup, opts, stop.signal, deadline, 'backup')));
+
+  try {
+    const out = await Promise.any([first, second]);
+    stop.abort();
+    return out;
+  } catch (e) {
+    const errs = e instanceof AggregateError ? (e.errors as AIError[]) : [e as AIError];
+    const msg = errs.map((x) => x?.message ?? String(x)).join(' || ');
+    if (errs.every((x) => x?.quota) || /429|RESOURCE_EXHAUSTED/.test(msg)) throw new Error(`quota: the free AI limit is used up for now (${msg.slice(0, 300)})`);
+    throw new Error(`AI unavailable (${msg.slice(0, 400)})`);
+  }
 }

@@ -13,7 +13,7 @@ type Preview = Awaited<ReturnType<typeof tripPreview>>;
 
 export default function Join() {
   const { token } = useLocalSearchParams<{ token: string }>();
-  const { profile, setName } = useAuth();
+  const { profile, setName, googleEnabled } = useAuth();
   const toast = useToast();
   const [p, setP] = useState<Preview | null | undefined>(undefined);
   const [name, setNameText] = useState(profile?.name ?? '');
@@ -67,7 +67,9 @@ export default function Join() {
       {!profile?.name ? <Field label="Your name" value={name} onChangeText={setNameText} placeholder="What friends call you" maxLength={40} /> : null}
       <Button label="Join the trip" grow={false} loading={busy} disabled={!profile?.name && !name.trim()} onPress={join} />
       <T v="caption" c="textSecondary" center>
-        No sign-up needed. You can add Google later to use it on another phone.
+        {googleEnabled
+          ? 'No sign-up needed. You can add Google later to use it on another phone.'
+          : 'No sign-up needed. Come back in this same browser to find the trip again.'}
       </T>
     </Screen>
   );

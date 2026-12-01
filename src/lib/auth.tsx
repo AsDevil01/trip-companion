@@ -4,7 +4,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, 
 import { Platform } from 'react-native';
 
 import { identify, resetAnalytics, track } from './analytics';
-import { niceError, supabase } from './supabase';
+import { niceError, supabase, SUPABASE_KEY, SUPABASE_URL } from './supabase';
 
 export type Profile = { id: string; name: string | null; home_city: string | null; taste: Record<string, unknown> };
 
@@ -15,6 +15,8 @@ type AuthCtx = {
   isGuest: boolean;
   profile: Profile | null;
   problem: string | null;
+  /** True once Google sign-in is switched on in Supabase. */
+  googleEnabled: boolean;
   setName: (name: string) => Promise<void>;
   setHomeCity: (city: string) => Promise<void>;
   signInWithGoogle: (returnTo?: string) => Promise<string | null>;
@@ -42,6 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return /already/i.test(err) ? 'That Google account already has its own trips here. Use "Sign in instead" on the You tab.' : err;
   });
   const started = useRef(false);
+  const [googleEnabled, setGoogleEnabled] = useState(false);
 
   const loadProfile = useCallback(async (u: User | null) => {
     if (!u) return setProfile(null);
@@ -71,13 +74,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     });
 
+    // Only offer Google sign-in once it is switched on in Supabase.
+    fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_KEY } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((s) => setGoogleEnabled(!!s?.external?.google))
+      .catch(() => {});
+
     (async () => {
       const { data } = await supabase.auth.getSession();
       let s = data.session;
       if (!s) {
         // Everyone starts as a guest so they can plan right away. Google sign-in later keeps the same trips.
         const { data: anon, error } = await supabase.auth.signInAnonymously();
-        if (error) setProblem('Guest mode is switched off on the server. Sign in with Google to continue.');
+        if (error) {
+          setProblem(
+            /disabled/i.test(error.message)
+              ? 'Guest sign-in is switched off right now. Please try again a little later.'
+              : "Couldn't connect. Check your internet and reload the page.",
+          );
+        }
         s = anon?.session ?? null;
         if (s) track('guest_started');
       }
@@ -99,6 +114,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isGuest: !!user?.is_anonymous,
       profile,
       problem,
+      googleEnabled,
       refreshProfile: () => loadProfile(user),
       setName: async (name) => {
         if (!user) return;
@@ -133,7 +149,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await loadProfile(data.session?.user ?? null);
       },
     }),
-    [ready, user, session, profile, problem, loadProfile],
+    [ready, user, session, profile, problem, googleEnabled, loadProfile],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
