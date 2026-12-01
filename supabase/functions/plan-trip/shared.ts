@@ -94,8 +94,10 @@ export async function geminiJSON<T>(opts: { system: string; parts: Part[]; schem
   const order = [...(opts.tier === 'lite' ? [...m.lite, ...m.flash] : [...m.flash, ...m.lite])];
   const seen = new Set<string>();
   let last = '';
+  const t0 = Date.now();
   for (const model of order) {
     if (seen.has(model) || seen.size >= 4) continue;
+    if (Date.now() - t0 > 110_000) break; // stay inside the function's time limit
     seen.add(model);
     for (const variant of [0, 1, 2]) {
       const generationConfig: Record<string, unknown> = { temperature: opts.temperature ?? 0.6, maxOutputTokens: opts.maxTokens ?? 8192 };
@@ -104,12 +106,17 @@ export async function geminiJSON<T>(opts: { system: string; parts: Part[]; schem
         generationConfig.responseMimeType = 'application/json';
         generationConfig.responseJsonSchema = opts.schema;
       } else generationConfig.responseMimeType = 'application/json';
+      // Quick answers: little hidden reasoning before the JSON (older field names get the plain request).
+      if (variant < 2) generationConfig.thinkingConfig = /gemini-2\./.test(model) ? { thinkingBudget: 512 } : { thinkingLevel: 'low' };
       const body = { systemInstruction: { parts: [{ text: opts.system }] }, contents: [{ role: 'user', parts: opts.parts }], generationConfig };
       let res: Response;
+      const t1 = Date.now();
       try {
-        res = await fetch(`${API}/models/${model}:generateContent`, { method: 'POST', headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const left = Math.max(10_000, 135_000 - (Date.now() - t0));
+        res = await fetch(`${API}/models/${model}:generateContent`, { method: 'POST', headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(Math.min(70_000, left)) });
       } catch (e) {
         last = String(e);
+        console.error(`gemini ${model} variant ${variant} (${Date.now() - t1}ms): ${last}`);
         break;
       }
       if (res.ok) {
@@ -119,11 +126,13 @@ export async function geminiJSON<T>(opts: { system: string; parts: Part[]; schem
           return { model, data: JSON.parse(stripFences(text)) as T };
         } catch {
           last = `unreadable answer from ${model}`;
+          console.error(`gemini ${model}: unreadable JSON, finish=${data.candidates?.[0]?.finishReason}, chars=${text.length}, ms=${Date.now() - t1}`);
           break;
         }
       }
       const err = await res.text();
       last = `${res.status} ${err.slice(0, 240)}`;
+      console.error(`gemini ${model} variant ${variant} (${Date.now() - t1}ms): ${last}`);
       if (res.status === 400 && variant < 2) continue; // the request shape wasn't accepted; try the older field names
       break; // quota, missing model or server error: try the next model
     }

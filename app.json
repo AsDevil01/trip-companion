@@ -49,6 +49,12 @@
         }
       ]
     ],
-    "experiments": {}
+    "experiments": {},
+    "owner": "abhinavs1",
+    "extra": {
+      "eas": {
+        "projectId": "55028329-e8a7-44ee-9248-7cc8bab910e9"
+      }
+    }
   }
 }

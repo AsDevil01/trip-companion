@@ -72,6 +72,7 @@ Deno.serve(async (req) => {
   } catch (e) {
     await logCall(user.id, 'read-ticket', false);
     const msg = String((e as Error).message);
+    console.error(`read-ticket failed: ${msg}`);
     return fail(msg.startsWith('quota') ? 'The free AI is busy right now. Try again in a few minutes.' : "Couldn't read that photo. Try again or enter the details yourself.", msg.startsWith('quota') ? 429 : 502);
   }
 });

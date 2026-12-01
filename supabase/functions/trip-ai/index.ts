@@ -108,6 +108,7 @@ Deno.serve(async (req) => {
   } catch (e) {
     await logCall(user.id, 'trip-ai', false);
     const msg = String((e as Error).message);
+    console.error(`trip-ai failed: ${msg}`);
     return fail(msg.startsWith('quota') ? 'The free AI is busy right now. Try again in a few minutes.' : "Trip AI couldn't answer that. Try asking another way.", msg.startsWith('quota') ? 429 : 502);
   }
 

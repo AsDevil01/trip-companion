@@ -170,7 +170,7 @@ Deno.serve(async (req) => {
       parts: [{ text: `Plan this trip. Details as JSON:\n${JSON.stringify(ask, null, 1)}` }],
       schema,
       tier: 'flash',
-      maxTokens: 12000,
+      maxTokens: 24000,
       temperature: 0.5,
     });
     plan = out.data;
@@ -179,6 +179,7 @@ Deno.serve(async (req) => {
   } catch (e) {
     await logCall(user.id, 'plan-trip', false);
     const msg = String((e as Error).message);
+    console.error(`plan-trip failed: ${msg}`);
     return fail(msg.startsWith('quota') ? "The free AI is busy right now. Try again in a few minutes." : "The AI couldn't plan this one. Try again, or add a bit more detail.", msg.startsWith('quota') ? 429 : 502);
   }
 
