@@ -1,0 +1,10 @@
+# Builds an installable Android APK for testers. Run it by hand from expo.dev or the EAS CLI.
+name: Android test APK
+
+jobs:
+  build_android:
+    name: Build APK
+    type: build
+    params:
+      platform: android
+      profile: preview

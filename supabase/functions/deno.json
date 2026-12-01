@@ -1,0 +1,4 @@
+{
+  "compilerOptions": { "lib": ["deno.window", "deno.ns", "esnext", "dom"], "strict": true, "noImplicitAny": false },
+  "nodeModulesDir": "none"
+}

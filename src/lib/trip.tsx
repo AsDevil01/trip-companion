@@ -1,0 +1,134 @@
+import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+
+import { loadTripBundle } from './api';
+import { useAuth } from './auth';
+import { niceError, supabase } from './supabase';
+import type { Booking, Expense, Member, Message, Settlement, Trip } from './types';
+
+type Bundle = Awaited<ReturnType<typeof loadTripBundle>>;
+
+type TripCtx = Bundle & {
+  loading: boolean;
+  error: string | null;
+  refresh: () => Promise<void>;
+  me: string;
+  myRole: Member['role'] | null;
+  canEdit: boolean;
+  canPost: boolean;
+  nameOf: (userId?: string | null) => string;
+  realName: (userId?: string | null) => string;
+};
+
+const Ctx = createContext<TripCtx | null>(null);
+
+function upsertBy<T>(list: T[], row: T, key: (r: T) => string): T[] {
+  const k = key(row);
+  const i = list.findIndex((r) => key(r) === k);
+  if (i === -1) return [...list, row];
+  const next = list.slice();
+  next[i] = { ...list[i], ...row };
+  return next;
+}
+
+export function TripProvider({ id, children }: { id: string; children: ReactNode }) {
+  const { user } = useAuth();
+  const [data, setData] = useState<Bundle | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const alive = useRef(true);
+
+  const refresh = useCallback(async () => {
+    try {
+      const b = await loadTripBundle(id);
+      if (alive.current) {
+        setData(b);
+        setError(b.trip ? null : 'You are not part of this trip, or it was deleted.');
+      }
+    } catch (e) {
+      if (alive.current) setError(niceError(e));
+    } finally {
+      if (alive.current) setLoading(false);
+    }
+  }, [id]);
+
+  useEffect(() => {
+    alive.current = true;
+    // State is only set after the network call resolves.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    refresh();
+    return () => {
+      alive.current = false;
+    };
+  }, [refresh]);
+
+  // Live updates for chat, bookings, money and members.
+  useEffect(() => {
+    if (!user) return;
+    const filter = `trip_id=eq.${id}`;
+    const ch = supabase
+      .channel(`trip-${id}-${Math.random().toString(36).slice(2, 8)}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter }, (p) => {
+        setData((d) => {
+          if (!d) return d;
+          if (p.eventType === 'DELETE') return { ...d, messages: d.messages.filter((m) => m.id !== (p.old as Message).id) };
+          return { ...d, messages: upsertBy(d.messages, p.new as Message, (m) => m.id).sort((a, b) => a.created_at.localeCompare(b.created_at)) };
+        });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings', filter }, (p) => {
+        setData((d) => {
+          if (!d) return d;
+          if (p.eventType === 'DELETE') return { ...d, bookings: d.bookings.filter((b) => b.id !== (p.old as Booking).id) };
+          return { ...d, bookings: upsertBy(d.bookings, p.new as Booking, (b) => b.id).sort((a, b) => a.sort - b.sort) };
+        });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'expenses', filter }, (p) => {
+        setData((d) => {
+          if (!d) return d;
+          if (p.eventType === 'DELETE') return { ...d, expenses: d.expenses.filter((x) => x.id !== (p.old as Expense).id) };
+          return { ...d, expenses: upsertBy(d.expenses, p.new as Expense, (x) => x.id).sort((a, b) => b.created_at.localeCompare(a.created_at)) };
+        });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'settlements', filter }, (p) => {
+        setData((d) => {
+          if (!d) return d;
+          if (p.eventType === 'DELETE') return { ...d, settlements: d.settlements.filter((x) => x.id !== (p.old as Settlement).id) };
+          return { ...d, settlements: upsertBy(d.settlements, p.new as Settlement, (x) => x.id) };
+        });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'trip_members', filter }, () => refresh())
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'trips', filter: `id=eq.${id}` }, (p) => {
+        setData((d) => (d ? { ...d, trip: { ...(d.trip as Trip), ...(p.new as Trip) } } : d));
+      })
+      .subscribe();
+    return () => {
+      supabase.removeChannel(ch);
+    };
+  }, [id, user, refresh]);
+
+  const value = useMemo<TripCtx>(() => {
+    const b: Bundle = data ?? { trip: null, members: [], bookings: [], expenses: [], settlements: [], messages: [] };
+    const me = user?.id ?? '';
+    const myRole = b.members.find((m) => m.user_id === me)?.role ?? null;
+    const names = new Map(b.members.map((m) => [m.user_id, m.name]));
+    return {
+      ...b,
+      loading,
+      error,
+      refresh,
+      me,
+      myRole,
+      canEdit: myRole === 'owner' || myRole === 'planner',
+      canPost: !!myRole && myRole !== 'viewer',
+      nameOf: (uid) => (!uid ? 'Trip AI' : uid === me ? 'You' : names.get(uid) || 'Guest'),
+      realName: (uid) => (uid ? names.get(uid) || 'Guest' : 'Trip AI'),
+    };
+  }, [data, loading, error, refresh, user]);
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useTrip() {
+  const v = useContext(Ctx);
+  if (!v) throw new Error('useTrip must be used inside TripProvider');
+  return v;
+}

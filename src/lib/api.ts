@@ -1,0 +1,164 @@
+import { track } from './analytics';
+import { niceError, supabase } from './supabase';
+import type { Booking, Expense, Member, Message, PlanRequest, Settlement, TicketFields, Trip, TripPlan } from './types';
+
+async function fn<T>(name: string, body: Record<string, unknown>): Promise<T> {
+  const { data, error } = await supabase.functions.invoke(name, { body });
+  if (error) {
+    // Pull the readable message out of the function's JSON reply when there is one.
+    let msg = error.message;
+    const ctx = (error as { context?: Response }).context;
+    if (ctx && typeof ctx.json === 'function') {
+      try {
+        const j = await ctx.json();
+        msg = j?.message ?? j?.error ?? msg;
+      } catch {
+        // keep the generic message
+      }
+    }
+    throw new Error(msg);
+  }
+  if (data && typeof data === 'object' && 'error' in (data as object)) throw new Error(String((data as { message?: string; error: string }).message ?? (data as { error: string }).error));
+  return data as T;
+}
+
+// ---------- trips ----------
+export async function myTrips(): Promise<Trip[]> {
+  const { data, error } = await supabase.from('trips').select('*').order('start_date', { ascending: true, nullsFirst: false });
+  if (error) throw new Error(niceError(error));
+  return (data ?? []) as Trip[];
+}
+
+export async function planTrip(req: PlanRequest): Promise<{ trip_id: string }> {
+  track('plan_requested', { length: req.length, who: req.who, travellers: req.travellers, typed: !!req.text, destination_given: !!req.destination });
+  const out = await fn<{ trip_id: string }>('plan-trip', req as unknown as Record<string, unknown>);
+  track('plan_created', { trip_id: out.trip_id });
+  return out;
+}
+
+export async function updatePlan(tripId: string, plan: TripPlan) {
+  const { error } = await supabase.from('trips').update({ plan }).eq('id', tripId);
+  if (error) throw new Error(niceError(error));
+}
+
+export async function updateTrip(tripId: string, patch: Partial<Pick<Trip, 'title' | 'status' | 'start_date' | 'end_date' | 'travellers'>>) {
+  const { error } = await supabase.from('trips').update(patch).eq('id', tripId);
+  if (error) throw new Error(niceError(error));
+}
+
+export async function deleteTrip(tripId: string) {
+  const { error } = await supabase.from('trips').delete().eq('id', tripId);
+  if (error) throw new Error(niceError(error));
+}
+
+export async function loadTripBundle(tripId: string) {
+  const [trip, members, bookings, expenses, settlements, messages] = await Promise.all([
+    supabase.from('trips').select('*').eq('id', tripId).maybeSingle(),
+    supabase.from('trip_members').select('trip_id,user_id,role,joined_at').eq('trip_id', tripId),
+    supabase.from('bookings').select('*').eq('trip_id', tripId).order('sort').order('created_at'),
+    supabase.from('expenses').select('*').eq('trip_id', tripId).order('created_at', { ascending: false }),
+    supabase.from('settlements').select('*').eq('trip_id', tripId).order('created_at'),
+    supabase.from('messages').select('*').eq('trip_id', tripId).order('created_at', { ascending: false }).limit(150),
+  ]);
+  if (trip.error) throw new Error(niceError(trip.error));
+  const ids = (members.data ?? []).map((m) => m.user_id);
+  const names = ids.length ? await supabase.from('profiles').select('id,name').in('id', ids) : { data: [] as { id: string; name: string | null }[] };
+  const nameOf = new Map((names.data ?? []).map((p) => [p.id, p.name ?? '']));
+  return {
+    trip: (trip.data ?? null) as Trip | null,
+    members: (members.data ?? []).map((m) => ({ ...m, name: nameOf.get(m.user_id) || 'Guest' })) as Member[],
+    bookings: (bookings.data ?? []) as Booking[],
+    expenses: (expenses.data ?? []) as Expense[],
+    settlements: (settlements.data ?? []) as Settlement[],
+    messages: ((messages.data ?? []) as Message[]).reverse(),
+  };
+}
+
+export async function setRole(tripId: string, userId: string, role: Member['role']) {
+  const { error } = await supabase.from('trip_members').update({ role }).eq('trip_id', tripId).eq('user_id', userId);
+  if (error) throw new Error(niceError(error));
+  track('role_changed', { role });
+}
+
+export async function removeMember(tripId: string, userId: string) {
+  const { error } = await supabase.from('trip_members').delete().eq('trip_id', tripId).eq('user_id', userId);
+  if (error) throw new Error(niceError(error));
+}
+
+// ---------- invites ----------
+export async function tripPreview(token: string) {
+  const { data, error } = await supabase.rpc('trip_preview', { p_token: token });
+  if (error) throw new Error(niceError(error));
+  const rows = (Array.isArray(data) ? data : []) as { trip_id: string; title: string; destination: string | null; start_date: string | null; end_date: string | null; theme: string; owner_name: string | null; member_count: number }[];
+  const row = rows[0];
+  return row && row.trip_id && row.title ? row : null;
+}
+
+export async function joinTrip(token: string, name?: string): Promise<string> {
+  const { data, error } = await supabase.rpc('join_trip', { p_token: token, p_name: name ?? null });
+  if (error) throw new Error(niceError(error));
+  track('trip_joined');
+  return data as string;
+}
+
+// ---------- chat ----------
+export async function sendMessage(tripId: string, userId: string, body: string, privateTo?: string | null) {
+  const { error } = await supabase.from('messages').insert({ trip_id: tripId, user_id: userId, kind: 'user', body, visible_to: privateTo ?? null });
+  if (error) throw new Error(niceError(error));
+}
+
+export async function postSystem(tripId: string, userId: string, body: string) {
+  await supabase.from('messages').insert({ trip_id: tripId, user_id: userId, kind: 'system', body });
+}
+
+export async function askTrip(tripId: string, text: string, isPrivate: boolean) {
+  track('ai_asked', { private: isPrivate, length: text.length });
+  return fn<{ ok: boolean }>('trip-ai', { trip_id: tripId, text, private: isPrivate });
+}
+
+export async function updateProposal(messageId: string, payload: Message['payload']) {
+  const { error } = await supabase.from('messages').update({ payload }).eq('id', messageId);
+  if (error) throw new Error(niceError(error));
+}
+
+// ---------- bookings ----------
+export async function updateBooking(id: string, patch: Partial<Booking>) {
+  const { error } = await supabase.from('bookings').update(patch).eq('id', id);
+  if (error) throw new Error(niceError(error));
+}
+
+export async function addBooking(b: Pick<Booking, 'trip_id' | 'kind' | 'title'> & Partial<Booking>) {
+  const { data, error } = await supabase.from('bookings').insert(b).select('*').single();
+  if (error) throw new Error(niceError(error));
+  return data as Booking;
+}
+
+export async function readTicket(tripId: string, image: string, mime: string): Promise<TicketFields> {
+  track('ticket_read_started');
+  const out = await fn<{ fields: TicketFields }>('read-ticket', { trip_id: tripId, image, mime });
+  track('ticket_read_done', { kind: out.fields?.kind });
+  return out.fields;
+}
+
+// ---------- money ----------
+export async function addExpense(e: Omit<Expense, 'id' | 'created_at' | 'created_by'>) {
+  const { error } = await supabase.from('expenses').insert(e);
+  if (error) throw new Error(niceError(error));
+  track('expense_added', { category: e.category, people: e.split.length, amount_band: e.amount < 1000 ? '<1k' : e.amount < 5000 ? '1-5k' : '5k+' });
+}
+
+export async function deleteExpense(id: string) {
+  const { error } = await supabase.from('expenses').delete().eq('id', id);
+  if (error) throw new Error(niceError(error));
+}
+
+export async function markPaid(tripId: string, from: string, to: string, amount: number) {
+  const { error } = await supabase.from('settlements').insert({ trip_id: tripId, from_user: from, to_user: to, amount });
+  if (error) throw new Error(niceError(error));
+  track('payment_marked');
+}
+
+export async function undoPaid(id: string) {
+  const { error } = await supabase.from('settlements').delete().eq('id', id);
+  if (error) throw new Error(niceError(error));
+}

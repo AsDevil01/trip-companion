@@ -1,0 +1,112 @@
+import { router } from 'expo-router';
+import { Linking, View } from 'react-native';
+
+import { Icon } from '@/components/Icon';
+import { Avatar, Back, Button, Card, Empty, Row, Screen, T, useToast } from '@/components/ui';
+import { markPaid, undoPaid } from '@/lib/api';
+import { track } from '@/lib/analytics';
+import { inr } from '@/lib/format';
+import { whatsappShare } from '@/lib/partners';
+import { balances, transfers } from '@/lib/settle';
+import { useTrip } from '@/lib/trip';
+import { useTheme } from '@/theme';
+
+export default function Settle() {
+  const { trip, expenses, settlements, me, nameOf, realName, canPost, refresh } = useTrip();
+  const { c } = useTheme();
+  const toast = useToast();
+  if (!trip) return null;
+  const total = expenses.reduce((s, e) => s + Number(e.amount), 0);
+  const bal = balances(expenses, settlements);
+  const plan = transfers(bal);
+  const mine = bal.get(me) ?? 0;
+  const people = new Set(expenses.flatMap((e) => [e.paid_by, ...e.split.map((s) => s.user_id)])).size;
+
+  const remindAll = () => {
+    const lines = plan.map((t) => `${nameOf(t.from)} → ${nameOf(t.to)}: ${inr(t.amount, true)}`);
+    track('settle_reminder_shared', { payments: plan.length });
+    Linking.openURL(whatsappShare(`${trip.title}: settle up\n${lines.join('\n')}\nPay on any UPI app.`));
+  };
+
+  return (
+    <Screen>
+      <Back label="Expenses" href={`/trip/${trip.id}/expenses`} />
+      <T v="display">Settle up</T>
+      <T v="caption" c="textSecondary">
+        {`${trip.title} · ${inr(total)} spent by ${people} ${people === 1 ? 'person' : 'people'}`}
+      </T>
+      <Card gap={2}>
+        <T v="caption" c="textSecondary">
+          {mine > 0.004 ? 'You get back' : mine < -0.004 ? 'You owe' : 'You are settled'}
+        </T>
+        <T v="amount" c={mine > 0.004 ? 'success' : mine < -0.004 ? 'danger' : 'text'}>
+          {inr(Math.abs(mine), true)}
+        </T>
+        <T v="caption" c="textSecondary">
+          {plan.length ? `Fewest payments: ${plan.length}` : 'Nobody owes anyone right now'}
+        </T>
+      </Card>
+
+      {plan.length === 0 && settlements.length === 0 ? (
+        <Empty icon="wallet" title="All square" sub="Add expenses as you go and this works out who pays whom." />
+      ) : (
+        <Card gap={0} style={{ paddingVertical: 2 }}>
+          {plan.map((t, i) => (
+            <View key={`${t.from}-${t.to}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, borderBottomWidth: i < plan.length - 1 || settlements.length ? 1 : 0, borderBottomColor: c.border }}>
+              <Avatar name={realName(t.from)} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <T v="bodyStrong">{`${nameOf(t.from)} ${t.from === me ? 'pay' : 'pays'} ${t.to === me ? 'you' : nameOf(t.to)}`}</T>
+                {canPost && (t.from === me || t.to === me) ? (
+                  <T
+                    v="caption"
+                    c="link"
+                    style={{ alignSelf: 'flex-start' }}>
+                    {t.to === me ? 'Mark paid once received' : 'Pay on any UPI app, then mark paid'}
+                  </T>
+                ) : null}
+              </View>
+              <View style={{ alignItems: 'flex-end', gap: 4 }}>
+                <T v="bodyStrong">{inr(t.amount, true)}</T>
+                {canPost && (t.from === me || t.to === me) ? (
+                  <Button
+                    label="Mark paid"
+                    small
+                    kind="secondary"
+                    grow={false}
+                    onPress={async () => {
+                      try {
+                        await markPaid(trip.id, t.from, t.to, t.amount);
+                        toast('Marked as paid');
+                        refresh();
+                      } catch (e) {
+                        toast((e as Error).message);
+                      }
+                    }}
+                  />
+                ) : null}
+              </View>
+            </View>
+          ))}
+          {settlements.map((s, i) => (
+            <View key={s.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: i < settlements.length - 1 ? 1 : 0, borderBottomColor: c.border }}>
+              <Icon name="check" size={16} color={c.success} />
+              <T v="caption" style={{ flex: 1 }}>{`${nameOf(s.from_user)} paid ${nameOf(s.to_user)} ${inr(s.amount, true)}`}</T>
+              {s.marked_by === me ? (
+                <Button label="Undo" kind="ghost" small grow={false} onPress={() => undoPaid(s.id).then(() => refresh()).catch((e) => toast((e as Error).message))} />
+              ) : null}
+            </View>
+          ))}
+        </Card>
+      )}
+
+      <Row gap={8} center={false}>
+        <Icon name="shield" size={16} color={c.textSecondary} />
+        <T v="caption" c="textSecondary" style={{ flex: 1 }}>
+          Pay each other on any UPI app. We never hold or move money.
+        </T>
+      </Row>
+      {plan.length ? <Button label="Remind everyone on WhatsApp" icon="whatsapp" grow={false} onPress={remindAll} /> : null}
+      <Button label="See trip story" kind="secondary" grow={false} onPress={() => router.push(`/trip/${trip.id}/story`)} />
+    </Screen>
+  );
+}
