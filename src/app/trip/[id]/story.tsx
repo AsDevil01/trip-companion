@@ -59,8 +59,11 @@ export default function Story() {
               [spent ? inr(Math.round(spent)) : '–', 'you spent'],
             ] as const
           ).map(([v, l]) => (
-            <Card key={l} style={{ flex: 1, paddingHorizontal: 12 }} gap={0}>
-              <T v="title">{v}</T>
+            // The money tile gets more room so "₹12,345" stays on one line on a small phone.
+            <Card key={l} style={{ flex: l === 'you spent' ? 1.7 : 1, paddingHorizontal: 12 }} gap={0}>
+              <T v={v.length > 8 ? 'bodyStrong' : 'title'} lines={1}>
+                {v}
+              </T>
               <T v="caption" c="textSecondary">
                 {l}
               </T>
