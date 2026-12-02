@@ -505,7 +505,7 @@ export default function BookingScreen() {
               <Row gap={10}>
                 <Checkbox on={split} onChange={setSplit} label="Add to expenses" />
                 <T v="caption" style={{ flex: 1 }}>
-                  {`Add to expenses, split ${members.length} ways`}
+                  {members.length === 1 ? 'Add to expenses' : `Add to expenses, split ${members.length} ways`}
                 </T>
               </Row>
               <Button label="Looks right" loading={saving} grow={false} onPress={() => confirmBooked(stage === 'check' ? 'from your ticket' : `added by ${nameOf(me) === 'You' ? 'you' : nameOf(me)}`)} />

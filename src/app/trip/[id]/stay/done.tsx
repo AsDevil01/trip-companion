@@ -87,7 +87,7 @@ export default function StayDone() {
               <Col gap={3}>
                 <T v="body">{[co?.room, cleanBoard(co?.board)].filter(Boolean).join(' · ')}</T>
                 <T v="caption" c="textSecondary">{`Booking ID ${result.bookingId}${result.confirmation ? ` · Hotel ref ${result.confirmation}` : ''}`}</T>
-                <T v="caption" c="textSecondary">{`${inr(result.price || co?.total || 0)} added to the trip's expenses, split ${members.length} ways`}</T>
+                <T v="caption" c="textSecondary">{`${inr(result.price || co?.total || 0)} added to the trip's expenses${members.length > 1 ? `, split ${members.length} ways` : ''}`}</T>
               </Col>
               {result.mode === 'sandbox' ? <Notice icon="info">This was a test. No room is reserved and no money was taken.</Notice> : null}
             </>

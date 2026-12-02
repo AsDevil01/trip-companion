@@ -16,6 +16,25 @@ import { useTheme } from '@/theme';
 
 const SDK = 'https://payment-wrapper.liteapi.travel/dist/liteAPIPayment.js?v=a1';
 
+// The payment provider draws its own form into #tc-payment. These rules make it use the full card width on a
+// phone and give its Pay button the app's look; the card fields themselves are inside the provider's frames.
+function payStyles(accent: string) {
+  if (document.getElementById('tc-pay-css')) return;
+  const st = document.createElement('style');
+  st.id = 'tc-pay-css';
+  st.textContent = `
+    #tc-payment { display: block !important; width: 100% !important; box-sizing: border-box; }
+    #tc-payment * { box-sizing: border-box; }
+    #tc-payment > *, #tc-payment form, #tc-payment form > *, #tc-payment div:not([class*="Stripe"]) { width: 100% !important; min-width: 0 !important; max-width: 100% !important; }
+    #tc-payment form { margin: 0 !important; padding: 0 !important; box-shadow: none !important; border: 0 !important; }
+    #tc-payment iframe { max-width: 100% !important; }
+    #tc-payment button { display: block; width: 100%; min-height: 48px; margin: 16px 0 0; padding: 0 16px; border: 0; border-radius: 14px;
+      background: ${accent}; color: #fff; font: 600 15px/1.2 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; cursor: pointer; }
+    #tc-payment button:disabled { opacity: 0.55; cursor: default; }
+  `;
+  document.head.appendChild(st);
+}
+
 function loadSdk(): Promise<void> {
   return new Promise((resolve, reject) => {
     const w = window as unknown as { LiteAPIPayment?: unknown };
@@ -55,6 +74,7 @@ export default function Checkout() {
   useEffect(() => {
     if (!pre || !web || started.current || !trip) return;
     started.current = true;
+    payStyles(c.accentBorder);
     loadSdk()
       .then(() => {
         const Pay = (window as unknown as { LiteAPIPayment: new (cfg: object) => { handlePayment: () => void } }).LiteAPIPayment;
@@ -66,11 +86,12 @@ export default function Checkout() {
           targetElement: '#tc-payment',
           appearance: { theme: 'flat' },
           options: { business: { name: 'Trip Companion' } },
+          submitButton: { text: `Pay ${inr(pre.price || total)}` },
         }).handlePayment();
         track('hotel_payment_shown', { mode: pre.mode });
       })
       .catch((e: Error) => setError(e.message));
-  }, [pre, web, trip]);
+  }, [pre, web, trip, c.accentBorder, total]);
 
   if (!trip) return null;
   const checkin = trip.start_date ?? '';
@@ -204,7 +225,7 @@ export default function Checkout() {
             <T v="caption" c="textSecondary">
               Room held for a few minutes. Enter the card below.
             </T>
-            <View nativeID="tc-payment" style={{ minHeight: 320 }} />
+            <View nativeID="tc-payment" style={{ minHeight: 320, width: '100%', alignSelf: 'stretch' }} />
           </Card>
           {error ? (
             <Col gap={8}>
