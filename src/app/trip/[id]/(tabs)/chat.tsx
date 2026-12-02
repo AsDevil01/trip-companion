@@ -180,7 +180,7 @@ export default function Chat() {
 function Toggle({ on, icon, label, onPress }: { on: boolean; icon: 'sparkles' | 'lock'; label: string; onPress: () => void }) {
   const { c } = useTheme();
   return (
-    <Pressable accessibilityRole="switch" accessibilityState={{ checked: on }} onPress={onPress} style={[{ flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 999, paddingVertical: 6, paddingHorizontal: 10, backgroundColor: on ? c.selected : c.card, borderWidth: on ? 0 : 1, borderColor: c.borderStrong }, pointer]}>
+    <Pressable accessibilityRole="switch" aria-checked={on} accessibilityLabel={label} onPress={onPress} style={[{ flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 999, paddingVertical: 6, paddingHorizontal: 10, backgroundColor: on ? c.selected : c.card, borderWidth: on ? 0 : 1, borderColor: c.borderStrong }, pointer]}>
       <Icon name={icon} size={13} color={on ? c.onSelected : icon === 'sparkles' ? c.aiIcon : c.text} />
       <T v="label" c={on ? 'onSelected' : 'text'}>
         {label}

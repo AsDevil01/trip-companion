@@ -230,7 +230,7 @@ export function Chip({ label, selected, tag, onPress, icon }: { label: string; s
   };
   if (!onPress) return <View style={[style, { alignSelf: 'flex-start' }]}>{content}</View>;
   return (
-    <Pressable accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress} style={({ pressed }) => [style, pointer, pressed && { opacity: 0.7 }]}>
+    <Pressable accessibilityRole="button" aria-pressed={selected === undefined ? undefined : !!selected} onPress={onPress} style={({ pressed }) => [style, pointer, pressed && { opacity: 0.7 }]}>
       {content}
     </Pressable>
   );
@@ -267,7 +267,7 @@ export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boo
     <Pressable
       accessibilityRole="switch"
       accessibilityLabel={label}
-      accessibilityState={{ checked: on }}
+      aria-checked={on}
       onPress={() => onChange(!on)}
       style={[{ width: 40, height: 24, borderRadius: 12, padding: 3, backgroundColor: on ? c.action : c.neutral, alignItems: on ? 'flex-end' : 'flex-start' }, pointer]}>
       <View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: '#FFFFFF' }} />
@@ -281,7 +281,7 @@ export function Checkbox({ on, onChange, label }: { on: boolean; onChange?: (v: 
     <Pressable
       accessibilityRole="checkbox"
       accessibilityLabel={label}
-      accessibilityState={{ checked: on }}
+      aria-checked={on}
       disabled={!onChange}
       onPress={() => onChange?.(!on)}
       style={[
@@ -313,7 +313,7 @@ export function Seg<V extends string>({ items, value, onChange }: { items: { val
           <Pressable
             key={it.value}
             accessibilityRole="tab"
-            accessibilityState={{ selected: on }}
+            aria-selected={on}
             onPress={() => onChange(it.value)}
             style={[{ flex: 1, paddingVertical: 8, borderRadius: 11, alignItems: 'center', backgroundColor: on ? c.card : 'transparent' }, pointer]}>
             <T v={on ? 'label' : 'caption'} c={on ? 'text' : 'textSecondary'}>

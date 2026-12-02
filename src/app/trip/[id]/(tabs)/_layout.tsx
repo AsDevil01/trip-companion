@@ -91,7 +91,7 @@ function TopBar({ children, style, ...rest }: TabListProps) {
 
 function TopTab({ label, accent, isFocused, ref: _ref, ...props }: TabTriggerSlotProps & { label: string; accent: string }) {
   return (
-    <Pressable {...props} accessibilityRole="tab" accessibilityState={{ selected: !!isFocused }} style={[{ paddingTop: 10, paddingBottom: 10, borderBottomWidth: 2, borderBottomColor: isFocused ? accent : 'transparent', marginBottom: -1 }, pointer]}>
+    <Pressable {...props} accessibilityRole="tab" aria-selected={!!isFocused} style={[{ paddingTop: 10, paddingBottom: 10, borderBottomWidth: 2, borderBottomColor: isFocused ? accent : 'transparent', marginBottom: -1 }, pointer]}>
       <T v="label" c={isFocused ? 'text' : 'textSecondary'}>
         {label}
       </T>
