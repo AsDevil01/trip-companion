@@ -427,7 +427,7 @@ if (tripId && want('travel')) {
     await btn(p, 'Looks right').click();
     await sleep(2500);
     await shot(p, 'bus-booked');
-    check('bus marked booked', /Booked ·/.test(await text(p)));
+    check('bus marked booked', /Booked( by [^·]+)? ·/.test(await text(p)));
   });
 
   await step('ticket-photo-back', p, async () => {
