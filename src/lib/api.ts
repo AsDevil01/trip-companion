@@ -67,21 +67,28 @@ export async function deleteTrip(tripId: string) {
 }
 
 export async function loadTripBundle(tripId: string) {
-  const [trip, members, bookings, expenses, settlements, messages] = await Promise.all([
+  const [trip, members, bookings, expenses, settlements, messages, people] = await Promise.all([
     supabase.from('trips').select('*').eq('id', tripId).maybeSingle(),
     supabase.from('trip_members').select('trip_id,user_id,role,joined_at').eq('trip_id', tripId),
     supabase.from('bookings').select('*').eq('trip_id', tripId).order('sort').order('created_at'),
     supabase.from('expenses').select('*').eq('trip_id', tripId).order('created_at', { ascending: false }),
     supabase.from('settlements').select('*').eq('trip_id', tripId).order('created_at'),
     supabase.from('messages').select('*').eq('trip_id', tripId).order('created_at', { ascending: false }).limit(150),
+    // Names of members and of anyone who has left but still shows in expenses or chat.
+    supabase.rpc('trip_names', { p_trip: tripId }),
   ]);
   if (trip.error) throw new Error(niceError(trip.error));
   const ids = (members.data ?? []).map((m) => m.user_id);
-  const names = ids.length ? await supabase.from('profiles').select('id,name').in('id', ids) : { data: [] as { id: string; name: string | null }[] };
-  const nameOf = new Map((names.data ?? []).map((p) => [p.id, p.name ?? '']));
+  let named = (Array.isArray(people.data) ? people.data : []) as { id: string; name: string | null }[];
+  // Any member the names call missed (or if it failed): read their profiles directly.
+  const missing = ids.filter((id) => !named.some((x) => x.id === id));
+  if (missing.length) named = [...named, ...(((await supabase.from('profiles').select('id,name').in('id', missing)).data ?? []) as typeof named)];
+  const nameOf = new Map(named.map((p) => [p.id, p.name ?? '']));
   return {
     trip: (trip.data ?? null) as Trip | null,
     members: (members.data ?? []).map((m) => ({ ...m, name: nameOf.get(m.user_id) || 'Guest' })) as Member[],
+    /** People no longer in the trip, by id, so their expenses and messages keep a name. */
+    former: Object.fromEntries(named.filter((p) => !ids.includes(p.id)).map((p) => [p.id, p.name ?? ''])) as Record<string, string>,
     bookings: (bookings.data ?? []) as Booking[],
     expenses: (expenses.data ?? []) as Expense[],
     settlements: (settlements.data ?? []) as Settlement[],
@@ -200,6 +207,12 @@ export async function bookHotel(b: { prebookId: string; transactionId: string; r
 
 // ---------- app settings kept in the database ----------
 let config: Record<string, string> | null = null;
+/** Saves a note from the person. Goes to the database, so it arrives even with analytics off. */
+export async function sendFeedback(body: string, screen: string) {
+  const { error } = await supabase.from('feedback').insert({ body: body.trim().slice(0, 2000), screen });
+  if (error) throw new Error(niceError(error));
+}
+
 export async function appConfig(): Promise<Record<string, string>> {
   if (config) return config;
   const { data } = await supabase.from('app_config').select('key, value');

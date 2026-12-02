@@ -78,7 +78,7 @@ export default function Bookings() {
 
       {canPost ? <Button label="Add something to book" icon="plus" kind="secondary" grow={false} onPress={() => setAdding(true)} /> : null}
       <T v="caption" c="textSecondary">
-        Tap a booking to compare options and open the partner site. You pay there; we never take payments.
+        Tap a booking to compare options and book. Buses, trains and flights open the partner&apos;s own site.
       </T>
 
       <Sheet visible={adding} onClose={() => setAdding(false)} title="Add something to book">

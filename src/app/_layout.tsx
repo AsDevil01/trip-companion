@@ -130,7 +130,7 @@ function ConsentGate() {
           The AI runs on a free plan, so Google may use what you type to improve its products. Don&apos;t share private details like ID or bank numbers.
         </Notice>
         <T v="caption" c="textSecondary">
-          Prices are estimates. You book and pay on the partner&apos;s site; we never take payments.
+          Prices are estimates. Hotel bookings in this test use a test card, so no real money moves; buses, trains and flights you book on the partner&apos;s own site.
         </T>
         <Button label="Got it, let's plan" onPress={accept} grow={false} />
       </Col>

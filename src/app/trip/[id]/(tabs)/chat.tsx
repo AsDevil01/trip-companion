@@ -55,14 +55,16 @@ export default function Chat() {
     const body = text.trim();
     if (!body || sending) return;
     const isAi = ai || /^@trip\b/i.test(body);
+    // Private only while the Trip AI switch shows "Only me"; an @trip message with the switch off goes to everyone.
+    const isPriv = ai && priv;
     setSending(true);
     try {
-      await sendMessage(trip.id, me, body, isAi && priv ? me : null);
+      await sendMessage(trip.id, me, body, isPriv ? me : null);
       setText('');
-      track('chat_sent', { ai: isAi, private: isAi && priv });
+      track('chat_sent', { ai: isAi, private: isPriv });
       if (isAi) {
         setThinking(true);
-        askTrip(trip.id, body.replace(/^@trip\s*/i, ''), priv)
+        askTrip(trip.id, body.replace(/^@trip\s*/i, ''), isPriv)
           .then(() => refresh())
           .catch((e) => {
             setThinking(false);

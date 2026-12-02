@@ -89,12 +89,28 @@ function nextWeekend(today: string) {
   return { start: fri, end: addDays(fri, 2) };
 }
 
+// "goa" -> "Goa", "ooty or kodaikanal" -> "Ooty or Kodaikanal". Leaves names that already have capitals alone.
+function tidyPlace(s: string): string {
+  const t = s.trim().replace(/\s+/g, ' ');
+  if (!t || t !== t.toLowerCase()) return t;
+  const small = new Set(['or', 'and', 'of', 'the', 'in', 'near', 'to', 'via']);
+  return t
+    .split(' ')
+    .map((w, i) => (i > 0 && small.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)))
+    .join(' ');
+}
+
 // ---------- quick backup reading, used when the AI is slow ----------
-function quickRead(text: string, today: string): Partial<Parsed> {
+function quickRead(text: string, today: string): Partial<Parsed> & { withMe?: boolean } {
   const t = text.toLowerCase();
-  const out: Partial<Parsed> = {};
+  const out: Partial<Parsed> & { withMe?: boolean } = {};
+  // "with 4 friends", "me and 3 friends", "me + 2 others": the person typing goes too.
+  const plus =
+    /(?:\bwith|\bme and|\bme \+|\bme &|\bmyself and|\bi and)\s+(?:my\s+)?(\d{1,2})\s*(?:friends|buddies|colleagues|cousins|others|guys|girls)\b/.exec(t) ??
+    /\b(\d{1,2})\s*(?:friends|buddies|colleagues|cousins|others|guys|girls)\s+(?:and|\+|&)\s+(?:me|myself|i)\b/.exec(t);
   const n = /(\d{1,2})\s*(?:people|persons?|pax|friends|of us|adults|members|guys|girls)/.exec(t) ?? /(?:we are|we're|group of|family of)\s*(\d{1,2})/.exec(t);
-  if (n) out.travellers = Number(n[1]);
+  if (plus) [out.travellers, out.withMe] = [Number(plus[1]) + 1, true];
+  else if (n) out.travellers = Number(n[1]);
   else if (/\b(solo|alone|just me|by myself)\b/.test(t)) [out.travellers, out.who] = [1, 'solo'];
   else if (/\b(couple|wife|husband|girlfriend|boyfriend|partner|honeymoon)\b/.test(t)) [out.travellers, out.who] = [2, 'couple'];
   if (/\bfamily|kids|parents\b/.test(t)) out.who = 'family';
@@ -109,13 +125,15 @@ function quickRead(text: string, today: string): Partial<Parsed> {
   const nm = /(\d{1,2})\s*nights?\b/.exec(t);
   const days = dm ? Number(dm[1]) : nm ? Number(nm[1]) + 1 : /\b(a|one|1)\s*week\b/.test(t) ? 7 : 0;
   // "may" is also an everyday word, so it only counts as a month after "in", "this", "next" and the like.
-  const month = MONTHS.findIndex((m, i) => new RegExp(`${m === 'may' ? '\\b(in|this|next|during|early|mid|late|end of)\\s+' : '\\b'}${m}(${FULL[i].slice(3)})?\\b`).test(t));
+  const named = MONTHS.findIndex((m, i) => new RegExp(`${m === 'may' ? '\\b(in|this|next|during|early|mid|late|end of)\\s+' : '\\b'}${m}(${FULL[i].slice(3)})?\\b`).test(t));
+  // "next month" works like naming that month.
+  const month = named >= 0 ? named : /\bnext month\b/.test(t) ? Number(today.slice(5, 7)) % 12 : -1;
   if (/long weekend/.test(t)) {
     const w = longWeekends(today)[0];
     if (w) [out.start_date, out.end_date, out.date_label] = [w.start, w.end, w.label];
   } else if (/(this|next|coming) weekend/.test(t)) {
     const w = nextWeekend(today);
-    [out.start_date, out.end_date, out.date_label] = [w.start, w.end, 'next weekend'];
+    [out.start_date, out.end_date, out.date_label] = [w.start, w.end, `${/(this|next|coming) weekend/.exec(t)![1]} weekend`];
   } else if (month >= 0) {
     // "4 days in January": the first Friday of that month that is still ahead.
     const y = Number(today.slice(0, 4));
@@ -143,7 +161,7 @@ const SYSTEM = (today: string, from: string) => {
 Upcoming long weekends: ${lw.map((x) => `${x.label}: ${x.start} to ${x.end}`).join('; ') || 'none known'}.
 "Long weekend" with no other hint means the first one in that list. A month or festival they name decides the dates.
 If they give a length ("4 days", "a week") but no dates, start on the next weekend's Friday. If they give no timing at all, leave the dates empty.
-Count everyone going: "3 of us" is 3, "me and my wife" is 2 (couple), "4 friends" means a group of 4, "family of 5" is 5. Leave travellers 0 if not said.
+Count everyone going: "3 of us" is 3, "me and my wife" is 2 (couple), "4 friends" means a group of 4, but "with 4 friends" or "me and 4 friends" is 5 (the person typing goes too), "family of 5" is 5. Leave travellers 0 if not said.
 Budgets are in rupees: "10k each" is 10000 per person; a group total is divided by the number of people.
 Only fill what they actually said or clearly implied. Never invent a destination.`;
 };
@@ -186,14 +204,14 @@ Deno.serve(async (req) => {
   if (!okDate(start)) start = undefined;
   if (!start) end = undefined;
   else if (!okDate(end) || end! < start) end = addDays(start, 2);
-  const travellers = Math.max(0, Math.min(30, Math.round(Number(pick('travellers') ?? 0) || 0)));
+  const travellers = Math.max(0, Math.min(30, Math.round(Number((quick.withMe ? quick.travellers : pick('travellers')) ?? 0) || 0)));
   let whoGoing = (pick('who') as Parsed['who']) || '';
   if (!whoGoing && travellers === 1) whoGoing = 'solo';
   if (!whoGoing && travellers === 2) whoGoing = 'couple';
   if (!whoGoing && travellers > 2) whoGoing = 'friends';
 
   return json({
-    destination: String(pick('destination') ?? '').slice(0, 80),
+    destination: tidyPlace(String(pick('destination') ?? '')).slice(0, 80),
     start_city: String(pick('start_city') ?? '').slice(0, 60),
     start_date: start ?? null,
     end_date: end ?? null,

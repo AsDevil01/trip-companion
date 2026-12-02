@@ -16,6 +16,11 @@ export default function Expenses() {
   const { c } = useTheme();
   const toast = useToast();
   const [open, setOpen] = useState<Expense | null>(null);
+  const [sure, setSure] = useState(false);
+  const show = (e: Expense | null) => {
+    setSure(false);
+    setOpen(e);
+  };
   if (!trip) return null;
   const total = expenses.reduce((s, e) => s + Number(e.amount), 0);
   const mine = balances(expenses, settlements).get(me) ?? 0;
@@ -53,7 +58,7 @@ export default function Expenses() {
           <Card gap={0} style={{ paddingVertical: 2 }}>
             {expenses.map((e, i) => (
               <View key={e.id}>
-                <Pressable accessibilityRole="button" onPress={() => setOpen(e)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11 }}>
+                <Pressable accessibilityRole="button" onPress={() => show(e)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11 }}>
                   <Col gap={1} style={{ flex: 1 }}>
                     <T v="bodyStrong" mask>
                       {e.title}
@@ -76,7 +81,7 @@ export default function Expenses() {
         </View>
       ) : null}
 
-      <Sheet visible={!!open} onClose={() => setOpen(null)} title={open?.title}>
+      <Sheet visible={!!open} onClose={() => show(null)} title={open?.title}>
         {open ? (
           <Col gap={10}>
             <T v="body">{`${inr(open.amount)} · ${splitLabel(open)}`}</T>
@@ -86,22 +91,27 @@ export default function Expenses() {
                 <T v="caption">{inr(s.share)}</T>
               </Row>
             ))}
-            {open.created_by === me || canEdit ? (
-              <Button
-                label="Delete expense"
-                kind="danger"
-                grow={false}
-                onPress={async () => {
-                  try {
-                    await deleteExpense(open.id);
-                    track('expense_deleted');
-                    setOpen(null);
-                    refresh();
-                  } catch (err) {
-                    toast((err as Error).message);
-                  }
-                }}
-              />
+            {(open.created_by === me || canEdit) && !sure ? <Button label="Delete expense" kind="danger" grow={false} onPress={() => setSure(true)} /> : null}
+            {(open.created_by === me || canEdit) && sure ? (
+              <Col gap={8}>
+                <T v="body">Delete it for everyone? Everyone’s balance changes.</T>
+                <Button
+                  label="Yes, delete it"
+                  kind="danger"
+                  grow={false}
+                  onPress={async () => {
+                    try {
+                      await deleteExpense(open.id);
+                      track('expense_deleted');
+                      show(null);
+                      refresh();
+                    } catch (err) {
+                      toast((err as Error).message);
+                    }
+                  }}
+                />
+                <Button label="Keep it" kind="secondary" grow={false} onPress={() => setSure(false)} />
+              </Col>
             ) : null}
           </Col>
         ) : null}
