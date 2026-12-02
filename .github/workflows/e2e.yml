@@ -30,6 +30,15 @@ jobs:
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium webkit
 
+      # e2e/target.txt says "local" to test this commit's own build (served here) instead of the
+      # live site, for when the EAS Hosting deploy queue is slow. Anything else tests the live site.
+      - name: Build this commit for the web (local target only)
+        run: |
+          if grep -qx local e2e/target.txt 2>/dev/null; then
+            npm ci --no-audit --no-fund
+            npx expo export -p web
+          fi
+
       - name: Go through the site
         continue-on-error: true
         env:
@@ -37,6 +46,11 @@ jobs:
         run: |
           export ONLY="$(tr -d '\n' < e2e/only.txt 2>/dev/null || true)"
           mkdir -p results
+          if grep -qx local e2e/target.txt 2>/dev/null; then
+            npx --yes serve@14 -s dist -l 8081 > results/serve.txt 2>&1 &
+            for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:8081/ && break; sleep 1; done
+            export BASE=http://localhost:8081
+          fi
           node e2e/run.mjs 2>&1 | tee results/log.txt
 
       - name: Publish results to the qa-results branch
