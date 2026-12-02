@@ -183,6 +183,27 @@ async function openBooking(page, re) {
 }
 
 /** Clicks the lowest element on screen with exactly this text (for controls that share a label with content). */
+// Waits for Trip AI to finish `done`. When the "couldn't answer" card shows instead (the free AI was busy),
+// taps Try again once, like a person would.
+const answers = (page) => page.evaluate(() => document.body.innerText.split('Wrong?').length - 1);
+async function waitForAI(page, label, done) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const t0 = Date.now();
+    const retry = page.getByRole('button', { name: 'Try again' }).last();
+    const what = await Promise.race([
+      done().then(() => 'done', () => 'timeout'),
+      retry.waitFor({ timeout: 150000 }).then(() => 'busy', () => 'timeout'),
+    ]);
+    if (what !== 'busy') return { what, ms: Date.now() - t0 };
+    const card = await text(page);
+    note(`${label}: Trip AI couldn't answer after ${Date.now() - t0} ms; tapping Try again`);
+    check(`${label}: a busy AI says so and offers Try again`, /Trip AI couldn.t answer/.test(card), card.slice(-200));
+    await shot(page, `${label}-busy`);
+    await retry.click();
+  }
+  return { what: 'busy', ms: 0 };
+}
+
 async function tapLowest(page, label) {
   const pt = await page.evaluate((t) => {
     const els = [...document.querySelectorAll('div,span')].filter((el) => (el.innerText || '').trim() === t && el.getBoundingClientRect().width > 0);
@@ -361,12 +382,24 @@ if (tripId && want('travel')) {
     note(`getting-there options shown: ${await options.count()}`);
     const book = p.getByRole('button', { name: /^Book on / }).first();
     if (await book.count()) {
+      // Remember the address the app asks to open: partner sites often refuse a test browser in a
+      // data centre (bot protection), and then the new tab only shows the browser's own error page.
+      await p.evaluate(() => {
+        const w = window;
+        if (w.__tcOpened) return;
+        w.__tcOpened = [];
+        const o = w.open.bind(w);
+        w.open = (u, ...a) => { w.__tcOpened.push(String(u)); return o(u, ...a); };
+      });
       const [popup] = await Promise.all([p.context().waitForEvent('page', { timeout: 10000 }).catch(() => null), book.click()]);
       if (popup) {
-        note(`partner link: ${popup.url()}`);
-        check('partner link opens the route', /redbus\.in\/bus-tickets\/|irctc|google\.com\/travel/.test(popup.url()), popup.url());
+        const asked = await p.evaluate(() => window.__tcOpened.slice(-1)[0] || '').catch(() => '');
+        const target = asked || popup.url();
+        note(`partner link: ${target}`);
+        check('partner link opens the route', /redbus\.in\/bus-tickets\/|irctc|google\.com\/travel/.test(target), target);
         await popup.waitForLoadState('domcontentloaded', { timeout: 20000 }).catch(() => {});
         await sleep(6000);
+        if (/^chrome-error:|^about:blank/.test(popup.url())) note(`partner site did not load in the test browser (${popup.url()}); the link itself is checked above`);
         await shot(popup, 'partner-page').catch(() => {});
         const pt = await popup.evaluate(() => document.title + ' | ' + document.body.innerText.slice(0, 300)).catch(() => '');
         note(`partner page says: ${pt.replace(/\s+/g, ' ').slice(0, 300)}`);
@@ -587,14 +620,15 @@ if (tripId && want('chat')) {
     await tapLowest(p, 'Trip AI').catch(() => note('no Trip AI toggle'));
     await sleep(500);
     const ai = p.getByPlaceholder('Ask about places, stays or travel');
+    const had = await answers(p);
     await ai.fill('Suggest a good veg lunch place near Abbey Falls');
     await p.getByRole('button', { name: 'Send' }).click();
-    const before = (await text(p)).length;
     await shot(p, 'chat-asked');
     const t0 = Date.now();
-    await p.waitForFunction((n) => document.body.innerText.length > n + 120, before, { timeout: 90000 }).catch(() => {});
-    await sleep(4000);
+    const r = await waitForAI(p, 'chat', () => p.waitForFunction((n) => document.body.innerText.split('Wrong?').length - 1 > n, had, { timeout: 150000 }));
+    check('Trip AI answers', r.what === 'done', r.what);
     check('Trip AI answers within 45s', Date.now() - t0 < 45000, `${Date.now() - t0} ms`);
+    await sleep(1500);
     await scrollMainToBottom(p);
     await shot(p, 'chat-ai-answer');
   });
@@ -605,7 +639,8 @@ if (tripId && want('chat')) {
     await p.getByRole('button', { name: 'Send' }).click();
     const t0 = Date.now();
     const apply = p.getByRole('button', { name: 'Apply change' }).last();
-    await apply.waitFor({ timeout: 90000 });
+    const r = await waitForAI(p, 'change', () => apply.waitFor({ timeout: 150000 }));
+    if (r.what !== 'done') throw new Error(`no proposal (${r.what})`);
     check('Trip AI proposes a change within 60s', Date.now() - t0 < 60000, `${Date.now() - t0} ms`);
     await scrollMainToBottom(p);
     await sleep(800);
@@ -625,11 +660,12 @@ if (tripId && want('chat')) {
     if (!(await p.getByPlaceholder('Ask about places, stays or travel').count())) await tapLowest(p, 'Trip AI');
     await tapLowest(p, 'Only me');
     check('private mode says only you see it', /Only you see the answer/.test(await text(p)));
+    const had = await answers(p);
     await p.getByPlaceholder('Ask about places, stays or travel').fill('Private: is 2000 rupees enough for my own shopping there?');
     await p.getByRole('button', { name: 'Send' }).click();
-    const before = (await text(p)).length;
-    await p.waitForFunction((n) => document.body.innerText.length > n + 80, before, { timeout: 90000 }).catch(() => {});
-    await sleep(3000);
+    const r = await waitForAI(p, 'private', () => p.waitForFunction((n) => document.body.innerText.split('Wrong?').length - 1 > n, had, { timeout: 150000 }));
+    check('private question gets an answer', r.what === 'done', r.what);
+    await sleep(1500);
     await scrollMainToBottom(p);
     await shot(p, 'chat-private-answer');
     check('private answer is marked only you', /only you/.test(await text(p)));
