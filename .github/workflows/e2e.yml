@@ -1,0 +1,54 @@
+# Opens the live site in real browsers (Chrome as an Android phone, Safari as an iPhone, desktop Chrome)
+# and goes through it like a tester. Runs on every push to the qa branch; results go to the qa-results branch.
+name: E2E on the live site
+
+on:
+  push:
+    branches: [qa]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: e2e
+  cancel-in-progress: false
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Playwright and browsers
+        working-directory: e2e
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium webkit
+
+      - name: Go through the site
+        continue-on-error: true
+        env:
+          OUT: ${{ github.workspace }}/results
+        run: |
+          export ONLY="$(tr -d '\n' < e2e/only.txt 2>/dev/null || true)"
+          mkdir -p results
+          node e2e/run.mjs 2>&1 | tee results/log.txt
+
+      - name: Publish results to the qa-results branch
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p results
+          cd results
+          git init -q -b qa-results
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "E2E results for ${GITHUB_SHA::7} (run ${GITHUB_RUN_ID})" || true
+          git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:qa-results

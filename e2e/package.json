@@ -1,0 +1,8 @@
+{
+  "name": "trip-companion-e2e",
+  "private": true,
+  "description": "Browser checks of the live site, run from the qa branch on GitHub Actions",
+  "dependencies": {
+    "playwright": "1.65.2"
+  }
+}
