@@ -33,23 +33,39 @@ export default function Privacy() {
     track('data_downloaded');
   };
 
+  const [deleting, setDeleting] = useState(false);
   const deleteAll = async () => {
     if (!user) return;
-    // Trips you own go away for everyone; your messages and expenses in others' trips are removed.
-    await supabase.from('trips').delete().eq('owner_id', user.id);
-    await supabase.from('messages').delete().eq('user_id', user.id);
-    await supabase.from('trip_members').delete().eq('user_id', user.id);
+    setDeleting(true);
+    // Trips you own go away for everyone. In friends' trips your messages go and you leave the trip;
+    // expenses stay so their totals still add up, under "Someone who left" once your name is cleared.
+    const steps = [
+      () => supabase.from('trips').delete().eq('owner_id', user.id),
+      () => supabase.from('messages').delete().eq('user_id', user.id),
+      () => supabase.from('trip_members').delete().eq('user_id', user.id),
+      () => supabase.from('feedback').delete().eq('user_id', user.id),
+      () => supabase.from('profiles').update({ name: null, home_city: null, taste: {} }).eq('id', user.id),
+    ];
+    for (const run of steps) {
+      const { error } = await run();
+      if (error) {
+        setDeleting(false);
+        toast('Couldn’t delete everything. Check your internet and try again.');
+        return;
+      }
+    }
     track('data_deleted');
     setConfirm(false);
+    setDeleting(false);
     await signOut();
-    toast('Your trips and messages were deleted.');
+    toast('Your trips, messages and name were deleted.');
   };
 
   return (
     <Screen>
       <Back label="You" href="/you" />
       <T v="display">Privacy and data</T>
-      <Notice icon="shield">We never read your Gmail or take payments. Tickets reach us only when you add a photo yourself, and we don&apos;t keep the photo.</Notice>
+      <Notice icon="shield">We never read your Gmail or see your card details. Tickets reach us only when you add a photo yourself, and we don&apos;t keep the photo.</Notice>
       <Card gap={0} style={{ paddingVertical: 2 }}>
         <ListRow
           title="Help improve the test"
@@ -71,15 +87,15 @@ export default function Privacy() {
       </Card>
       <Card gap={0} style={{ paddingVertical: 2 }}>
         <ListRow icon="download" title="Download my data" sub="Trips, my expenses and my messages" onPress={download} />
-        <ListRow icon="trash" title="Delete my data" sub="Removes trips you own and your messages" danger onPress={() => setConfirm(true)} last />
+        <ListRow icon="trash" title="Delete my data" sub="Removes trips you own, your messages and your name" danger onPress={() => setConfirm(true)} last />
       </Card>
       <T v="caption" c="textSecondary">
         Built with India&apos;s DPDP rules in mind: only what the app needs, and you can take it or delete it.
       </T>
       <Sheet visible={confirm} onClose={() => setConfirm(false)} title="Delete your data?">
         <Col gap={10}>
-          <T v="body">Trips you created are deleted for everyone in them. This can&apos;t be undone.</T>
-          <Button label="Delete everything" kind="danger" grow={false} onPress={deleteAll} />
+          <T v="body">Trips you created are deleted for everyone in them. You leave friends&apos; trips and your messages go; expenses there stay so their totals still add up. This can&apos;t be undone.</T>
+          <Button label="Delete everything" kind="danger" grow={false} loading={deleting} onPress={deleteAll} />
           <Button label="Keep it" kind="secondary" grow={false} onPress={() => setConfirm(false)} />
         </Col>
       </Sheet>

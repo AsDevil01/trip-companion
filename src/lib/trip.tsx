@@ -42,7 +42,7 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
       const b = await loadTripBundle(id);
       if (alive.current) {
         setData(b);
-        setError(b.trip ? null : 'You are not part of this trip, or it was deleted.');
+        setError(b.trip ? null : 'You’re not in this trip any more, or it was deleted. Ask a friend in it for the invite link to join again.');
       }
     } catch (e) {
       if (alive.current) setError(niceError(e));
@@ -106,10 +106,11 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
   }, [id, user, refresh]);
 
   const value = useMemo<TripCtx>(() => {
-    const b: Bundle = data ?? { trip: null, members: [], bookings: [], expenses: [], settlements: [], messages: [] };
+    const b: Bundle = data ?? { trip: null, members: [], bookings: [], expenses: [], settlements: [], messages: [], former: {} };
     const me = user?.id ?? '';
     const myRole = b.members.find((m) => m.user_id === me)?.role ?? null;
     const names = new Map(b.members.map((m) => [m.user_id, m.name]));
+    const gone = (uid: string) => (b.former[uid] ? b.former[uid] : '');
     return {
       ...b,
       loading,
@@ -119,8 +120,8 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
       myRole,
       canEdit: myRole === 'owner' || myRole === 'planner',
       canPost: !!myRole && myRole !== 'viewer',
-      nameOf: (uid) => (!uid ? 'Trip AI' : uid === me ? 'You' : names.get(uid) || 'Guest'),
-      realName: (uid) => (uid ? names.get(uid) || 'Guest' : 'Trip AI'),
+      nameOf: (uid) => (!uid ? 'Trip AI' : uid === me ? 'You' : names.get(uid) || (gone(uid) ? `${gone(uid)} (left)` : names.has(uid) ? 'Guest' : 'Someone who left')),
+      realName: (uid) => (uid ? names.get(uid) || gone(uid) || (names.has(uid) ? 'Guest' : 'Someone who left') : 'Trip AI'),
     };
   }, [data, loading, error, refresh, user]);
 

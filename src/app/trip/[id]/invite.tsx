@@ -7,8 +7,9 @@ import { GlassIcon, Hero } from '@/components/photo';
 import { Avatar, Button, Card, Col, ListRow, Notice, Row, Screen, Sheet, T, useToast } from '@/components/ui';
 import { removeMember, setRole } from '@/lib/api';
 import { track } from '@/lib/analytics';
-import { range } from '@/lib/format';
+import { inr, range } from '@/lib/format';
 import { whatsappShare } from '@/lib/partners';
+import { balances } from '@/lib/settle';
 import { useTrip } from '@/lib/trip';
 import type { Member, Role } from '@/lib/types';
 
@@ -19,10 +20,16 @@ const ROLES: [Role, string, string][] = [
 ];
 
 export default function Invite() {
-  const { trip, members, me, myRole, refresh } = useTrip();
+  const { trip, members, me, myRole, refresh, expenses, settlements } = useTrip();
   const toast = useToast();
-  const [edit, setEdit] = useState<Member | null>(null);
+  const [edit, setEditRaw] = useState<Member | null>(null);
+  const [sure, setSure] = useState(false);
+  const setEdit = (m: Member | null) => {
+    setSure(false);
+    setEditRaw(m);
+  };
   if (!trip) return null;
+  const owed = edit ? (balances(expenses, settlements).get(edit.user_id) ?? 0) : 0;
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://trip-companion.expo.app';
   const link = `${origin}/join/${trip.invite_token}`;
   const message = `Join my trip "${trip.title}" (${range(trip.start_date, trip.end_date)}). See the plan, chat and split costs: ${link}`;
@@ -113,21 +120,31 @@ export default function Invite() {
                 </T>
               </Card>
             ))}
-            <Button
-              label="Remove from trip"
-              kind="danger"
-              icon="x"
-              onPress={async () => {
-                try {
-                  await removeMember(trip.id, edit.user_id);
-                  track('member_removed');
-                  setEdit(null);
-                  refresh();
-                } catch (e) {
-                  toast((e as Error).message);
-                }
-              }}
-            />
+            {!sure ? <Button label="Remove from trip" kind="danger" icon="x" onPress={() => setSure(true)} /> : null}
+            {sure ? (
+              <Col gap={8}>
+                <T v="body">{`Remove ${edit.name}? They won't see the plan, chat or expenses any more. They can join again with the invite link.`}</T>
+                {Math.abs(owed) > 0.004 ? (
+                  <Notice icon="wallet">{`${edit.name} still ${owed < 0 ? 'owes' : 'gets back'} ${inr(Math.abs(owed))}. That stays in Settle up.`}</Notice>
+                ) : null}
+                <Button
+                  label="Yes, remove"
+                  kind="danger"
+                  grow={false}
+                  onPress={async () => {
+                    try {
+                      await removeMember(trip.id, edit.user_id);
+                      track('member_removed', { owed: Math.abs(owed) > 0.004 });
+                      setEdit(null);
+                      refresh();
+                    } catch (e) {
+                      toast((e as Error).message);
+                    }
+                  }}
+                />
+                <Button label="Keep them" kind="secondary" grow={false} onPress={() => setSure(false)} />
+              </Col>
+            ) : null}
           </Col>
         ) : null}
       </Sheet>

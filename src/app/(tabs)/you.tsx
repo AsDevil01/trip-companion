@@ -4,6 +4,7 @@ import { View } from 'react-native';
 
 import { Avatar, Button, Card, Col, Field, ListRow, Notice, Row, Screen, Sheet, T, useToast } from '@/components/ui';
 import { track } from '@/lib/analytics';
+import { sendFeedback } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useTheme } from '@/theme';
 
@@ -65,14 +66,18 @@ export default function You() {
           grow={false}
           loading={sendingFb}
           disabled={feedback.trim().length < 3}
-          onPress={() => {
+          onPress={async () => {
             setSendingFb(true);
-            track('feedback', { text: feedback.trim().slice(0, 1000), screen: 'you' });
-            setTimeout(() => {
-              setSendingFb(false);
+            try {
+              await sendFeedback(feedback, 'you');
+              track('feedback', { screen: 'you', length: feedback.trim().length });
               setFeedback('');
               toast('Thanks! We read every note.');
-            }, 400);
+            } catch {
+              toast('Couldn’t send that. Check your internet and try again.');
+            } finally {
+              setSendingFb(false);
+            }
           }}
         />
       </Card>

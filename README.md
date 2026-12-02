@@ -11,9 +11,10 @@ This is the **test version** that runs on the web, so friends can use it on any 
 | App | Expo SDK 58, Expo Router, React Native Web | Routes live in `src/app` |
 | Data, sign-in, live updates | Supabase (Postgres, row-level security, Realtime, anonymous sign-in) | Schema in `supabase/migrations` |
 | AI | Gemini API from Supabase Edge Functions | `parse-trip` (reads what people type), `plan-trip`, `trip-ai`, `read-ticket` in `supabase/functions` |
-| Hotels | liteAPI (Nuitée) through the `hotels` Edge Function | Search with photos and live prices, room details, and in-app booking with liteAPI's payment form. A `sandbox_` key makes test bookings only |
+| Hotels | liteAPI (Nuitée) through the `hotels` Edge Function | Search with photos and live prices, room details, and in-app booking with liteAPI's payment form. A sandbox key (it starts with `sand_`) makes test bookings only |
 | Place photos | Wikipedia / Wikimedia Commons | Looked up in the browser and cached on the device; credited on screen |
 | Usage tracking | PostHog (events, funnels, session replays) | Starts only after the tester accepts the notice; typed text is masked |
+| Feedback | Supabase `feedback` table | Notes from the You tab. They arrive even when someone turns analytics off; read them in Supabase → Table editor |
 | Hosting | EAS Hosting via EAS Workflows | `.eas/workflows/deploy-web.yml` deploys on every push to `main` |
 
 ## Run it locally
@@ -45,6 +46,6 @@ The main funnel: `guest_started` → `discover_plan_tapped` → `trip_text_parse
 
 Hotels: `stays_opened` → `hotels_searched` → `hotel_opened` → `hotel_room_chosen` → `hotel_prebooked` → `hotel_payment_shown` → `hotel_booked` (and `hotels_search_changed`, `hotel_prebook_failed`, `hotel_book_failed`).
 
-Other events: `example_tapped`, `long_weekend_tapped`, `trip_words_changed`, `book_for_me_tapped`, `idea_tapped`, `plan_ready`, `plan_failed`, `invite_opened`, `chat_sent`, `ai_asked`, `ai_flagged`, `proposal_applied`, `proposal_dismissed`, `proposal_undone`, `option_chosen`, `booking_added`, `booking_not_yet`, `booking_not_needed`, `ticket_read_started`, `ticket_read_done`, `timeline_item_opened`, `maps_opened`, `navigate_tapped`, `hungry_tapped`, `settle_reminder_shared`, `story_shared`, `expense_deleted`, `role_changed`, `member_removed`, `trip_deleted`, `name_set`, `home_city_set`, `appearance_changed`, `trip_themes_toggled`, `google_sign_in_started`, `signed_out`, `data_downloaded`, `data_deleted`, `feedback`.
+Other events: `example_tapped`, `long_weekend_tapped`, `trip_words_changed`, `book_for_me_tapped`, `idea_tapped`, `plan_ready`, `plan_failed`, `invite_opened`, `chat_sent`, `ai_asked`, `ai_flagged`, `proposal_applied`, `proposal_dismissed`, `proposal_undone`, `option_chosen`, `booking_added`, `booking_not_yet`, `booking_not_needed`, `ticket_read_started`, `ticket_read_done`, `timeline_item_opened`, `maps_opened`, `navigate_tapped`, `hungry_tapped`, `settle_reminder_shared`, `story_shared`, `expense_deleted`, `role_changed`, `member_removed`, `trip_left`, `trip_deleted`, `name_set`, `home_city_set`, `appearance_changed`, `trip_themes_toggled`, `google_sign_in_started`, `signed_out`, `data_downloaded`, `data_deleted`, `feedback` (length only; the text goes to the `feedback` table), `app_error` (a screen failed to load or crashed).
 
 Every screen also sends a `$pageview`, with trip and invite ids replaced by `:id` and `:token`.

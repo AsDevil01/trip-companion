@@ -5,20 +5,21 @@ import { Linking, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { Carousel, PlaceCard } from '@/components/photo';
 import { Button, Card, Col, Notice, Row, Screen, SectionTitle, Sheet, Status, T, useToast } from '@/components/ui';
-import { deleteTrip } from '@/lib/api';
+import { deleteTrip, removeMember } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { bookingStatus, kindIcon } from '@/lib/bookingMeta';
 import { inr, isoDay, nightsBetween } from '@/lib/format';
 import { whatsappShare } from '@/lib/partners';
-import { myShare } from '@/lib/settle';
+import { balances, myShare } from '@/lib/settle';
 import { useTrip } from '@/lib/trip';
 import { useTheme } from '@/theme';
 
 export default function Overview() {
-  const { trip, bookings, expenses, members, me, canEdit, myRole, nameOf } = useTrip();
+  const { trip, bookings, expenses, settlements, members, me, canEdit, myRole, nameOf } = useTrip();
   const { c } = useTheme();
   const toast = useToast();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmLeave, setConfirmLeave] = useState(false);
   if (!trip) return null;
   const plan = trip.plan;
   const base = `/trip/${trip.id}`;
@@ -176,6 +177,7 @@ export default function Overview() {
       </Row>
 
       {myRole === 'owner' ? <Button label="Delete this trip" kind="ghost" icon="trash" grow={false} onPress={() => setConfirmDelete(true)} /> : null}
+      {myRole && myRole !== 'owner' ? <Button label="Leave this trip" kind="ghost" icon="x" grow={false} onPress={() => setConfirmLeave(true)} /> : null}
       {!canEdit ? (
         <T v="caption" c="textSecondary">
           You can chat, add expenses and book things. Planners change the plan.
@@ -201,6 +203,32 @@ export default function Overview() {
             }}
           />
           <Button label="Keep it" kind="secondary" grow={false} onPress={() => setConfirmDelete(false)} />
+        </Col>
+      </Sheet>
+
+      <Sheet visible={confirmLeave} onClose={() => setConfirmLeave(false)} title="Leave this trip?">
+        <Col gap={10}>
+          <T v="body">You won&apos;t see the plan, chat or expenses any more. You can join again with the invite link.</T>
+          {(() => {
+            const mine = balances(expenses, settlements).get(me) ?? 0;
+            return Math.abs(mine) > 0.004 ? <Notice icon="wallet">{`You still ${mine < 0 ? 'owe' : 'get back'} ${inr(Math.abs(mine))}. Settle up first if you can; it stays in the trip either way.`}</Notice> : null;
+          })()}
+          <Button
+            label="Leave trip"
+            kind="danger"
+            grow={false}
+            onPress={async () => {
+              try {
+                await removeMember(trip.id, me);
+                track('trip_left');
+                setConfirmLeave(false);
+                router.replace('/trips');
+              } catch (e) {
+                toast(String((e as Error).message));
+              }
+            }}
+          />
+          <Button label="Stay" kind="secondary" grow={false} onPress={() => setConfirmLeave(false)} />
         </Col>
       </Sheet>
     </Screen>

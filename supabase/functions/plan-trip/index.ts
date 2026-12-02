@@ -109,6 +109,7 @@ Keep the total per person close to the budget when one is given, and say in watc
 checklist lists only what should be booked ahead: getting there, the stay, getting back, and activities that need tickets or a jeep. Not meals or free sights.
 watch has 1–3 practical cautions for that month (weather, roads, closures, crowds). tips has 2–4 short, specific tips.
 Pick the theme that fits the place. If no destination is given, choose the best one for the request from the start city.
+If the destination lists choices ("Ooty or Kodaikanal"), pick the one that fits the dates, budget and start city best, plan only that one, and say why in one short line of the summary.
 The details fields were checked by the person after they typed; where request_in_their_words disagrees with them, follow the fields. Use also_wanted for the feel of the trip.`;
 
 type Req = {

@@ -44,7 +44,7 @@ const BUDGETS: [number, string][] = [
 ];
 
 const peopleLine = (d: Draft) =>
-  d.who === 'solo' ? 'Just you' : d.who === 'couple' ? 'The two of you' : d.who === 'family' ? `Family of ${d.travellers}` : `${d.travellers} friends`;
+  d.who === 'solo' ? 'Just you' : d.who === 'couple' ? 'The two of you' : d.who === 'family' ? `Family of ${d.travellers}` : `${d.travellers} of you`;
 
 export default function Plan() {
   const { c, dark } = useTheme();
@@ -181,12 +181,15 @@ export default function Plan() {
   })();
 
   const place = d.destination.trim();
+  // "Ooty or Kodaikanal": the planner picks one; the person can also pick here.
+  const choices = place.split(/\s+or\s+|\s*\/\s*/i).map((x) => x.trim()).filter(Boolean);
+  const choosing = choices.length >= 2 && choices.length <= 4;
 
   return (
     <Screen keyboard footer={<Button label={reading ? 'Reading your trip…' : 'Plan my trip'} icon="sparkles" loading={reading} disabled={reading} onPress={submit} />}>
       <Hero
-        place={place || null}
-        theme={themeForPlace(place)}
+        place={choosing ? null : place || null}
+        theme={themeForPlace(choosing ? choices[0] : place)}
         height={230}
         top={
           <GlassIcon
@@ -235,7 +238,14 @@ export default function Plan() {
       </Row>
 
       <Card gap={0} pad={false} style={{ paddingHorizontal: 14 }}>
-        <Line icon="map-pin" label="Where" loading={reading} value={place || 'Suggest a place for me'} sub={`Starting from ${d.from}`} onPress={() => setEditing('where')} />
+        <Line
+          icon="map-pin"
+          label="Where"
+          loading={reading}
+          value={place || 'Suggest a place for me'}
+          sub={choosing ? 'I’ll pick the better fit, or tap to choose' : `Starting from ${d.from}`}
+          onPress={() => setEditing('where')}
+        />
         <Line
           icon="calendar"
           label="When"
@@ -279,7 +289,14 @@ export default function Plan() {
 
       <Sheet visible={editing === 'where'} onClose={() => setEditing(null)} title="Where to?">
         <Field label="Place" value={d.destination} onChangeText={(v) => change({ destination: v })} placeholder="Leave empty and I'll suggest one" />
-        {ideas.length ? (
+        {choosing ? (
+          <Row gap={6} wrap>
+            {choices.map((x) => (
+              <Chip key={x} label={x} onPress={() => change({ destination: x })} />
+            ))}
+          </Row>
+        ) : null}
+        {ideas.length && !choosing ? (
           <Row gap={6} wrap>
             {ideas.map((i) => (
               <Chip key={i.place} label={i.place} selected={d.destination === i.place} onPress={() => change({ destination: i.place })} />
