@@ -46,7 +46,7 @@ export default function Story() {
           {trip.title}
         </T>
         <T v="caption" c="rgba(255,255,255,0.9)">
-          {`${range(trip.start_date, trip.end_date)} · ${members.length} ${members.length === 1 ? 'person' : 'friends'}`}
+          {`${range(trip.start_date, trip.end_date)} · ${members.length === 1 ? 'Just you' : `${members.length} of you`}`}
         </T>
       </Hero>
       <View style={{ gap: 12 }}>

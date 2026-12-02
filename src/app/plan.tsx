@@ -251,7 +251,7 @@ export default function Plan() {
           label="When"
           loading={reading}
           value={`${range(d.start, d.end)} · ${nights} night${nights === 1 ? '' : 's'}`}
-          sub={d.datesAssumed ? 'You didn’t say, so I picked the next weekend' : d.dateLabel ? cap(d.dateLabel) : undefined}
+          sub={d.datesAssumed ? 'You didn’t say, so I picked the next weekend' : d.dateLabel ? dateLabel(d.dateLabel) : undefined}
           flag={d.datesAssumed}
           onPress={() => setEditing('when')}
         />
@@ -444,6 +444,9 @@ export default function Plan() {
 }
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** "feb" -> "February", "next weekend" -> "Next weekend". */
+const dateLabel = (s: string) => MONTHS.find((m) => m.slice(0, 3).toLowerCase() === s.trim().toLowerCase().slice(0, 3) && s.trim().length <= m.length && m.toLowerCase().startsWith(s.trim().toLowerCase())) ?? cap(s);
 
 function Line({ icon, label, value, sub, onPress, loading, flag, muted, last }: { icon: IconName; label: string; value: string; sub?: string; onPress: () => void; loading?: boolean; flag?: boolean; muted?: boolean; last?: boolean }) {
   const { c } = useTheme();

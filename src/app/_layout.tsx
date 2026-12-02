@@ -111,18 +111,20 @@ function ScreenTracker() {
 function ConsentGate() {
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    getItem<boolean>('consent.v1', false).then((ok) => {
-      if (ok) setConsent(true);
-      else setOpen(true);
+    // consent.v1: true = record use, false = don't, missing = not asked yet.
+    getItem<boolean | null>('consent.v1', null).then((ok) => {
+      if (ok === true) setConsent(true);
+      else if (ok === null) setOpen(true);
     });
   }, []);
-  const accept = () => {
-    setItem('consent.v1', true);
-    setConsent(true);
+  const decide = (on: boolean) => {
+    setItem('consent.v1', on);
+    setConsent(on);
     setOpen(false);
   };
   return (
-    <Sheet visible={open} onClose={accept} title="Welcome to the test">
+    // Closing the sheet without choosing records nothing; it shows again next time.
+    <Sheet visible={open} onClose={() => setOpen(false)} title="Welcome to the test">
       <Col gap={10}>
         <T v="body">This is an early version of the app, shared with a few friends. Plan a real trip, invite people, and tell us what feels off.</T>
         <Notice icon="shield">To improve it we record how the app is used: screens, taps, and screen recordings with anything you type hidden.</Notice>
@@ -132,7 +134,8 @@ function ConsentGate() {
         <T v="caption" c="textSecondary">
           Prices are estimates. Hotel bookings in this test use a test card, so no real money moves; buses, trains and flights you book on the partner&apos;s own site.
         </T>
-        <Button label="Got it, let's plan" onPress={accept} grow={false} />
+        <Button label="Got it, let's plan" onPress={() => decide(true)} grow={false} />
+        <Button label="Use it without recording" kind="ghost" onPress={() => decide(false)} grow={false} />
       </Col>
     </Sheet>
   );

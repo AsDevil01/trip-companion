@@ -9,11 +9,11 @@ import { supabase } from '@/lib/supabase';
 export default function Privacy() {
   const { user, signOut } = useAuth();
   const toast = useToast();
-  const [analytics, setAnalytics] = useState(true);
+  const [analytics, setAnalytics] = useState(false);
   const [confirm, setConfirm] = useState(false);
 
   useEffect(() => {
-    getItem<boolean>('consent.v1', false).then(setAnalytics);
+    getItem<boolean | null>('consent.v1', null).then((v) => setAnalytics(v === true));
   }, []);
 
   const download = async () => {

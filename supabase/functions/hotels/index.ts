@@ -289,8 +289,13 @@ Deno.serve(async (req) => {
     if (msg === 'nokey') return fail('Hotel search is not switched on yet.', 503);
     if (msg === 'dates') return fail('Pick your dates first.');
     if (msg === 'live-off') return fail('Booking is switched off in this test version. Nothing was charged.', 403);
-    console.error(`hotels ${body.action} failed: ${msg.slice(0, 300)}`);
     const st = (e as Error & { status?: number }).status;
+    // liteAPI refused the key itself: same as no key, so people see the AI's picks instead of "try again".
+    if (st === 401) {
+      console.error(`hotels ${body.action}: liteAPI rejected the key (401). Check LITEAPI_KEY.`);
+      return fail('Hotel search is not switched on yet.', 503);
+    }
+    console.error(`hotels ${body.action} failed: ${msg.slice(0, 300)}`);
     return fail(
       body.action === 'book'
         ? "The booking didn't go through. Nothing was charged."

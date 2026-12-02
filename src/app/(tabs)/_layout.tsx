@@ -44,7 +44,7 @@ function NavItem({ icon, label, isFocused, ref: _ref, ...props }: TabTriggerSlot
     <Pressable
       {...props}
       accessibilityRole="tab"
-      accessibilityState={{ selected: !!isFocused }}
+      aria-selected={!!isFocused}
       accessibilityLabel={label}
       style={[
         { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 9, paddingHorizontal: 15, borderRadius: 999 },
