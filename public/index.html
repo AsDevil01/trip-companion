@@ -52,6 +52,40 @@
         flex: 1;
       }
     </style>
+    <!-- If the app's code fails to download (dropped connection or a busy server), try once more, then offer Reload instead of a blank page. -->
+    <style>
+      .tc-fail { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; color: #16243b; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+      .tc-fail h1 { font-size: 22px; font-weight: 600; margin: 0; }
+      .tc-fail p { font-size: 15px; line-height: 21px; opacity: 0.75; margin: 0; max-width: 320px; }
+      .tc-fail button { background: #285fcb; color: #fff; border: 0; border-radius: 14px; padding: 12px 24px; font-size: 15px; font-weight: 600; cursor: pointer; }
+      @media (prefers-color-scheme: dark) { .tc-fail { color: #f2f4f8; } }
+    </style>
+    <script>
+      (function () {
+        var tries = 0;
+        window.addEventListener(
+          'error',
+          function (e) {
+            var s = e.target;
+            if (!s || s.tagName !== 'SCRIPT' || !/\/_expo\/static\/js\//.test(s.src || '')) return;
+            tries += 1;
+            if (tries === 1) {
+              setTimeout(function () {
+                var n = document.createElement('script');
+                n.src = s.src.split('?')[0] + '?retry=' + Date.now();
+                document.body.appendChild(n);
+              }, 1500);
+              return;
+            }
+            var r = document.getElementById('root');
+            if (r && !r.querySelector('.tc-fail') && !r.children.length) {
+              r.innerHTML = '<div class="tc-fail"><h1>The connection dropped</h1><p>The app didn\u2019t finish loading. Check your internet and reload.</p><button type="button" onclick="location.reload()">Reload</button></div>';
+            }
+          },
+          true
+        );
+      })();
+    </script>
   </head>
 
   <body>

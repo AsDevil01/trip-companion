@@ -83,7 +83,7 @@ export default function Expenses() {
             {open.split.map((s) => (
               <Row key={s.user_id} between>
                 <T v="caption">{nameOf(s.user_id)}</T>
-                <T v="caption">{inr(s.share, true)}</T>
+                <T v="caption">{inr(s.share)}</T>
               </Row>
             ))}
             {open.created_by === me || canEdit ? (

@@ -104,7 +104,7 @@ export default function AddExpense() {
                 {nameOf(m.user_id)}
               </T>
               <T v={on ? 'bodyStrong' : 'caption'} c={on ? 'text' : 'textSecondary'}>
-                {on ? (amt ? inr(share ?? 0, true) : '–') : 'Skipped'}
+                {on ? (amt ? inr(share ?? 0) : '–') : 'Skipped'}
               </T>
             </Pressable>
           );

@@ -1,8 +1,10 @@
 import * as Clipboard from 'expo-clipboard';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking } from 'react-native';
 
-import { Avatar, Back, Button, Card, Col, ListRow, Notice, Row, Screen, Sheet, T, useToast } from '@/components/ui';
+import { GlassIcon, Hero } from '@/components/photo';
+import { Avatar, Button, Card, Col, ListRow, Notice, Row, Screen, Sheet, T, useToast } from '@/components/ui';
 import { removeMember, setRole } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { range } from '@/lib/format';
@@ -27,11 +29,18 @@ export default function Invite() {
 
   return (
     <Screen>
-      <Back label={trip.title} href={`/trip/${trip.id}`} />
-      <T v="display">Invite friends</T>
-      <T v="caption" c="textSecondary">
-        {`${trip.title} · ${range(trip.start_date, trip.end_date)}`}
-      </T>
+      <Hero
+        place={trip.destination ?? trip.title}
+        theme={trip.theme}
+        height={210}
+        top={<GlassIcon icon="arrow-left" label={`Back to ${trip.title}`} onPress={() => (router.canGoBack() ? router.back() : router.replace(`/trip/${trip.id}`))} />}>
+        <T v="label" c="rgba(255,255,255,0.88)">
+          {`${trip.title} · ${range(trip.start_date, trip.end_date)}`}
+        </T>
+        <T v="display" c="#FFFFFF">
+          Invite friends
+        </T>
+      </Hero>
       <Button
         label="Share on WhatsApp"
         icon="whatsapp"
