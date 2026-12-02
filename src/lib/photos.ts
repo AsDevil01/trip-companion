@@ -113,7 +113,17 @@ function recall(key: string): Photo | null | undefined {
 }
 
 type Page = { title: string; missing?: boolean; index?: number; thumbnail?: { source: string }; pageprops?: { disambiguation?: string } };
-const usable = (p?: Page) => !!p && !p.missing && !p.pageprops?.disambiguation && !!p.thumbnail?.source && !NOT_A_PHOTO.test(decodeURIComponent(p.thumbnail.source));
+const usable = (p?: Page) => !!p && !p.missing && !p.pageprops?.disambiguation && !!p.thumbnail?.source && !NOT_A_PHOTO.test(fileName(p.thumbnail.source));
+
+/** The image's file name, without the folder or the tracking query Wikipedia adds. */
+function fileName(url: string) {
+  const path = url.split('?')[0];
+  try {
+    return decodeURIComponent(path.slice(path.lastIndexOf('/') + 1));
+  } catch {
+    return path;
+  }
+}
 
 // ---------- batched title lookups ----------
 let batch: Map<string, ((p: Photo | null) => void)[]> = new Map();

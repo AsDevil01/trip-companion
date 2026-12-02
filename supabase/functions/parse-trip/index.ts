@@ -104,15 +104,36 @@ function quickRead(text: string, today: string): Partial<Parsed> {
   if (modes.length) out.modes = modes;
   const k = /(?:₹|rs\.?|inr)?\s*(\d{1,3}(?:[,\d]{0,7})?)\s*(k|000)?\s*(?:each|per person|per head|a head|pp|\/person|\/head)/.exec(t);
   if (k) out.budget_per_person = Number(k[1].replace(/,/g, '')) * (k[2] === 'k' ? 1000 : 1);
+  // How long: "4 days", "3 nights", "a week".
+  const dm = /(\d{1,2})\s*days?\b/.exec(t);
+  const nm = /(\d{1,2})\s*nights?\b/.exec(t);
+  const days = dm ? Number(dm[1]) : nm ? Number(nm[1]) + 1 : /\b(a|one|1)\s*week\b/.test(t) ? 7 : 0;
+  // "may" is also an everyday word, so it only counts as a month after "in", "this", "next" and the like.
+  const month = MONTHS.findIndex((m, i) => new RegExp(`${m === 'may' ? '\\b(in|this|next|during|early|mid|late|end of)\\s+' : '\\b'}${m}(${FULL[i].slice(3)})?\\b`).test(t));
   if (/long weekend/.test(t)) {
     const w = longWeekends(today)[0];
     if (w) [out.start_date, out.end_date, out.date_label] = [w.start, w.end, w.label];
   } else if (/(this|next|coming) weekend/.test(t)) {
     const w = nextWeekend(today);
     [out.start_date, out.end_date, out.date_label] = [w.start, w.end, 'next weekend'];
+  } else if (month >= 0) {
+    // "4 days in January": the first Friday of that month that is still ahead.
+    const y = Number(today.slice(0, 4));
+    let first = `${y}-${String(month + 1).padStart(2, '0')}-01`;
+    if (addDays(first, 27) < today) first = `${y + 1}-${String(month + 1).padStart(2, '0')}-01`;
+    let fri = addDays(first, (5 - weekday(first) + 7) % 7);
+    if (fri <= today) fri = nextWeekend(today).start;
+    const len = days || 3;
+    [out.start_date, out.end_date, out.date_label] = [fri, addDays(fri, len - 1), `${days ? `${days} days in ` : ''}${FULL[month]}`];
+  } else if (days) {
+    const fri = nextWeekend(today).start;
+    [out.start_date, out.end_date, out.date_label] = [fri, addDays(fri, days - 1), `${days} days from next Friday`];
   }
   return out;
 }
+
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 const SYSTEM = (today: string, from: string) => {
   const w = nextWeekend(today);
