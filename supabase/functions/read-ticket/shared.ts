@@ -94,6 +94,8 @@ type Opts = {
   deadlineMs?: number;
   /** Start the backup tier after this long (default 15 s for lite, 25 s for flash). */
   hedgeMs?: number;
+  /** Stop waiting for one model after this long and try the next (default 75 s). */
+  attemptMs?: number;
 };
 
 type Kind = 'quota' | 'busy' | 'gone' | 'bad';
@@ -131,7 +133,7 @@ async function ask<T>(key: string, model: string, opts: Opts, stop: AbortSignal,
     const ctl = new AbortController();
     const onStop = () => ctl.abort();
     stop.addEventListener('abort', onStop);
-    const timer = setTimeout(() => ctl.abort(), Math.max(3_000, Math.min(75_000, deadline - Date.now())));
+    const timer = setTimeout(() => ctl.abort(), Math.max(3_000, Math.min(opts.attemptMs ?? 75_000, deadline - Date.now())));
     const t1 = Date.now();
     try {
       const res = await fetch(`${API}/models/${model}:generateContent`, {
@@ -148,7 +150,8 @@ async function ask<T>(key: string, model: string, opts: Opts, stop: AbortSignal,
           console.log(`gemini ${model} ok in ${Date.now() - t1}ms`);
           return { model, data: parsed };
         } catch {
-          throw new AIError(`unreadable answer from ${model} (finish=${data.candidates?.[0]?.finishReason}, chars=${text.length})`);
+          const flat1 = (t: string) => t.replace(/\s+/g, ' ');
+          throw new AIError(`unreadable answer from ${model} (finish=${data.candidates?.[0]?.finishReason}, chars=${text.length}, starts "${flat1(text.slice(0, 160))}", ends "${flat1(text.slice(-160))}")`);
         }
       }
       const err = await res.text();

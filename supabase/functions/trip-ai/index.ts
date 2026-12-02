@@ -99,8 +99,10 @@ Deno.serve(async (req) => {
       parts: [{ text: `Trip context (JSON):\n${JSON.stringify(context)}\n\nQuestion from ${context.asked_by}: ${text}` }],
       schema,
       tier: 'lite',
-      maxTokens: 6000,
+      maxTokens: 4000,
       temperature: 0.4,
+      // Chat answers take seconds; a model that hasn't answered in 30 s is stuck, so move on and leave time to retry.
+      attemptMs: 30_000,
     });
     out = r.data;
     model = r.model;
