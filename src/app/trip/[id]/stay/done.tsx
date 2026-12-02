@@ -16,7 +16,7 @@ import { useTheme } from '@/theme';
 
 export default function StayDone() {
   const { pid, tid } = useLocalSearchParams<{ pid?: string; tid?: string }>();
-  const { trip, bookings, members, me, nameOf, refresh } = useTrip();
+  const { trip, bookings, members, me, realName, refresh } = useTrip();
   const { c, dark } = useTheme();
   const [result, setResult] = useState<HotelBooking | null>(() => (pid ? bookedResult<HotelBooking>(pid) : null));
   const [error, setError] = useState('');
@@ -42,6 +42,7 @@ export default function StayDone() {
         const details = {
           hotel: { id: co.hotelId, name: co.hotelName, photo: co.photo, room: co.room, board: co.board, bookingId: out.bookingId, confirmation: out.confirmation, mode: out.mode, refundable: co.refundable },
           when: range(co.checkin, co.checkout),
+          booked_by: me,
         };
         const existing = (co.bookingId && bookings.find((b) => b.id === co.bookingId)) || bookings.find((b) => b.kind === 'stay' && b.status === 'to_book');
         const amount = out.price || co.total;
@@ -51,14 +52,15 @@ export default function StayDone() {
           await addBooking({ trip_id: trip.id, kind: 'stay', title: `Stay · ${co.hotelName}`, status: 'booked', status_source: 'booked in the app', amount, paid_by: me, details });
         }
         await addExpense({ trip_id: trip.id, title: `${co.hotelName}${out.mode === 'sandbox' ? ' (test)' : ''}`, category: 'stay', amount, paid_by: me, split: equalSplit(amount, members.map((m) => m.user_id), me) });
-        await postSystem(trip.id, me, `${nameOf(me) === 'You' ? 'Someone' : nameOf(me)} booked ${co.hotelName} for ${range(co.checkin, co.checkout)}${out.mode === 'sandbox' ? ' (test booking)' : ''}. ${inr(amount)} added to expenses.`);
+        const who = realName(me);
+        await postSystem(trip.id, me, `${who && who !== 'Guest' ? who : 'Someone'} booked ${co.hotelName} for ${range(co.checkin, co.checkout)}${out.mode === 'sandbox' ? ' (test booking)' : ''}. ${inr(amount)} added to expenses.`);
         refresh();
       } catch (e) {
         setError((e as Error).message);
         track('hotel_book_failed', { reason: (e as Error).message.slice(0, 80) });
       }
     })();
-  }, [trip, pid, tid, co, result, bookings, members, me, nameOf, refresh]);
+  }, [trip, pid, tid, co, result, bookings, members, me, realName, refresh]);
 
   if (!trip) return null;
 

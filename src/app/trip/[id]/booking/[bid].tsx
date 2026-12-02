@@ -167,7 +167,7 @@ export default function BookingScreen() {
         status_source: source,
         amount: amt || null,
         paid_by: amt ? payer : null,
-        details: { ...b.details, ticket: Object.keys(ticket).length ? ticket : b.details.ticket },
+        details: { ...b.details, ticket: Object.keys(ticket).length ? ticket : b.details.ticket, booked_by: me },
       });
       if (amt && split) {
         await addExpense({
@@ -508,7 +508,7 @@ export default function BookingScreen() {
                   {members.length === 1 ? 'Add to expenses' : `Add to expenses, split ${members.length} ways`}
                 </T>
               </Row>
-              <Button label="Looks right" loading={saving} grow={false} onPress={() => confirmBooked(stage === 'check' ? 'from your ticket' : `added by ${nameOf(me) === 'You' ? 'you' : nameOf(me)}`)} />
+              <Button label="Looks right" loading={saving} grow={false} onPress={() => confirmBooked(stage === 'check' ? 'from a ticket photo' : 'added by hand')} />
               <Button label="Cancel" kind="ghost" grow={false} onPress={() => setStage('idle')} />
             </Card>
           ) : null}
