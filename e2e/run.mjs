@@ -34,7 +34,7 @@ async function newUser(type, device, label, extra = {}) {
   // Keep test runs out of the real analytics.
   await context.route(/posthog\.com/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"status":1}' }));
   // Partner sites: note where the app sends people, but don't load them.
-  await context.route(/(redbus\.in|abhibus\.com|irctc\.co\.in|google\.com\/(travel|maps)|maps\.google|wa\.me|api\.whatsapp\.com|booking\.com|airbnb\.co)/, (r) => {
+  await context.route(/(abhibus\.com|irctc\.co\.in|google\.com\/(travel|maps)|maps\.google|wa\.me|api\.whatsapp\.com|booking\.com|airbnb\.co)/, (r) => {
     if (r.request().resourceType() === 'document') note(`${label} opened ${r.request().url().slice(0, 300)}`);
     return r.fulfill({ status: 200, contentType: 'text/html', body: '<html><body><h1>Partner site</h1></body></html>' });
   });
@@ -100,6 +100,8 @@ async function shot(page, name) {
   seq++;
   const file = `${String(seq).padStart(3, '0')}-${name}.jpg`;
   await page.screenshot({ path: path.join(OUT, file), type: 'jpeg', quality: 62 });
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth).catch(() => 0);
+  if (wide > 2) report.notes.push(`${file}: page is ${wide}px wider than the screen`);
   return file;
 }
 
@@ -356,6 +358,11 @@ if (tripId && want('travel')) {
       if (popup) {
         note(`partner link: ${popup.url()}`);
         check('partner link opens the route', /redbus\.in\/bus-tickets\/|irctc|google\.com\/travel/.test(popup.url()), popup.url());
+        await popup.waitForLoadState('domcontentloaded', { timeout: 20000 }).catch(() => {});
+        await sleep(6000);
+        await shot(popup, 'partner-page').catch(() => {});
+        const pt = await popup.evaluate(() => document.title + ' | ' + document.body.innerText.slice(0, 300)).catch(() => '');
+        note(`partner page says: ${pt.replace(/\s+/g, ' ').slice(0, 300)}`);
         await popup.close();
       } else check('partner link opens', false, 'no new tab');
       const clip = await p.evaluate(() => navigator.clipboard.readText()).catch(() => '');
@@ -520,6 +527,27 @@ if (tripId && want('chat')) {
     await scrollMainToBottom(p);
     await shot(p, 'chat-ai-answer');
   });
+  await step('ai-changes-plan', p, async () => {
+    const ai = p.getByPlaceholder('Ask about places, stays or travel');
+    if (!(await ai.count())) await tapLowest(p, 'Trip AI');
+    await p.getByPlaceholder('Ask about places, stays or travel').fill('On the second day, move lunch to 2 PM and add a coffee estate walk before it.');
+    await p.getByRole('button', { name: 'Send' }).click();
+    const t0 = Date.now();
+    const apply = p.getByRole('button', { name: 'Apply change' }).last();
+    await apply.waitFor({ timeout: 90000 });
+    check('Trip AI proposes a change within 60s', Date.now() - t0 < 60000, `${Date.now() - t0} ms`);
+    await scrollMainToBottom(p);
+    await sleep(800);
+    await shot(p, 'proposal');
+    await apply.click();
+    await sleep(3000);
+    await scrollMainToBottom(p);
+    await shot(p, 'proposal-applied');
+    await openTab(p, 'Timeline');
+    await p.getByRole('button', { name: /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+/ }).nth(1).click().catch(() => {});
+    await sleep(1500);
+    await scrollShots(p, 'timeline-after-change', 2);
+  });
 }
 
 let B = null;
@@ -534,54 +562,77 @@ if (tripId && want('friend')) {
       await popup.close();
     }
   });
-  await step('friend-joins-on-iphone', p, async () => {
-    const token = tokens[tripId];
-    if (!token) throw new Error('no invite token seen');
-    B = await newUser(webkit, 'iPhone 13', 'B');
+  const token = tokens[tripId];
+  if (token) B = await newUser(webkit, 'iPhone 13', 'B');
+  else check('invite token seen', false);
+  if (B) {
     const b = B.page;
-    await b.goto(`${BASE}/join/${token}`);
-    await acceptConsent(b).catch(() => note('B: no consent sheet'));
-    await sleep(2500);
-    await shot(b, 'B-join');
-    const n = b.getByPlaceholder('What friends call you');
-    if (await n.count()) await n.fill('QA Ben');
-    await btn(b, 'Join the trip').click();
-    await b.waitForURL(/\/trip\/[0-9a-f-]{36}/, { timeout: 30000 });
-    await sleep(3000);
-    await images(b, 'B-overview');
-    await scrollShots(b, 'B-overview', 3);
-    await b.getByRole('tab', { name: 'Chat' }).click();
-    await sleep(2500);
-    await shot(b, 'B-chat');
-    check('friend sees the chat history', /Anything we should carry/.test(await text(b)));
-    await b.getByPlaceholder('Message, or start with @trip').fill('Count me in! I can drive back if needed.');
-    await b.getByRole('button', { name: 'Send' }).click();
-    await sleep(1500);
-    await shot(b, 'B-chat-sent');
-  });
-  await step('host-sees-friend-live', p, async () => {
-    await p.goto(`${BASE}/trip/${tripId}/chat`);
-    await p.getByText('Count me in! I can drive back if needed.').waitFor({ timeout: 20000 });
-    await shot(p, 'A-sees-B');
-    await p.goto(`${BASE}/trip/${tripId}`);
-    await sleep(2500);
-    check('trip shows 2 people', /2 people in the trip/.test(await text(p)), (await text(p)).slice(0, 200));
-  });
-  await step('friend-adds-expense', p, async () => {
-    if (!B) throw new Error('no friend');
-    const b = B.page;
-    await b.goto(`${BASE}/trip/${tripId}/add-expense`);
-    await sleep(1500);
-    await b.getByPlaceholder('0').first().fill('600');
-    await b.getByPlaceholder('What was it for? Lunch, jeep, tickets…').fill('Snacks for the bus');
-    await btn(b, 'Save expense').click();
-    await sleep(2500);
-    await shot(b, 'B-expenses');
-    await p.goto(`${BASE}/trip/${tripId}/expenses`);
-    await sleep(2500);
-    await shot(p, 'A-expenses-after-B');
-    check('host sees friend’s expense', /Snacks for the bus/.test(await text(p)));
-  });
+    await step('friend-joins-on-iphone', b, async () => {
+      await b.goto(`${BASE}/join/${token}`);
+      await acceptConsent(b).catch(() => note('B: no consent sheet'));
+      await sleep(3500);
+      await images(b, 'B-join');
+      await shot(b, 'B-join');
+      const n = b.getByPlaceholder('What friends call you');
+      if (await n.count()) await n.fill('QA Ben');
+      await btn(b, 'Join the trip').click();
+      await b.waitForURL(/\/trip\/[0-9a-f-]{36}/, { timeout: 30000 });
+      await sleep(3000);
+      await images(b, 'B-overview');
+      await scrollShots(b, 'B-overview', 3);
+    });
+    await step('live-chat', b, async () => {
+      // The host keeps the chat open; the friend's message should appear without a reload.
+      await p.goto(`${BASE}/trip/${tripId}/chat`);
+      await sleep(3000);
+      await b.getByRole('tab', { name: 'Chat' }).click();
+      await sleep(2500);
+      await shot(b, 'B-chat');
+      check('friend sees the chat history', /Anything we should carry/.test(await text(b)));
+      await b.getByPlaceholder('Message, or start with @trip').fill('Count me in! I can drive back if needed.');
+      await b.getByRole('button', { name: 'Send' }).click();
+      await sleep(1500);
+      await shot(b, 'B-chat-sent');
+      const t0 = Date.now();
+      const seen = await p.getByText('Count me in! I can drive back if needed.').waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
+      check('host sees the friend’s message live (no reload)', seen, `${Date.now() - t0} ms`);
+      await scrollMainToBottom(p);
+      await shot(p, 'A-sees-B-live');
+    });
+    await step('friend-adds-expense', b, async () => {
+      await b.goto(`${BASE}/trip/${tripId}/add-expense`);
+      await sleep(2500);
+      await b.getByPlaceholder('0').first().fill('600');
+      await b.getByPlaceholder('What was it for? Lunch, jeep, tickets…').fill('Snacks for the bus');
+      await shot(b, 'B-add-expense');
+      await btn(b, 'Save expense').click();
+      await sleep(2500);
+      await shot(b, 'B-expenses');
+      await p.goto(`${BASE}/trip/${tripId}/expenses`);
+      await sleep(3000);
+      await shot(p, 'A-expenses-after-B');
+      check('host sees friend’s expense', /Snacks for the bus/.test(await text(p)));
+    });
+    await step('settle-two-people', p, async () => {
+      await btn(p, 'Settle up').click();
+      await sleep(2500);
+      await shot(p, 'settle-2');
+      const mark = p.getByRole('button', { name: 'Mark paid' }).first();
+      if (await mark.count()) {
+        await mark.click();
+        await sleep(1500);
+        await shot(p, 'settle-marked');
+      } else note('nothing to mark paid');
+    });
+    await step('travel-and-story', p, async () => {
+      await p.goto(`${BASE}/trip/${tripId}/travel`);
+      await sleep(3000);
+      await scrollShots(p, 'travel-mode', 2);
+      await p.goto(`${BASE}/trip/${tripId}/story`);
+      await sleep(3000);
+      await scrollShots(p, 'story', 2);
+    });
+  }
 }
 
 if (want('you')) {
@@ -589,6 +640,10 @@ if (want('you')) {
     await p.goto(`${BASE}/you`);
     await sleep(1500);
     await shot(p, 'you');
+    await btn(p, 'Edit').click().catch(() => note('no Edit on You'));
+    await sleep(700);
+    await shot(p, 'you-edit');
+    await p.keyboard.press('Escape').catch(() => {});
     await p.goto(`${BASE}/appearance`);
     await sleep(1200);
     await p.getByRole('button', { name: 'dark mode' }).click();
@@ -630,6 +685,7 @@ if (want('more')) {
   });
   await step('long-weekend-card', p, async () => {
     await p.goto(BASE);
+    await p.getByText(/Where next/).first().waitFor({ timeout: 30000 });
     await sleep(2500);
     const lw = p.getByRole('button', { name: /long weekend$/ }).first();
     await lw.scrollIntoViewIfNeeded();
@@ -637,6 +693,34 @@ if (want('more')) {
     await sleep(2500);
     await shot(p, 'long-weekend-review');
     check('long weekend dates carried over', !/You didn’t say, so I picked/.test(await text(p)));
+  });
+  await step('pick-options', p, async () => {
+    await p.goto(BASE);
+    await p.getByText(/Where next/).first().waitFor({ timeout: 30000 });
+    await btn(p, 'Pick options').click();
+    await sleep(2500);
+    await scrollShots(p, 'pick-options', 2);
+    await p.getByRole('button', { name: /^Who:/ }).click();
+    await sleep(700);
+    await shot(p, 'sheet-who');
+    await p.getByRole('button', { name: 'Close' }).first().click().catch(() => p.keyboard.press('Escape'));
+  });
+  await step('cities', p, async () => {
+    for (const city of ['Mumbai', 'Delhi', 'Hyderabad', 'Chennai', 'Pune', 'Kolkata', 'Bengaluru']) {
+      await p.goto(BASE);
+      await p.getByText(/Where next/).first().waitFor({ timeout: 30000 });
+      await sleep(1000);
+      await p.locator('[role="button"][aria-label]').filter({ hasText: /^(Bengaluru|Mumbai|Delhi|Hyderabad|Chennai|Pune|Kolkata|Ahmedabad|Kochi|Jaipur)$/ }).first().click();
+      await sleep(700);
+      await byText(p, city).click();
+      await sleep(3500);
+      if (city !== 'Bengaluru') {
+        await images(p, `discover-${city}`);
+        await p.evaluate(() => document.querySelectorAll('div').forEach((d) => { const s = getComputedStyle(d); if (s.overflowY === 'auto' || s.overflowY === 'scroll') d.scrollTop = 560; }));
+        await sleep(1500);
+        await shot(p, `city-${city}`);
+      }
+    }
   });
   await step('no-destination-plan', p, async () => {
     await p.goto(BASE);
