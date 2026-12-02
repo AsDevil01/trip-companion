@@ -83,13 +83,38 @@ function stripFences(t: string) {
 
 export type Part = { text: string } | { inlineData: { mimeType: string; data: string } };
 
-type Opts = { system: string; parts: Part[]; schema: Record<string, unknown>; tier?: 'flash' | 'lite'; maxTokens?: number; temperature?: number };
+type Opts = {
+  system: string;
+  parts: Part[];
+  schema: Record<string, unknown>;
+  tier?: 'flash' | 'lite';
+  maxTokens?: number;
+  temperature?: number;
+  /** Give up after this long (default 130 s; edge functions stop at 150 s). */
+  deadlineMs?: number;
+  /** Start the backup tier after this long (default 15 s for lite, 25 s for flash). */
+  hedgeMs?: number;
+  /** Stop waiting for one model after this long and try the next (default 75 s). */
+  attemptMs?: number;
+};
+
+type Kind = 'quota' | 'busy' | 'gone' | 'bad';
 
 class AIError extends Error {
-  constructor(message: string, readonly quota = false) {
+  constructor(message: string, readonly kind: Kind = 'bad') {
     super(message);
   }
 }
+
+/** Every model a chain tried, with why each failed. */
+class ChainError extends Error {
+  constructor(readonly errors: AIError[], label: string) {
+    super(errors.map((e) => e.message).join(' | ') || `${label}: nothing tried`);
+  }
+}
+
+/** Models that answered "not found" (retired, or not offered to this key). Skipped from then on. */
+const gone = new Set<string>();
 
 /** One model, trying the newer structured-output field names first and older ones if the request shape is refused. */
 async function ask<T>(key: string, model: string, opts: Opts, stop: AbortSignal, deadline: number): Promise<{ model: string; data: T }> {
@@ -108,7 +133,7 @@ async function ask<T>(key: string, model: string, opts: Opts, stop: AbortSignal,
     const ctl = new AbortController();
     const onStop = () => ctl.abort();
     stop.addEventListener('abort', onStop);
-    const timer = setTimeout(() => ctl.abort(), Math.max(5_000, Math.min(75_000, deadline - Date.now())));
+    const timer = setTimeout(() => ctl.abort(), Math.max(3_000, Math.min(opts.attemptMs ?? 75_000, deadline - Date.now())));
     const t1 = Date.now();
     try {
       const res = await fetch(`${API}/models/${model}:generateContent`, {
@@ -125,16 +150,18 @@ async function ask<T>(key: string, model: string, opts: Opts, stop: AbortSignal,
           console.log(`gemini ${model} ok in ${Date.now() - t1}ms`);
           return { model, data: parsed };
         } catch {
-          throw new AIError(`unreadable answer from ${model} (finish=${data.candidates?.[0]?.finishReason}, chars=${text.length})`);
+          const flat1 = (t: string) => t.replace(/\s+/g, ' ');
+          throw new AIError(`unreadable answer from ${model} (finish=${data.candidates?.[0]?.finishReason}, chars=${text.length}, starts "${flat1(text.slice(0, 160))}", ends "${flat1(text.slice(-160))}")`);
         }
       }
       const err = await res.text();
       last = `${res.status} ${err.slice(0, 200)}`;
       if (res.status === 400 && variant < 2) continue; // the request shape wasn't accepted; try older field names
-      throw new AIError(`${model}: ${last}`, res.status === 429);
+      if (res.status === 404) gone.add(model);
+      throw new AIError(`${model}: ${last}`, res.status === 429 ? 'quota' : res.status === 404 ? 'gone' : res.status >= 500 ? 'busy' : 'bad');
     } catch (e) {
       if (e instanceof AIError) throw e;
-      throw new AIError(`${model}: ${stop.aborted ? 'stopped' : `no answer after ${Date.now() - t1}ms`}`);
+      throw new AIError(`${model}: ${stop.aborted ? 'stopped' : `no answer after ${Date.now() - t1}ms`}`, 'busy');
     } finally {
       clearTimeout(timer);
       stop.removeEventListener('abort', onStop);
@@ -146,8 +173,8 @@ async function ask<T>(key: string, model: string, opts: Opts, stop: AbortSignal,
 /** Tries models one after another until one answers. */
 async function chain<T>(key: string, list: string[], opts: Opts, stop: AbortSignal, deadline: number, label: string) {
   const errors: AIError[] = [];
-  for (const model of list.slice(0, 4)) {
-    if (stop.aborted || Date.now() > deadline - 5_000) break;
+  for (const model of list.filter((m) => !gone.has(m)).slice(0, 4)) {
+    if (stop.aborted || Date.now() > deadline - 3_000) break;
     try {
       return await ask<T>(key, model, opts, stop, deadline);
     } catch (e) {
@@ -156,39 +183,61 @@ async function chain<T>(key: string, list: string[], opts: Opts, stop: AbortSign
       if (!stop.aborted) console.error(`gemini ${label}: ${err.message}`);
     }
   }
-  throw new AIError(errors.map((e) => e.message).join(' | ') || `${label}: nothing tried`, errors.length > 0 && errors.every((e) => e.quota));
+  throw new ChainError(errors, label);
 }
 
+/** One round: the newest model of the chosen tier first; if it is slow, busy or failing, the other tier as a backup. */
+async function round<T>(key: string, m: { flash: string[]; lite: string[] }, opts: Opts, deadline: number) {
+  const main = opts.tier === 'lite' ? m.lite : m.flash;
+  const backup = opts.tier === 'lite' ? m.flash : m.lite;
+  const stop = new AbortController();
+  let hedge: ReturnType<typeof setTimeout> | undefined;
+  const first = chain<T>(key, main, opts, stop.signal, deadline, 'main');
+  const second = new Promise<void>((go) => {
+    hedge = setTimeout(go, opts.hedgeMs ?? (opts.tier === 'lite' ? 15_000 : 25_000));
+    first.catch(() => {
+      clearTimeout(hedge);
+      go();
+    });
+  }).then(() => (stop.signal.aborted ? Promise.reject(new AIError('not needed', 'busy')) : chain<T>(key, backup, opts, stop.signal, deadline, 'backup')));
+  try {
+    return await Promise.any([first, second]);
+  } finally {
+    clearTimeout(hedge);
+    stop.abort();
+  }
+}
+
+const flat = (e: unknown): AIError[] =>
+  e instanceof AggregateError ? (e.errors as unknown[]).flatMap(flat) : e instanceof ChainError ? e.errors : e instanceof AIError ? [e] : [new AIError(String((e as Error)?.message ?? e))];
+
 /**
- * Asks Gemini for JSON that matches `schema`. Starts with the newest model of the chosen tier and, if it is slow,
- * busy or failing, starts the other tier as a backup and takes whichever answers first.
+ * Asks Gemini for JSON that matches `schema`. Gemini's free models often answer "high demand" (503) or hit a
+ * per-minute limit (429) for a few seconds at a time, so when every model of a round was busy, the round is tried
+ * again after a short pause while there is time left.
  */
 export async function geminiJSON<T>(opts: Opts): Promise<{ model: string; data: T }> {
   const key = Deno.env.get('GEMINI_API_KEY');
   if (!key) throw new Error('The AI key is not set up yet.');
   const m = await models(key);
-  const main = opts.tier === 'lite' ? m.lite : m.flash;
-  const backup = opts.tier === 'lite' ? m.flash : m.lite;
-  const deadline = Date.now() + 130_000; // edge functions stop at 150 s
-  const stop = new AbortController();
-
-  const first = chain<T>(key, main, opts, stop.signal, deadline, 'main');
-  const second = new Promise<void>((go) => {
-    const t = setTimeout(go, opts.tier === 'lite' ? 15_000 : 25_000);
-    first.catch(() => {
-      clearTimeout(t);
-      go();
-    });
-  }).then(() => (stop.signal.aborted ? Promise.reject(new AIError('not needed')) : chain<T>(key, backup, opts, stop.signal, deadline, 'backup')));
-
-  try {
-    const out = await Promise.any([first, second]);
-    stop.abort();
-    return out;
-  } catch (e) {
-    const errs = e instanceof AggregateError ? (e.errors as AIError[]) : [e as AIError];
-    const msg = errs.map((x) => x?.message ?? String(x)).join(' || ');
-    if (errs.every((x) => x?.quota) || /429|RESOURCE_EXHAUSTED/.test(msg)) throw new Error(`quota: the free AI limit is used up for now (${msg.slice(0, 300)})`);
-    throw new Error(`AI unavailable (${msg.slice(0, 400)})`);
+  const deadline = Date.now() + (opts.deadlineMs ?? 130_000); // edge functions stop at 150 s
+  const errors: AIError[] = [];
+  let busy = false;
+  for (const pause of [0, 2_000, 5_000, 10_000]) {
+    if (pause) {
+      if (!busy || Date.now() + pause + 12_000 > deadline) break;
+      console.log(`gemini: every model was busy, trying again in ${pause / 1000}s`);
+      await new Promise((r) => setTimeout(r, pause));
+    }
+    try {
+      return await round<T>(key, m, opts, deadline);
+    } catch (e) {
+      const errs = flat(e);
+      errors.push(...errs);
+      busy = errs.some((x) => x.kind === 'busy' || x.kind === 'quota');
+    }
   }
+  const msg = errors.map((x) => x.message).join(' || ');
+  if (errors.some((x) => x.kind === 'busy' || x.kind === 'quota')) throw new Error(`quota: the free AI is busy or at its limit (${msg.slice(0, 300)})`);
+  throw new Error(`AI unavailable (${msg.slice(0, 400)})`);
 }

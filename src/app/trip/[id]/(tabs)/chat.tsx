@@ -25,6 +25,9 @@ export default function Chat() {
   const [ai, setAi] = useState(params.ai === '1' || !!params.q);
   const [priv, setPriv] = useState(false);
   const [thinking, setThinking] = useState(false);
+  const [slow, setSlow] = useState(false);
+  // The last question Trip AI couldn't answer, so it can be asked again without retyping.
+  const [failed, setFailed] = useState<{ q: string; priv: boolean; msg: string } | null>(null);
   const [sending, setSending] = useState(false);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   // A new question passed in from another tab (this tab stays mounted).
@@ -46,10 +49,29 @@ export default function Chat() {
   useEffect(() => {
     const t = setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 60);
     return () => clearTimeout(t);
-  }, [messages.length]);
+  }, [messages.length, thinking, failed]);
+
+  // The free AI sometimes needs a minute when it's busy; say so instead of spinning silently.
+  useEffect(() => {
+    if (!thinking) return;
+    const t = setTimeout(() => setSlow(true), 20_000);
+    return () => clearTimeout(t);
+  }, [thinking]);
 
   if (!trip) return null;
   const theme = themeOf(trip.theme);
+
+  const ask = (q: string, isPriv: boolean) => {
+    setFailed(null);
+    setSlow(false);
+    setThinking(true);
+    askTrip(trip.id, q, isPriv)
+      .then(() => refresh())
+      .catch((e) => {
+        setThinking(false);
+        setFailed({ q, priv: isPriv, msg: (e as Error).message });
+      });
+  };
 
   const send = async () => {
     const body = text.trim();
@@ -61,16 +83,9 @@ export default function Chat() {
     try {
       await sendMessage(trip.id, me, body, isPriv ? me : null);
       setText('');
+      setFailed(null);
       track('chat_sent', { ai: isAi, private: isPriv });
-      if (isAi) {
-        setThinking(true);
-        askTrip(trip.id, body.replace(/^@trip\s*/i, ''), isPriv)
-          .then(() => refresh())
-          .catch((e) => {
-            setThinking(false);
-            toast((e as Error).message);
-          });
-      }
+      if (isAi) ask(body.replace(/^@trip\s*/i, ''), isPriv);
     } catch (e) {
       toast((e as Error).message);
     } finally {
@@ -130,12 +145,25 @@ export default function Chat() {
           <Bubble key={m.id} m={m} me={me} name={nameOf(m.user_id)} accent={theme.accent} canEdit={canEdit} onApply={() => applyProposal(m)} onDismiss={() => dismiss(m)} onFlag={() => { track('ai_flagged', { message_id: m.id }); toast('Thanks. We use these to make answers better.'); }} />
         ))}
         {thinking ? (
-          <Row gap={8} style={{ alignSelf: 'flex-start', backgroundColor: c.ai, borderRadius: 14, paddingVertical: 9, paddingHorizontal: 12 }}>
+          <Row gap={8} style={{ alignSelf: 'flex-start', maxWidth: '88%', backgroundColor: c.ai, borderRadius: 14, paddingVertical: 9, paddingHorizontal: 12 }}>
             <ActivityIndicator size="small" color={c.aiIcon} />
-            <T v="caption" c="textSecondary">
-              Trip AI is thinking…
+            <T v="caption" c="textSecondary" style={{ flexShrink: 1 }}>
+              {slow ? 'Still working on it. The free AI is busy right now, so this can take a minute.' : 'Trip AI is thinking…'}
             </T>
           </Row>
+        ) : failed ? (
+          <View style={{ alignSelf: 'flex-start', maxWidth: '88%', backgroundColor: c.ai, borderRadius: 16, borderBottomLeftRadius: 4, padding: 12, gap: 8 }}>
+            <Row gap={5}>
+              <Icon name="alert" size={13} color={c.aiIcon} />
+              <T v="label" c="textSecondary">
+                Trip AI couldn’t answer
+              </T>
+            </Row>
+            <T v="body">{failed.msg}</T>
+            <Row>
+              <Button label="Try again" icon="refresh" small grow={false} onPress={() => ask(failed.q, failed.priv)} />
+            </Row>
+          </View>
         ) : null}
       </ScrollView>
 
