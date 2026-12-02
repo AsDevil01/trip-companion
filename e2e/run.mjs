@@ -658,23 +658,19 @@ if (tripId && want('friend')) {
       await btn(p, 'Settle up').click();
       await sleep(2500);
       await shot(p, 'settle-2');
-      const mark = p.getByRole('button', { name: 'Mark paid' }).first();
-      if (await mark.count()) {
-        await mark.click();
-        await sleep(1500);
-        await shot(p, 'settle-marked');
-      } else note('nothing to mark paid');
-    });
-    await step('remind-on-whatsapp', p, async () => {
-      await p.goto(`${BASE}/trip/${tripId}/settle`);
-      await sleep(2500);
       const r = btn(p, 'Remind everyone on WhatsApp');
       if (await r.count()) {
         const [popup] = await Promise.all([p.context().waitForEvent('page', { timeout: 8000 }).catch(() => null), r.click()]);
         const u = popup ? decodeURIComponent(popup.url()) : '';
         check('reminder opens WhatsApp with the amounts', /wa\.me|whatsapp/.test(u) && /₹/.test(u), u.slice(0, 300));
         if (popup) await popup.close();
-      } else note('nobody owes anything, so no reminder button');
+      } else check('settle shows a reminder button when someone owes', false);
+      const mark = p.getByRole('button', { name: 'Mark paid' }).first();
+      if (await mark.count()) {
+        await mark.click();
+        await sleep(1500);
+        await shot(p, 'settle-marked');
+      } else note('nothing to mark paid');
     });
     await step('travel-and-story', p, async () => {
       await p.goto(`${BASE}/trip/${tripId}/travel`);
@@ -741,17 +737,29 @@ if (tripId && want('privacy')) {
   const d = D.page;
   await step('analytics-off-and-feedback', d, async () => {
     await d.goto(BASE, { waitUntil: 'domcontentloaded' });
-    await acceptConsent(d).catch(() => note('D: no consent sheet'));
+    const no = d.getByRole('button', { name: 'Use it without recording' });
+    await no.waitFor({ timeout: 25000 });
+    await shot(d, 'D-welcome');
+    await no.click();
+    await sleep(800);
+    await d.reload();
+    await sleep(4000);
+    check('welcome does not come back after saying no', !(await d.getByText('Welcome to the test').isVisible().catch(() => false)));
     await d.goto(`${BASE}/privacy`);
     await sleep(2500);
     const sw = d.getByRole('switch', { name: 'Help improve the test' });
+    check('analytics shows as off', (await sw.getAttribute('aria-checked')) === 'false', await sw.getAttribute('aria-checked'));
     await sw.click();
-    await sleep(600);
+    await sleep(500);
+    check('analytics switch turns on', (await sw.getAttribute('aria-checked')) === 'true', await sw.getAttribute('aria-checked'));
+    await sw.click();
+    await sleep(500);
     check('analytics switch turns off', (await sw.getAttribute('aria-checked')) === 'false', await sw.getAttribute('aria-checked'));
-    await shot(d, 'D-analytics-off');
     await d.goto(`${BASE}/you`);
     await sleep(2500);
-    await d.getByPlaceholder('The bookings screen was confusing because…').fill('QA run 3: feedback with analytics off');
+    check('welcome does not come back after turning analytics off', !(await d.getByText('Welcome to the test').isVisible().catch(() => false)));
+    await shot(d, 'D-analytics-off');
+    await d.getByPlaceholder('The bookings screen was confusing because…').fill('QA run 4: feedback with analytics off');
     await btn(d, 'Send feedback').click();
     const ok = await d.getByText('Thanks! We read every note.').waitFor({ timeout: 10000 }).then(() => true).catch(() => false);
     check('feedback sends with analytics off', ok);
@@ -796,7 +804,7 @@ if (want('you')) {
   await step('feedback', p, async () => {
     await p.goto(`${BASE}/you`);
     await sleep(2500);
-    await p.getByPlaceholder('The bookings screen was confusing because…').fill('QA run 3: the plan screen reads well');
+    await p.getByPlaceholder('The bookings screen was confusing because…').fill('QA run 4: the plan screen reads well');
     await btn(p, 'Send feedback').click();
     const ok = await p.getByText('Thanks! We read every note.').waitFor({ timeout: 10000 }).then(() => true).catch(() => false);
     check('feedback sends', ok);
