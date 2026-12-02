@@ -497,6 +497,18 @@ if (tripId && want('stay')) {
       await p.getByText('Pay and confirm').waitFor({ timeout: 45000 });
       await sleep(6000);
       await scrollShots(p, 'payment-form', 3);
+      const lay = await p.evaluate(() => {
+        const box = document.querySelector('#tc-payment');
+        if (!box) return null;
+        const w = box.getBoundingClientRect().width;
+        const frames = [...box.querySelectorAll('iframe')].map((f) => Math.round(f.getBoundingClientRect().width)).filter((x) => x > 0);
+        const outline = [...box.querySelectorAll('*')].filter((e) => e.tagName !== 'IFRAME').slice(0, 40).map((e) => `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}${typeof e.className === 'string' && e.className ? '.' + e.className.split(' ').slice(0, 2).join('.') : ''}:${Math.round(e.getBoundingClientRect().width)}`);
+        const b = box.querySelector('button');
+        return { w: Math.round(w), frames, outline, button: b ? { text: b.innerText, w: Math.round(b.getBoundingClientRect().width), h: Math.round(b.getBoundingClientRect().height) } : null };
+      });
+      note(`payment layout: ${JSON.stringify(lay).slice(0, 1500)}`);
+      check('payment form uses the card width', !!lay && lay.frames.length > 0 && Math.max(...lay.frames) >= lay.w * 0.7, JSON.stringify(lay && { w: lay.w, frames: lay.frames }));
+      check('pay button is full width and tall enough', !!lay?.button && lay.button.w >= lay.w * 0.7 && lay.button.h >= 40, JSON.stringify(lay?.button));
       const ok = await fillCard(p);
       check('card form found and filled', ok);
       await sleep(1000);
