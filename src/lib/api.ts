@@ -1,6 +1,6 @@
 import { track } from './analytics';
 import { niceError, supabase } from './supabase';
-import type { Booking, Expense, Member, Message, PlanRequest, Settlement, TicketFields, Trip, TripPlan } from './types';
+import type { Booking, Expense, HotelBooking, HotelDetails, HotelSearch, Member, Message, ParsedTrip, PlanRequest, Prebook, Settlement, TicketFields, Trip, TripPlan } from './types';
 
 async function fn<T>(name: string, body: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.functions.invoke(name, { body });
@@ -27,6 +27,21 @@ export async function myTrips(): Promise<Trip[]> {
   const { data, error } = await supabase.from('trips').select('*').order('start_date', { ascending: true, nullsFirst: false });
   if (error) throw new Error(niceError(error));
   return (data ?? []) as Trip[];
+}
+
+/** Reads a typed trip request ("3 of us, Coorg, long weekend, veg, bus") into fields the plan screen can fill. */
+export async function parseTrip(text: string, homeCity: string, today: string): Promise<ParsedTrip> {
+  const t0 = Date.now();
+  const out = await fn<ParsedTrip>('parse-trip', { text, home_city: homeCity, today });
+  track('trip_text_parsed', {
+    ms: Date.now() - t0,
+    got_place: !!out.destination,
+    got_dates: !!out.start_date,
+    got_people: !!out.travellers,
+    got_budget: !!out.budget_per_person,
+    got_modes: out.modes?.length ?? 0,
+  });
+  return out;
 }
 
 export async function planTrip(req: PlanRequest): Promise<{ trip_id: string }> {
@@ -161,4 +176,33 @@ export async function markPaid(tripId: string, from: string, to: string, amount:
 export async function undoPaid(id: string) {
   const { error } = await supabase.from('settlements').delete().eq('id', id);
   if (error) throw new Error(niceError(error));
+}
+
+// ---------- hotels (test bookings through liteAPI) ----------
+export async function searchHotels(q: { query: string; checkin: string; checkout: string; adults: number; rooms?: number }): Promise<HotelSearch> {
+  const t0 = Date.now();
+  const out = await fn<HotelSearch>('hotels', { action: 'search', ...q });
+  track('hotels_searched', { results: out.hotels.length, ms: Date.now() - t0, mode: out.mode });
+  return out;
+}
+
+export async function hotelDetails(q: { hotelId: string; checkin: string; checkout: string; adults: number; rooms?: number }): Promise<HotelDetails> {
+  return fn<HotelDetails>('hotels', { action: 'details', ...q });
+}
+
+export async function prebookHotel(offerId: string): Promise<Prebook> {
+  return fn<Prebook>('hotels', { action: 'prebook', offerId });
+}
+
+export async function bookHotel(b: { prebookId: string; transactionId: string; rooms: number; reference?: string; holder: { firstName: string; lastName: string; email: string; phone: string } }): Promise<HotelBooking> {
+  return fn<HotelBooking>('hotels', { action: 'book', ...b });
+}
+
+// ---------- app settings kept in the database ----------
+let config: Record<string, string> | null = null;
+export async function appConfig(): Promise<Record<string, string>> {
+  if (config) return config;
+  const { data } = await supabase.from('app_config').select('key, value');
+  config = Object.fromEntries((data ?? []).map((r: { key: string; value: string }) => [r.key, r.value]));
+  return config;
 }

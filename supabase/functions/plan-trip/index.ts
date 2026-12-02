@@ -108,7 +108,8 @@ Respect food preferences (vegetarian means suggest vegetarian food) and pace (re
 Keep the total per person close to the budget when one is given, and say in watch if it does not fit.
 checklist lists only what should be booked ahead: getting there, the stay, getting back, and activities that need tickets or a jeep. Not meals or free sights.
 watch has 1–3 practical cautions for that month (weather, roads, closures, crowds). tips has 2–4 short, specific tips.
-Pick the theme that fits the place. If no destination is given, choose the best one for the request from the start city.`;
+Pick the theme that fits the place. If no destination is given, choose the best one for the request from the start city.
+The details fields were checked by the person after they typed; where request_in_their_words disagrees with them, follow the fields. Use also_wanted for the feel of the trip.`;
 
 type Req = {
   text?: string;
@@ -123,6 +124,7 @@ type Req = {
   food?: string;
   pace?: string;
   modes?: string[];
+  wishes?: string;
 };
 
 const int = (v: unknown, lo = 0, hi = 10_000_000) => Math.max(lo, Math.min(hi, Math.round(Number(v) || 0)));
@@ -149,6 +151,7 @@ Deno.serve(async (req) => {
   const ask = {
     today,
     request_in_their_words: str(r.text, 600) || undefined,
+    also_wanted: str(r.wishes, 200) || undefined,
     destination: str(r.destination, 80) || undefined,
     start_city: str(r.start_city, 60) || 'Bengaluru',
     start_date: isoOk(r.start_date) ? r.start_date : undefined,

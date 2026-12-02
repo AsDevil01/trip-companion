@@ -1,0 +1,190 @@
+// Reads what someone typed ("3 of us, Coorg, next long weekend, veg, bus") and returns trip details
+// the app can fill in, so they don't have to pick them again.
+import { caller, cors, fail, geminiJSON, json, logCall, underQuota } from './shared.ts';
+
+type Parsed = {
+  destination: string;
+  start_city: string;
+  start_date: string;
+  end_date: string;
+  date_label: string;
+  travellers: number;
+  who: '' | 'solo' | 'couple' | 'friends' | 'family';
+  budget_per_person: number;
+  food: '' | 'veg' | 'any';
+  pace: '' | 'relaxed' | 'packed';
+  modes: string[];
+  wishes: string;
+};
+
+const schema = {
+  type: 'object',
+  properties: {
+    destination: { type: 'string', description: 'Place they want to visit, as they wrote it (e.g. "Coorg"). Empty if they did not name one.' },
+    start_city: { type: 'string', description: 'Where they start from, only if they said so. Otherwise empty.' },
+    start_date: { type: 'string', description: 'First day of the trip, YYYY-MM-DD, or empty if they gave no timing at all.' },
+    end_date: { type: 'string', description: 'Last day of the trip, YYYY-MM-DD, or empty.' },
+    date_label: { type: 'string', description: 'Short label for how the dates were chosen, in their terms, e.g. "Christmas long weekend", "next weekend", "4 days in January". Empty if no dates.' },
+    travellers: { type: 'integer', description: 'Total number of people going, including the person typing. 0 if not said.' },
+    who: { type: 'string', enum: ['', 'solo', 'couple', 'friends', 'family'] },
+    budget_per_person: { type: 'integer', description: 'Budget in rupees per person for the whole trip. 0 if not said. Convert a group total to per person.' },
+    food: { type: 'string', enum: ['', 'veg', 'any'] },
+    pace: { type: 'string', enum: ['', 'relaxed', 'packed'] },
+    modes: { type: 'array', items: { type: 'string', enum: ['bus', 'train', 'flight', 'drive'] }, description: 'Ways of travel they asked for. Empty if none.' },
+    wishes: { type: 'string', description: 'Anything else they asked for, in a few words (e.g. "not too much driving, coffee estates"). Empty if nothing.' },
+  },
+  required: ['destination', 'start_city', 'start_date', 'end_date', 'date_label', 'travellers', 'who', 'budget_per_person', 'food', 'pace', 'modes', 'wishes'],
+};
+
+// ---------- dates ----------
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+const addDays = (s: string, n: number) => {
+  const d = new Date(`${s}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return iso(d);
+};
+const weekday = (s: string) => new Date(`${s}T00:00:00Z`).getUTCDay(); // 0 Sun … 6 Sat
+const dayName = (s: string) => new Date(`${s}T00:00:00Z`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+function easter(y: number) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31), dd = ((h + l - 7 * m + 114) % 31) + 1;
+  return `${y}-${String(month).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+}
+
+/** Long weekends from fixed-date national holidays (and Good Friday), next six months. */
+function longWeekends(today: string) {
+  const y = Number(today.slice(0, 4));
+  const out: { label: string; start: string; end: string }[] = [];
+  for (const yr of [y, y + 1]) {
+    const hols: [string, string][] = [
+      [`${yr}-01-01`, 'New Year'],
+      [`${yr}-01-26`, 'Republic Day'],
+      [addDays(easter(yr), -2), 'Good Friday'],
+      [`${yr}-05-01`, 'May Day'],
+      [`${yr}-08-15`, 'Independence Day'],
+      [`${yr}-10-02`, 'Gandhi Jayanti'],
+      [`${yr}-12-25`, 'Christmas'],
+    ];
+    for (const [d, label] of hols) {
+      const wd = weekday(d);
+      let start = '', end = '';
+      if (wd === 5) [start, end] = [d, addDays(d, 2)]; // Fri–Sun
+      else if (wd === 1) [start, end] = [addDays(d, -2), d]; // Sat–Mon
+      else if (wd === 4) [start, end] = [d, addDays(d, 3)]; // Thu–Sun, take Friday off
+      else if (wd === 2) [start, end] = [addDays(d, -3), d]; // Sat–Tue, take Monday off
+      else if (wd === 6) [start, end] = [addDays(d, -1), addDays(d, 1)]; // a normal weekend that has the holiday
+      else if (wd === 0) [start, end] = [addDays(d, -2), d];
+      else continue; // Wednesday holidays don't make a long weekend
+      if (start > today) out.push({ label: `${label} long weekend`, start, end });
+    }
+  }
+  return out.sort((a, b) => a.start.localeCompare(b.start)).filter((w) => w.start <= addDays(today, 200)).slice(0, 6);
+}
+
+function nextWeekend(today: string) {
+  const fri = addDays(today, (5 - weekday(today) + 7) % 7);
+  return { start: fri, end: addDays(fri, 2) };
+}
+
+// ---------- quick backup reading, used when the AI is slow ----------
+function quickRead(text: string, today: string): Partial<Parsed> {
+  const t = text.toLowerCase();
+  const out: Partial<Parsed> = {};
+  const n = /(\d{1,2})\s*(?:people|persons?|pax|friends|of us|adults|members|guys|girls)/.exec(t) ?? /(?:we are|we're|group of|family of)\s*(\d{1,2})/.exec(t);
+  if (n) out.travellers = Number(n[1]);
+  else if (/\b(solo|alone|just me|by myself)\b/.test(t)) [out.travellers, out.who] = [1, 'solo'];
+  else if (/\b(couple|wife|husband|girlfriend|boyfriend|partner|honeymoon)\b/.test(t)) [out.travellers, out.who] = [2, 'couple'];
+  if (/\bfamily|kids|parents\b/.test(t)) out.who = 'family';
+  else if (/\bfriends|buddies|gang\b/.test(t)) out.who = 'friends';
+  if (/\b(veg|vegetarian|jain)\b/.test(t) && !/non[- ]?veg/.test(t)) out.food = 'veg';
+  const modes = (['bus', 'train', 'flight', 'drive'] as const).filter((m) => (m === 'flight' ? /\b(flight|fly|plane)\b/ : m === 'drive' ? /\b(drive|car|road trip|self[- ]drive)\b/ : new RegExp(`\\b${m}\\b`)).test(t));
+  if (modes.length) out.modes = modes;
+  const k = /(?:₹|rs\.?|inr)?\s*(\d{1,3}(?:[,\d]{0,7})?)\s*(k|000)?\s*(?:each|per person|per head|a head|pp|\/person|\/head)/.exec(t);
+  if (k) out.budget_per_person = Number(k[1].replace(/,/g, '')) * (k[2] === 'k' ? 1000 : 1);
+  if (/long weekend/.test(t)) {
+    const w = longWeekends(today)[0];
+    if (w) [out.start_date, out.end_date, out.date_label] = [w.start, w.end, w.label];
+  } else if (/(this|next|coming) weekend/.test(t)) {
+    const w = nextWeekend(today);
+    [out.start_date, out.end_date, out.date_label] = [w.start, w.end, 'next weekend'];
+  }
+  return out;
+}
+
+const SYSTEM = (today: string, from: string) => {
+  const w = nextWeekend(today);
+  const lw = longWeekends(today);
+  return `You read trip requests typed into an Indian travel app and pull out the details. Today is ${dayName(today)} (${today}). The person lives in ${from}.
+"This weekend" or "next weekend" means ${dayName(w.start)} to ${dayName(w.end)} (${w.start} to ${w.end}) unless they clearly mean the one after.
+Upcoming long weekends: ${lw.map((x) => `${x.label}: ${x.start} to ${x.end}`).join('; ') || 'none known'}.
+"Long weekend" with no other hint means the first one in that list. A month or festival they name decides the dates.
+If they give a length ("4 days", "a week") but no dates, start on the next weekend's Friday. If they give no timing at all, leave the dates empty.
+Count everyone going: "3 of us" is 3, "me and my wife" is 2 (couple), "4 friends" means a group of 4, "family of 5" is 5. Leave travellers 0 if not said.
+Budgets are in rupees: "10k each" is 10000 per person; a group total is divided by the number of people.
+Only fill what they actually said or clearly implied. Never invent a destination.`;
+};
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  if (req.method !== 'POST') return fail('Use POST', 405);
+  const who = await caller(req);
+  if (!who) return fail('Please reload the app and try again.', 401);
+
+  let body: { text?: string; home_city?: string; today?: string };
+  try {
+    body = await req.json();
+  } catch {
+    return fail('Bad request');
+  }
+  const text = String(body.text ?? '').trim().slice(0, 600);
+  if (!text) return fail('Type a few words about the trip first.');
+  const today = /^\d{4}-\d{2}-\d{2}$/.test(body.today ?? '') ? body.today! : iso(new Date(Date.now() + 5.5 * 3600 * 1000));
+  const from = String(body.home_city ?? 'Bengaluru').slice(0, 60);
+  const quick = quickRead(text, today);
+
+  let ai: Partial<Parsed> = {};
+  if (await underQuota(who.user.id)) {
+    try {
+      const r = await geminiJSON<Parsed>({ system: SYSTEM(today, from), parts: [{ text }], schema, tier: 'lite', maxTokens: 1200, temperature: 0, deadlineMs: 9_000, hedgeMs: 4_000 });
+      ai = r.data;
+      await logCall(who.user.id, 'parse-trip', true);
+    } catch (e) {
+      console.error(`parse-trip AI failed: ${String((e as Error).message).slice(0, 300)}`);
+      await logCall(who.user.id, 'parse-trip', false);
+    }
+  }
+
+  // Merge: the AI's reading first, the quick reading fills gaps.
+  const pick = <K extends keyof Parsed>(k: K) => (ai[k] !== undefined && ai[k] !== '' && ai[k] !== 0 && !(Array.isArray(ai[k]) && !(ai[k] as unknown[]).length) ? ai[k] : quick[k]);
+  const okDate = (s: unknown) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && s >= today;
+  let start = pick('start_date') as string | undefined;
+  let end = pick('end_date') as string | undefined;
+  if (!okDate(start)) start = undefined;
+  if (!start) end = undefined;
+  else if (!okDate(end) || end! < start) end = addDays(start, 2);
+  const travellers = Math.max(0, Math.min(30, Math.round(Number(pick('travellers') ?? 0) || 0)));
+  let whoGoing = (pick('who') as Parsed['who']) || '';
+  if (!whoGoing && travellers === 1) whoGoing = 'solo';
+  if (!whoGoing && travellers === 2) whoGoing = 'couple';
+  if (!whoGoing && travellers > 2) whoGoing = 'friends';
+
+  return json({
+    destination: String(pick('destination') ?? '').slice(0, 80),
+    start_city: String(pick('start_city') ?? '').slice(0, 60),
+    start_date: start ?? null,
+    end_date: end ?? null,
+    date_label: start ? String(pick('date_label') ?? '').slice(0, 60) : '',
+    travellers: travellers || null,
+    who: whoGoing || null,
+    budget_per_person: Number(pick('budget_per_person')) > 0 ? Math.round(Number(pick('budget_per_person'))) : null,
+    food: pick('food') || null,
+    pace: pick('pace') || null,
+    modes: ((pick('modes') as string[] | undefined) ?? []).filter((m) => ['bus', 'train', 'flight', 'drive'].includes(m)),
+    wishes: String(pick('wishes') ?? '').slice(0, 200),
+    long_weekends: longWeekends(today),
+    next_weekend: nextWeekend(today),
+  });
+});

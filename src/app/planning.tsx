@@ -3,10 +3,12 @@ import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
+import { Hero, shadow } from '@/components/photo';
 import { Button, Card, Col, Row, Screen, Skeleton, T } from '@/components/ui';
 import { planTrip } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { range } from '@/lib/format';
+import { themeForPlace } from '@/lib/ideas';
 import { takePendingPlan } from '@/lib/pending';
 import { niceError } from '@/lib/supabase';
 import type { PlanRequest } from '@/lib/types';
@@ -15,7 +17,7 @@ import { useTheme } from '@/theme';
 const STEPS = ['Reading what you asked', 'Route from your city', 'Stays near the plan', 'Day-by-day plan', 'Costs and bookings'];
 
 export default function Planning() {
-  const { c } = useTheme();
+  const { c, dark } = useTheme();
   const [req] = useState<PlanRequest | null>(() => takePendingPlan());
   const [step, setStep] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -52,25 +54,27 @@ export default function Planning() {
 
   return (
     <Screen>
-      <T v="caption" c="textSecondary">
-        {[title, range(req.start_date, req.end_date), `${req.travellers} ${req.travellers === 1 ? 'person' : 'people'}`].filter(Boolean).join(' · ')}
-      </T>
-      <Row gap={8}>
-        <Icon name="sparkles" size={20} color={c.aiIcon} />
-        <T v="title">{error ? 'That didn’t work' : 'Building your plan…'}</T>
-      </Row>
-
-      {error ? (
-        <Col gap={10}>
-          <Card>
+      <Hero place={req.destination ?? null} theme={themeForPlace(req.destination ?? req.text ?? '')} height={250}>
+        <T v="label" c="rgba(255,255,255,0.85)">
+          {[range(req.start_date, req.end_date), `${req.travellers} ${req.travellers === 1 ? 'person' : 'people'}`, `from ${req.start_city}`].filter(Boolean).join(' · ')}
+        </T>
+        <T v="display" c="#FFFFFF" style={{ fontSize: 30, lineHeight: 36, marginBottom: 28 }}>
+          {title}
+        </T>
+      </Hero>
+      <Card gap={12} style={{ marginTop: -34, padding: 16, ...shadow(dark ? 0.4 : 0.12) }}>
+        <Row gap={8}>
+          <Icon name="sparkles" size={20} color={c.aiIcon} />
+          <T v="title">{error ? 'That didn’t work' : 'Building your plan…'}</T>
+        </Row>
+        {error ? (
+          <Col gap={10}>
             <T v="body">{error}</T>
-          </Card>
-          <Button label="Try again" icon="refresh" grow={false} onPress={() => setAttempt((a) => a + 1)} />
-          <Button label="Change what I asked" kind="secondary" grow={false} onPress={() => router.back()} />
-        </Col>
-      ) : (
-        <>
-          <Col gap={7}>
+            <Button label="Try again" icon="refresh" grow={false} onPress={() => setAttempt((a) => a + 1)} />
+            <Button label="Change what I asked" kind="secondary" grow={false} onPress={() => router.back()} />
+          </Col>
+        ) : (
+          <Col gap={8}>
             {STEPS.map((s, i) => (
               <Row key={s} gap={8}>
                 {i < step ? (
@@ -84,6 +88,10 @@ export default function Planning() {
               </Row>
             ))}
           </Col>
+        )}
+      </Card>
+      {!error ? (
+        <>
           {[0.45, 0.7, 0.35].map((w, i) => (
             <Card key={i} gap={8}>
               <Skeleton w={`${Math.round(w * 100)}%` as `${number}%`} h={10} />
@@ -94,7 +102,7 @@ export default function Planning() {
             Usually under a minute. You can change anything after.
           </T>
         </>
-      )}
+      ) : null}
     </Screen>
   );
 }

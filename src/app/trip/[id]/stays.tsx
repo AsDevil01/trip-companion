@@ -1,0 +1,289 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
+import { Linking, Pressable, View } from 'react-native';
+
+import { Icon } from '@/components/Icon';
+import { Glass, GlassIcon, Hero, PhotoPager, PressScale, shadow } from '@/components/photo';
+import { Button, Card, Chip, Col, Empty, Field, Notice, Row, Screen, Sheet, Skeleton, T } from '@/components/ui';
+import { searchHotels } from '@/lib/api';
+import { track } from '@/lib/analytics';
+import { cleanBoard, ratingText, roomsFor } from '@/lib/hotels';
+import { inr, nightsBetween, placeName, range } from '@/lib/format';
+import { partnerLinks } from '@/lib/partners';
+import { useTrip } from '@/lib/trip';
+import type { HotelResult, HotelSearch } from '@/lib/types';
+import { useTheme } from '@/theme';
+
+type Sort = 'top' | 'price' | 'rating';
+
+export default function Stays() {
+  const { bid } = useLocalSearchParams<{ bid?: string }>();
+  const { trip } = useTrip();
+  const { c, dark } = useTheme();
+  const [where, setWhere] = useState(trip?.destination ?? '');
+  const [whereDraft, setWhereDraft] = useState(where);
+  const [rooms, setRooms] = useState(() => (trip ? roomsFor(trip) : 1));
+  const [state, setState] = useState<'loading' | 'ready' | 'off' | 'error'>('loading');
+  const [error, setError] = useState('');
+  const [res, setRes] = useState<HotelSearch | null>(null);
+  const [sort, setSort] = useState<Sort>('top');
+  const [freeCancel, setFreeCancel] = useState(false);
+  const [breakfast, setBreakfast] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  const checkin = trip?.start_date ?? null;
+  const checkout = trip?.end_date ?? null;
+  const people = Math.max(1, trip?.travellers ?? 2);
+
+  useEffect(() => {
+    if (!checkin || !checkout || !where.trim()) return;
+    let live = true;
+    // The search is a network call; loading state is set before it starts.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setState('loading');
+    searchHotels({ query: where.trim(), checkin, checkout, adults: people, rooms })
+      .then((r) => {
+        if (!live) return;
+        setRes(r);
+        setState('ready');
+      })
+      .catch((e: Error) => {
+        if (!live) return;
+        setError(e.message);
+        setState(/switched on/i.test(e.message) ? 'off' : 'error');
+      });
+    return () => {
+      live = false;
+    };
+  }, [where, rooms, checkin, checkout, people, attempt]);
+
+  const list = useMemo(() => {
+    let h = (res?.hotels ?? []).slice();
+    if (freeCancel) h = h.filter((x) => x.refundable);
+    if (breakfast) h = h.filter((x) => /breakfast|board|inclusive/i.test(x.board));
+    if (sort === 'price') h.sort((a, b) => a.perNight - b.perNight);
+    if (sort === 'rating') h.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
+    return h;
+  }, [res, sort, freeCancel, breakfast]);
+
+  if (!trip) return null;
+  const nights = nightsBetween(checkin, checkout);
+  const summary = [range(checkin, checkout), `${people} ${people === 1 ? 'guest' : 'guests'}`, `${rooms} ${rooms === 1 ? 'room' : 'rooms'}`].join(' · ');
+  const links = partnerLinks('stay', { to: trip.destination, date: checkin, checkout, people, rooms, query: where });
+
+  const open = (h: HotelResult) => {
+    track('hotel_opened', { rank: list.indexOf(h) + 1, refundable: h.refundable, sort });
+    router.push({ pathname: '/trip/[id]/stay/[hid]', params: { id: trip.id, hid: h.id, ...(bid ? { bid } : {}), rooms: String(rooms) } } as never);
+  };
+
+  return (
+    <Screen>
+      <Hero
+        place={trip.destination ?? where}
+        theme={trip.theme}
+        height={200}
+        top={
+          <>
+            <GlassIcon icon="arrow-left" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace(`/trip/${trip.id}/bookings`))} />
+            <Glass label="Change" icon="pencil" strong onPress={() => setEditing(true)} />
+          </>
+        }>
+        <T v="label" c="rgba(255,255,255,0.85)">
+          {summary}
+        </T>
+        <T v="display" c="#FFFFFF" lines={2}>{`Stays in ${placeName(where || trip.destination) || 'town'}`}</T>
+      </Hero>
+
+      {res?.mode === 'sandbox' || state === 'loading' ? (
+        <Notice icon="info">Test bookings: real hotels and prices, but nothing is reserved and no money is taken.</Notice>
+      ) : null}
+
+      {!checkin || !checkout ? <Empty icon="calendar" title="Pick the trip dates first" sub="Hotels need check-in and check-out dates." /> : null}
+
+      {state === 'ready' || state === 'loading' ? (
+        <Row gap={6} wrap>
+          <Chip label="Top picks" selected={sort === 'top'} onPress={() => setSort('top')} />
+          <Chip label="Lowest price" selected={sort === 'price'} onPress={() => setSort('price')} />
+          <Chip label="Best rated" selected={sort === 'rating'} onPress={() => setSort('rating')} />
+          <Chip label="Free cancellation" icon="undo" selected={freeCancel} onPress={() => setFreeCancel((v) => !v)} />
+          <Chip label="Breakfast" icon="coffee" selected={breakfast} onPress={() => setBreakfast((v) => !v)} />
+        </Row>
+      ) : null}
+
+      {state === 'loading'
+        ? [0, 1, 2].map((i) => (
+            <Card key={i} pad={false} style={{ overflow: 'hidden' }}>
+              <View style={{ height: 190, backgroundColor: c.sunken }} />
+              <View style={{ padding: 14, gap: 8 }}>
+                <Skeleton w="60%" h={14} />
+                <Skeleton w="40%" />
+                <Skeleton w="30%" h={16} />
+              </View>
+            </Card>
+          ))
+        : null}
+
+      {state === 'ready' ? (
+        <>
+          <T v="caption" c="textSecondary">
+            {list.length ? `${list.length} places with rooms for your dates` : 'No rooms match. Try fewer filters or another area.'}
+          </T>
+          {list.map((h) => (
+            <HotelCard key={h.id} h={h} nights={nights} rooms={rooms} theme={trip.theme} onPress={() => open(h)} dark={dark} />
+          ))}
+        </>
+      ) : null}
+
+      {state === 'error' ? (
+        <Card gap={8}>
+          <T v="bodyStrong">Couldn&apos;t load hotels</T>
+          <T v="caption" c="textSecondary">
+            {error}
+          </T>
+          <Button label="Try again" icon="refresh" grow={false} onPress={() => setAttempt((a) => a + 1)} />
+        </Card>
+      ) : null}
+
+      {state === 'off' ? (
+        <>
+          <Notice icon="info">Live hotel search isn&apos;t switched on yet. Here are the AI&apos;s picks, and sites to book them.</Notice>
+          {(trip.plan?.stays ?? []).map((s) => (
+            <Card key={s.name} gap={3}>
+              <Row between>
+                <T v="bodyStrong" style={{ flex: 1 }}>
+                  {s.name}
+                </T>
+                <T v="bodyStrong">{inr(s.price_per_night)}</T>
+              </Row>
+              <T v="caption" c="textSecondary">{`${s.kind} · ${s.area} · per night, ${s.rooms} room${s.rooms === 1 ? '' : 's'}`}</T>
+              {s.note ? (
+                <T v="caption" c="textSecondary">
+                  {s.note}
+                </T>
+              ) : null}
+            </Card>
+          ))}
+        </>
+      ) : null}
+
+      {state === 'off' || (state === 'ready' && list.length < 3) ? (
+        <Col gap={8}>
+          <T v="caption" c="textSecondary">
+            More places on other sites
+          </T>
+          {links.map((l) => (
+            <Card key={l.name} onPress={() => Linking.openURL(l.url)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <View style={{ flex: 1, gap: 1 }}>
+                <T v="bodyStrong">{`Open ${l.name}`}</T>
+                <T v="caption" c="textSecondary">
+                  {l.note}
+                </T>
+              </View>
+              <Icon name="external-link" size={17} color={c.link} />
+            </Card>
+          ))}
+        </Col>
+      ) : null}
+
+      <Sheet visible={editing} onClose={() => setEditing(false)} title="Change the search">
+        <Field label="Area or town" value={whereDraft} onChangeText={setWhereDraft} placeholder={trip.destination ?? 'Madikeri'} />
+        <Card flat style={{ backgroundColor: c.sunken, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Col gap={0}>
+            <T v="bodyStrong">{`${rooms} ${rooms === 1 ? 'room' : 'rooms'}`}</T>
+            <T v="caption" c="textSecondary">{`${people} ${people === 1 ? 'guest' : 'guests'} in total`}</T>
+          </Col>
+          <Row gap={12}>
+            <Round icon="minus" label="Fewer rooms" disabled={rooms <= 1} onPress={() => setRooms((r) => r - 1)} />
+            <Round icon="plus" label="More rooms" disabled={rooms >= people} onPress={() => setRooms((r) => r + 1)} />
+          </Row>
+        </Card>
+        <Button
+          label="Search"
+          icon="search"
+          grow={false}
+          onPress={() => {
+            setWhere(whereDraft.trim() || trip.destination || '');
+            setEditing(false);
+            track('hotels_search_changed', { rooms });
+          }}
+        />
+      </Sheet>
+    </Screen>
+  );
+}
+
+function HotelCard({ h, nights, rooms, theme, onPress, dark }: { h: HotelResult; nights: number; rooms: number; theme?: string | null; onPress: () => void; dark: boolean }) {
+  const { c } = useTheme();
+  const board = cleanBoard(h.board);
+  return (
+    <PressScale label={h.name} onPress={onPress} style={[{ backgroundColor: c.card, borderRadius: 20, overflow: 'hidden' }, dark ? { borderWidth: 1, borderColor: c.border } : shadow(0.1)]}>
+      <PhotoPager photos={h.photos} height={196} theme={theme} onPress={onPress}>
+        <View pointerEvents="none" style={{ position: 'absolute', top: 10, left: 10, right: 10, flexDirection: 'row', justifyContent: 'space-between' }}>
+          {h.refundable ? <Glass label="Free cancellation" icon="undo" strong /> : <View />}
+          {h.stars ? <Glass label={`${'★'.repeat(Math.round(h.stars))}`} /> : null}
+        </View>
+      </PhotoPager>
+      <View style={{ padding: 14, gap: 4 }}>
+        <T v="bodyStrong" lines={2} style={{ fontSize: 15.5 }}>
+          {h.name}
+        </T>
+        {h.rating ? (
+          <Row gap={6}>
+            <View style={{ backgroundColor: c.success, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1 }}>
+              <T v="label" c="#FFFFFF">
+                {(h.rating > 5 ? h.rating : h.rating * 2).toFixed(1)}
+              </T>
+            </View>
+            <T v="caption" c="textSecondary" lines={1} style={{ flex: 1 }}>
+              {ratingText(h.rating, h.reviews).replace(/^[\d.\/]+ /, '')}
+            </T>
+          </Row>
+        ) : null}
+        {h.address || h.area ? (
+          <Row gap={4}>
+            <Icon name="map-pin" size={13} color={c.textSecondary} />
+            <T v="caption" c="textSecondary" lines={1} style={{ flex: 1 }}>
+              {h.address || h.area}
+            </T>
+          </Row>
+        ) : null}
+        <Row between center={false} style={{ marginTop: 6 }}>
+          <Col gap={2} style={{ flex: 1 }}>
+            {board ? (
+              <Row gap={4}>
+                <Icon name={/room only/i.test(board) ? 'bed' : 'coffee'} size={13} color={/room only/i.test(board) ? c.textSecondary : c.success} />
+                <T v="caption" c={/room only/i.test(board) ? 'textSecondary' : 'success'}>
+                  {board}
+                </T>
+              </Row>
+            ) : null}
+            {h.roomName ? (
+              <T v="caption" c="textSecondary" lines={1}>
+                {h.roomName}
+              </T>
+            ) : null}
+          </Col>
+          <Col gap={0} style={{ alignItems: 'flex-end' }}>
+            <Row gap={3} style={{ alignItems: 'baseline' }}>
+              <T v="title">{inr(h.perNight)}</T>
+              <T v="caption" c="textSecondary">
+                /night
+              </T>
+            </Row>
+            <T v="caption" c="textSecondary">{`${inr(h.total)} for ${nights} night${nights === 1 ? '' : 's'}${rooms > 1 ? `, ${rooms} rooms` : ''}`}</T>
+          </Col>
+        </Row>
+      </View>
+    </PressScale>
+  );
+}
+
+function Round({ icon, label, onPress, disabled }: { icon: 'plus' | 'minus'; label: string; onPress: () => void; disabled?: boolean }) {
+  const { c } = useTheme();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} disabled={disabled} style={{ width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: c.borderStrong, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : 1 }}>
+      <Icon name={icon} size={16} color={c.text} />
+    </Pressable>
+  );
+}

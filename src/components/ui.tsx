@@ -126,14 +126,15 @@ export function Screen({
 }
 
 // ---------- surfaces ----------
-export function Card({ children, onPress, accent, style, gap = 4, pad = true }: { children: ReactNode; onPress?: () => void; accent?: boolean; style?: StyleProp<ViewStyle>; gap?: number; pad?: boolean }) {
-  const { c } = useTheme();
+export function Card({ children, onPress, accent, style, gap = 4, pad = true, flat }: { children: ReactNode; onPress?: () => void; accent?: boolean; style?: StyleProp<ViewStyle>; gap?: number; pad?: boolean; flat?: boolean }) {
+  const { c, dark } = useTheme();
   const base: ViewStyle = {
     backgroundColor: c.card,
     borderRadius: radius.card,
     gap,
     ...(pad ? { paddingVertical: 12, paddingHorizontal: 14 } : {}),
     ...(accent ? { borderWidth: 1.5, borderColor: c.accentBorder } : {}),
+    ...(!flat && !dark ? ({ boxShadow: '0 1px 2px rgba(22, 36, 59, 0.05), 0 6px 18px rgba(22, 36, 59, 0.06)' } as ViewStyle) : {}),
   };
   if (!onPress) return <View style={[base, style]}>{children}</View>;
   return (

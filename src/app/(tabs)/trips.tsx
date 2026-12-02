@@ -3,9 +3,10 @@ import { useCallback, useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Glass, Photo, PressScale, shadow } from '@/components/photo';
 import { Button, Card, Col, Empty, MAX_W, Row, Seg, Skeleton, T } from '@/components/ui';
 import { myTrips } from '@/lib/api';
-import { compactRange, isoDay } from '@/lib/format';
+import { compactRange, isoDay, parseDay } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 import type { Trip } from '@/lib/types';
 import { useTheme } from '@/theme';
@@ -13,7 +14,7 @@ import { useTheme } from '@/theme';
 type Progress = Record<string, { done: number; total: number }>;
 
 export default function MyTrips() {
-  const { c, trip: themeOf } = useTheme();
+  const { c, dark } = useTheme();
   const [trips, setTrips] = useState<Trip[] | null>(null);
   const [progress, setProgress] = useState<Progress>({});
   const [tab, setTab] = useState<'upcoming' | 'past'>('upcoming');
@@ -75,27 +76,36 @@ export default function MyTrips() {
             const p = progress[t.id];
             const pct = p && p.total ? p.done / p.total : 0;
             return (
-              <Card key={t.id} pad={false} onPress={() => router.push(`/trip/${t.id}`)} style={{ overflow: 'hidden' }}>
-                <View style={{ height: 8, backgroundColor: themeOf(t.theme).accent }} />
-                <View style={{ paddingHorizontal: 14, paddingTop: 10, paddingBottom: 12, gap: 4 }}>
-                  <Row between>
-                    <T v="bodyStrong" style={{ flex: 1 }} lines={1}>
+              <PressScale key={t.id} label={t.title} onPress={() => router.push(`/trip/${t.id}`)} style={[{ backgroundColor: c.card, borderRadius: 20, overflow: 'hidden' }, dark ? { borderWidth: 1, borderColor: c.border } : shadow(0.1)]}>
+                <Photo place={t.destination ?? t.title} theme={t.theme} shade="bottom" style={{ height: 168 }}>
+                  <View style={{ position: 'absolute', top: 10, left: 10 }}>
+                    <Glass label={countdown(t.start_date, t.end_date, today)} icon="calendar" />
+                  </View>
+                  <View style={{ position: 'absolute', left: 14, right: 14, bottom: 10, gap: 1 }}>
+                    <T v="title" c="#FFFFFF" lines={1}>
                       {t.title}
                     </T>
+                    <T v="caption" c="rgba(255,255,255,0.88)" lines={1}>
+                      {[compactRange(t.start_date, t.end_date), t.destination, `${t.travellers} ${t.travellers === 1 ? 'person' : 'people'}`].filter(Boolean).join(' · ')}
+                    </T>
+                  </View>
+                </Photo>
+                <View style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 6 }}>
+                  <Row between>
                     <T v="caption" c="textSecondary">
-                      {compactRange(t.start_date, t.end_date)}
+                      {p && p.total ? `${p.done} of ${p.total} bookings done` : 'Nothing to book yet'}
+                    </T>
+                    <T v="label" c="link">
+                      Open
                     </T>
                   </Row>
-                  <T v="caption" c="textSecondary" lines={1}>
-                    {[t.destination, `${t.travellers} ${t.travellers === 1 ? 'person' : 'people'}`, p ? `${p.done} of ${p.total} booked` : null].filter(Boolean).join(' · ')}
-                  </T>
                   {p && p.total ? (
-                    <View style={{ height: 5, borderRadius: 3, backgroundColor: c.sunken, marginTop: 4, overflow: 'hidden' }}>
-                      <View style={{ width: `${Math.round(pct * 100)}%`, height: 5, backgroundColor: c.booked }} />
+                    <View style={{ height: 6, borderRadius: 3, backgroundColor: c.sunken, overflow: 'hidden' }}>
+                      <View style={{ width: `${Math.round(pct * 100)}%`, height: 6, backgroundColor: c.booked, borderRadius: 3 }} />
                     </View>
                   ) : null}
                 </View>
-              </Card>
+              </PressScale>
             );
           })
         )}
@@ -103,4 +113,16 @@ export default function MyTrips() {
       </ScrollView>
     </SafeAreaView>
   );
+}
+
+function countdown(start: string | null, end: string | null, today: string) {
+  const a = parseDay(start);
+  const t = parseDay(today);
+  if (!a || !t) return 'Dates to pick';
+  const days = Math.round((a.getTime() - t.getTime()) / 86_400_000);
+  if (end && end < today) return 'Done';
+  if (days <= 0) return 'Happening now';
+  if (days === 1) return 'Tomorrow';
+  if (days < 14) return `In ${days} days`;
+  return `In ${Math.round(days / 7)} weeks`;
 }

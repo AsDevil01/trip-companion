@@ -83,7 +83,18 @@ function stripFences(t: string) {
 
 export type Part = { text: string } | { inlineData: { mimeType: string; data: string } };
 
-type Opts = { system: string; parts: Part[]; schema: Record<string, unknown>; tier?: 'flash' | 'lite'; maxTokens?: number; temperature?: number };
+type Opts = {
+  system: string;
+  parts: Part[];
+  schema: Record<string, unknown>;
+  tier?: 'flash' | 'lite';
+  maxTokens?: number;
+  temperature?: number;
+  /** Give up after this long (default 130 s; edge functions stop at 150 s). */
+  deadlineMs?: number;
+  /** Start the backup tier after this long (default 15 s for lite, 25 s for flash). */
+  hedgeMs?: number;
+};
 
 class AIError extends Error {
   constructor(message: string, readonly quota = false) {
@@ -108,7 +119,7 @@ async function ask<T>(key: string, model: string, opts: Opts, stop: AbortSignal,
     const ctl = new AbortController();
     const onStop = () => ctl.abort();
     stop.addEventListener('abort', onStop);
-    const timer = setTimeout(() => ctl.abort(), Math.max(5_000, Math.min(75_000, deadline - Date.now())));
+    const timer = setTimeout(() => ctl.abort(), Math.max(3_000, Math.min(75_000, deadline - Date.now())));
     const t1 = Date.now();
     try {
       const res = await fetch(`${API}/models/${model}:generateContent`, {
@@ -147,7 +158,7 @@ async function ask<T>(key: string, model: string, opts: Opts, stop: AbortSignal,
 async function chain<T>(key: string, list: string[], opts: Opts, stop: AbortSignal, deadline: number, label: string) {
   const errors: AIError[] = [];
   for (const model of list.slice(0, 4)) {
-    if (stop.aborted || Date.now() > deadline - 5_000) break;
+    if (stop.aborted || Date.now() > deadline - 3_000) break;
     try {
       return await ask<T>(key, model, opts, stop, deadline);
     } catch (e) {
@@ -169,12 +180,12 @@ export async function geminiJSON<T>(opts: Opts): Promise<{ model: string; data: 
   const m = await models(key);
   const main = opts.tier === 'lite' ? m.lite : m.flash;
   const backup = opts.tier === 'lite' ? m.flash : m.lite;
-  const deadline = Date.now() + 130_000; // edge functions stop at 150 s
+  const deadline = Date.now() + (opts.deadlineMs ?? 130_000); // edge functions stop at 150 s
   const stop = new AbortController();
 
   const first = chain<T>(key, main, opts, stop.signal, deadline, 'main');
   const second = new Promise<void>((go) => {
-    const t = setTimeout(go, opts.tier === 'lite' ? 15_000 : 25_000);
+    const t = setTimeout(go, opts.hedgeMs ?? (opts.tier === 'lite' ? 15_000 : 25_000));
     first.catch(() => {
       clearTimeout(t);
       go();

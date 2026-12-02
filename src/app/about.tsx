@@ -1,9 +1,10 @@
 import { Back, Card, Col, Notice, Screen, T } from '@/components/ui';
 
 const POINTS: [string, string][] = [
-  ['Plan', 'Type a trip in your own words or pick options. The AI builds the days, stays, travel options and a cost per person.'],
+  ['Plan', 'Type the trip in your own words: who, where, when, budget, food, how you want to travel. The app fills in everything it understood; you only fix what it got wrong. The AI then builds the days, stays, travel options and a cost per person.'],
   ['Shape it together', 'Invite friends on WhatsApp. Everyone sees the same plan and chat. Ask Trip AI anything; changes show as before and after, and a planner approves them.'],
-  ['Book', 'Each booking opens redBus, IRCTC, Booking.com and others with the search filled in. You pay there. Add a ticket photo and the AI fills in the details.'],
+  ['Stays', 'Real hotels with photos, ratings and prices for your dates. You can book right in the app. For now these are test bookings: no room is reserved and no money is taken (use the test card shown at checkout).'],
+  ['Buses, trains and flights', 'One tap opens redBus, IRCTC or Google Flights on your route with the details copied. Or ask Abhi on WhatsApp to book it for you, and pay him back in Expenses.'],
   ['Travel and settle', 'Travel Mode shows what is next. Add expenses as you go; Settle up works out who pays whom with the fewest payments.'],
 ];
 
@@ -22,7 +23,10 @@ export default function About() {
           </Card>
         ))}
       </Col>
-      <Notice icon="info">Prices are AI estimates until we connect live partner prices. Check the final price on the partner&apos;s site before you pay.</Notice>
+      <Notice icon="info">Travel prices in the plan are AI estimates; check the fare on the partner&apos;s site before you pay. Hotel prices are live.</Notice>
+      <T v="caption" c="textSecondary">
+        Place photos come from Wikipedia and Wikimedia Commons, under their free licences. Hotel photos and prices come from our hotel partner, Nuitée (liteAPI).
+      </T>
     </Screen>
   );
 }

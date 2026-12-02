@@ -90,6 +90,11 @@ export function addDays(s: string, n: number): string {
   return isoDay(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n));
 }
 
+/** "Madikeri, Coorg, Karnataka" → "Madikeri" for titles. */
+export function placeName(s?: string | null): string {
+  return (s ?? '').split(',')[0].replace(/\(.*?\)/g, '').trim();
+}
+
 export function firstName(name?: string | null): string {
   return (name ?? '').trim().split(/\s+/)[0] || 'Someone';
 }

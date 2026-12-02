@@ -3,8 +3,8 @@ import { TabList, TabListProps, TabSlot, Tabs, TabTrigger, TabTriggerSlotProps }
 import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Icon } from '@/components/Icon';
-import { Back, Empty, Loading, MAX_W, Row, Screen, T } from '@/components/ui';
+import { Glass, GlassIcon, Photo } from '@/components/photo';
+import { Back, Empty, Loading, MAX_W, Screen, T } from '@/components/ui';
 import { range } from '@/lib/format';
 import { useTrip } from '@/lib/trip';
 import { useTheme } from '@/theme';
@@ -31,23 +31,27 @@ export default function TripTabs() {
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.page }}>
       <View style={{ flex: 1, width: '100%', maxWidth: MAX_W, alignSelf: 'center' }}>
         <Tabs style={{ flex: 1 }}>
-          <View style={{ paddingHorizontal: 20, paddingTop: 12, gap: 4 }}>
-            <Row between>
-              <Back label="My trips" href="/trips" />
-              <Pressable accessibilityRole="button" accessibilityLabel="Invite friends" onPress={() => router.push(`${base}/invite`)} style={[{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 4, paddingHorizontal: 2 }, pointer]}>
-                <Icon name="user-plus" size={17} color={c.link} />
-                <T v="label" c="link">
-                  Invite
-                </T>
-              </Pressable>
-            </Row>
-            <T v="display" lines={2}>
-              {trip.title}
-            </T>
-            <T v="caption" c="textSecondary">
-              {[range(trip.start_date, trip.end_date), `${members.length} ${members.length === 1 ? 'person' : 'people'} in the trip`].filter(Boolean).join(' · ')}
-            </T>
-          </View>
+          <Photo place={trip.destination ?? trip.title} theme={trip.theme} shade="both" credit style={{ height: 158 }}>
+            <View style={{ position: 'absolute', top: 10, left: 14, right: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <GlassIcon
+                icon="arrow-left"
+                label="Back to My trips"
+                onPress={() => {
+                  if (router.canGoBack()) router.back();
+                  else router.replace('/trips');
+                }}
+              />
+              <Glass label="Invite" icon="user-plus" strong onPress={() => router.push(`${base}/invite`)} />
+            </View>
+            <View style={{ position: 'absolute', left: 20, right: 20, bottom: 12, gap: 2 }}>
+              <T v="display" c="#FFFFFF" lines={1} style={{ textShadowColor: 'rgba(0,0,0,0.3)', textShadowRadius: 6 }}>
+                {trip.title}
+              </T>
+              <T v="caption" c="rgba(255,255,255,0.9)">
+                {[range(trip.start_date, trip.end_date), `${members.length} ${members.length === 1 ? 'person' : 'people'} in the trip`].filter(Boolean).join(' · ')}
+              </T>
+            </View>
+          </Photo>
           <TabList asChild>
             <TopBar>
               <TabTrigger name="overview" href={base as never} asChild>
@@ -77,7 +81,7 @@ export default function TripTabs() {
 function TopBar({ children, style, ...rest }: TabListProps) {
   const { c } = useTheme();
   return (
-    <View {...rest} style={{ borderBottomWidth: 1, borderBottomColor: c.border, marginTop: 10 }}>
+    <View {...rest} style={{ borderBottomWidth: 1, borderBottomColor: c.border, marginTop: 4 }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 16 }}>
         {children}
       </ScrollView>
@@ -87,7 +91,7 @@ function TopBar({ children, style, ...rest }: TabListProps) {
 
 function TopTab({ label, accent, isFocused, ref: _ref, ...props }: TabTriggerSlotProps & { label: string; accent: string }) {
   return (
-    <Pressable {...props} accessibilityRole="tab" accessibilityState={{ selected: !!isFocused }} style={[{ paddingTop: 6, paddingBottom: 9, borderBottomWidth: 2, borderBottomColor: isFocused ? accent : 'transparent', marginBottom: -1 }, pointer]}>
+    <Pressable {...props} accessibilityRole="tab" accessibilityState={{ selected: !!isFocused }} style={[{ paddingTop: 10, paddingBottom: 10, borderBottomWidth: 2, borderBottomColor: isFocused ? accent : 'transparent', marginBottom: -1 }, pointer]}>
       <T v="label" c={isFocused ? 'text' : 'textSecondary'}>
         {label}
       </T>

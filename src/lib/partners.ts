@@ -32,7 +32,7 @@ export function partnerLinks(kind: BookingKind, o: { from?: string | null; to?: 
   switch (kind) {
     case 'bus':
       return [
-        { name: 'redBus', url: from && to ? `https://www.redbus.in/bus-tickets/${slug(from)}-to-${slug(to)}` : 'https://www.redbus.in/', note: 'Pick the date and bus there' },
+        { name: 'redBus', url: from && to ? `https://www.redbus.in/bus-tickets/${slug(from)}-to-${slug(to)}${o.date ? `?onward=${redbusDate(o.date)}` : ''}` : 'https://www.redbus.in/', note: o.date ? 'Opens your route; check the date and pick a bus' : 'Pick the date and bus there' },
         { name: 'AbhiBus', url: 'https://www.abhibus.com/', note: 'Compare another bus site' },
       ];
     case 'train':
@@ -67,4 +67,16 @@ export function mapsSearch(q: string) {
 
 export function whatsappShare(text: string) {
   return `https://wa.me/?text=${enc(text)}`;
+}
+
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** 2026-12-25 → 25-Dec-2026, the date style redBus links use. */
+function redbusDate(iso: string) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  return m ? `${m[3]}-${MON[Number(m[2]) - 1]}-${m[1]}` : '';
+}
+
+/** A WhatsApp chat with one person, with the message typed in. */
+export function whatsappTo(number: string, text: string) {
+  return `https://wa.me/${number.replace(/[^\d]/g, '')}?text=${enc(text)}`;
 }

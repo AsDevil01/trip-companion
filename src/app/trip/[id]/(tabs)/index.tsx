@@ -2,8 +2,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking, View } from 'react-native';
 
-import { HeaderArt } from '@/components/HeaderArt';
 import { Icon } from '@/components/Icon';
+import { Carousel, PlaceCard } from '@/components/photo';
 import { Button, Card, Col, Notice, Row, Screen, SectionTitle, Sheet, Status, T, useToast } from '@/components/ui';
 import { deleteTrip } from '@/lib/api';
 import { track } from '@/lib/analytics';
@@ -30,6 +30,7 @@ export default function Overview() {
   const over = !!trip.end_date && trip.end_date < today;
   const spent = myShare(expenses, me);
   const link = `${typeof window !== 'undefined' ? window.location.origin : 'https://trip-companion.expo.app'}/join/${trip.invite_token}`;
+  const sights = Array.from(new Set((plan?.days ?? []).flatMap((d) => d.items.filter((i) => i.kind === 'sight' || i.kind === 'activity').map((i) => (i.place || i.title).split(',')[0].trim())))).slice(0, 8);
 
   const invite = () => {
     track('invite_shared', { via: 'whatsapp', from: 'overview' });
@@ -38,10 +39,18 @@ export default function Overview() {
 
   return (
     <Screen edges={[]}>
-      <View style={{ borderRadius: 16, overflow: 'hidden' }}>
-        <HeaderArt theme={trip.theme} height={96} />
-      </View>
       {plan?.summary ? <T v="body">{plan.summary}</T> : null}
+
+      {sights.length ? (
+        <>
+          <SectionTitle>Places on the plan</SectionTitle>
+          <Carousel itemWidth={156} gap={10}>
+            {sights.map((s) => (
+              <PlaceCard key={s} place={s} near={trip.destination} theme={trip.theme} title={s} width={156} height={118} onPress={() => router.push(`${base}/timeline`)} />
+            ))}
+          </Carousel>
+        </>
+      ) : null}
 
       {plan ? (
         <Card gap={2}>

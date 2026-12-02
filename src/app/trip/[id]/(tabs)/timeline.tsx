@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
+import { SightPhoto } from '@/components/photo';
 import { Button, Chip, Col, Empty, Pill, Row, Screen, Sheet, T } from '@/components/ui';
 import { track } from '@/lib/analytics';
 import { itemIcon } from '@/lib/bookingMeta';
@@ -71,6 +72,7 @@ export default function Timeline() {
                         {it.note}
                       </T>
                     ) : null}
+                    {photoOf(it) ? <SightPhoto place={photoOf(it)!} near={where} height={128} style={{ marginTop: 6 }} /> : null}
                   </View>
                 </Pressable>
               ))}
@@ -85,6 +87,7 @@ export default function Timeline() {
       <Sheet visible={!!item} onClose={() => setItem(null)} title={item?.title}>
         {item ? (
           <Col gap={10}>
+            {photoOf(item) ? <SightPhoto place={photoOf(item)!} near={where} height={180} round={14} /> : null}
             <T v="caption" c="textSecondary">
               {[item.time, item.place, item.duration].filter(Boolean).join(' · ')}
             </T>
@@ -120,4 +123,11 @@ export default function Timeline() {
       </Sheet>
     </View>
   );
+}
+
+/** Sights (and activities at a named place) get a photo. */
+function photoOf(it: PlanItem): string | null {
+  if (it.kind === 'sight') return (it.place || it.title).split(',')[0].trim();
+  if (it.kind === 'activity' && it.place) return it.place.split(',')[0].trim();
+  return null;
 }

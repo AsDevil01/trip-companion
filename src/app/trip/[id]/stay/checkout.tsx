@@ -1,0 +1,221 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { Linking, Platform, View } from 'react-native';
+
+import { Icon } from '@/components/Icon';
+import { Photo } from '@/components/photo';
+import { Back, Button, Card, Col, Field, Notice, Row, Screen, T } from '@/components/ui';
+import { prebookHotel } from '@/lib/api';
+import { track } from '@/lib/analytics';
+import { useAuth } from '@/lib/auth';
+import { cleanBoard, saveCheckout } from '@/lib/hotels';
+import { inr, range } from '@/lib/format';
+import { useTrip } from '@/lib/trip';
+import type { Prebook } from '@/lib/types';
+import { useTheme } from '@/theme';
+
+const SDK = 'https://payment-wrapper.liteapi.travel/dist/liteAPIPayment.js?v=a1';
+
+function loadSdk(): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const w = window as unknown as { LiteAPIPayment?: unknown };
+    if (w.LiteAPIPayment) return resolve();
+    const el = document.createElement('script');
+    el.src = SDK;
+    el.async = true;
+    el.onload = () => resolve();
+    el.onerror = () => reject(new Error("The payment form didn't load. Check your connection and try again."));
+    document.head.appendChild(el);
+  });
+}
+
+export default function Checkout() {
+  const p = useLocalSearchParams<{ hid: string; offerId: string; room: string; board?: string; total: string; currency?: string; refundable?: string; name: string; photo?: string; rooms?: string; bid?: string }>();
+  const { trip } = useTrip();
+  const { profile } = useAuth();
+  const { c } = useTheme();
+  const parts = (profile?.name ?? '').trim().split(/\s+/);
+  const [first, setFirst] = useState(parts[0] ?? '');
+  const [last, setLast] = useState(parts.slice(1).join(' '));
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [pre, setPre] = useState<Prebook | null>(null);
+  const started = useRef(false);
+
+  const total = Number(p.total) || 0;
+  const rooms = Number(p.rooms) || 1;
+  const web = Platform.OS === 'web';
+  const okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
+  const okPhone = phone.replace(/\D/g, '').length >= 10;
+  const ready = first.trim().length > 0 && okEmail && okPhone;
+
+  // Once the room is held, show the card form inside the page.
+  useEffect(() => {
+    if (!pre || !web || started.current || !trip) return;
+    started.current = true;
+    loadSdk()
+      .then(() => {
+        const Pay = (window as unknown as { LiteAPIPayment: new (cfg: object) => { handlePayment: () => void } }).LiteAPIPayment;
+        const returnUrl = `${window.location.origin}/trip/${trip.id}/stay/done?pid=${encodeURIComponent(pre.prebookId)}&tid=${encodeURIComponent(pre.transactionId)}`;
+        new Pay({
+          publicKey: pre.mode === 'live' ? 'live' : 'sandbox',
+          secretKey: pre.secretKey,
+          returnUrl,
+          targetElement: '#tc-payment',
+          appearance: { theme: 'flat' },
+          options: { business: { name: 'Trip Companion' } },
+        }).handlePayment();
+        track('hotel_payment_shown', { mode: pre.mode });
+      })
+      .catch((e: Error) => setError(e.message));
+  }, [pre, web, trip]);
+
+  if (!trip) return null;
+  const checkin = trip.start_date ?? '';
+  const checkout = trip.end_date ?? '';
+
+  const hold = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      const out = await prebookHotel(p.offerId);
+      saveCheckout({
+        tripId: trip.id,
+        bookingId: p.bid,
+        hotelId: p.hid,
+        hotelName: p.name,
+        photo: p.photo || null,
+        room: p.room,
+        board: p.board,
+        total: out.price || total,
+        currency: out.currency || p.currency || 'INR',
+        checkin,
+        checkout,
+        guests: Math.max(1, trip.travellers ?? 2),
+        rooms,
+        refundable: p.refundable === '1',
+        holder: { firstName: first.trim(), lastName: last.trim(), email: email.trim(), phone: phone.trim() },
+        prebookId: out.prebookId,
+        transactionId: out.transactionId,
+        mode: out.mode,
+      });
+      track('hotel_prebooked', { mode: out.mode, price: out.price, changed: !!out.price && Math.abs(out.price - total) > 1 });
+      setPre(out);
+    } catch (e) {
+      setError((e as Error).message);
+      track('hotel_prebook_failed', { reason: (e as Error).message.slice(0, 80) });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const price = pre?.price || total;
+
+  return (
+    <Screen keyboard>
+      <Back label="Rooms" href={`/trip/${trip.id}/stay/${p.hid}`} />
+      <T v="display">{pre ? 'Pay and confirm' : 'Book this stay'}</T>
+
+      <Card pad={false} style={{ overflow: 'hidden', flexDirection: 'row' }}>
+        <Photo uri={p.photo || null} theme={trip.theme} style={{ width: 104, minHeight: 112 }} />
+        <View style={{ flex: 1, padding: 12, gap: 3 }}>
+          <T v="bodyStrong" lines={2}>
+            {p.name}
+          </T>
+          <T v="caption" c="textSecondary" lines={2}>
+            {[p.room, cleanBoard(p.board)].filter(Boolean).join(' · ')}
+          </T>
+          <T v="caption" c="textSecondary">{`${range(checkin, checkout)} · ${trip.travellers} guests · ${rooms} ${rooms === 1 ? 'room' : 'rooms'}`}</T>
+          <Row gap={4}>
+            <Icon name={p.refundable === '1' ? 'undo' : 'lock'} size={13} color={p.refundable === '1' ? c.success : c.textSecondary} />
+            <T v="caption" c={p.refundable === '1' ? 'success' : 'textSecondary'}>
+              {p.refundable === '1' ? 'Free cancellation' : 'Non-refundable'}
+            </T>
+          </Row>
+        </View>
+      </Card>
+
+      <Card gap={4}>
+        <Row between>
+          <T v="body">Total for the stay</T>
+          <T v="title">{inr(price)}</T>
+        </Row>
+        <T v="caption" c="textSecondary">
+          {`Taxes included · about ${inr(Math.round(price / Math.max(1, trip.travellers ?? 1)))} each if you split it`}
+        </T>
+        {pre && Math.abs(pre.price - total) > 1 ? (
+          <T v="caption" c="alert">
+            {`The hotel updated the price from ${inr(total)}.`}
+          </T>
+        ) : null}
+      </Card>
+
+      <Notice icon="info">
+        {(pre?.mode ?? 'sandbox') === 'sandbox'
+          ? 'This is a test booking. Pay with the test card 4242 4242 4242 4242, any future date and any CVV. No room is reserved and no money is taken.'
+          : 'You pay the hotel price securely. You get an email confirmation.'}
+      </Notice>
+
+      {!pre ? (
+        <>
+          <Col gap={10}>
+            <T v="bodyStrong">Who&apos;s checking in</T>
+            <Row gap={10} center={false}>
+              <View style={{ flex: 1 }}>
+                <Field label="First name" value={first} onChangeText={setFirst} autoComplete="given-name" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Field label="Last name" value={last} onChangeText={setLast} autoComplete="family-name" />
+              </View>
+            </Row>
+            <Field label="Email for the confirmation" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" placeholder="you@example.com" />
+            {email && !okEmail ? (
+              <T v="caption" c="danger">
+                Check the email address
+              </T>
+            ) : null}
+            <Field label="Mobile number" value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" placeholder="+91 98765 43210" />
+          </Col>
+          {error ? (
+            <T v="caption" c="danger">
+              {error}
+            </T>
+          ) : null}
+          {web ? (
+            <Button label="Continue to payment" icon="card" loading={busy} disabled={!ready} onPress={hold} />
+          ) : (
+            <Card gap={8}>
+              <T v="body">Test bookings finish on the web version of the app for now.</T>
+              <Button label="Open on the web" icon="external-link" kind="secondary" grow={false} onPress={() => Linking.openURL(`https://trip-companion.expo.app/trip/${trip.id}/stays`)} />
+            </Card>
+          )}
+          <Row gap={6}>
+            <Icon name="lock" size={14} color={c.textSecondary} />
+            <T v="caption" c="textSecondary" style={{ flex: 1 }}>
+              Card details go straight to the payment provider. We never see or keep them.
+            </T>
+          </Row>
+        </>
+      ) : (
+        <>
+          <Card gap={8}>
+            <T v="caption" c="textSecondary">
+              Room held for a few minutes. Enter the card below.
+            </T>
+            <View nativeID="tc-payment" style={{ minHeight: 320 }} />
+          </Card>
+          {error ? (
+            <Col gap={8}>
+              <T v="caption" c="danger">
+                {error}
+              </T>
+              <Button label="Start again" kind="secondary" grow={false} onPress={() => router.back()} />
+            </Col>
+          ) : null}
+        </>
+      )}
+    </Screen>
+  );
+}

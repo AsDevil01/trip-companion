@@ -3,7 +3,7 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { useTheme } from '@/theme';
 
 // Layered hills drawn in the trip's theme colours. A sun in light mode, a moon in dark mode.
-export function HeaderArt({ theme, height = 110 }: { theme?: string | null; height?: number }) {
+export function HeaderArt({ theme, height = 110 }: { theme?: string | null; height?: number | `${number}%` }) {
   const { trip, dark } = useTheme();
   const t = trip(theme);
   return (

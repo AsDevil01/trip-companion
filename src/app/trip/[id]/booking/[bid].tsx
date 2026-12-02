@@ -1,16 +1,18 @@
 import * as Clipboard from 'expo-clipboard';
-import { useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
-import { AppState, Linking, View } from 'react-native';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, Linking, Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
+import { Glass, Photo, PressScale, shadow } from '@/components/photo';
 import { Back, Button, Card, Checkbox, Chip, Col, Empty, Field, Notice, Row, Screen, SectionTitle, Status, T, useToast } from '@/components/ui';
-import { addExpense, readTicket, updateBooking } from '@/lib/api';
+import { addExpense, appConfig, postSystem, readTicket, updateBooking } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { bookingStatus, kindIcon, TRAVEL_KINDS } from '@/lib/bookingMeta';
-import { day, inr } from '@/lib/format';
+import { ago, day, inr, placeName } from '@/lib/format';
+import { cleanBoard } from '@/lib/hotels';
 import { pickTicketImage } from '@/lib/image';
-import { partnerLinks } from '@/lib/partners';
+import { partnerLinks, whatsappTo } from '@/lib/partners';
 import { equalSplit } from '@/lib/settle';
 import { useTrip } from '@/lib/trip';
 import type { Booking, StayOption, TicketFields, TravelOption } from '@/lib/types';
@@ -31,8 +33,16 @@ const FIELDS: [keyof TicketFields, string][] = [
 
 export default function BookingScreen() {
   const { bid } = useLocalSearchParams<{ bid: string }>();
-  const { trip, bookings, members, me, nameOf, canPost, refresh } = useTrip();
-  const { c } = useTheme();
+  const { trip, bookings, members, me, nameOf, realName, canPost, refresh } = useTrip();
+  const { c, dark } = useTheme();
+  const [concierge, setConcierge] = useState<{ number: string; name: string } | null>(null);
+
+  // The organiser's WhatsApp number lives in the database, not in the app's code.
+  useEffect(() => {
+    appConfig()
+      .then((cfg) => cfg.concierge_whatsapp && setConcierge({ number: cfg.concierge_whatsapp, name: cfg.concierge_name || 'Abhi' }))
+      .catch(() => {});
+  }, []);
   const toast = useToast();
   const b = bookings.find((x) => x.id === bid);
   const [stage, setStage] = useState<Stage>('idle');
@@ -100,10 +110,43 @@ export default function BookingScreen() {
     }
   };
 
-  const openPartner = (name: string, url: string) => {
+  const openPartner = async (name: string, url: string) => {
     opened.current = true;
     track('partner_opened', { partner: name, kind: b.kind });
+    try {
+      await Clipboard.setStringAsync(details.join('\n'));
+      toast(`Trip details copied. Paste them on ${name} if it asks.`);
+    } catch {
+      // copying is a nice-to-have
+    }
     Linking.openURL(url);
+  };
+
+  const requested = b.details.requested;
+  const askConcierge = async () => {
+    if (!concierge) return;
+    const opt = chosen && 'depart' in chosen ? (chosen as TravelOption) : null;
+    const stay = chosen && !('depart' in chosen) ? (chosen as StayOption) : null;
+    const origin = typeof window !== 'undefined' && window.location?.origin ? window.location.origin : 'https://trip-companion.expo.app';
+    const text = [
+      `Hi ${concierge.name}! Can you book this for our trip "${trip.title}"?`,
+      isTravel ? `${b.title}: ${from ?? ''} → ${to ?? ''}` : `${b.title}${stay ? `: ${stay.name}, ${stay.area}` : ''}`,
+      date ? `${day(date)}${opt ? `, ${opt.depart} → ${opt.arrive} (${opt.title})` : ''}${b.kind === 'stay' && trip.end_date ? ` to ${day(trip.end_date)}` : ''}` : null,
+      `${trip.travellers} ${trip.travellers === 1 ? 'person' : 'people'}${opt ? ` · about ${inr(opt.price_per_person)} each` : stay ? ` · ${stay.rooms} room${stay.rooms === 1 ? '' : 's'}, about ${inr(stay.price_per_night)} a night` : ''}`,
+      `Trip: ${origin}/join/${trip.invite_token}`,
+      `– ${realName(me) || 'a friend'}`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+    track('book_for_me_tapped', { kind: b.kind, again: !!requested });
+    Linking.openURL(whatsappTo(concierge.number, text));
+    try {
+      await updateBooking(b.id, { details: { ...b.details, requested: { by: me, at: new Date().toISOString(), to: concierge.name } } });
+      if (!requested) await postSystem(trip.id, me, `${realName(me) || 'Someone'} asked ${concierge.name} to book "${b.title}" on WhatsApp.`);
+      refresh();
+    } catch (e) {
+      toast((e as Error).message);
+    }
   };
 
   const confirmBooked = async (source: string) => {
@@ -172,6 +215,42 @@ export default function BookingScreen() {
         </T>
       ) : null}
 
+      {b.kind === 'stay' && b.status === 'to_book' ? (
+        <PressScale label="See hotels with photos" onPress={() => { track('stays_opened', { from: 'booking' }); router.push({ pathname: '/trip/[id]/stays', params: { id: trip.id, bid: b.id } } as never); }} style={[{ borderRadius: 20, overflow: 'hidden', backgroundColor: c.card }, dark ? { borderWidth: 1, borderColor: c.border } : shadow(0.12)]}>
+          <Photo place={trip.destination} theme={trip.theme} shade="bottom" style={{ height: 150 }}>
+            <View style={{ position: 'absolute', top: 10, left: 10 }}>
+              <Glass label="Real hotels · live prices" icon="bed" />
+            </View>
+            <View style={{ position: 'absolute', left: 14, right: 14, bottom: 12 }}>
+              <T v="title" c="#FFFFFF">{`Find a stay in ${placeName(trip.destination) || 'town'}`}</T>
+            </View>
+          </Photo>
+          <Row gap={8} style={{ padding: 14 }}>
+            <T v="caption" c="textSecondary" style={{ flex: 1 }}>
+              Photos, ratings and prices for your dates. Book right here.
+            </T>
+            <Icon name="chevron-right" size={18} color={c.link} />
+          </Row>
+        </PressScale>
+      ) : null}
+
+      {b.details.hotel ? (
+        <Card pad={false} style={{ overflow: 'hidden' }}>
+          <Photo uri={b.details.hotel.photo ?? null} place={b.details.hotel.photo ? null : trip.destination} theme={trip.theme} style={{ height: 140 }} />
+          <View style={{ padding: 14, gap: 3 }}>
+            <T v="bodyStrong">{b.details.hotel.name}</T>
+            <T v="caption" c="textSecondary">
+              {[b.details.hotel.room, cleanBoard(b.details.hotel.board), b.details.when].filter(Boolean).join(' · ')}
+            </T>
+            {b.details.hotel.bookingId ? (
+              <T v="caption" c="textSecondary" mask>
+                {`Booking ID ${b.details.hotel.bookingId}${b.details.hotel.mode === 'sandbox' ? ' · test booking' : ''}`}
+              </T>
+            ) : null}
+          </View>
+        </Card>
+      ) : null}
+
       {b.status === 'booked' ? (
         <Card gap={8}>
           <Row between>
@@ -217,28 +296,86 @@ export default function BookingScreen() {
 
       {options.length && b.status === 'to_book' ? (
         <>
-          <SectionTitle>{b.kind === 'stay' ? 'Where to stay' : 'Options'}</SectionTitle>
+          <SectionTitle>{b.kind === 'stay' ? 'AI picks to compare' : `Ways to go · ${placeName(from)} to ${placeName(to)}`}</SectionTitle>
           {options.map((o, i) => {
             const sel = chosen === o || JSON.stringify(chosen) === JSON.stringify(o);
-            const travel = 'depart' in o;
+            const pick = canPost
+              ? () => {
+                  save({ details: { ...b.details, option: o } });
+                  track('option_chosen', { kind: b.kind, best: !!o.best });
+                }
+              : undefined;
+            if ('depart' in o) {
+              const t = o as TravelOption;
+              return (
+                <Card key={i} accent={sel} onPress={pick} gap={10} style={{ padding: 14 }}>
+                  <Row gap={12}>
+                    <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: c.tag, alignItems: 'center', justifyContent: 'center' }}>
+                      <Icon name={kindIcon[t.mode] ?? 'route'} size={20} color={c.tagText} />
+                    </View>
+                    <View style={{ flex: 1, gap: 1 }}>
+                      <T v="bodyStrong" lines={2}>
+                        {t.title}
+                      </T>
+                      <T v="caption" c="textSecondary">
+                        {t.duration}
+                      </T>
+                    </View>
+                    <View style={{ alignItems: 'flex-end' }}>
+                      <T v="title">{inr(t.price_per_person)}</T>
+                      <T v="caption" c="textSecondary">
+                        each
+                      </T>
+                    </View>
+                  </Row>
+                  <Row gap={8}>
+                    <T v="bodyStrong">{t.depart}</T>
+                    <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}>
+                      <View style={{ width: 7, height: 7, borderRadius: 4, borderWidth: 1.5, borderColor: c.textSecondary }} />
+                      <View style={{ flex: 1, height: 1.5, backgroundColor: c.border }} />
+                      <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: c.textSecondary }} />
+                    </View>
+                    <T v="bodyStrong">{t.arrive}</T>
+                  </Row>
+                  {t.note ? (
+                    <T v="caption" c="textSecondary">
+                      {t.note}
+                    </T>
+                  ) : null}
+                  <Row between>
+                    {t.best ? <Chip label="Best for your plan" icon="star" tag /> : <T v="label" c="textSecondary">AI estimate · check the live fare</T>}
+                    <T v="caption" c="textSecondary">{`${inr(t.price_per_person * Math.max(1, trip.travellers ?? 1))} for ${trip.travellers}`}</T>
+                  </Row>
+                  {sel ? (
+                    <Row gap={4}>
+                      <Icon name="check" size={14} color={c.link} />
+                      <T v="label" c="link">
+                        Your pick
+                      </T>
+                    </Row>
+                  ) : null}
+                </Card>
+              );
+            }
+            const st = o as StayOption;
             return (
-              <Card key={i} accent={sel} onPress={canPost ? () => { save({ details: { ...b.details, option: o } }); track('option_chosen', { kind: b.kind, best: !!o.best }); } : undefined} gap={3}>
+              <Card key={i} accent={sel} onPress={pick} gap={3}>
                 <Row between>
                   <T v="bodyStrong" style={{ flex: 1 }}>
-                    {travel ? `${(o as TravelOption).depart} → ${(o as TravelOption).arrive}` : (o as StayOption).name}
+                    {st.name}
                   </T>
-                  <T v="bodyStrong">{inr(travel ? (o as TravelOption).price_per_person : (o as StayOption).price_per_night)}</T>
+                  <T v="bodyStrong">{inr(st.price_per_night)}</T>
                 </Row>
                 <T v="caption" c="textSecondary">
-                  {travel ? `${(o as TravelOption).title} · ${(o as TravelOption).duration} · per person` : `${(o as StayOption).kind} · ${(o as StayOption).area} · per night, ${(o as StayOption).rooms} room${(o as StayOption).rooms === 1 ? '' : 's'}`}
+                  {`${st.kind} · ${st.area} · per night, ${st.rooms} room${st.rooms === 1 ? '' : 's'}`}
                 </T>
                 <Status kind="neutral" label="AI estimate · check the live price" />
-                {o.note ? (
+                {st.note ? (
                   <T v="caption" c="textSecondary">
-                    {o.note}
+                    {st.note}
                   </T>
                 ) : null}
-                {o.best ? <Chip label="Best fit for your plan" tag /> : null}
+                {st.best ? <Chip label="Best fit for your plan" tag /> : null}
               </Card>
             );
           })}
@@ -248,31 +385,35 @@ export default function BookingScreen() {
       {b.status === 'to_book' && canPost ? (
         <>
           <SectionTitle>Book it</SectionTitle>
-          <Card gap={8}>
-            <T v="caption" c="textSecondary">
-              Paste these into the site
-            </T>
-            {details.map((d) => (
-              <T key={d} v="body">
-                {d}
-              </T>
-            ))}
-            <Button
-              label="Copy details"
-              icon="copy"
-              kind="secondary"
-              small
-              grow={false}
-              onPress={async () => {
-                await Clipboard.setStringAsync(details.join('\n'));
-                toast('Copied');
-              }}
-            />
-          </Card>
-          {links.map((l) => (
+          {links[0] ? (
+            <PressScale label={`Book on ${links[0].name}`} onPress={() => openPartner(links[0].name, links[0].url)} style={{ backgroundColor: c.action, borderRadius: 16, paddingVertical: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <Icon name="external-link" size={20} color={c.onAction} />
+              <View style={{ flex: 1, gap: 1 }}>
+                <T v="bodyStrong" c="onAction">{`Book on ${links[0].name}`}</T>
+                <T v="caption" c="rgba(255,255,255,0.86)">
+                  {[isTravel ? `${placeName(from)} → ${placeName(to)}` : placeName(trip.destination), date ? day(date) : null, 'details copied for you'].filter(Boolean).join(' · ')}
+                </T>
+              </View>
+            </PressScale>
+          ) : null}
+          {concierge ? (
+            <Card onPress={askConcierge} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 }}>
+              <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: '#25D366', alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="whatsapp" size={22} color="#FFFFFF" />
+              </View>
+              <View style={{ flex: 1, gap: 1 }}>
+                <T v="bodyStrong">{requested ? `Asked ${requested.to} ${ago(requested.at)}` : `Ask ${concierge.name} to book it`}</T>
+                <T v="caption" c="textSecondary">
+                  {requested ? 'Tap to send the details again on WhatsApp.' : `Sends the details on WhatsApp. ${concierge.name} books it and shares the ticket; pay back in Expenses.`}
+                </T>
+              </View>
+              <Icon name="chevron-right" size={16} color={c.textSecondary} />
+            </Card>
+          ) : null}
+          {links.slice(1).map((l) => (
             <Card key={l.name} onPress={() => openPartner(l.name, l.url)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
               <View style={{ flex: 1, gap: 1 }}>
-                <T v="bodyStrong">{`Open ${l.name}`}</T>
+                <T v="bodyStrong">{`Or open ${l.name}`}</T>
                 <T v="caption" c="textSecondary">
                   {l.note}
                 </T>
@@ -280,6 +421,32 @@ export default function BookingScreen() {
               <Icon name="external-link" size={17} color={c.link} />
             </Card>
           ))}
+          <Card gap={6}>
+            <Row between>
+              <T v="caption" c="textSecondary">
+                Trip details to paste
+              </T>
+              <Pressable
+                onPress={async () => {
+                  await Clipboard.setStringAsync(details.join('\n'));
+                  toast('Copied');
+                }}
+                accessibilityRole="button"
+                hitSlop={8}>
+                <Row gap={4}>
+                  <Icon name="copy" size={14} color={c.link} />
+                  <T v="label" c="link">
+                    Copy
+                  </T>
+                </Row>
+              </Pressable>
+            </Row>
+            {details.map((d) => (
+              <T key={d} v="body">
+                {d}
+              </T>
+            ))}
+          </Card>
           <Row gap={6}>
             <Icon name="lock" size={14} color={c.textSecondary} />
             <T v="caption" c="textSecondary" style={{ flex: 1 }}>

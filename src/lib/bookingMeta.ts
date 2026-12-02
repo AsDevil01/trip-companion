@@ -27,6 +27,7 @@ export const itemIcon: Record<ItemKind, IconName> = {
 export function bookingStatus(b: Booking, nameOf: (id?: string | null) => string): { kind: StatusKind; label: string } {
   if (b.status === 'booked') return { kind: 'booked', label: `Booked · ${b.status_source ?? 'added by hand'}` };
   if (b.status === 'not_needed') return { kind: 'neutral', label: 'Not needed' };
+  if (b.details?.requested) return { kind: 'elsewhere', label: `To book · asked ${b.details.requested.to} on WhatsApp` };
   if (b.assignee) return { kind: 'toBook', label: `To book · ${nameOf(b.assignee) === 'You' ? "you're on it" : `${nameOf(b.assignee)} is on it`}` };
   return { kind: 'toBook', label: 'To book · nobody yet' };
 }

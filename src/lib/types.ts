@@ -68,7 +68,74 @@ export type PlanRequest = {
   food?: 'veg' | 'any';
   pace?: 'relaxed' | 'packed';
   modes?: TravelMode[];
+  wishes?: string;
 };
+
+/** What the app understood from a typed trip request. Empty fields mean "not said". */
+export type ParsedTrip = {
+  destination: string;
+  start_city: string;
+  start_date: string | null;
+  end_date: string | null;
+  date_label: string;
+  travellers: number | null;
+  who: PlanRequest['who'] | null;
+  budget_per_person: number | null;
+  food: 'veg' | 'any' | null;
+  pace: 'relaxed' | 'packed' | null;
+  modes: TravelMode[];
+  wishes: string;
+};
+
+// ---------- hotels (liteAPI) ----------
+export type HotelResult = {
+  id: string;
+  name: string;
+  stars: number | null;
+  rating: number | null;
+  reviews: number | null;
+  address: string;
+  area: string;
+  tags: string[];
+  photo: string | null;
+  photos: string[];
+  offerId: string;
+  total: number;
+  perNight: number;
+  currency: string;
+  refundable: boolean;
+  roomName: string;
+  board: string;
+};
+
+export type HotelSearch = { place: { placeId: string; name: string } | null; nights: number; occupancies: { adults: number }[]; hotels: HotelResult[]; mode: 'sandbox' | 'live' };
+
+export type RoomOffer = { offerId: string; name: string; board: string; total: number; perNight: number; currency: string; refundable: boolean; cancelBy: string | null; photos: string[] };
+
+export type HotelDetails = {
+  hotel: {
+    id: string;
+    name: string;
+    description: string;
+    important: string;
+    photos: string[];
+    stars: number | null;
+    rating: number | null;
+    reviews: number | null;
+    address: string;
+    city: string;
+    facilities: string[];
+    checkinTime: string;
+    checkoutTime: string;
+  };
+  rooms: RoomOffer[];
+  ratesError: string | null;
+  mode: 'sandbox' | 'live';
+};
+
+export type Prebook = { prebookId: string; transactionId: string; secretKey: string; price: number; currency: string; hotelId: string; mode: 'sandbox' | 'live' };
+
+export type HotelBooking = { bookingId: string; status: string; confirmation: string; checkin: string; checkout: string; hotelName: string; price: number; currency: string; mode: 'sandbox' | 'live' };
 
 export type Role = 'owner' | 'planner' | 'member' | 'viewer';
 
@@ -129,6 +196,10 @@ export type Booking = {
     note?: string;
     option?: TravelOption | StayOption;
     ticket?: TicketFields;
+    /** Someone asked the organiser to book it for them on WhatsApp. */
+    requested?: { by: string; at: string; to: string };
+    /** A stay booked in the app (test bookings in sandbox mode). */
+    hotel?: { id: string; name: string; photo?: string | null; room?: string; board?: string; bookingId?: string; confirmation?: string; mode?: 'sandbox' | 'live'; refundable?: boolean };
   };
   amount: number | null;
   paid_by: string | null;
