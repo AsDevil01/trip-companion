@@ -11,6 +11,7 @@ import { inr, isoDay, shortDay } from '@/lib/format';
 import { mapsSearch } from '@/lib/partners';
 import { useTrip } from '@/lib/trip';
 import type { PlanItem } from '@/lib/types';
+import { sightPlace } from '@/lib/photos';
 import { useTheme } from '@/theme';
 
 export default function Timeline() {
@@ -127,7 +128,7 @@ export default function Timeline() {
 
 /** Sights (and activities at a named place) get a photo. */
 function photoOf(it: PlanItem): string | null {
-  if (it.kind === 'sight') return (it.place || it.title).split(',')[0].trim();
-  if (it.kind === 'activity' && it.place) return it.place.split(',')[0].trim();
+  if (it.kind === 'sight') return sightPlace(it);
+  if (it.kind === 'activity' && it.place) return sightPlace(it);
   return null;
 }

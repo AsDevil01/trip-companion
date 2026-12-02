@@ -8,7 +8,7 @@ export type Photo = { url: string; page: string };
 
 const API = 'https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*';
 const SIZE = 960;
-const STORE = 'tc.photos.v3';
+const STORE = 'tc.photos.v4';
 
 // Short names people type, mapped to Wikipedia articles whose lead photo shows the place well.
 const ALIAS: Record<string, string[]> = {
@@ -189,6 +189,9 @@ const words = (s: string) =>
     .split(/[^a-z0-9]+/)
     .filter((w) => w.length > 2 && !GENERIC.has(w));
 
+/** Same word, allowing a plural or possessive "s" ("rajas" = "raja's", "falls" = "fall"). */
+const same = (a: string, b: string) => a === b || a === `${b}s` || b === `${a}s`;
+
 async function bySearch(q: string, about?: string): Promise<Photo | null> {
   const key = `${q}|${about ?? ''}`;
   const known = recall(`s:${key}`);
@@ -199,7 +202,13 @@ async function bySearch(q: string, about?: string): Promise<Photo | null> {
     const url = `${API}&generator=search&gsrnamespace=0&gsrlimit=6&gsrsearch=${encodeURIComponent(q)}&prop=pageimages|pageprops&ppprop=disambiguation&piprop=thumbnail&pithumbsize=${SIZE}`;
     const data = await (await fetch(url)).json();
     const pages: Page[] = (data?.query?.pages ?? []).slice().sort((a: Page, b: Page) => (a.index ?? 0) - (b.index ?? 0));
-    const relevant = (pg: Page) => !must.length || words(pg.title).some((w) => must.some((m) => w.startsWith(m) || m.startsWith(w)));
+    // The page title must carry the place's own words: both of them for a two-word name like "Raja's Seat", so a
+    // page about a person called Raja doesn't count.
+    const relevant = (pg: Page) => {
+      if (!must.length) return true;
+      const t = words(pg.title);
+      return must.filter((m) => t.some((w) => same(w, m))).length >= Math.min(2, must.length);
+    };
     const p = pages.find((pg) => usable(pg) && relevant(pg));
     out = p ? { url: p.thumbnail!.source, page: p.title } : null;
   } catch {
@@ -210,6 +219,23 @@ async function bySearch(q: string, about?: string): Promise<Photo | null> {
 }
 
 const clean = (s: string) => s.replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim();
+
+/**
+ * The place in a plan item, for its photo: "Visit Raja's Seat for valley views" -> "Raja's Seat",
+ * "Sunset at Raja's Seat" -> "Raja's Seat", "Walk through coffee estate to Abbey Falls" -> "Abbey Falls".
+ */
+export function sightPlace(it: { title: string; place?: string | null }): string {
+  if (it.place && it.place.trim()) return clean(it.place.split(',')[0]);
+  let t = clean(it.title.split(',')[0]);
+  t = t.replace(/^(visit|explore|see|tour|discover|enjoy|experience|check out)\s+(the\s+)?/i, '');
+  const lead = /^(sunset|sunrise|evening|morning|afternoon|relaxed|slow|quick|short|easy|lazy|leisurely|walk|stroll|drive|trek|hike|boat ride|boating|ride|picnic|lunch|dinner|breakfast|tea|coffee|shopping|time|free time|photo stop|stop)\b/i;
+  if (lead.test(t)) {
+    const m = /\b(?:at|to|around|through|in|on|near|by)\s+(?:the\s+)?([^]+)$/i.exec(t);
+    if (m) t = m[1];
+    t = t.replace(/^.*\b(?:at|to|around|through|in|on|near|by)\s+(?:the\s+)?/i, '');
+  }
+  return t.replace(/\s+(for|with|and|to see|to watch)\s+.*$/i, '').trim() || clean(it.title);
+}
 
 /** Candidate article titles for a place name, best first. */
 export function titlesFor(place: string): string[] {

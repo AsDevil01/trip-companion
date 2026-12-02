@@ -23,7 +23,8 @@ export default function Settle() {
   const people = new Set(expenses.flatMap((e) => [e.paid_by, ...e.split.map((s) => s.user_id)])).size;
 
   const remindAll = () => {
-    const lines = plan.map((t) => `${nameOf(t.from)} → ${nameOf(t.to)}: ${inr(t.amount)}`);
+    // Shared with the group, so real names: "You" would mean whoever reads it.
+    const lines = plan.map((t) => `${realName(t.from)} → ${realName(t.to)}: ${inr(t.amount)}`);
     track('settle_reminder_shared', { payments: plan.length });
     Linking.openURL(whatsappShare(`${trip.title}: settle up\n${lines.join('\n')}\nPay on any UPI app.`));
   };

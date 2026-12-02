@@ -8,6 +8,7 @@ import { inr, range } from '@/lib/format';
 import { whatsappShare } from '@/lib/partners';
 import { myShare } from '@/lib/settle';
 import { useTrip } from '@/lib/trip';
+import { sightPlace } from '@/lib/photos';
 import { useTheme } from '@/theme';
 
 export default function Story() {
@@ -90,7 +91,7 @@ export default function Story() {
             <Row gap={8} center={false}>
               {highlights.map((h, i) => (
                 <View key={i} style={{ flex: 1 }}>
-                  <PlaceCard place={(h.place || h.title).split(',')[0].trim()} near={trip.destination} theme={trip.theme} title={h.title} width="100%" height={132} small />
+                  <PlaceCard place={sightPlace(h)} near={trip.destination} theme={trip.theme} title={h.title} width="100%" height={132} small />
                 </View>
               ))}
             </Row>
