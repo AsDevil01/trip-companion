@@ -1,6 +1,22 @@
+import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
+import { hotelsAvailable } from './api';
+
 import type { StayOption, Trip } from './types';
+
+/** true when live hotel search works, false when it doesn't, null while checking. */
+export function useHotelsAvailable() {
+  const [on, setOn] = useState<boolean | null>(null);
+  useEffect(() => {
+    let live = true;
+    hotelsAvailable().then((v) => live && setOn(v));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return on;
+}
 
 /** "8.6 Excellent" for a 10-point score, "4.3 of 5" for a 5-point one. */
 export function ratingText(r: number | null | undefined, reviews?: number | null) {

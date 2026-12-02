@@ -1,20 +1,25 @@
 import { Back, Card, Col, Notice, Screen, T } from '@/components/ui';
+import { useHotelsAvailable } from '@/lib/hotels';
 
 const POINTS: [string, string][] = [
   ['Plan', 'Type the trip in your own words: who, where, when, budget, food, how you want to travel. The app fills in everything it understood; you only fix what it got wrong. The AI then builds the days, stays, travel options and a cost per person.'],
   ['Shape it together', 'Invite friends on WhatsApp. Everyone sees the same plan and chat. Ask Trip AI anything; changes show as before and after, and a planner approves them.'],
-  ['Stays', 'Real hotels with photos, ratings and prices for your dates. You can book right in the app. For now these are test bookings: no room is reserved and no money is taken (use the test card shown at checkout).'],
   ['Buses, trains and flights', 'One tap opens redBus, IRCTC or Google Flights on your route with the trip details copied, so you can book in a minute. Add the ticket after and everyone sees it.'],
   ['Travel and settle', 'Travel Mode shows what is next. Add expenses as you go; Settle up works out who pays whom with the fewest payments.'],
 ];
 
+const STAYS_LIVE = 'Real hotels with photos, ratings and prices for your dates. You can book right in the app. For now these are test bookings: no room is reserved and no money is taken (use the test card shown at checkout).';
+const STAYS_PICKS = 'The AI suggests stays that fit your group and budget. One tap opens Booking.com or Airbnb with your dates and group filled in, to compare live prices and book.';
+
 export default function About() {
+  const hotelsOn = useHotelsAvailable();
+  const points: [string, string][] = [...POINTS.slice(0, 2), ['Stays', hotelsOn ? STAYS_LIVE : STAYS_PICKS], ...POINTS.slice(2)];
   return (
     <Screen>
       <Back label="You" href="/you" />
       <T v="display">How this test works</T>
       <Col gap={10}>
-        {POINTS.map(([title, body]) => (
+        {points.map(([title, body]) => (
           <Card key={title} gap={4}>
             <T v="bodyStrong">{title}</T>
             <T v="caption" c="textSecondary">
@@ -23,9 +28,9 @@ export default function About() {
           </Card>
         ))}
       </Col>
-      <Notice icon="info">Travel prices in the plan are AI estimates; check the fare on the partner&apos;s site before you pay. Hotel prices are live.</Notice>
+      <Notice icon="info">{`Prices in the plan are AI estimates; check the price on the partner's site before you pay.${hotelsOn ? ' Hotel prices in the app are live.' : ''}`}</Notice>
       <T v="caption" c="textSecondary">
-        Place photos come from Wikipedia and Wikimedia Commons, under their free licences. Hotel photos and prices come from our hotel partner, Nuitée (liteAPI).
+        {`Place photos come from Wikipedia and Wikimedia Commons, under their free licences.${hotelsOn ? ' Hotel photos and prices come from our hotel partner, Nuitée (liteAPI).' : ''}`}
       </T>
     </Screen>
   );
