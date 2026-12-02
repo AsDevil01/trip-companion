@@ -605,7 +605,8 @@ if (tripId && want('stay')) {
       const state = await p.context().storageState();
       for (const [label, type, opts] of [
         ['iPhone Safari', webkit, { ...devices['iPhone 13'] }],
-        ['Chrome phone size', chromium, { viewport: { width: 412, height: 839 }, deviceScaleFactor: 2.625, hasTouch: true }],
+        ['Safari phone size', webkit, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 }],
+        ['Chrome phone size', chromium, { viewport: { width: 412, height: 839 }, deviceScaleFactor: 1, hasTouch: true }],
       ]) {
         let br;
         try {
@@ -614,6 +615,9 @@ if (tripId && want('stay')) {
           await ctx.route(/posthog\.com/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"status":1}' }));
           const q = await ctx.newPage();
           q.setDefaultTimeout(30000);
+          const errs = [];
+          q.on('console', (m) => m.type() === 'error' && errs.push(m.text().slice(0, 160)));
+          q.on('pageerror', (e) => errs.push(String(e).slice(0, 160)));
           await q.goto(checkoutUrl);
           await q.getByText('Book this stay').waitFor({ timeout: 30000 });
           await sleep(1500);
@@ -622,15 +626,18 @@ if (tripId && want('stay')) {
           await q.getByPlaceholder('+91 98765 43210').fill('+91 90000 00000');
           await q.getByRole('button', { name: 'Continue to payment' }).click();
           await q.getByText('Pay and confirm').waitFor({ timeout: 45000 });
-          await sleep(7000);
-          const sizes = [];
-          for (const f of q.frames()) {
-            if (!/stripe/.test(f.url())) continue;
-            const d = await f.evaluate(() => ({ vw: window.innerWidth, number: Math.round(document.querySelector('input[name="number"]')?.getBoundingClientRect().width ?? 0) })).catch(() => null);
-            if (d && d.number) sizes.push(d);
+          let sizes = [];
+          for (let i = 0; i < 12 && !sizes.length; i++) {
+            await sleep(2000);
+            for (const f of q.frames()) {
+              if (!/stripe/.test(f.url())) continue;
+              const d = await f.evaluate(() => ({ vw: window.innerWidth, number: Math.round(document.querySelector('input[name="number"]')?.getBoundingClientRect().width ?? 0) })).catch(() => null);
+              if (d && d.number) sizes.push(d);
+            }
           }
           const boxW = await q.evaluate(() => Math.round(document.querySelector('#tc-payment')?.getBoundingClientRect().width ?? 0));
-          note(`payment form on ${label}: form ${boxW}px, card frames ${JSON.stringify(sizes)}`);
+          const frames = await q.evaluate(() => [...document.querySelectorAll('#tc-payment iframe')].map((f) => `${(f.src || '').replace(/[#?].*/, '').slice(-40)} ${Math.round(f.getBoundingClientRect().width)}x${Math.round(f.getBoundingClientRect().height)}`));
+          note(`payment form on ${label}: form ${boxW}px, card frames ${JSON.stringify(sizes)}, frames ${JSON.stringify(frames)}, all frames ${q.frames().length}, errors ${JSON.stringify(errs.slice(0, 6))}`, 3000);
           await q.evaluate(() => document.querySelector('#tc-payment')?.scrollIntoView({ block: 'start' })).catch(() => {});
           await sleep(600);
           await shot(q, `payment-form-${label.replace(/\s+/g, '-').toLowerCase()}`);
