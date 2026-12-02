@@ -816,6 +816,12 @@ if (tripId && want('friend')) {
       await sleep(3000);
       await images(b, 'B-overview');
       await scrollShots(b, 'B-overview', 3);
+      // Bookings the host made read from the friend's point of view.
+      await b.getByRole('tab', { name: 'Bookings' }).click();
+      await sleep(2500);
+      await shot(b, 'B-bookings');
+      const bt = await text(b);
+      check('friend sees who booked, by name', /Booked by QA Asha/.test(bt) && !/from your ticket|added by you|Booked by you/.test(bt), bt.slice(0, 400));
     });
     await step('live-chat', b, async () => {
       // The host keeps the chat open; the friend's message should appear without a reload.
