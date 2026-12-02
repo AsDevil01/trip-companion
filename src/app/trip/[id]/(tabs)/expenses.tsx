@@ -22,7 +22,7 @@ export default function Expenses() {
   const base = `/trip/${trip.id}`;
   const splitLabel = (e: Expense) => {
     const n = e.split.length;
-    const left = members.filter((m) => !e.split.some((s) => s.user_id === m.user_id)).map((m) => nameOf(m.user_id));
+    const left = members.filter((m) => !e.split.some((s) => s.user_id === m.user_id) && (!m.joined_at || m.joined_at <= e.created_at)).map((m) => nameOf(m.user_id));
     return `${nameOf(e.paid_by)} paid · split ${n}${left.length && left.length <= 2 ? `, ${left.join(' and ')} skipped` : ''}`;
   };
 

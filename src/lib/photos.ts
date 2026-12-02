@@ -8,55 +8,55 @@ export type Photo = { url: string; page: string };
 
 const API = 'https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*';
 const SIZE = 960;
-const STORE = 'tc.photos.v2';
+const STORE = 'tc.photos.v3';
 
 // Short names people type, mapped to Wikipedia articles whose lead photo shows the place well.
 const ALIAS: Record<string, string[]> = {
-  coorg: ['Kodagu district', 'Abbey Falls', 'Madikeri'],
+  coorg: ['Kodagu district', 'Madikeri', 'Abbey Falls'],
   kodagu: ['Kodagu district', 'Abbey Falls'],
   madikeri: ['Madikeri', 'Kodagu district'],
-  chikmagalur: ['Chikmagalur', 'Mullayanagiri', 'Kudremukh'],
-  chikkamagaluru: ['Chikmagalur', 'Mullayanagiri'],
+  chikmagalur: ['Baba Budangiri', 'Kudremukha', 'Chikmagalur'],
+  chikkamagaluru: ['Baba Budangiri', 'Kudremukha', 'Chikmagalur'],
   gokarna: ['Gokarna, Karnataka', 'Om Beach'],
   hampi: ['Hampi', 'Virupaksha Temple, Hampi'],
-  pondicherry: ['Puducherry', 'Promenade Beach'],
-  puducherry: ['Puducherry', 'Promenade Beach'],
-  pondy: ['Puducherry'],
+  pondicherry: ['Promenade Beach', 'Puducherry'],
+  puducherry: ['Promenade Beach', 'Puducherry'],
+  pondy: ['Promenade Beach', 'Puducherry'],
   wayanad: ['Wayanad district', 'Chembra Peak', 'Banasura Sagar Dam'],
   alleppey: ['Kerala backwaters', 'Alappuzha'],
   alappuzha: ['Kerala backwaters', 'Alappuzha'],
   'alleppey and munnar': ['Kerala backwaters', 'Munnar'],
   munnar: ['Munnar'],
-  goa: ['Palolem Beach', 'Goa', 'Baga Beach'],
+  goa: ['Agonda', 'Calangute', 'Palolem Beach', 'Goa'],
   lonavala: ['Lonavala', 'Rajmachi'],
   alibaug: ['Alibag', 'Kolaba Fort'],
   alibag: ['Alibag', 'Kolaba Fort'],
   igatpuri: ['Igatpuri'],
   udaipur: ['Lake Pichola', 'Udaipur', 'City Palace, Udaipur'],
-  rishikesh: ['Rishikesh', 'Lakshman Jhula'],
-  jaipur: ['Hawa Mahal', 'Jaipur', 'Amber Fort'],
+  rishikesh: ['Lakshman Jhula', 'Rishikesh'],
+  jaipur: ['Hawa Mahal', 'Amber Fort', 'Jaipur'],
   mussoorie: ['Mussoorie'],
   agra: ['Taj Mahal', 'Agra'],
-  manali: ['Manali, Himachal Pradesh', 'Solang Valley'],
+  manali: ['Solang Valley', 'Manali, Himachal Pradesh'],
   'araku valley': ['Araku Valley'],
   araku: ['Araku Valley'],
   mahabalipuram: ['Shore Temple', 'Mamallapuram'],
   mamallapuram: ['Shore Temple', 'Mamallapuram'],
   yercaud: ['Yercaud'],
   mahabaleshwar: ['Mahabaleshwar'],
-  darjeeling: ['Darjeeling', 'Darjeeling Himalayan Railway'],
+  darjeeling: ['Tiger Hill, Darjeeling', 'Darjeeling'],
   shantiniketan: ['Santiniketan'],
   santiniketan: ['Santiniketan'],
-  puri: ['Puri', 'Jagannath Temple, Puri'],
+  puri: ['Puri Beach', 'Jagannath Temple, Puri', 'Puri'],
   ooty: ['Ooty', 'Nilgiri Mountain Railway'],
   kodaikanal: ['Kodaikanal', 'Kodaikanal Lake'],
   varkala: ['Varkala', 'Varkala Beach'],
   mysuru: ['Mysore Palace', 'Mysore'],
   mysore: ['Mysore Palace', 'Mysore'],
   kochi: ['Kochi', 'Chinese fishing nets'],
-  ladakh: ['Ladakh', 'Pangong Tso'],
-  leh: ['Leh', 'Pangong Tso'],
-  spiti: ['Spiti Valley', 'Key Monastery'],
+  ladakh: ['Leh', 'Ladakh'],
+  leh: ['Leh', 'Ladakh'],
+  spiti: ['Spiti Valley', 'Spiti', 'Key Monastery'],
   andaman: ['Radhanagar Beach', 'Andaman Islands'],
   'andaman islands': ['Radhanagar Beach', 'Andaman Islands'],
   varanasi: ['Varanasi', 'Ghats in Varanasi'],
@@ -178,20 +178,34 @@ function byTitle(title: string): Promise<Photo | null> {
   });
 }
 
-async function bySearch(q: string): Promise<Photo | null> {
-  const known = recall(`s:${q}`);
+// Words that don't tell places apart ("Visit Omkareshwara Temple" is about "Omkareshwara").
+const GENERIC = new Set(['the', 'a', 'an', 'of', 'and', 'in', 'at', 'to', 'near', 'visit', 'trip', 'walk', 'tour', 'sunset', 'sunrise', 'view', 'viewpoint', 'point', 'temple', 'fort', 'falls', 'waterfall', 'waterfalls', 'beach', 'lake', 'hill', 'hills', 'park', 'garden', 'gardens', 'palace', 'museum', 'market', 'bazaar', 'church', 'mosque', 'dam', 'river', 'island', 'peak', 'national', 'wildlife', 'sanctuary', 'estate', 'coffee', 'tea', 'plantation', 'town', 'city', 'old', 'new', 'road', 'street', 'india', 'karnataka', 'kerala', 'goa', 'tamil', 'nadu', 'maharashtra', 'rajasthan']);
+const words = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/['’]/g, '')
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length > 2 && !GENERIC.has(w));
+
+async function bySearch(q: string, about?: string): Promise<Photo | null> {
+  const key = `${q}|${about ?? ''}`;
+  const known = recall(`s:${key}`);
   if (known !== undefined) return known;
+  const must = words(about ?? q);
   let out: Photo | null = null;
   try {
     const url = `${API}&generator=search&gsrnamespace=0&gsrlimit=6&gsrsearch=${encodeURIComponent(q)}&prop=pageimages|pageprops&ppprop=disambiguation&piprop=thumbnail&pithumbsize=${SIZE}`;
     const data = await (await fetch(url)).json();
     const pages: Page[] = (data?.query?.pages ?? []).slice().sort((a: Page, b: Page) => (a.index ?? 0) - (b.index ?? 0));
-    const p = pages.find(usable);
+    const relevant = (pg: Page) => !must.length || words(pg.title).some((w) => must.some((m) => w.startsWith(m) || m.startsWith(w)));
+    const p = pages.find((pg) => usable(pg) && relevant(pg));
     out = p ? { url: p.thumbnail!.source, page: p.title } : null;
   } catch {
     out = null;
   }
-  remember(`s:${q}`, out);
+  remember(`s:${key}`, out);
   return out;
 }
 
@@ -223,7 +237,7 @@ export function findPhoto(place: string, near?: string | null): Promise<Photo | 
       if (p) return p;
     }
     const q = near ? `${clean(place)} ${clean(near)}` : `${clean(place)} India`;
-    return (await bySearch(q)) ?? (near ? await bySearch(clean(place)) : null);
+    return (await bySearch(q, clean(place))) ?? (near ? await bySearch(clean(place), clean(place)) : null);
   })().then((p) => {
     remember(`p:${key}`, p);
     pending.delete(key);

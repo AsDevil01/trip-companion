@@ -14,7 +14,7 @@ import { ThemeProvider, useTheme } from '@/theme';
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
-  const [loaded] = useFonts({
+  const [loaded, fontError] = useFonts({
     Fraunces_400Regular: require('@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.ttf'),
     Manrope_400Regular: require('@expo-google-fonts/manrope/400Regular/Manrope_400Regular.ttf'),
     Manrope_500Medium: require('@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ttf'),
@@ -25,11 +25,19 @@ export default function RootLayout() {
     initAnalytics();
   }, []);
 
+  // If a font is slow or fails (bad network, a busy server), show the app anyway with the system font.
+  const [waited, setWaited] = useState(false);
   useEffect(() => {
-    if (loaded) SplashScreen.hideAsync().catch(() => {});
-  }, [loaded]);
+    const t = setTimeout(() => setWaited(true), 3500);
+    return () => clearTimeout(t);
+  }, []);
+  const show = loaded || !!fontError || waited;
 
-  if (!loaded) return null;
+  useEffect(() => {
+    if (show) SplashScreen.hideAsync().catch(() => {});
+  }, [show]);
+
+  if (!show) return null;
   return (
     <ThemeProvider>
       <ToastProvider>
