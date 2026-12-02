@@ -542,6 +542,53 @@ if (tripId && want('stay')) {
       note(`payment layout: ${JSON.stringify(lay).slice(0, 1500)}`);
       check('payment form uses the card width', !!lay && lay.frames.length > 0 && Math.max(...lay.frames) >= lay.w * 0.7, JSON.stringify(lay && { w: lay.w, frames: lay.frames }));
       check('pay button is full width and tall enough', !!lay?.button && lay.button.w >= lay.w * 0.7 && lay.button.h >= 40, JSON.stringify(lay?.button));
+      // What a person actually sees: every frame on the page and how wide the card fields are inside Stripe's frames.
+      const frameInfo = async (label) => {
+        const host = await p.evaluate(() =>
+          [...document.querySelectorAll('iframe')].map((f) => {
+            const r = f.getBoundingClientRect();
+            const chain = [];
+            for (let e = f.parentElement; e && chain.length < 4; e = e.parentElement) chain.push(`${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}${typeof e.className === 'string' && e.className ? '.' + e.className.split(' ')[0] : ''}:${Math.round(e.getBoundingClientRect().width)}`);
+            return { src: (f.src || '').replace(/[#?].*/, '').slice(-60), name: f.name.slice(0, 30), x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), style: (f.getAttribute('style') || '').slice(0, 260), chain };
+          }),
+        );
+        const inner = [];
+        for (const f of p.frames()) {
+          if (!/stripe/.test(f.url())) continue;
+          const d = await f
+            .evaluate(() => ({
+              vw: window.innerWidth,
+              vh: window.innerHeight,
+              bodyW: document.body?.scrollWidth,
+              bodyH: document.body?.scrollHeight,
+              inputs: [...document.querySelectorAll('input')].filter((i) => i.getBoundingClientRect().width > 0).slice(0, 5).map((i) => `${i.name || i.type}:${Math.round(i.getBoundingClientRect().width)}`),
+              widest: Math.round(Math.max(0, ...[...document.querySelectorAll('div,form')].map((e) => e.getBoundingClientRect().width))),
+            }))
+            .catch((e) => ({ error: String(e).slice(0, 80) }));
+          inner.push({ url: f.url().replace(/[#?].*/, '').slice(-50), ...d });
+        }
+        note(`payment frames ${label}: ${JSON.stringify({ host, inner }).slice(0, 3800)}`);
+        return inner;
+      };
+      const assets = await p.evaluate(() => [...document.querySelectorAll('link[rel=stylesheet],script[src]')].map((e) => e.href || e.src).filter((u) => u && !u.startsWith(location.origin)));
+      note(`payment assets: ${assets.join(' | ').slice(0, 1200)}`);
+      const inner = await frameInfo('as shown');
+      const card = inner.find((x) => (x.inputs ?? []).some((i) => i.startsWith('number:')));
+      const cardW = card ? Number(card.inputs.find((i) => i.startsWith('number:')).split(':')[1]) : 0;
+      check('card number field is wide enough to read', cardW >= 200, `card number field ${cardW}px in a ${lay?.w}px form`);
+      if (cardW < 200) {
+        // Find out whether the app's own payment styles cause it.
+        await p.evaluate(() => document.getElementById('tc-pay-css')?.remove());
+        await sleep(2500);
+        await frameInfo('without app styles');
+        await shot(p, 'payment-form-no-app-css');
+        const vp = p.viewportSize();
+        await p.setViewportSize({ width: vp.width - 1, height: vp.height }).catch(() => {});
+        await sleep(2500);
+        await frameInfo('after a resize');
+        await shot(p, 'payment-form-after-resize');
+        await p.setViewportSize(vp).catch(() => {});
+      }
       const ok = await fillCard(p);
       check('card form found and filled', ok);
       await sleep(1000);
