@@ -200,6 +200,8 @@ export type Booking = {
     ticket?: TicketFields;
     /** Someone asked the organiser to book it for them on WhatsApp. */
     requested?: { by: string; at: string; to: string };
+    /** Who marked it booked. */
+    booked_by?: string;
     /** A stay booked in the app (test bookings in sandbox mode). */
     hotel?: { id: string; name: string; photo?: string | null; room?: string; board?: string; bookingId?: string; confirmation?: string; mode?: 'sandbox' | 'live'; refundable?: boolean };
   };
