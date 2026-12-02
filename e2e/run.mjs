@@ -276,7 +276,7 @@ if (want('plan')) {
     const t = await text(p);
     check('read: place', /Coorg/.test(t), t.slice(0, 400));
     check('read: dates are the Christmas long weekend', /Fri 25\s*–\s*Sun 27 Dec/.test(t));
-    check('read: 3 people', /3 friends/.test(t));
+    check('read: 3 people', /3 of you/.test(t), t.slice(0, 300));
     check('read: bus', /Getting there\s*\n?\s*Bus/.test(t) || /\bBus\b/.test(t));
     check('read: vegetarian', /Vegetarian/.test(t));
     await scrollShots(p, 'review', 3);
@@ -503,6 +503,30 @@ if (tripId && want('money')) {
     await sleep(2000);
     await shot(p, 'settle');
   });
+  await step('delete-expense', p, async () => {
+    await p.goto(`${BASE}/trip/${tripId}/add-expense`);
+    await sleep(2500);
+    await p.getByPlaceholder('0').first().fill('99');
+    await p.getByPlaceholder('What was it for? Lunch, jeep, tickets…').fill('Wrong entry');
+    await btn(p, 'Save expense').click();
+    await sleep(2500);
+    check('throwaway expense saved', /Wrong entry/.test(await text(p)));
+    await p.getByText('Wrong entry').first().click();
+    await sleep(900);
+    await btn(p, 'Delete expense').click();
+    await sleep(500);
+    await shot(p, 'delete-expense-confirm');
+    check('deleting an expense asks first', /Delete it for everyone/.test(await text(p)));
+    await btn(p, 'Keep it').click();
+    await sleep(500);
+    check('Keep it keeps the expense', /Wrong entry/.test(await text(p)));
+    await btn(p, 'Delete expense').click();
+    await sleep(500);
+    await btn(p, 'Yes, delete it').click();
+    await sleep(2500);
+    await shot(p, 'expenses-after-delete');
+    check('expense deleted', !/Wrong entry/.test(await text(p)));
+  });
 }
 
 if (tripId && want('chat')) {
@@ -548,6 +572,22 @@ if (tripId && want('chat')) {
     await sleep(1500);
     await scrollShots(p, 'timeline-after-change', 2);
   });
+  await step('private-ai', p, async () => {
+    await openTab(p, 'Chat');
+    await sleep(1500);
+    if (!(await p.getByPlaceholder('Ask about places, stays or travel').count())) await tapLowest(p, 'Trip AI');
+    await tapLowest(p, 'Only me');
+    check('private mode says only you see it', /Only you see the answer/.test(await text(p)));
+    await p.getByPlaceholder('Ask about places, stays or travel').fill('Private: is 2000 rupees enough for my own shopping there?');
+    await p.getByRole('button', { name: 'Send' }).click();
+    const before = (await text(p)).length;
+    await p.waitForFunction((n) => document.body.innerText.length > n + 80, before, { timeout: 90000 }).catch(() => {});
+    await sleep(3000);
+    await scrollMainToBottom(p);
+    await shot(p, 'chat-private-answer');
+    check('private answer is marked only you', /only you/.test(await text(p)));
+    await tapLowest(p, 'Only me');
+  });
 }
 
 let B = null;
@@ -589,6 +629,7 @@ if (tripId && want('friend')) {
       await sleep(2500);
       await shot(b, 'B-chat');
       check('friend sees the chat history', /Anything we should carry/.test(await text(b)));
+      check('friend does not see a private AI question', !/Private: is 2000 rupees/.test(await text(b)));
       await b.getByPlaceholder('Message, or start with @trip').fill('Count me in! I can drive back if needed.');
       await b.getByRole('button', { name: 'Send' }).click();
       await sleep(1500);
@@ -624,18 +665,142 @@ if (tripId && want('friend')) {
         await shot(p, 'settle-marked');
       } else note('nothing to mark paid');
     });
+    await step('remind-on-whatsapp', p, async () => {
+      await p.goto(`${BASE}/trip/${tripId}/settle`);
+      await sleep(2500);
+      const r = btn(p, 'Remind everyone on WhatsApp');
+      if (await r.count()) {
+        const [popup] = await Promise.all([p.context().waitForEvent('page', { timeout: 8000 }).catch(() => null), r.click()]);
+        const u = popup ? decodeURIComponent(popup.url()) : '';
+        check('reminder opens WhatsApp with the amounts', /wa\.me|whatsapp/.test(u) && /₹/.test(u), u.slice(0, 300));
+        if (popup) await popup.close();
+      } else note('nobody owes anything, so no reminder button');
+    });
     await step('travel-and-story', p, async () => {
       await p.goto(`${BASE}/trip/${tripId}/travel`);
       await sleep(3000);
       await scrollShots(p, 'travel-mode', 2);
       await p.goto(`${BASE}/trip/${tripId}/story`);
       await sleep(3000);
+      await images(p, 'story');
       await scrollShots(p, 'story', 2);
+      const [popup] = await Promise.all([p.context().waitForEvent('page', { timeout: 8000 }).catch(() => null), btn(p, 'Share trip story').click()]);
+      const u = popup ? decodeURIComponent(popup.url()) : '';
+      check('story share opens WhatsApp with the trip', /wa\.me|whatsapp/.test(u) && /of us/.test(u), u.slice(0, 300));
+      if (popup) await popup.close();
+    });
+    await step('friend-leaves', b, async () => {
+      await b.goto(`${BASE}/trip/${tripId}`);
+      await sleep(3500);
+      await btn(b, 'Leave this trip').scrollIntoViewIfNeeded();
+      await btn(b, 'Leave this trip').click();
+      await sleep(700);
+      await shot(b, 'B-leave-confirm');
+      check('leaving asks first', /Leave this trip\?/.test(await text(b)));
+      await btn(b, 'Leave trip').click();
+      await b.waitForURL(/\/trips/, { timeout: 15000 });
+      await sleep(2500);
+      await shot(b, 'B-trips-after-leaving');
+      await p.goto(`${BASE}/trip/${tripId}/expenses`);
+      await sleep(3500);
+      await shot(p, 'A-expenses-after-B-left');
+      const t = await text(p);
+      check('host still sees the friend’s expense with their name', /QA Ben \(left\)/.test(t) || /Snacks for the bus/.test(t), t.slice(0, 400));
+      check('a friend who left keeps their name', /\(left\)/.test(t), t.slice(0, 400));
+    });
+    await step('friend-rejoins-and-is-removed', b, async () => {
+      await b.goto(`${BASE}/join/${token}`);
+      await sleep(3000);
+      await btn(b, 'Join the trip').click();
+      await b.waitForURL(/\/trip\/[0-9a-f-]{36}/, { timeout: 30000 });
+      await sleep(2500);
+      await p.goto(`${BASE}/trip/${tripId}/invite`);
+      await sleep(3000);
+      await p.getByText('QA Ben').first().click();
+      await sleep(800);
+      await btn(p, 'Remove from trip').click();
+      await sleep(600);
+      await shot(p, 'remove-confirm');
+      check('removing someone asks first', /Remove QA Ben\?/.test(await text(p)));
+      await btn(p, 'Yes, remove').click();
+      await sleep(2500);
+      await shot(p, 'invite-after-remove');
+      const people = await p.evaluate(() => document.body.innerText);
+      check('removed friend is gone from the list', !/QA Ben\s*\n?\s*(Member|Co-planner|Viewer)/.test(people), people.slice(0, 400));
+      await b.reload();
+      await sleep(4000);
+      await shot(b, 'B-after-removed');
+      check('removed friend can no longer open the trip', /Can.t open this trip/.test(await text(b)), (await text(b)).slice(0, 200));
     });
   }
 }
 
+// Someone who said no to analytics still gets feedback through, then deletes all their data.
+if (tripId && want('privacy')) {
+  const D = await newUser(chromium, 'Pixel 5', 'D');
+  const d = D.page;
+  await step('analytics-off-and-feedback', d, async () => {
+    await d.goto(BASE, { waitUntil: 'domcontentloaded' });
+    await acceptConsent(d).catch(() => note('D: no consent sheet'));
+    await d.goto(`${BASE}/privacy`);
+    await sleep(2500);
+    const sw = d.getByRole('switch', { name: 'Help improve the test' });
+    await sw.click();
+    await sleep(600);
+    check('analytics switch turns off', (await sw.getAttribute('aria-checked')) === 'false', await sw.getAttribute('aria-checked'));
+    await shot(d, 'D-analytics-off');
+    await d.goto(`${BASE}/you`);
+    await sleep(2500);
+    await d.getByPlaceholder('The bookings screen was confusing because…').fill('QA run 3: feedback with analytics off');
+    await btn(d, 'Send feedback').click();
+    const ok = await d.getByText('Thanks! We read every note.').waitFor({ timeout: 10000 }).then(() => true).catch(() => false);
+    check('feedback sends with analytics off', ok);
+  });
+  const token = tokens[tripId];
+  await step('join-chat-then-delete-everything', d, async () => {
+    if (!token) throw new Error('no invite token');
+    await d.goto(`${BASE}/join/${token}`);
+    await sleep(3000);
+    const n = d.getByPlaceholder('What friends call you');
+    if (await n.count()) await n.fill('QA Dee');
+    await btn(d, 'Join the trip').click();
+    await d.waitForURL(/\/trip\/[0-9a-f-]{36}/, { timeout: 30000 });
+    await sleep(2500);
+    await d.getByRole('tab', { name: 'Chat' }).click();
+    await sleep(2000);
+    await d.getByPlaceholder('Message, or start with @trip').fill('Hi from Dee, delete me later');
+    await d.getByRole('button', { name: 'Send' }).click();
+    await sleep(2000);
+    await d.goto(`${BASE}/privacy`);
+    await sleep(2500);
+    await d.getByText('Delete my data').first().click();
+    await sleep(700);
+    await shot(d, 'D-delete-confirm');
+    await btn(d, 'Delete everything').click();
+    const ok = await d.getByText('Your trips, messages and name were deleted.').waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
+    check('delete everything finishes', ok);
+    await sleep(2000);
+    await shot(d, 'D-after-delete');
+    await p.goto(`${BASE}/trip/${tripId}/chat`);
+    await sleep(3500);
+    const t = await text(p);
+    check('deleted person’s messages are gone for others', !/Hi from Dee/.test(t));
+    await p.goto(`${BASE}/trip/${tripId}/invite`);
+    await sleep(3000);
+    check('deleted person left the trip', !/QA Dee/.test(await text(p)));
+  });
+  await D.browser.close().catch(() => {});
+}
+
 if (want('you')) {
+  await step('feedback', p, async () => {
+    await p.goto(`${BASE}/you`);
+    await sleep(2500);
+    await p.getByPlaceholder('The bookings screen was confusing because…').fill('QA run 3: the plan screen reads well');
+    await btn(p, 'Send feedback').click();
+    const ok = await p.getByText('Thanks! We read every note.').waitFor({ timeout: 10000 }).then(() => true).catch(() => false);
+    check('feedback sends', ok);
+  });
   await step('you-and-dark', p, async () => {
     await p.goto(`${BASE}/you`);
     await sleep(1500);
@@ -693,6 +858,27 @@ if (want('more')) {
     await sleep(2500);
     await shot(p, 'long-weekend-review');
     check('long weekend dates carried over', !/You didn’t say, so I picked/.test(await text(p)));
+  });
+  await step('place-choices', p, async () => {
+    await p.goto(BASE);
+    await sleep(2500);
+    const box = p.getByPlaceholder('3 of us, Coorg, Christmas long weekend, veg food, bus is fine');
+    await box.fill('Ooty or Kodaikanal, me and 2 friends, sometime in feb');
+    await btn(p, 'Plan it').click();
+    await p.getByRole('button', { name: 'Plan my trip' }).waitFor({ timeout: 30000 });
+    await p.waitForFunction(() => !document.body.innerText.includes('Reading your trip'), null, { timeout: 30000 });
+    await sleep(800);
+    const t = await text(p);
+    await shot(p, 'review-choices');
+    check('review offers to pick between places', /pick the better fit/.test(t), t.slice(0, 400));
+    check('"me and 2 friends" is 3 people', /3 of you/.test(t), t.slice(0, 400));
+    await p.getByRole('button', { name: /^Where:/ }).click();
+    await sleep(700);
+    await shot(p, 'where-choices');
+    await byText(p, 'Kodaikanal').click();
+    await btn(p, 'Done').click();
+    await sleep(600);
+    check('picking a place sets it', /Where\s*\n?\s*Kodaikanal/.test(await text(p)), (await text(p)).slice(0, 300));
   });
   await step('pick-options', p, async () => {
     await p.goto(BASE);
