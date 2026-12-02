@@ -16,11 +16,21 @@ const schema = {
     arrive: { type: 'string', description: 'Arrival or check-out time' },
     seats: { type: 'string', description: 'Seat numbers, berth, or room type' },
     pnr: { type: 'string', description: 'PNR, booking ID or confirmation number' },
-    amount: { type: 'number', description: 'Total amount paid in rupees' },
-    passengers: { type: 'integer' },
+    amount: { type: 'number', description: 'Total amount paid in rupees; 0 if not printed' },
+    passengers: { type: 'integer', description: 'Number of travellers or guests; 0 if not printed' },
   },
-  required: ['readable'],
+  // Every field is required (empty when not printed): models tend to skip optional fields.
+  required: ['readable', 'kind', 'operator', 'from', 'to', 'date', 'depart', 'arrive', 'seats', 'pnr', 'amount', 'passengers'],
 };
+
+const SYSTEM =
+  'You read Indian travel tickets and booking confirmations (redBus, IRCTC, KSRTC, airlines, hotels, homestays). ' +
+  'Fill every field that is printed on it, copying values exactly as printed. Use an empty string, or 0 for numbers, only for a field that is not on the ticket. Never guess a PNR.';
+
+type Read = Record<string, unknown>;
+const KEYS = ['operator', 'from', 'to', 'date', 'depart', 'pnr', 'amount'];
+/** How many of the main fields a reading filled in. */
+const filled = (d: Read) => KEYS.filter((k) => (k === 'amount' ? typeof d[k] === 'number' && (d[k] as number) > 0 : typeof d[k] === 'string' && (d[k] as string).trim())).length;
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
@@ -44,14 +54,27 @@ Deno.serve(async (req) => {
   if (!(await underQuota(user.id))) return fail("You've used today's AI limit for this test. Try again tomorrow.", 429);
 
   try {
-    const { data } = await geminiJSON<Record<string, unknown>>({
-      system: 'You read Indian travel tickets and booking confirmations (redBus, IRCTC, airlines, hotels, homestays). Copy values exactly as printed. Leave out anything you cannot read clearly. Never guess a PNR.',
-      parts: [{ inlineData: { mimeType: mime, data: body.image } }, { text: 'Read the booking details from this image.' }],
-      schema,
-      tier: 'lite',
-      maxTokens: 2000,
-      temperature: 0,
-    });
+    const ask = (tier: 'lite' | 'flash', deadlineMs: number) =>
+      geminiJSON<Read>({
+        system: SYSTEM,
+        parts: [{ inlineData: { mimeType: mime, data: body.image! } }, { text: 'Read the booking details from this image.' }],
+        schema,
+        tier,
+        maxTokens: 2000,
+        temperature: 0,
+        deadlineMs,
+        hedgeMs: 8_000,
+      });
+    let { data } = await ask('lite', 30_000);
+    // A quick read that missed most of a readable ticket: ask the stronger model once and keep the fuller answer.
+    if (data.readable !== false && filled(data) < 5) {
+      try {
+        const second = (await ask('flash', 35_000)).data;
+        if (filled(second) > filled(data)) data = second;
+      } catch {
+        // keep the first reading
+      }
+    }
     await logCall(user.id, 'read-ticket', true);
     if (!data.readable) return fail("We couldn't find a ticket in that photo. Try a clearer screenshot.", 422);
     const s = (v: unknown, n = 120) => (v == null ? undefined : String(v).trim().slice(0, n) || undefined);
@@ -66,7 +89,7 @@ Deno.serve(async (req) => {
       seats: s(data.seats, 60),
       pnr: s(data.pnr, 40),
       amount: typeof data.amount === 'number' && data.amount > 0 ? Math.round(data.amount * 100) / 100 : undefined,
-      passengers: typeof data.passengers === 'number' ? Math.round(data.passengers) : undefined,
+      passengers: typeof data.passengers === 'number' && data.passengers > 0 ? Math.round(data.passengers) : undefined,
     };
     return json({ fields });
   } catch (e) {

@@ -195,15 +195,34 @@ export function hotelsAvailable(): Promise<boolean> {
   return hotelsCheck;
 }
 
+/** "kollanoor guest house" -> "Kollanoor Guest House"; names that already have capitals stay as they are. */
+export function hotelName(s: string): string {
+  const t = (s ?? '').trim().replace(/\s+/g, ' ');
+  return t && t === t.toLowerCase() ? t.replace(/\b\p{L}/gu, (ch) => ch.toUpperCase()) : t;
+}
+
+/** "WiFi available" and "Free WiFi" are one thing: keep one of each, preferring the "Free …" wording. */
+export function tidyFacilities(list: string[]): string[] {
+  const key = (f: string) => f.toLowerCase().replace(/\b(free|available|on-?site|in all areas|service)\b/g, '').replace(/[^a-z]/g, '');
+  const out = new Map<string, string>();
+  for (const f of list) {
+    const k = key(f) || f.toLowerCase();
+    const had = out.get(k);
+    if (!had || (/^free\b/i.test(f) && !/^free\b/i.test(had))) out.set(k, f);
+  }
+  return [...out.values()];
+}
+
 export async function searchHotels(q: { query: string; checkin: string; checkout: string; adults: number; rooms?: number }): Promise<HotelSearch> {
   const t0 = Date.now();
   const out = await fn<HotelSearch>('hotels', { action: 'search', ...q });
   track('hotels_searched', { results: out.hotels.length, ms: Date.now() - t0, mode: out.mode });
-  return out;
+  return { ...out, hotels: out.hotels.map((h) => ({ ...h, name: hotelName(h.name) })) };
 }
 
 export async function hotelDetails(q: { hotelId: string; checkin: string; checkout: string; adults: number; rooms?: number }): Promise<HotelDetails> {
-  return fn<HotelDetails>('hotels', { action: 'details', ...q });
+  const out = await fn<HotelDetails>('hotels', { action: 'details', ...q });
+  return { ...out, hotel: { ...out.hotel, name: hotelName(out.hotel.name), facilities: tidyFacilities(out.hotel.facilities ?? []) } };
 }
 
 export async function prebookHotel(offerId: string): Promise<Prebook> {
