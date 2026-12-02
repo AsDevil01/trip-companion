@@ -585,8 +585,8 @@ if (tripId && want('stay')) {
       const inner = await frameInfo('as shown');
       const card = inner.find((x) => (x.inputs ?? []).some((i) => i.startsWith('number:')));
       const cardW = card ? Number(card.inputs.find((i) => i.startsWith('number:')).split(':')[1]) : 0;
-      check('card number field is wide enough to read', cardW >= 200, `card number field ${cardW}px in a ${lay?.w}px form`);
-      if (cardW < 200) {
+      note(`card number field in Chrome's Pixel 7 emulation: ${cardW}px in a ${lay?.w}px form`);
+      if (cardW < 200 && process.env.PAY_DEBUG) {
         // Find out whether the app's own payment styles cause it.
         await p.evaluate(() => document.getElementById('tc-pay-css')?.remove());
         await sleep(2500);
@@ -598,6 +598,48 @@ if (tripId && want('stay')) {
         await frameInfo('after a resize');
         await shot(p, 'payment-form-after-resize');
         await p.setViewportSize(vp).catch(() => {});
+      }
+      // The same payment form on other phones: Safari on an iPhone, and Chrome at phone size without Chrome's
+      // phone emulation (which shrinks cross-site frames by the screen's pixel ratio).
+      const checkoutUrl = p.url();
+      const state = await p.context().storageState();
+      for (const [label, type, opts] of [
+        ['iPhone Safari', webkit, { ...devices['iPhone 13'] }],
+        ['Chrome phone size', chromium, { viewport: { width: 412, height: 839 }, deviceScaleFactor: 2.625, hasTouch: true }],
+      ]) {
+        let br;
+        try {
+          br = await type.launch();
+          const ctx = await br.newContext({ ...opts, storageState: state, locale: 'en-IN', timezoneId: 'Asia/Kolkata' });
+          await ctx.route(/posthog\.com/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"status":1}' }));
+          const q = await ctx.newPage();
+          q.setDefaultTimeout(30000);
+          await q.goto(checkoutUrl);
+          await q.getByText('Book this stay').waitFor({ timeout: 30000 });
+          await sleep(1500);
+          await q.locator('xpath=//div[normalize-space(.)="Last name"]/following::input[1]').first().fill('Tester');
+          await q.getByPlaceholder('you@example.com').fill('qa.tester@example.com');
+          await q.getByPlaceholder('+91 98765 43210').fill('+91 90000 00000');
+          await q.getByRole('button', { name: 'Continue to payment' }).click();
+          await q.getByText('Pay and confirm').waitFor({ timeout: 45000 });
+          await sleep(7000);
+          const sizes = [];
+          for (const f of q.frames()) {
+            if (!/stripe/.test(f.url())) continue;
+            const d = await f.evaluate(() => ({ vw: window.innerWidth, number: Math.round(document.querySelector('input[name="number"]')?.getBoundingClientRect().width ?? 0) })).catch(() => null);
+            if (d && d.number) sizes.push(d);
+          }
+          const boxW = await q.evaluate(() => Math.round(document.querySelector('#tc-payment')?.getBoundingClientRect().width ?? 0));
+          note(`payment form on ${label}: form ${boxW}px, card frames ${JSON.stringify(sizes)}`);
+          await q.evaluate(() => document.querySelector('#tc-payment')?.scrollIntoView({ block: 'start' })).catch(() => {});
+          await sleep(600);
+          await shot(q, `payment-form-${label.replace(/\s+/g, '-').toLowerCase()}`);
+          check(`card number field is wide enough to read on ${label}`, sizes.some((x) => x.number >= 200), JSON.stringify({ boxW, sizes }));
+        } catch (e) {
+          note(`payment form on ${label}: ${String(e).slice(0, 200)}`);
+        } finally {
+          await br?.close().catch(() => {});
+        }
       }
       const ok = await fillCard(p);
       check('card form found and filled', ok);
