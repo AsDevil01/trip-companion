@@ -2,6 +2,27 @@
 // with rooms, and the prebook and book steps of an in-app booking. Sandbox keys make test bookings.
 import { caller, cors, fail, json } from './shared.ts';
 
+/** Hotel text arrives as HTML. Keep its paragraphs and line breaks (a heading stays on its own line) and drop the tags. */
+const plainText = (html: unknown, max: number) =>
+  String(html ?? '')
+    .replace(/<\s*br\s*\/?>/gi, '\n')
+    .replace(/<\/\s*(p|div|h[1-6]|ul|ol)\s*>/gi, '\n\n')
+    .replace(/<\/\s*li\s*>/gi, '\n')
+    .replace(/<\s*li[^>]*>/gi, '• ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#0?39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/[ \t\r\f\v]+/g, ' ')
+    .replace(/ ?\n ?/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+    .slice(0, max)
+    .trim();
+
 const API = 'https://api.liteapi.travel/v3.0';
 const BOOK = 'https://book.liteapi.travel/v3.0';
 
@@ -201,8 +222,8 @@ async function details(body: any) {
     hotel: {
       id: hotelId,
       name: String(h.name ?? ''),
-      description: String(h.hotelDescription ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 1400),
-      important: String(h.hotelImportantInformation ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 600),
+      description: plainText(h.hotelDescription, 1400),
+      important: plainText(h.hotelImportantInformation, 600),
       photos: Array.from(new Set([h.main_photo, ...(h.hotelImages ?? []).map((x: any) => x?.urlHd ?? x?.url)].filter(Boolean))).slice(0, 14),
       stars: n(h.starRating) || null,
       rating: n(h.rating) || null,
