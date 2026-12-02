@@ -10,7 +10,12 @@ function key() {
   if (!k) throw new Error('nokey');
   return k.trim();
 }
-const mode = () => (/^prod/i.test(Deno.env.get('LITEAPI_KEY') ?? '') ? 'live' : 'sandbox');
+// liteAPI says in each rates, prebook and book reply whether the key is a sandbox key. Until we have seen one,
+// guess from the key's prefix.
+let sandboxSeen: boolean | null = null;
+const mode = (): 'sandbox' | 'live' => (sandboxSeen !== null ? (sandboxSeen ? 'sandbox' : 'live') : /^prod/i.test(Deno.env.get('LITEAPI_KEY') ?? '') ? 'live' : 'sandbox');
+// Real (paid) bookings stay off unless the owner switches them on with ALLOW_LIVE_BOOKINGS=true.
+const liveAllowed = () => (Deno.env.get('ALLOW_LIVE_BOOKINGS') ?? '').toLowerCase() === 'true';
 
 async function lite(url: string, init: RequestInit = {}, ms = 20_000) {
   const res = await fetch(url, {
@@ -25,6 +30,7 @@ async function lite(url: string, init: RequestInit = {}, ms = 20_000) {
   } catch {
     data = { raw: text.slice(0, 300) };
   }
+  if (typeof data?.sandbox === 'boolean') sandboxSeen = data.sandbox;
   if (!res.ok || data?.error) {
     const msg = data?.error?.message || data?.error?.description || data?.message || `${res.status}`;
     console.error(`liteapi ${url.replace(/\?.*/, '')} ${res.status}: ${String(msg).slice(0, 240)}`);
@@ -200,6 +206,7 @@ async function details(body: any) {
 async function prebook(body: any) {
   const offerId = String(body.offerId ?? '');
   if (!offerId) throw new Error('offer');
+  if (mode() === 'live' && !liveAllowed()) throw new Error('live-off');
   const d = await lite(`${BOOK}/rates/prebook`, { method: 'POST', body: JSON.stringify({ offerId, usePaymentSdk: true }) }, 40_000);
   const p = d?.data ?? {};
   return {
@@ -215,6 +222,7 @@ async function prebook(body: any) {
 
 async function book(body: any) {
   const holder = body.holder ?? {};
+  if (mode() === 'live' && !liveAllowed()) throw new Error('live-off');
   if (!body.prebookId || !body.transactionId || !holder.firstName || !holder.email || !holder.phone) throw new Error('booking details');
   const h = {
     firstName: String(holder.firstName).slice(0, 40),
@@ -280,6 +288,7 @@ Deno.serve(async (req) => {
     const msg = String((e as Error).message);
     if (msg === 'nokey') return fail('Hotel search is not switched on yet.', 503);
     if (msg === 'dates') return fail('Pick your dates first.');
+    if (msg === 'live-off') return fail('Booking is switched off in this test version. Nothing was charged.', 403);
     console.error(`hotels ${body.action} failed: ${msg.slice(0, 300)}`);
     const st = (e as Error & { status?: number }).status;
     return fail(

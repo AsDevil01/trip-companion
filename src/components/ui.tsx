@@ -410,6 +410,7 @@ export function Field({ label, style, ...props }: TextInputProps & { label?: str
       ) : null}
       <TextInput
         placeholderTextColor={c.textSecondary}
+        accessibilityLabel={label}
         {...props}
         onFocus={(e) => {
           setFocus(true);
@@ -518,7 +519,7 @@ export function Sheet({ visible, onClose, children, title }: { visible: boolean;
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: c.scrim }}>
-          <Pressable accessibilityLabel="Close" style={{ flex: 1 }} onPress={onClose} />
+          <Pressable accessibilityRole="button" accessibilityLabel="Close" style={{ flex: 1 }} onPress={onClose} />
           <View style={{ width: '100%', maxWidth: MAX_W, alignSelf: 'center', backgroundColor: c.card, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 26, gap: 12, maxHeight: '88%' }}>
             <View style={{ alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: c.sunken }} />
             {title ? <T v="title">{title}</T> : null}

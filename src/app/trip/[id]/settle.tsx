@@ -23,7 +23,7 @@ export default function Settle() {
   const people = new Set(expenses.flatMap((e) => [e.paid_by, ...e.split.map((s) => s.user_id)])).size;
 
   const remindAll = () => {
-    const lines = plan.map((t) => `${nameOf(t.from)} → ${nameOf(t.to)}: ${inr(t.amount, true)}`);
+    const lines = plan.map((t) => `${nameOf(t.from)} → ${nameOf(t.to)}: ${inr(t.amount)}`);
     track('settle_reminder_shared', { payments: plan.length });
     Linking.openURL(whatsappShare(`${trip.title}: settle up\n${lines.join('\n')}\nPay on any UPI app.`));
   };
@@ -40,7 +40,7 @@ export default function Settle() {
           {mine > 0.004 ? 'You get back' : mine < -0.004 ? 'You owe' : 'You are settled'}
         </T>
         <T v="amount" c={mine > 0.004 ? 'success' : mine < -0.004 ? 'danger' : 'text'}>
-          {inr(Math.abs(mine), true)}
+          {inr(Math.abs(mine))}
         </T>
         <T v="caption" c="textSecondary">
           {plan.length ? `Fewest payments: ${plan.length}` : 'Nobody owes anyone right now'}
@@ -66,7 +66,7 @@ export default function Settle() {
                 ) : null}
               </View>
               <View style={{ alignItems: 'flex-end', gap: 4 }}>
-                <T v="bodyStrong">{inr(t.amount, true)}</T>
+                <T v="bodyStrong">{inr(t.amount)}</T>
                 {canPost && (t.from === me || t.to === me) ? (
                   <Button
                     label="Mark paid"
@@ -90,7 +90,7 @@ export default function Settle() {
           {settlements.map((s, i) => (
             <View key={s.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: i < settlements.length - 1 ? 1 : 0, borderBottomColor: c.border }}>
               <Icon name="check" size={16} color={c.success} />
-              <T v="caption" style={{ flex: 1 }}>{`${nameOf(s.from_user)} paid ${nameOf(s.to_user)} ${inr(s.amount, true)}`}</T>
+              <T v="caption" style={{ flex: 1 }}>{`${nameOf(s.from_user)} paid ${nameOf(s.to_user)} ${inr(s.amount)}`}</T>
               {s.marked_by === me ? (
                 <Button label="Undo" kind="ghost" small grow={false} onPress={() => undoPaid(s.id).then(() => refresh()).catch((e) => toast((e as Error).message))} />
               ) : null}

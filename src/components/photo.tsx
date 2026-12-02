@@ -157,6 +157,7 @@ export function PlaceCard({
   theme,
   width,
   height,
+  small,
   onPress,
 }: {
   place?: string | null;
@@ -170,6 +171,8 @@ export function PlaceCard({
   theme?: string | null;
   width?: number | `${number}%`;
   height: number;
+  /** For narrow cards: smaller title so it fits. */
+  small?: boolean;
   onPress?: () => void;
 }) {
   return (
@@ -180,8 +183,8 @@ export function PlaceCard({
             <Glass label={badge} icon={badgeIcon} />
           </View>
         ) : null}
-        <View style={{ position: 'absolute', left: 14, right: 14, bottom: 12, gap: 2 }}>
-          <T v="title" c="#FFFFFF" lines={2} style={{ textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 6 }}>
+        <View style={{ position: 'absolute', left: small ? 10 : 14, right: small ? 10 : 14, bottom: small ? 10 : 12, gap: 2 }}>
+          <T v={small ? 'bodyStrong' : 'title'} c="#FFFFFF" lines={small ? 3 : 2} style={{ textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 6 }}>
             {title}
           </T>
           {sub ? (

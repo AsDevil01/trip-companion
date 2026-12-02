@@ -31,7 +31,7 @@ export default function TripTabs() {
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.page }}>
       <View style={{ flex: 1, width: '100%', maxWidth: MAX_W, alignSelf: 'center' }}>
         <Tabs style={{ flex: 1 }}>
-          <Photo place={trip.destination ?? trip.title} theme={trip.theme} shade="both" credit style={{ height: 158 }}>
+          <Photo place={trip.destination ?? trip.title} theme={trip.theme} shade="both" credit="top" style={{ height: 158 }}>
             <View style={{ position: 'absolute', top: 10, left: 14, right: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <GlassIcon
                 icon="arrow-left"

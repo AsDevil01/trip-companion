@@ -145,9 +145,9 @@ export default function Stays() {
         </Card>
       ) : null}
 
-      {state === 'off' ? (
+      {state === 'off' || state === 'error' ? (
         <>
-          <Notice icon="info">Live hotel search isn&apos;t switched on yet. Here are the AI&apos;s picks, and sites to book them.</Notice>
+          {state === 'off' ? <Notice icon="info">Live hotel search isn&apos;t switched on yet. Here are the AI&apos;s picks, and sites to book them.</Notice> : <T v="caption" c="textSecondary">Meanwhile, the AI&apos;s picks for this trip:</T>}
           {(trip.plan?.stays ?? []).map((s) => (
             <Card key={s.name} gap={3}>
               <Row between>
@@ -167,7 +167,7 @@ export default function Stays() {
         </>
       ) : null}
 
-      {state === 'off' || (state === 'ready' && list.length < 3) ? (
+      {state === 'off' || state === 'error' || (state === 'ready' && list.length < 3) ? (
         <Col gap={8}>
           <T v="caption" c="textSecondary">
             More places on other sites

@@ -1,20 +1,48 @@
 import { useFonts } from 'expo-font';
-import { Stack, usePathname } from 'expo-router';
+import { ErrorBoundaryProps, Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { Platform } from 'react-native';
+import { Platform, Pressable, Text, useColorScheme, View } from 'react-native';
 
 import { Button, Col, Loading, Notice, Sheet, T, ToastProvider } from '@/components/ui';
-import { initAnalytics, screen, setConsent } from '@/lib/analytics';
+import { initAnalytics, screen, setConsent, track } from '@/lib/analytics';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { getItem, setItem } from '@/lib/storage';
 import { ThemeProvider, useTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
+/** Shown instead of a blank page if a screen fails to load or crashes. */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  const dark = useColorScheme() === 'dark';
+  const network = /Loading module|ChunkLoadError|AsyncRequireError|dynamically imported|Failed to fetch|NetworkError/i.test(String(error?.message ?? error));
+  useEffect(() => {
+    track('app_error', { network, message: String(error?.message ?? error).slice(0, 200) });
+  }, [error, network]);
+  const ink = dark ? '#F2F4F8' : '#16243B';
+  return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12, backgroundColor: dark ? '#0E1626' : '#FBF8F3' }}>
+      <Text style={{ fontSize: 22, fontWeight: '600', color: ink, textAlign: 'center' }}>{network ? 'The connection dropped' : 'Something went wrong'}</Text>
+      <Text style={{ fontSize: 15, lineHeight: 21, color: ink, opacity: 0.75, textAlign: 'center', maxWidth: 320 }}>
+        {network ? 'Part of the app didn’t load. Reload to carry on.' : 'Sorry about that. Reload to carry on; your trips are saved.'}
+      </Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Reload"
+        onPress={() => {
+          if (Platform.OS === 'web' && typeof window !== 'undefined') window.location.reload();
+          else retry();
+        }}
+        style={{ backgroundColor: '#285FCB', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 14 }}>
+        <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '600' }}>Reload</Text>
+      </Pressable>
+    </View>
+  );
+}
+
 export default function RootLayout() {
-  const [loaded] = useFonts({
+  const [loaded, fontError] = useFonts({
     Fraunces_400Regular: require('@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.ttf'),
     Manrope_400Regular: require('@expo-google-fonts/manrope/400Regular/Manrope_400Regular.ttf'),
     Manrope_500Medium: require('@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ttf'),
@@ -25,11 +53,19 @@ export default function RootLayout() {
     initAnalytics();
   }, []);
 
+  // If a font is slow or fails (bad network, a busy server), show the app anyway with the system font.
+  const [waited, setWaited] = useState(false);
   useEffect(() => {
-    if (loaded) SplashScreen.hideAsync().catch(() => {});
-  }, [loaded]);
+    const t = setTimeout(() => setWaited(true), 3500);
+    return () => clearTimeout(t);
+  }, []);
+  const show = loaded || !!fontError || waited;
 
-  if (!loaded) return null;
+  useEffect(() => {
+    if (show) SplashScreen.hideAsync().catch(() => {});
+  }, [show]);
+
+  if (!show) return null;
   return (
     <ThemeProvider>
       <ToastProvider>

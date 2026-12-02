@@ -28,7 +28,9 @@ export default function AddExpense() {
   const [title, setTitle] = useState('');
   const [cat, setCat] = useState<Expense['category']>('food');
   const [payer, setPayer] = useState(me);
-  const [people, setPeople] = useState<string[]>(() => members.map((m) => m.user_id));
+  // Everyone is in the split unless taken out; this keeps working when the people load after the screen opens.
+  const [left, setLeft] = useState<string[]>([]);
+  const people = useMemo(() => members.map((m) => m.user_id).filter((id) => !left.includes(id)), [members, left]);
   const [saving, setSaving] = useState(false);
 
   const amt = Number(amount.replace(/[^\d.]/g, '')) || 0;
@@ -95,14 +97,14 @@ export default function AddExpense() {
           const on = people.includes(m.user_id);
           const share = split.find((s) => s.user_id === m.user_id)?.share;
           return (
-            <Pressable key={m.user_id} onPress={() => setPeople((p) => (on ? p.filter((x) => x !== m.user_id) : [...p, m.user_id]))} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: i < members.length - 1 ? 1 : 0, borderBottomColor: c.border }}>
+            <Pressable key={m.user_id} onPress={() => setLeft((l) => (on ? [...l, m.user_id] : l.filter((x) => x !== m.user_id)))} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: i < members.length - 1 ? 1 : 0, borderBottomColor: c.border }}>
               <Checkbox on={on} />
               <Avatar name={m.name} size={26} />
               <T v="body" style={{ flex: 1 }}>
                 {nameOf(m.user_id)}
               </T>
               <T v={on ? 'bodyStrong' : 'caption'} c={on ? 'text' : 'textSecondary'}>
-                {on ? (amt ? inr(share ?? 0, true) : '–') : 'Skipped'}
+                {on ? (amt ? inr(share ?? 0) : '–') : 'Skipped'}
               </T>
             </Pressable>
           );

@@ -34,7 +34,7 @@ An Android test APK can be built with `.eas/workflows/android-apk.yml` (the `pre
 - Supabase → Authentication → Sign In / Providers → **Allow anonymous sign-ins** on.
 - Edge Function secret `GEMINI_API_KEY` set. Optional: `AI_DAILY_LIMIT` (default 40 AI calls per person per day).
 - Edge Function secret `LITEAPI_KEY` set to a liteAPI key (`sandbox_…` for test bookings). Without it the stays screen falls back to the AI's picks and partner links.
-- For "Book for me": rows in `app_config` with keys `concierge_whatsapp` (number with country code, digits only) and `concierge_name`. Add them in the Supabase SQL editor; they are readable by signed-in testers and are not in the code.
+- Optional, off for now: "Book for me" on WhatsApp appears only when `app_config` has `concierge_whatsapp` (number with country code, digits only) and `concierge_name` rows. Without them the button stays hidden.
 - Later, for Google sign-in: a Google OAuth client, the Google provider in Supabase, **Allow manual linking** on, and the site URL plus redirect URLs set to the hosted address.
 
 The Supabase URL, publishable key and PostHog project key in the code are public by design. No secret keys live in this repo.

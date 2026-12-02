@@ -1,9 +1,8 @@
 import { router } from 'expo-router';
 import { Linking, View } from 'react-native';
 
-import { HeaderArt } from '@/components/HeaderArt';
-import { Icon } from '@/components/Icon';
-import { Back, Button, Card, Col, Row, Screen, T } from '@/components/ui';
+import { GlassIcon, Hero, PlaceCard } from '@/components/photo';
+import { Button, Card, Row, Screen, T } from '@/components/ui';
 import { track } from '@/lib/analytics';
 import { inr, range } from '@/lib/format';
 import { whatsappShare } from '@/lib/partners';
@@ -13,7 +12,7 @@ import { useTheme } from '@/theme';
 
 export default function Story() {
   const { trip, expenses, members, me } = useTrip();
-  const { c, trip: themeOf } = useTheme();
+  const { c } = useTheme();
   if (!trip) return null;
   const plan = trip.plan;
   const places = new Set((plan?.days ?? []).flatMap((d) => d.items.filter((i) => i.kind === 'sight' || i.kind === 'activity').map((i) => i.title))).size;
@@ -21,7 +20,6 @@ export default function Story() {
   const planned = plan?.per_person.total ?? 0;
   const diff = planned - spent;
   const highlights = (plan?.days ?? []).flatMap((d) => d.items.filter((i) => i.kind === 'sight' || i.kind === 'activity')).slice(0, 3);
-  const t = themeOf(trip.theme);
 
   const share = () => {
     track('story_shared');
@@ -35,19 +33,23 @@ export default function Story() {
   };
 
   return (
-    <Screen padded={false} contentStyle={{ paddingBottom: 28 }}>
-      <HeaderArt theme={trip.theme} height={120} />
-      <View style={{ paddingHorizontal: 20, gap: 12 }}>
-        <Back label={trip.title} href={`/trip/${trip.id}`} />
-        <Col gap={2}>
-          <T v="caption" c="textSecondary">
-            Trip story
-          </T>
-          <T v="display">{trip.title}</T>
-          <T v="caption" c="textSecondary">
-            {`${range(trip.start_date, trip.end_date)} · ${members.length} ${members.length === 1 ? 'person' : 'friends'}`}
-          </T>
-        </Col>
+    <Screen>
+      <Hero
+        place={trip.destination ?? trip.title}
+        theme={trip.theme}
+        height={300}
+        top={<GlassIcon icon="arrow-left" label={`Back to ${trip.title}`} onPress={() => (router.canGoBack() ? router.back() : router.replace(`/trip/${trip.id}`))} />}>
+        <T v="label" c="rgba(255,255,255,0.88)">
+          Trip story
+        </T>
+        <T v="display" c="#FFFFFF" style={{ fontSize: 30, lineHeight: 36 }} lines={2}>
+          {trip.title}
+        </T>
+        <T v="caption" c="rgba(255,255,255,0.9)">
+          {`${range(trip.start_date, trip.end_date)} · ${members.length} ${members.length === 1 ? 'person' : 'friends'}`}
+        </T>
+      </Hero>
+      <View style={{ gap: 12 }}>
         <Row gap={8} center={false}>
           {(
             [
@@ -85,13 +87,10 @@ export default function Story() {
             <T v="caption" c="textSecondary">
               Highlights
             </T>
-            <Row gap={8}>
+            <Row gap={8} center={false}>
               {highlights.map((h, i) => (
-                <View key={i} style={{ flex: 1, height: 96, borderRadius: 12, backgroundColor: [t.far, t.sky, t.wall][i % 3], alignItems: 'center', justifyContent: 'center', padding: 8, gap: 4 }}>
-                  <Icon name="map-pin" size={16} color={c.text} />
-                  <T v="label" center lines={2}>
-                    {h.title}
-                  </T>
+                <View key={i} style={{ flex: 1 }}>
+                  <PlaceCard place={(h.place || h.title).split(',')[0].trim()} near={trip.destination} theme={trip.theme} title={h.title} width="100%" height={132} small />
                 </View>
               ))}
             </Row>

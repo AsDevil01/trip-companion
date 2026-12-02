@@ -1,19 +1,19 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
-
-import { HeaderArt } from '@/components/HeaderArt';
+import { Hero, shadow } from '@/components/photo';
 import { Button, Card, Empty, Field, Loading, Screen, T, useToast } from '@/components/ui';
 import { joinTrip, tripPreview } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { range } from '@/lib/format';
+import { useTheme } from '@/theme';
 
 type Preview = Awaited<ReturnType<typeof tripPreview>>;
 
 export default function Join() {
   const { token } = useLocalSearchParams<{ token: string }>();
   const { profile, setName, googleEnabled } = useAuth();
+  const { dark } = useTheme();
   const toast = useToast();
   const [p, setP] = useState<Preview | null | undefined>(undefined);
   const [name, setNameText] = useState(profile?.name ?? '');
@@ -51,17 +51,19 @@ export default function Join() {
 
   return (
     <Screen>
-      <View style={{ borderRadius: 16, overflow: 'hidden' }}>
-        <HeaderArt theme={p.theme} height={110} />
-      </View>
-      <T v="caption" c="textSecondary">
-        {`${p.owner_name || 'A friend'} invited you`}
-      </T>
-      <T v="display">{p.title}</T>
-      <T v="caption" c="textSecondary">
-        {[p.destination, range(p.start_date, p.end_date), `${p.member_count} in the trip`].filter(Boolean).join(' · ')}
-      </T>
-      <Card gap={6}>
+      <Hero place={p.destination ?? p.title} theme={p.theme} height={300}>
+        <T v="label" c="rgba(255,255,255,0.88)">
+          {`${p.owner_name || 'A friend'} invited you`}
+        </T>
+        <T v="display" c="#FFFFFF" style={{ fontSize: 30, lineHeight: 36 }} lines={2}>
+          {p.title}
+        </T>
+        <T v="caption" c="rgba(255,255,255,0.9)" style={{ marginBottom: 26 }}>
+          {[range(p.start_date, p.end_date), `${p.member_count} ${p.member_count === 1 ? 'person' : 'people'} in the trip`].filter(Boolean).join(' · ')}
+        </T>
+      </Hero>
+      <Card gap={6} style={{ marginTop: -34, padding: 16, ...shadow(dark ? 0.4 : 0.12) }}>
+        <T v="bodyStrong">{p.destination ?? 'The plan is ready'}</T>
         <T v="body">See the plan, chat with everyone, book your part and split costs.</T>
       </Card>
       {!profile?.name ? <Field label="Your name" value={name} onChangeText={setNameText} placeholder="What friends call you" maxLength={40} /> : null}
