@@ -1,0 +1,711 @@
+ INFO  Accepting connections at http://localhost:8081
+ HTTP  12/2/2026 5:36:31 PM ::1 GET /
+ HTTP  12/2/2026 5:36:31 PM ::1 Returned 200 in 19 ms
+ HTTP  12/2/2026 5:36:32 PM ::1 GET /
+ HTTP  12/2/2026 5:36:32 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:36:32 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:36:32 PM ::1 Returned 200 in 8 ms
+ HTTP  12/2/2026 5:36:33 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:36:33 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:36:33 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:36:33 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:36:33 PM ::1 Returned 200 in 7 ms
+ HTTP  12/2/2026 5:36:33 PM ::1 Returned 200 in 7 ms
+ HTTP  12/2/2026 5:36:33 PM ::1 Returned 200 in 6 ms
+ HTTP  12/2/2026 5:36:33 PM ::1 Returned 200 in 3 ms
+ HTTP  12/2/2026 5:37:30 PM ::1 GET /trip/1a2fb603-132f-4421-b38d-1360551b5911/bookings
+ HTTP  12/2/2026 5:37:30 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:37:30 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:37:30 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:37:30 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:37:30 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:37:30 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:37:30 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:37:30 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:37:30 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:37:30 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:37:30 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:37:46 PM ::1 GET /trip/1a2fb603-132f-4421-b38d-1360551b5911/bookings
+ HTTP  12/2/2026 5:37:46 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:37:46 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:37:46 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:37:46 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:37:46 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:37:46 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:37:46 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:37:46 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:37:46 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:37:46 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:37:46 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:38:01 PM ::1 GET /trip/1a2fb603-132f-4421-b38d-1360551b5911/bookings
+ HTTP  12/2/2026 5:38:01 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:38:01 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:38:01 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:38:01 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:38:01 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:38:01 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:38:01 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:38:01 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:38:01 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:38:01 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:38:01 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:39:10 PM ::1 GET /trip/1a2fb603-132f-4421-b38d-1360551b5911/stay/checkout?hid=lp56932&offerId=AwJ2MQAAAABrEakbICjbf4ATJ9Ex9YjfoZMk51kQRGW6jwfPegefdmIfVf3BDCRgJ81Ojn6_pNG7xALYp2U9OGCI5B5Qs1I6DDEKk_IG6yeoSzw27aIaI8eZvUdEfwnqmzIEYj0RuuFprHGukOtY_NYxsRMazMod2hX1jadkmpICqoN8DP75yhPqzARoCEE9J9v-spnc3Q8K1HOTvOfwXT2VUtkkkVH29bgtcBsukbz9h_pqlMs4T6EoHBNz16JD_0rhihr0D7EYvS9kmtSNqpXnH4UIvkgtQDGsnziLXGNL7lU1rBPqQmOpbZrkYFJKpa8WTri874ii1cMyl3In9We4ZPi5CDzu4IPWbjTKqHhRFS26oE9Af4flVIC5dYguU06YU7D7LFt4lIMwj_2FLFXGBFRW3k52QYsNinn1IC5HzYF_qP21AS7fsAnM8Fd6GnSI95P5VAlRSFDakRyMNk_n8I_v57kaAoLBj4EtvnLvPWwV7gbx-AedpnU0YpLRf1gNHgA76eAAbliVleuFD-_M-Oz_zzVuP-51sEuesiX02n1sg0hW-nKBy_6ejiar1xD8XmL5mj2Ww6UfPjgrxza29ZL-UVNCEvl9MFCtPa2bK2JTZduf6KFRBYp9BZLXLkbG2_FZJ0myXgq_j3jhbQPzZzeNHUcH52VPmpa0171yOpPbHuh87I5Q3OhBPbmloyiDrwhDceZyb-h2W7DJiQl3ckfNy2-1SbBt9KOePLn6a0H_IAFe3tXqp5qUK2Ds3ZbGr7PdvhDcNyyjQH_D6Qw9FsYZwGq-Kju5p89J4Hr4av2jeFjLErx3jp0e0KDqOcGsZsL7nHaj6PMB_BGyE44JkTr-vHmlbgroSZkA2bui7ePlRrfHywXXxocF3bdKvee3e9HFlbEGs-h0115CTwhhq7QjiFkusVKZ3qVrgAQoJKpZIpzU-EETF1tVpb0nXRpw3GUdwBXTt5huoXhRwRx6piJbyXwZnRRy1Y_bBT194RDGI42TfuHMkcAh8o04D4SNtj17HjyAmfhB7YxGCtOatpZEpX8JHRAfDWeehdA%3D&room=Deluxe+Room&board=Room+Only&total=9778.2&currency=INR&refundable=0&name=Itsy+Hotels+Hill+Town%2C+500+Mtrs+From+Madikeri+Fort&photo=https%3A%2F%2Fstatic.cupid.travel%2Fhotels%2F410418716.jpg&rooms=1&bid=33733adf-44f7-448f-9ba2-9d1dd4f403fd
+ HTTP  12/2/2026 5:39:10 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:39:10 PM ::1 GET /manifest.json
+ HTTP  12/2/2026 5:39:10 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:39:10 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:39:10 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:39:10 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:39:10 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:39:10 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:39:10 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:39:10 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:39:10 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:39:10 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:39:10 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:39:48 PM ::1 GET /trip/1a2fb603-132f-4421-b38d-1360551b5911/stay/checkout?hid=lp56932&offerId=AwJ2MQAAAABrEakbICjbf4ATJ9Ex9YjfoZMk51kQRGW6jwfPegefdmIfVf3BDCRgJ81Ojn6_pNG7xALYp2U9OGCI5B5Qs1I6DDEKk_IG6yeoSzw27aIaI8eZvUdEfwnqmzIEYj0RuuFprHGukOtY_NYxsRMazMod2hX1jadkmpICqoN8DP75yhPqzARoCEE9J9v-spnc3Q8K1HOTvOfwXT2VUtkkkVH29bgtcBsukbz9h_pqlMs4T6EoHBNz16JD_0rhihr0D7EYvS9kmtSNqpXnH4UIvkgtQDGsnziLXGNL7lU1rBPqQmOpbZrkYFJKpa8WTri874ii1cMyl3In9We4ZPi5CDzu4IPWbjTKqHhRFS26oE9Af4flVIC5dYguU06YU7D7LFt4lIMwj_2FLFXGBFRW3k52QYsNinn1IC5HzYF_qP21AS7fsAnM8Fd6GnSI95P5VAlRSFDakRyMNk_n8I_v57kaAoLBj4EtvnLvPWwV7gbx-AedpnU0YpLRf1gNHgA76eAAbliVleuFD-_M-Oz_zzVuP-51sEuesiX02n1sg0hW-nKBy_6ejiar1xD8XmL5mj2Ww6UfPjgrxza29ZL-UVNCEvl9MFCtPa2bK2JTZduf6KFRBYp9BZLXLkbG2_FZJ0myXgq_j3jhbQPzZzeNHUcH52VPmpa0171yOpPbHuh87I5Q3OhBPbmloyiDrwhDceZyb-h2W7DJiQl3ckfNy2-1SbBt9KOePLn6a0H_IAFe3tXqp5qUK2Ds3ZbGr7PdvhDcNyyjQH_D6Qw9FsYZwGq-Kju5p89J4Hr4av2jeFjLErx3jp0e0KDqOcGsZsL7nHaj6PMB_BGyE44JkTr-vHmlbgroSZkA2bui7ePlRrfHywXXxocF3bdKvee3e9HFlbEGs-h0115CTwhhq7QjiFkusVKZ3qVrgAQoJKpZIpzU-EETF1tVpb0nXRpw3GUdwBXTt5huoXhRwRx6piJbyXwZnRRy1Y_bBT194RDGI42TfuHMkcAh8o04D4SNtj17HjyAmfhB7YxGCtOatpZEpX8JHRAfDWeehdA%3D&room=Deluxe+Room&board=Room+Only&total=9778.2&currency=INR&refundable=0&name=Itsy+Hotels+Hill+Town%2C+500+Mtrs+From+Madikeri+Fort&photo=https%3A%2F%2Fstatic.cupid.travel%2Fhotels%2F410418716.jpg&rooms=1&bid=33733adf-44f7-448f-9ba2-9d1dd4f403fd
+ HTTP  12/2/2026 5:39:48 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:39:48 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:39:48 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:39:48 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:39:48 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:39:48 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:39:48 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:39:48 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:39:48 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:39:48 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:39:48 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:39:59 PM ::1 GET /trip/1a2fb603-132f-4421-b38d-1360551b5911/stay/done?pid=waucNIMaa&tid=tr_cts_xXTeY_dA4JcIEZ196R2_3&payment_intent=pi_3UiHUcA4FXPoRk9Y1mDBtS2n&payment_intent_client_secret=pi_3UiHUcA4FXPoRk9Y1mDBtS2n_secret_tTIYaVoytrM23aUurxzq1Xc4l&redirect_status=succeeded
+ HTTP  12/2/2026 5:39:59 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:39:59 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:39:59 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:39:59 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:39:59 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:39:59 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:39:59 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:39:59 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:39:59 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:39:59 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:39:59 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:40:10 PM ::1 GET /trip/1a2fb603-132f-4421-b38d-1360551b5911/expenses
+ HTTP  12/2/2026 5:40:10 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:40:10 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:40:10 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:40:10 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:40:10 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:40:10 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:40:10 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:40:10 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:40:10 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:40:10 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:40:10 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:40:18 PM ::1 GET /trip/1a2fb603-132f-4421-b38d-1360551b5911/add-expense
+ HTTP  12/2/2026 5:40:18 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:40:18 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:40:18 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:40:18 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:40:18 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:40:18 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:40:18 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:40:18 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:40:18 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:40:18 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:40:18 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:40:28 PM ::1 GET /trip/1a2fb603-132f-4421-b38d-1360551b5911/chat
+ HTTP  12/2/2026 5:40:28 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:40:28 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:40:28 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:40:29 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:40:29 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:40:29 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:40:29 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:40:29 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:40:29 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:40:29 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:40:29 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:11 PM ::1 GET /trip/1a2fb603-132f-4421-b38d-1360551b5911/invite
+ HTTP  12/2/2026 5:41:11 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:11 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:41:11 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:11 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:41:11 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:11 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:41:11 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:11 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:41:11 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:41:11 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:11 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:14 PM ::1 GET /join/24201a49598f4265
+ HTTP  12/2/2026 5:41:14 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:14 PM ::1 GET /manifest.json
+ HTTP  12/2/2026 5:41:14 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:14 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:41:14 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:14 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:41:14 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:41:14 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:41:14 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:41:14 PM ::1 Returned 200 in 4 ms
+ HTTP  12/2/2026 5:41:14 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:14 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:41:14 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:29 PM ::1 GET /trip/1a2fb603-132f-4421-b38d-1360551b5911/chat
+ HTTP  12/2/2026 5:41:29 PM ::1 Returned 200 in 3 ms
+ HTTP  12/2/2026 5:41:29 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:41:29 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:29 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:41:29 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:41:29 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:41:29 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:41:29 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:29 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:29 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:41:29 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:37 PM ::1 GET /trip/1a2fb603-132f-4421-b38d-1360551b5911/add-expense
+ HTTP  12/2/2026 5:41:37 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:37 PM ::1 GET /manifest.json
+ HTTP  12/2/2026 5:41:37 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:37 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:41:37 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:37 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:41:37 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:41:37 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:41:37 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:41:37 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:41:37 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:41:37 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:37 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:42 PM ::1 GET /trip/1a2fb603-132f-4421-b38d-1360551b5911/expenses
+ HTTP  12/2/2026 5:41:42 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:42 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:41:42 PM ::1 Returned 200 in 3 ms
+ HTTP  12/2/2026 5:41:42 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:41:42 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:42 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:41:42 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:41:42 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:42 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:41:42 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:41:42 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:41:50 PM ::1 GET /trip/1a2fb603-132f-4421-b38d-1360551b5911/travel
+ HTTP  12/2/2026 5:41:50 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:50 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:41:50 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:50 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:41:50 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:41:50 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:41:50 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:41:50 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:41:50 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:41:50 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:41:50 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:41:53 PM ::1 GET /trip/1a2fb603-132f-4421-b38d-1360551b5911/story
+ HTTP  12/2/2026 5:41:53 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:53 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:41:53 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:53 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:41:53 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:41:53 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:41:53 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:41:53 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:41:53 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:53 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:53 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:41:57 PM ::1 GET /trip/1a2fb603-132f-4421-b38d-1360551b5911
+ HTTP  12/2/2026 5:41:57 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:57 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:41:57 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:41:57 PM ::1 GET /manifest.json
+ HTTP  12/2/2026 5:41:57 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:57 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:41:57 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:41:57 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:41:57 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:41:57 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:41:57 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:41:57 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:41:57 PM ::1 Returned 200 in 4 ms
+ HTTP  12/2/2026 5:42:05 PM ::1 GET /trip/1a2fb603-132f-4421-b38d-1360551b5911/expenses
+ HTTP  12/2/2026 5:42:05 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:42:05 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:42:05 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:05 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:42:05 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:42:05 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:42:05 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:05 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:05 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:42:05 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:42:05 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:08 PM ::1 GET /join/24201a49598f4265
+ HTTP  12/2/2026 5:42:08 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:08 PM ::1 GET /manifest.json
+ HTTP  12/2/2026 5:42:08 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:42:08 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:42:08 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:08 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:42:08 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:42:08 PM ::1 Returned 200 in 5 ms
+ HTTP  12/2/2026 5:42:08 PM ::1 Returned 200 in 3 ms
+ HTTP  12/2/2026 5:42:08 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:42:08 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:08 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:42:08 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:14 PM ::1 GET /trip/1a2fb603-132f-4421-b38d-1360551b5911/invite
+ HTTP  12/2/2026 5:42:14 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:42:14 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:42:14 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:42:15 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:42:15 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:42:15 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:42:15 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:15 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:42:15 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:42:15 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:42:15 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:22 PM ::1 GET /trip/1a2fb603-132f-4421-b38d-1360551b5911
+ HTTP  12/2/2026 5:42:22 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:22 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:42:22 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:22 PM ::1 GET /manifest.json
+ HTTP  12/2/2026 5:42:22 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:42:22 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:42:22 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:42:22 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:42:22 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:22 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:22 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:22 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:42:22 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:26 PM ::1 GET /
+ HTTP  12/2/2026 5:42:26 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:26 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:42:26 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:26 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:42:26 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:42:26 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:26 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:42:26 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:42:26 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:26 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:42:26 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:29 PM ::1 GET /
+ HTTP  12/2/2026 5:42:29 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:29 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:42:29 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:29 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:42:29 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:42:29 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:42:29 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:42:29 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:42:29 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:29 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:29 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:42:33 PM ::1 GET /privacy
+ HTTP  12/2/2026 5:42:33 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:33 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:42:33 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:42:33 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:42:33 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:42:33 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:33 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:42:33 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:42:33 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:33 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:33 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:37 PM ::1 GET /you
+ HTTP  12/2/2026 5:42:37 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:37 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:42:37 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:37 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:42:37 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:42:37 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:42:37 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:42:37 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:42:37 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:37 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:37 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:41 PM ::1 GET /join/24201a49598f4265
+ HTTP  12/2/2026 5:42:41 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:42:41 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:42:41 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:41 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:42:41 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:42:41 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:41 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:41 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:42:41 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:42:41 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:41 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:51 PM ::1 GET /privacy
+ HTTP  12/2/2026 5:42:51 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:42:51 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:42:51 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:51 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:42:51 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:51 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:42:51 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:42:51 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:42:51 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:42:51 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:42:51 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:00 PM ::1 GET /trip/1a2fb603-132f-4421-b38d-1360551b5911/chat
+ HTTP  12/2/2026 5:43:00 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:00 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:43:00 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:00 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:43:00 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:43:00 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:43:00 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:00 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:00 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:00 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:43:00 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:04 PM ::1 GET /trip/1a2fb603-132f-4421-b38d-1360551b5911/invite
+ HTTP  12/2/2026 5:43:04 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:04 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:43:04 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:04 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:43:04 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:43:04 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:43:04 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:43:04 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:43:04 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:04 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:04 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:07 PM ::1 GET /you
+ HTTP  12/2/2026 5:43:07 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:07 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:43:07 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:07 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:43:07 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:43:07 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:43:07 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:43:07 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:43:07 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:07 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:07 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:10 PM ::1 GET /you
+ HTTP  12/2/2026 5:43:10 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:43:10 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:43:10 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:10 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:43:10 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:43:10 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:43:10 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:43:10 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:10 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:43:10 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:10 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:43:13 PM ::1 GET /appearance
+ HTTP  12/2/2026 5:43:13 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:13 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:43:13 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:43:13 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:43:13 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:43:13 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:43:13 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:43:13 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:43:13 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:43:13 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:13 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:15 PM ::1 GET /
+ HTTP  12/2/2026 5:43:15 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:15 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:43:15 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:43:15 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:43:15 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:43:15 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:43:15 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:43:15 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:43:15 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:15 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:15 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:19 PM ::1 GET /trip/1a2fb603-132f-4421-b38d-1360551b5911
+ HTTP  12/2/2026 5:43:19 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:19 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:43:19 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:43:19 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:43:19 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:43:19 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:43:19 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:43:19 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:43:19 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:19 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:19 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:24 PM ::1 GET /trip/1a2fb603-132f-4421-b38d-1360551b5911/stays
+ HTTP  12/2/2026 5:43:24 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:24 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:43:24 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:43:24 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:43:24 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:43:24 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:43:24 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:24 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:43:24 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:43:24 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:43:24 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:32 PM ::1 GET /appearance
+ HTTP  12/2/2026 5:43:32 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:32 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:43:32 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:43:32 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:43:32 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:43:32 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:43:32 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:32 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:32 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:43:32 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:32 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:53 PM ::1 GET /privacy
+ HTTP  12/2/2026 5:43:53 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:53 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:43:53 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:53 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:43:53 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:53 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:43:53 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:43:53 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:43:53 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:43:53 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:53 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:55 PM ::1 GET /about
+ HTTP  12/2/2026 5:43:55 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:55 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:43:55 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:55 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:43:55 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:43:55 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:43:55 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:43:55 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:55 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:43:55 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:43:55 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:57 PM ::1 GET /
+ HTTP  12/2/2026 5:43:57 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:57 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:43:57 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:57 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:43:57 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:43:57 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:43:57 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:57 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:43:57 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:43:57 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:43:57 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:44:02 PM ::1 GET /
+ HTTP  12/2/2026 5:44:02 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:44:02 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:44:02 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:44:03 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:44:03 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:44:03 PM ::1 Returned 200 in 4 ms
+ HTTP  12/2/2026 5:44:03 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:44:03 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:44:03 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:44:03 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:44:03 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:44:09 PM ::1 GET /
+ HTTP  12/2/2026 5:44:09 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:44:09 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:44:09 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:44:09 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:44:09 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:44:09 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:44:09 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:44:09 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:44:09 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:44:09 PM ::1 Returned 200 in 7 ms
+ HTTP  12/2/2026 5:44:09 PM ::1 Returned 200 in 3 ms
+ HTTP  12/2/2026 5:44:18 PM ::1 GET /
+ HTTP  12/2/2026 5:44:18 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:44:18 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:44:18 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:44:18 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:44:18 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:44:18 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:44:18 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:44:18 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:44:18 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:44:18 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:44:18 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:44:23 PM ::1 GET /
+ HTTP  12/2/2026 5:44:23 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:44:23 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:44:23 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:44:23 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:44:23 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:44:23 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:44:23 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:44:23 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:44:23 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:44:23 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:44:23 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:44:31 PM ::1 GET /
+ HTTP  12/2/2026 5:44:31 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:44:31 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:44:31 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:44:31 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:44:31 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:44:31 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:44:31 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:44:31 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:44:31 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:44:31 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:44:31 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:44:39 PM ::1 GET /
+ HTTP  12/2/2026 5:44:39 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:44:39 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:44:39 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:44:39 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:44:39 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:44:39 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:44:39 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:44:39 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:44:39 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:44:39 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:44:39 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:44:47 PM ::1 GET /
+ HTTP  12/2/2026 5:44:47 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:44:47 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:44:47 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:44:47 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:44:47 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:44:47 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:44:47 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:44:47 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:44:47 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:44:47 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:44:47 PM ::1 Returned 200 in 5 ms
+ HTTP  12/2/2026 5:44:55 PM ::1 GET /
+ HTTP  12/2/2026 5:44:55 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:44:55 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:44:55 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:44:55 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:44:55 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:44:55 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:44:55 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:44:55 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:44:55 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:44:55 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:44:55 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:45:02 PM ::1 GET /
+ HTTP  12/2/2026 5:45:02 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:45:02 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:45:02 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:45:03 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:45:03 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:45:03 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:45:03 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:45:03 PM ::1 Returned 200 in 4 ms
+ HTTP  12/2/2026 5:45:03 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:45:03 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:45:03 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:45:10 PM ::1 GET /
+ HTTP  12/2/2026 5:45:10 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:45:10 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:45:10 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:45:10 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:45:10 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:45:10 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:45:10 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:45:10 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:45:10 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:45:10 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:45:10 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:45:17 PM ::1 GET /
+ HTTP  12/2/2026 5:45:17 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:45:17 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:45:17 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:45:17 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:45:17 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:45:17 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:45:17 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:45:17 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:45:17 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:45:17 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:45:17 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:12 PM ::1 GET /trips
+ HTTP  12/2/2026 5:48:12 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:48:12 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:48:12 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:12 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:48:12 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:48:12 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:12 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:12 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:48:12 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:12 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:48:12 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:16 PM ::1 GET /trip/1a2fb603-132f-4421-b38d-1360551b5911/timeline
+ HTTP  12/2/2026 5:48:16 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:16 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:48:16 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:16 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:48:16 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:16 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:48:16 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:48:16 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:48:16 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:16 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:16 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:19 PM ::1 GET /trip/1a2fb603-132f-4421-b38d-1360551b5911/bookings
+ HTTP  12/2/2026 5:48:19 PM ::1 Returned 200 in 0 ms
+ HTTP  12/2/2026 5:48:19 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:48:19 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:48:19 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:48:19 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:48:19 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:48:19 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:48:19 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:48:19 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:48:19 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:19 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:23 PM ::1 GET /trip/1a2fb603-132f-4421-b38d-1360551b5911/stays
+ HTTP  12/2/2026 5:48:23 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:23 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:48:23 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:23 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:48:23 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:48:23 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:48:23 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:48:23 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:23 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:23 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:48:23 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:27 PM ::1 GET /trip/1a2fb603-132f-4421-b38d-1360551b5911/expenses
+ HTTP  12/2/2026 5:48:27 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:27 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:48:27 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:27 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:48:27 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:48:27 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:48:27 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:48:27 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:27 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:48:27 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:27 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:31 PM ::1 GET /
+ HTTP  12/2/2026 5:48:31 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:48:31 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:48:31 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:31 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:48:31 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:48:31 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:31 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:31 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:48:31 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:48:31 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:31 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:36 PM ::1 GET /join/24201a49598f4265
+ HTTP  12/2/2026 5:48:36 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:36 PM ::1 GET /_expo/static/js/web/entry-6e049b87c8635ea00e02514ac02264e2.js
+ HTTP  12/2/2026 5:48:36 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:37 PM ::1 GET /assets/node_modules/@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.d484e2f727663ddd31e7fcebc7cc25ea.ttf
+ HTTP  12/2/2026 5:48:37 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf
+ HTTP  12/2/2026 5:48:37 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ec05fba6bf4223e33f1a5402cbbf7491.ttf
+ HTTP  12/2/2026 5:48:37 PM ::1 GET /assets/node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf
+ HTTP  12/2/2026 5:48:37 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:48:37 PM ::1 Returned 200 in 2 ms
+ HTTP  12/2/2026 5:48:37 PM ::1 Returned 200 in 1 ms
+ HTTP  12/2/2026 5:48:37 PM ::1 Returned 200 in 1 ms
