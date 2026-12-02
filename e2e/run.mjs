@@ -19,8 +19,8 @@ const check = (name, ok, detail) => {
   report.checks.push({ name, ok: !!ok, detail: detail === undefined ? undefined : String(detail).slice(0, 400) });
   save();
 };
-const note = (s) => {
-  report.notes.push(String(s).slice(0, 500));
+const note = (s, max = 500) => {
+  report.notes.push(String(s).slice(0, max));
   save();
 };
 
@@ -563,11 +563,21 @@ if (tripId && want('stay')) {
               bodyH: document.body?.scrollHeight,
               inputs: [...document.querySelectorAll('input')].filter((i) => i.getBoundingClientRect().width > 0).slice(0, 5).map((i) => `${i.name || i.type}:${Math.round(i.getBoundingClientRect().width)}`),
               widest: Math.round(Math.max(0, ...[...document.querySelectorAll('div,form')].map((e) => e.getBoundingClientRect().width))),
+              // From the card number field up to the page: where does the width shrink, and why?
+              up: (() => {
+                const out = [];
+                let e = document.querySelector('input[name="number"]') || document.querySelector('input');
+                for (; e && out.length < 22; e = e.parentElement) {
+                  const cs = getComputedStyle(e);
+                  out.push(`${e.tagName.toLowerCase()}${typeof e.className === 'string' && e.className ? '.' + e.className.split(' ').slice(0, 2).join('.') : ''}:${Math.round(e.getBoundingClientRect().width)}[${cs.display}${cs.width.endsWith('px') && e.style.width ? ' w=' + e.style.width : ''}${cs.maxWidth !== 'none' ? ' max=' + cs.maxWidth : ''}${cs.flex !== '0 1 auto' ? ' flex=' + cs.flex : ''}${cs.gridTemplateColumns && cs.gridTemplateColumns !== 'none' ? ' cols=' + cs.gridTemplateColumns.slice(0, 40) : ''}]`);
+                }
+                return out;
+              })(),
             }))
             .catch((e) => ({ error: String(e).slice(0, 80) }));
           inner.push({ url: f.url().replace(/[#?].*/, '').slice(-50), ...d });
         }
-        note(`payment frames ${label}: ${JSON.stringify({ host, inner }).slice(0, 3800)}`);
+        note(`payment frames ${label}: ${JSON.stringify({ host, inner })}`, 12000);
         return inner;
       };
       const assets = await p.evaluate(() => [...document.querySelectorAll('link[rel=stylesheet],script[src]')].map((e) => e.href || e.src).filter((u) => u && !u.startsWith(location.origin)));
