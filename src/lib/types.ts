@@ -23,6 +23,8 @@ export type TravelOption = {
   price_per_person: number;
   note?: string;
   best?: boolean;
+  /** YYYY-MM-DD the journey leaves; an overnight bus can leave the evening before the trip starts. */
+  depart_date?: string;
 };
 
 export type StayOption = {

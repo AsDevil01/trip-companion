@@ -14,6 +14,7 @@ import { cleanBoard } from '@/lib/hotels';
 import { pickTicketImage } from '@/lib/image';
 import { partnerLinks, whatsappTo } from '@/lib/partners';
 import { equalSplit } from '@/lib/settle';
+import { departDay } from '@/lib/travelDates';
 import { useTrip } from '@/lib/trip';
 import type { Booking, StayOption, TicketFields, TravelOption } from '@/lib/types';
 import { useTheme } from '@/theme';
@@ -92,7 +93,10 @@ export default function BookingScreen() {
   const chosen = (b.details.option as TravelOption | StayOption | undefined) ?? options.find((o) => o.best) ?? options[0];
   const from = isBack ? trip.destination : trip.start_city;
   const to = isBack ? trip.start_city : trip.destination;
-  const date = isBack ? trip.end_date : trip.start_date;
+  const travelOpt = isTravel && chosen && 'depart' in chosen ? (chosen as TravelOption) : null;
+  // An overnight bus that arrives on the first morning leaves the evening before the trip starts.
+  const date = travelOpt ? departDay(plan, trip.start_date, trip.end_date, isBack, travelOpt) : isBack ? trip.end_date : trip.start_date;
+  const when = travelOpt && date ? `${day(date)}, ${travelOpt.depart}` : b.details.when;
   const links = partnerLinks(b.kind, { from, to, date, checkout: trip.end_date, people: trip.travellers, rooms: (chosen as StayOption | undefined)?.rooms, query: b.kind === 'stay' ? (chosen as StayOption | undefined)?.area || trip.destination : b.title });
   const details = [
     isTravel ? `${from ?? ''} → ${to ?? ''}` : trip.destination,
@@ -209,9 +213,9 @@ export default function BookingScreen() {
         </T>
       </Row>
       <Status {...bookingStatus(b, nameOf)} />
-      {b.details.when || b.details.note ? (
+      {when || b.details.note ? (
         <T v="caption" c="textSecondary">
-          {[b.details.when, b.details.note].filter(Boolean).join(' · ')}
+          {[when, b.details.note].filter(Boolean).join(' · ')}
         </T>
       ) : null}
 
