@@ -186,6 +186,15 @@ export async function undoPaid(id: string) {
 }
 
 // ---------- hotels (test bookings through liteAPI) ----------
+let hotelsCheck: Promise<boolean> | null = null;
+/** Whether live hotel search works (a liteAPI key is set and accepted). Asked once per visit. */
+export function hotelsAvailable(): Promise<boolean> {
+  hotelsCheck ??= fn<{ ok?: boolean }>('hotels', { action: 'status' })
+    .then((r) => r?.ok === true)
+    .catch(() => false);
+  return hotelsCheck;
+}
+
 export async function searchHotels(q: { query: string; checkin: string; checkout: string; adults: number; rooms?: number }): Promise<HotelSearch> {
   const t0 = Date.now();
   const out = await fn<HotelSearch>('hotels', { action: 'search', ...q });

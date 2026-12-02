@@ -10,10 +10,11 @@ import { addExpense, appConfig, postSystem, readTicket, updateBooking } from '@/
 import { track } from '@/lib/analytics';
 import { bookingStatus, kindIcon, TRAVEL_KINDS } from '@/lib/bookingMeta';
 import { ago, day, inr, placeName } from '@/lib/format';
-import { cleanBoard } from '@/lib/hotels';
+import { cleanBoard, useHotelsAvailable } from '@/lib/hotels';
 import { pickTicketImage } from '@/lib/image';
 import { partnerLinks, whatsappTo } from '@/lib/partners';
 import { equalSplit } from '@/lib/settle';
+import { departDay } from '@/lib/travelDates';
 import { useTrip } from '@/lib/trip';
 import type { Booking, StayOption, TicketFields, TravelOption } from '@/lib/types';
 import { useTheme } from '@/theme';
@@ -35,6 +36,8 @@ export default function BookingScreen() {
   const { bid } = useLocalSearchParams<{ bid: string }>();
   const { trip, bookings, members, me, nameOf, realName, canPost, refresh } = useTrip();
   const { c, dark } = useTheme();
+  // Live hotel search only shows when the hotel partner accepts our key; otherwise the AI picks and partner sites cover stays.
+  const hotelsOn = useHotelsAvailable();
   const [concierge, setConcierge] = useState<{ number: string; name: string } | null>(null);
 
   // The organiser's WhatsApp number lives in the database, not in the app's code.
@@ -82,7 +85,8 @@ export default function BookingScreen() {
 
   const plan = trip.plan;
   const isTravel = TRAVEL_KINDS.includes(b.kind);
-  const isBack = /back|return|home/i.test(b.title);
+  // Only a journey can be the way back ("Getting back · …", "Return train", "Bus home"); a "Homestay" is not.
+  const isBack = isTravel && /\b(back|return|home)\b/i.test(b.title);
   const options: (TravelOption | StayOption)[] =
     b.kind === 'stay'
       ? plan?.stays ?? []
@@ -92,11 +96,16 @@ export default function BookingScreen() {
   const chosen = (b.details.option as TravelOption | StayOption | undefined) ?? options.find((o) => o.best) ?? options[0];
   const from = isBack ? trip.destination : trip.start_city;
   const to = isBack ? trip.start_city : trip.destination;
-  const date = isBack ? trip.end_date : trip.start_date;
+  const travelOpt = isTravel && chosen && 'depart' in chosen ? (chosen as TravelOption) : null;
+  // An overnight bus that arrives on the first morning leaves the evening before the trip starts.
+  const date = travelOpt ? departDay(plan, trip.start_date, trip.end_date, isBack, travelOpt) : isBack ? trip.end_date : trip.start_date;
+  const when = travelOpt && date ? `${day(date)}, ${travelOpt.depart}` : b.details.when;
+  // A stay is check-in to check-out; a journey is the day it leaves.
+  const dateText = b.kind === 'stay' && trip.start_date && trip.end_date ? `${day(trip.start_date)} → ${day(trip.end_date)}` : date ? day(date) : null;
   const links = partnerLinks(b.kind, { from, to, date, checkout: trip.end_date, people: trip.travellers, rooms: (chosen as StayOption | undefined)?.rooms, query: b.kind === 'stay' ? (chosen as StayOption | undefined)?.area || trip.destination : b.title });
   const details = [
     isTravel ? `${from ?? ''} → ${to ?? ''}` : trip.destination,
-    date ? day(date) : null,
+    dateText,
     `${trip.travellers} ${trip.travellers === 1 ? 'person' : 'people'}`,
     chosen ? ('depart' in chosen ? `${chosen.title} · ${chosen.depart}` : chosen.name) : null,
   ].filter(Boolean) as string[];
@@ -209,13 +218,13 @@ export default function BookingScreen() {
         </T>
       </Row>
       <Status {...bookingStatus(b, nameOf)} />
-      {b.details.when || b.details.note ? (
+      {when || b.details.note ? (
         <T v="caption" c="textSecondary">
-          {[b.details.when, b.details.note].filter(Boolean).join(' · ')}
+          {[when, b.details.note].filter(Boolean).join(' · ')}
         </T>
       ) : null}
 
-      {b.kind === 'stay' && b.status === 'to_book' ? (
+      {b.kind === 'stay' && b.status === 'to_book' && hotelsOn ? (
         <PressScale label="See hotels with photos" onPress={() => { track('stays_opened', { from: 'booking' }); router.push({ pathname: '/trip/[id]/stays', params: { id: trip.id, bid: b.id } } as never); }} style={[{ borderRadius: 20, overflow: 'hidden', backgroundColor: c.card }, dark ? { borderWidth: 1, borderColor: c.border } : shadow(0.12)]}>
           <Photo place={trip.destination} theme={trip.theme} shade="bottom" style={{ height: 150 }}>
             <View style={{ position: 'absolute', top: 10, left: 10 }}>
@@ -391,7 +400,7 @@ export default function BookingScreen() {
               <View style={{ flex: 1, gap: 1 }}>
                 <T v="bodyStrong" c="onAction">{`Book on ${links[0].name}`}</T>
                 <T v="caption" c="rgba(255,255,255,0.86)">
-                  {[isTravel ? `${placeName(from)} → ${placeName(to)}` : placeName(trip.destination), date ? day(date) : null, 'details copied for you'].filter(Boolean).join(' · ')}
+                  {[isTravel ? `${placeName(from)} → ${placeName(to)}` : placeName(trip.destination), dateText, 'details copied for you'].filter(Boolean).join(' · ')}
                 </T>
               </View>
             </PressScale>

@@ -5,7 +5,7 @@ import { Linking, Pressable, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { Glass, GlassIcon, Hero, PhotoPager, PressScale, shadow } from '@/components/photo';
 import { Button, Card, Chip, Col, Empty, Field, Notice, Row, Screen, Sheet, Skeleton, T } from '@/components/ui';
-import { searchHotels } from '@/lib/api';
+import { hotelsAvailable, searchHotels } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { cleanBoard, ratingText, roomsFor } from '@/lib/hotels';
 import { inr, nightsBetween, placeName, range } from '@/lib/format';
@@ -20,9 +20,12 @@ export default function Stays() {
   const { bid } = useLocalSearchParams<{ bid?: string }>();
   const { trip } = useTrip();
   const { c, dark } = useTheme();
-  const [where, setWhere] = useState(trip?.destination ?? '');
-  const [whereDraft, setWhereDraft] = useState(where);
-  const [rooms, setRooms] = useState(() => (trip ? roomsFor(trip) : 1));
+  // What the person changed; until then the trip's own place and rooms (the trip may still be loading on first render).
+  const [wherePick, setWhere] = useState<string | null>(null);
+  const [roomsPick, setRooms] = useState<number | null>(null);
+  const where = wherePick ?? trip?.destination ?? '';
+  const rooms = roomsPick ?? (trip ? roomsFor(trip) : 1);
+  const [whereDraft, setWhereDraft] = useState('');
   const [state, setState] = useState<'loading' | 'ready' | 'off' | 'error'>('loading');
   const [error, setError] = useState('');
   const [res, setRes] = useState<HotelSearch | null>(null);
@@ -42,7 +45,11 @@ export default function Stays() {
     // The search is a network call; loading state is set before it starts.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setState('loading');
-    searchHotels({ query: where.trim(), checkin, checkout, adults: people, rooms })
+    hotelsAvailable()
+      .then((on) => {
+        if (!on) throw new Error('switched on');
+        return searchHotels({ query: where.trim(), checkin, checkout, adults: people, rooms });
+      })
       .then((r) => {
         if (!live) return;
         setRes(r);
@@ -86,7 +93,15 @@ export default function Stays() {
         top={
           <>
             <GlassIcon icon="arrow-left" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace(`/trip/${trip.id}/bookings`))} />
-            <Glass label="Change" icon="pencil" strong onPress={() => setEditing(true)} />
+            {state === 'off' ? null : <Glass
+                label="Change"
+                icon="pencil"
+                strong
+                onPress={() => {
+                  setWhereDraft(where);
+                  setEditing(true);
+                }}
+              />}
           </>
         }>
         <T v="label" c="rgba(255,255,255,0.85)">
@@ -95,7 +110,7 @@ export default function Stays() {
         <T v="display" c="#FFFFFF" lines={2}>{`Stays in ${placeName(where || trip.destination) || 'town'}`}</T>
       </Hero>
 
-      {res?.mode === 'sandbox' || state === 'loading' ? (
+      {res?.mode === 'sandbox' ? (
         <Notice icon="info">Test bookings: real hotels and prices, but nothing is reserved and no money is taken.</Notice>
       ) : null}
 
@@ -147,7 +162,9 @@ export default function Stays() {
 
       {state === 'off' || state === 'error' ? (
         <>
-          {state === 'off' ? <Notice icon="info">Live hotel search isn&apos;t switched on yet. Here are the AI&apos;s picks, and sites to book them.</Notice> : <T v="caption" c="textSecondary">Meanwhile, the AI&apos;s picks for this trip:</T>}
+          <T v="caption" c="textSecondary">
+            {state === 'off' ? 'Stays the AI picked for your group and budget. Compare live prices and book on the sites below.' : 'Meanwhile, the AI’s picks for this trip:'}
+          </T>
           {(trip.plan?.stays ?? []).map((s) => (
             <Card key={s.name} gap={3}>
               <Row between>
@@ -170,7 +187,7 @@ export default function Stays() {
       {state === 'off' || state === 'error' || (state === 'ready' && list.length < 3) ? (
         <Col gap={8}>
           <T v="caption" c="textSecondary">
-            More places on other sites
+            {state === 'off' ? 'Compare prices and book' : 'More places on other sites'}
           </T>
           {links.map((l) => (
             <Card key={l.name} onPress={() => Linking.openURL(l.url)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -194,8 +211,8 @@ export default function Stays() {
             <T v="caption" c="textSecondary">{`${people} ${people === 1 ? 'guest' : 'guests'} in total`}</T>
           </Col>
           <Row gap={12}>
-            <Round icon="minus" label="Fewer rooms" disabled={rooms <= 1} onPress={() => setRooms((r) => r - 1)} />
-            <Round icon="plus" label="More rooms" disabled={rooms >= people} onPress={() => setRooms((r) => r + 1)} />
+            <Round icon="minus" label="Fewer rooms" disabled={rooms <= 1} onPress={() => setRooms(rooms - 1)} />
+            <Round icon="plus" label="More rooms" disabled={rooms >= people} onPress={() => setRooms(rooms + 1)} />
           </Row>
         </Card>
         <Button

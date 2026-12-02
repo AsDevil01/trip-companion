@@ -12,6 +12,7 @@ import { inr, isoDay, nightsBetween } from '@/lib/format';
 import { whatsappShare } from '@/lib/partners';
 import { balances, myShare } from '@/lib/settle';
 import { useTrip } from '@/lib/trip';
+import { sightPlace } from '@/lib/photos';
 import { useTheme } from '@/theme';
 
 export default function Overview() {
@@ -31,7 +32,7 @@ export default function Overview() {
   const over = !!trip.end_date && trip.end_date < today;
   const spent = myShare(expenses, me);
   const link = `${typeof window !== 'undefined' ? window.location.origin : 'https://trip-companion.expo.app'}/join/${trip.invite_token}`;
-  const sights = Array.from(new Set((plan?.days ?? []).flatMap((d) => d.items.filter((i) => i.kind === 'sight' || i.kind === 'activity').map((i) => (i.place || i.title).split(',')[0].trim())))).slice(0, 8);
+  const sights = Array.from(new Set((plan?.days ?? []).flatMap((d) => d.items.filter((i) => i.kind === 'sight' || i.kind === 'activity').map((i) => sightPlace(i))))).slice(0, 8);
 
   const invite = () => {
     track('invite_shared', { via: 'whatsapp', from: 'overview' });

@@ -15,10 +15,11 @@ const travel = {
     arrive: { type: 'string', description: 'Typical arrival time like "4:50 AM"' },
     duration: { type: 'string', description: 'Like "6h 5m"' },
     price_per_person: { type: 'integer', description: 'Typical fare in rupees per person' },
+    depart_date: { type: 'string', description: 'YYYY-MM-DD the journey leaves. An overnight bus that arrives on the first morning leaves the day before start_date.' },
     note: { type: 'string' },
     best: { type: 'boolean' },
   },
-  required: ['mode', 'title', 'depart', 'arrive', 'duration', 'price_per_person'],
+  required: ['mode', 'title', 'depart', 'arrive', 'duration', 'price_per_person', 'depart_date'],
 };
 
 const schema = {
@@ -103,13 +104,13 @@ Plan door to door from the start city. Offer 2–3 realistic ways to get there a
 Use real operators, trains or airlines only when they commonly run that route; otherwise describe the option ("Overnight sleeper bus").
 Give 2–3 stay options near the plan, priced per room per night with the number of rooms needed for the group, and mark the best fit.
 Make one day entry per calendar day from start_date to end_date. Each day has 3–6 items with clock times like "9:30 AM", realistic travel time between places, and meals.
-If the best way there is overnight, the first day has only the evening departure (no sightseeing that day) and the next day starts with the arrival; plan the way back the same way.
+An overnight bus or train may leave the evening before start_date so the first day starts with the arrival, and the way back may leave on the last evening; give every travel option its real depart_date.
 Respect food preferences (vegetarian means suggest vegetarian food) and pace (relaxed means fewer items and free time).
 Keep the total per person close to the budget when one is given, and say in watch if it does not fit.
 checklist lists only what should be booked ahead: getting there, the stay, getting back, and activities that need tickets or a jeep. Not meals or free sights.
 watch has 1–3 practical cautions for that month (weather, roads, closures, crowds). tips has 2–4 short, specific tips.
 Pick the theme that fits the place. If no destination is given, choose the best one for the request from the start city.
-If the destination lists choices ("Ooty or Kodaikanal"), pick the one that fits the dates, budget and start city best, plan only that one, and say why in one short line of the summary.
+If the destination lists choices ("Ooty or Kodaikanal"), pick the one that fits the dates, budget and start city best and plan only that one; end the summary with a few words on why (e.g. "picked over Kodaikanal: easier to reach").
 The details fields were checked by the person after they typed; where request_in_their_words disagrees with them, follow the fields. Use also_wanted for the feel of the trip.`;
 
 type Req = {
@@ -210,6 +211,7 @@ Deno.serve(async (req) => {
     arrive: str(o?.arrive, 30),
     duration: str(o?.duration, 30),
     price_per_person: int(o?.price_per_person, 0, 500000),
+    depart_date: isoOk(o?.depart_date) ? (o.depart_date as string) : undefined,
     note: str(o?.note, 200) || undefined,
     best: !!o?.best,
   });
@@ -246,6 +248,40 @@ Deno.serve(async (req) => {
   };
   if (!clean.per_person.total) clean.per_person.total = clean.per_person.travel + clean.per_person.stay + clean.per_person.food + clean.per_person.local;
 
+  // The day each way there or back really leaves, read from the day plan when it shows the departure or the
+  // arrival (an overnight bus whose arrival opens the first day left the evening before); otherwise the AI's
+  // depart_date when it is within two days of the trip.
+  const clock = (t?: string) => {
+    const m = /(\d{1,2})(?::(\d{2}))?\s*(am|pm)/i.exec(t ?? '');
+    if (!m) return null;
+    return (Number(m[1]) % 12) * 60 + (m[3].toLowerCase() === 'pm' ? 720 : 0) + Number(m[2] ?? 0);
+  };
+  const shiftDay = (iso: string, n: number) => {
+    const d = new Date(`${iso}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  };
+  const gap = (a: string, b: string) => Math.abs(Date.parse(`${a}T00:00:00Z`) - Date.parse(`${b}T00:00:00Z`)) / 86_400_000;
+  const travelItem = (i: any) => i.kind === 'travel' || /arriv|reach|land|depart|leave|board/i.test(i.title ?? '');
+  const departDay = (base: string, back: boolean, o: ReturnType<typeof opt>) => {
+    const ai = o.depart_date && gap(o.depart_date, base) <= 2 ? o.depart_date : null;
+    const dep = clock(o.depart);
+    const arr = clock(o.arrive);
+    if (dep == null || arr == null || arr >= dep) return ai ?? base; // arrives the same day
+    const d = days.find((x: any) => x.date === base) ?? (back ? days[days.length - 1] : days[0]);
+    const near = (t: number, within: number, morning: boolean) =>
+      (d?.items ?? []).some((i: any) => {
+        const x = clock(i.time);
+        return x != null && travelItem(i) && Math.abs(x - t) <= within && (!morning || x < 720);
+      });
+    // What the day plan shows wins over what the AI said.
+    if (near(dep, 60, false)) return base;
+    if (near(arr, 90, true)) return shiftDay(base, -1);
+    return ai ?? base;
+  };
+  for (const o of clean.getting_there) o.depart_date = departDay(clean.start_date, false, o);
+  for (const o of clean.getting_back) o.depart_date = departDay(clean.end_date, true, o);
+
   // ---- save ----
   const db = admin();
   const { data: trip, error } = await db
@@ -281,9 +317,9 @@ Deno.serve(async (req) => {
   const travelRow = (o: ReturnType<typeof opt> | undefined, label: string, when?: string) =>
     o && o.mode !== 'drive' ? { kind: o.mode, title: `${label} · ${o.title || o.mode}`, when } : null;
   const rows = [
-    travelRow(there, 'Getting there', nice(clean.start_date, there?.depart)),
+    travelRow(there, 'Getting there', nice(there?.depart_date ?? clean.start_date, there?.depart)),
     stay ? { kind: 'stay', title: `Stay · ${stay.name || stay.kind || 'Stay'}`, when: `${nice(clean.start_date)} to ${nice(clean.end_date)}` } : null,
-    travelRow(back, 'Getting back', nice(clean.end_date, back?.depart)),
+    travelRow(back, 'Getting back', nice(back?.depart_date ?? clean.end_date, back?.depart)),
     ...clean.checklist.filter((c) => !['bus', 'train', 'flight', 'cab', 'drive', 'stay'].includes(c.kind)),
   ].filter(Boolean);
   if (rows.length) {

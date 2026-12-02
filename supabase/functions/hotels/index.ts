@@ -54,6 +54,24 @@ function occupancies(people: number, rooms?: number) {
   return Array.from({ length: r }, () => ({ adults: base + (extra-- > 0 ? 1 : 0) }));
 }
 
+// Whether live hotel search works: a key is set and liteAPI accepts it. Checked at most every 10 minutes.
+let checked: { ok: boolean; at: number } | null = null;
+async function status() {
+  if (checked && Date.now() - checked.at < 10 * 60_000) return { ok: checked.ok, mode: mode() };
+  let ok = false;
+  try {
+    // A fresh query string, so a cached reply can't hide a rejected key.
+    await lite(`${API}/data/currencies?_=${Date.now()}`, {}, 8_000);
+    ok = true;
+  } catch (e) {
+    const st = (e as Error & { status?: number }).status;
+    // No key or a rejected key: off. A network hiccup: let the search try.
+    ok = !((e as Error).message === 'nokey' || st === 401 || st === 403);
+  }
+  checked = { ok, at: Date.now() };
+  return { ok, mode: mode() };
+}
+
 async function placeFor(query: string) {
   const d = await lite(`${API}/data/places?textQuery=${encodeURIComponent(query)}`, {}, 10_000);
   const list: any[] = d?.data ?? [];
@@ -279,8 +297,7 @@ Deno.serve(async (req) => {
       case 'book':
         return json(await book(body));
       case 'status':
-        key();
-        return json({ ok: true, mode: mode() });
+        return json(await status());
       default:
         return fail('Unknown action');
     }
