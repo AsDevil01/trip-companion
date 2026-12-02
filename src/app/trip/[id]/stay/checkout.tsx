@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Linking, Platform, View } from 'react-native';
+import { ActivityIndicator, Linking, Platform, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Photo } from '@/components/photo';
@@ -61,7 +61,12 @@ export default function Checkout() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [pre, setPre] = useState<Prebook | null>(null);
-  const started = useRef(false);
+  // The card form: still loading, showing, or didn't show up. Each "Try again" draws it once more.
+  const [form, setForm] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [attempt, setAttempt] = useState(0);
+  const drawn = useRef(-1);
+  const watch = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
+  useEffect(() => () => clearInterval(watch.current), []);
 
   const total = Number(p.total) || 0;
   const rooms = Number(p.rooms) || 1;
@@ -72,9 +77,22 @@ export default function Checkout() {
 
   // Once the room is held, show the card form inside the page.
   useEffect(() => {
-    if (!pre || !web || started.current || !trip) return;
-    started.current = true;
+    if (!pre || !web || !trip || drawn.current === attempt) return;
+    drawn.current = attempt;
+    const box = document.getElementById('tc-payment');
+    if (box) box.innerHTML = '';
     payStyles(c.accentBorder);
+    // The card fields come from the payment provider inside frames. If they haven't shown up after 30 s (no
+    // connection to it, an ad blocker, an old browser), say so instead of leaving a Pay button with nothing to fill in.
+    clearInterval(watch.current);
+    const t0 = Date.now();
+    watch.current = setInterval(() => {
+      const shown = [...document.querySelectorAll('#tc-payment iframe')].some((f) => f.getBoundingClientRect().height > 80);
+      if (!shown && Date.now() - t0 < 30_000) return;
+      clearInterval(watch.current);
+      setForm(shown ? 'ready' : 'failed');
+      if (!shown) track('hotel_payment_form_missing', { attempt });
+    }, 800);
     loadSdk()
       .then(() => {
         const Pay = (window as unknown as { LiteAPIPayment: new (cfg: object) => { handlePayment: () => void } }).LiteAPIPayment;
@@ -90,8 +108,11 @@ export default function Checkout() {
         }).handlePayment();
         track('hotel_payment_shown', { mode: pre.mode });
       })
-      .catch((e: Error) => setError(e.message));
-  }, [pre, web, trip, c.accentBorder, total]);
+      .catch(() => {
+        clearInterval(watch.current);
+        setForm('failed');
+      });
+  }, [pre, web, trip, c.accentBorder, total, attempt]);
 
   if (!trip) return null;
   const checkin = trip.start_date ?? '';
@@ -225,7 +246,34 @@ export default function Checkout() {
             <T v="caption" c="textSecondary">
               Room held for a few minutes. Enter the card below.
             </T>
-            <View nativeID="tc-payment" style={{ minHeight: 320, width: '100%', alignSelf: 'stretch' }} />
+            {form === 'loading' ? (
+              <Row gap={8}>
+                <ActivityIndicator size="small" color={c.textSecondary} />
+                <T v="caption" c="textSecondary">
+                  Loading the secure card form…
+                </T>
+              </Row>
+            ) : null}
+            {form === 'failed' ? (
+              <Col gap={10}>
+                <Notice icon="alert" tone="warn">
+                  The card form didn’t load. Check your connection, or turn off any ad blocker for this page, then try again.
+                </Notice>
+                <Row gap={8}>
+                  <Button
+                    label="Try again"
+                    icon="refresh"
+                    grow={false}
+                    onPress={() => {
+                      setForm('loading');
+                      setAttempt((a) => a + 1);
+                    }}
+                  />
+                  <Button label="Back to rooms" kind="secondary" grow={false} onPress={() => router.back()} />
+                </Row>
+              </Col>
+            ) : null}
+            {form !== 'failed' ? <View nativeID="tc-payment" style={{ minHeight: 320, width: '100%', alignSelf: 'stretch' }} /> : null}
           </Card>
           {error ? (
             <Col gap={8}>
