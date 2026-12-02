@@ -247,6 +247,7 @@ async function fillCard(page) {
 const A = await newUser(chromium, 'Pixel 7', 'A');
 const p = A.page;
 let tripId = null;
+let day1Arrives = false; // the plan's first day opens with a morning arrival (overnight bus the evening before)
 
 if (want('plan')) {
   await step('open-site', p, async () => {
@@ -316,6 +317,8 @@ if (tripId && want('look')) {
   await step('timeline', p, async () => {
     await openTab(p, 'Timeline');
     await sleep(1500);
+    day1Arrives = /\b\d{1,2}:\d{2}\s?AM\s*\n\s*Arriv/i.test(await text(p));
+    note(`day 1 opens with a morning arrival: ${day1Arrives}`);
     await images(p, 'timeline');
     await scrollShots(p, 'timeline-day1', 3);
     const chips = p.getByRole('button', { name: /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+/ });
@@ -350,6 +353,10 @@ if (tripId && want('travel')) {
     await p.goto(`${BASE}/trip/${tripId}/bookings`);
     await openBooking(p, /^Getting there/);
     await scrollShots(p, 'booking-there', 5);
+    const bt = await text(p);
+    const when = /(Mon|Tue|Wed|Thu|Fri|Sat|Sun),? (\d{1,2}) Dec,? (\d{1,2}:\d{2}\s?(AM|PM))/.exec(bt);
+    note(`getting there shows: ${when ? when[0] : 'no date'}`);
+    if (day1Arrives && when && /PM/.test(when[3])) check('overnight bus shows the evening before day 1', when[2] === '24', when[0]);
     const options = p.locator('text=each');
     note(`getting-there options shown: ${await options.count()}`);
     const book = p.getByRole('button', { name: /^Book on / }).first();
@@ -412,10 +419,36 @@ if (tripId && want('travel')) {
 }
 
 if (tripId && want('stay')) {
+  let hotelsOn = false;
   await step('stays-search', p, async () => {
     await p.goto(`${BASE}/trip/${tripId}/bookings`);
     await openBooking(p, /^Stay ·/);
+    await sleep(2500); // the app asks once whether live hotel search works
     await shot(p, 'stay-booking');
+    const bt = await text(p);
+    check('stay shows check-in to check-out', /\d{1,2} \w{3} → \w{3} \d{1,2} \w{3}/.test(bt) || / → /.test(bt), bt.slice(0, 400));
+    const [pop] = await Promise.all([p.context().waitForEvent('page', { timeout: 8000 }).catch(() => null), btn(p, 'Book on Booking.com').click()]);
+    const u = pop ? decodeURIComponent(pop.url()) : '';
+    const ci = /checkin=(\d{4}-\d{2}-\d{2})/.exec(u)?.[1];
+    const co = /checkout=(\d{4}-\d{2}-\d{2})/.exec(u)?.[1];
+    check('Booking.com gets check-in before check-out', !!ci && !!co && ci < co, u.slice(0, 240));
+    if (pop) await pop.close();
+    const see = p.getByRole('button', { name: 'See hotels with photos' });
+    hotelsOn = (await see.count()) > 0;
+    note(`live hotel search: ${hotelsOn ? 'on' : 'off (no accepted hotel key)'}`);
+    if (!hotelsOn) {
+      check('stay shows the AI picks to compare', /AI picks to compare/.test(bt), bt.slice(0, 300));
+      check('stay booking has no hotel error', !/Couldn.t load hotels|switched on/i.test(bt));
+      // The stays page opened directly (a shared link or a reload) also works.
+      await p.goto(`${BASE}/trip/${tripId}/stays`);
+      await p.waitForFunction(() => /Compare prices and book|places with rooms/.test(document.body.innerText), null, { timeout: 30000 });
+      await sleep(1500);
+      await shot(p, 'stays-off');
+      const t = await text(p);
+      check('stays page shows the AI picks and booking sites', /Stays the AI picked/.test(t) && /Open Booking\.com/.test(t), t.slice(0, 300));
+      check('stays page has no hotel error', !/Couldn.t load hotels|switched on|Try again/i.test(t));
+      return;
+    }
     await p.getByRole('button', { name: 'See hotels with photos' }).click();
     const t0 = Date.now();
     await p.waitForFunction(() => /places with rooms|No rooms match|Couldn’t load hotels|Couldn't load hotels|isn’t switched on|isn't switched on/.test(document.body.innerText), null, { timeout: 60000 });
@@ -439,47 +472,49 @@ if (tripId && want('stay')) {
     }
   });
 
-  await step('hotel-and-room', p, async () => {
-    const h = lastHotels?.hotels?.[0];
-    if (!h) throw new Error('no hotels to open');
-    await p.getByRole('button', { name: h.name, exact: true }).first().click();
-    await p.getByText('Rooms for your dates').waitFor({ timeout: 20000 });
-    await p.getByRole('button', { name: 'Choose' }).first().waitFor({ timeout: 45000 });
-    await sleep(2000);
-    await images(p, 'hotel');
-    await scrollShots(p, 'hotel', 5);
-    await p.getByRole('button', { name: 'Choose' }).first().click();
-    await p.getByText('Book this stay').waitFor();
-    await sleep(1000);
-    await shot(p, 'checkout');
-  });
+  if (hotelsOn) {
+    await step('hotel-and-room', p, async () => {
+      const h = lastHotels?.hotels?.[0];
+      if (!h) throw new Error('no hotels to open');
+      await p.getByRole('button', { name: h.name, exact: true }).first().click();
+      await p.getByText('Rooms for your dates').waitFor({ timeout: 20000 });
+      await p.getByRole('button', { name: 'Choose' }).first().waitFor({ timeout: 45000 });
+      await sleep(2000);
+      await images(p, 'hotel');
+      await scrollShots(p, 'hotel', 5);
+      await p.getByRole('button', { name: 'Choose' }).first().click();
+      await p.getByText('Book this stay').waitFor();
+      await sleep(1000);
+      await shot(p, 'checkout');
+    });
 
-  await step('pay-with-test-card', p, async () => {
-    await p.locator('xpath=//div[normalize-space(.)="Last name"]/following::input[1]').first().fill('Tester');
-    await p.getByPlaceholder('you@example.com').fill('qa.tester@example.com');
-    await p.getByPlaceholder('+91 98765 43210').fill('+91 90000 00000');
-    await shot(p, 'checkout-filled');
-    await btn(p, 'Continue to payment').click();
-    await p.getByText('Pay and confirm').waitFor({ timeout: 45000 });
-    await sleep(6000);
-    await scrollShots(p, 'payment-form', 3);
-    const ok = await fillCard(p);
-    check('card form found and filled', ok);
-    await sleep(1000);
-    await scrollMainToBottom(p);
-    await shot(p, 'payment-filled');
-    const pay = p.locator('#tc-payment button, button.lp-submit-button').first();
-    if (await pay.count()) await pay.click();
-    else note('no pay button found');
-    await p.waitForURL(/\/stay\/done/, { timeout: 90000 });
-    await p.waitForFunction(() => /booking confirmed|Booked|didn’t go through|didn't go through/i.test(document.body.innerText), null, { timeout: 90000 });
-    await sleep(2000);
-    await shot(p, 'stay-done');
-    check('stay booking confirmed', /booking confirmed|Booked/i.test(await text(p)), (await text(p)).slice(0, 300));
-    await btn(p, 'Back to the trip').click();
-    await sleep(2500);
-    await shot(p, 'bookings-after-stay');
-  });
+    await step('pay-with-test-card', p, async () => {
+      await p.locator('xpath=//div[normalize-space(.)="Last name"]/following::input[1]').first().fill('Tester');
+      await p.getByPlaceholder('you@example.com').fill('qa.tester@example.com');
+      await p.getByPlaceholder('+91 98765 43210').fill('+91 90000 00000');
+      await shot(p, 'checkout-filled');
+      await btn(p, 'Continue to payment').click();
+      await p.getByText('Pay and confirm').waitFor({ timeout: 45000 });
+      await sleep(6000);
+      await scrollShots(p, 'payment-form', 3);
+      const ok = await fillCard(p);
+      check('card form found and filled', ok);
+      await sleep(1000);
+      await scrollMainToBottom(p);
+      await shot(p, 'payment-filled');
+      const pay = p.locator('#tc-payment button, button.lp-submit-button').first();
+      if (await pay.count()) await pay.click();
+      else note('no pay button found');
+      await p.waitForURL(/\/stay\/done/, { timeout: 90000 });
+      await p.waitForFunction(() => /booking confirmed|Booked|didn’t go through|didn't go through/i.test(document.body.innerText), null, { timeout: 90000 });
+      await sleep(2000);
+      await shot(p, 'stay-done');
+      check('stay booking confirmed', /booking confirmed|Booked/i.test(await text(p)), (await text(p)).slice(0, 300));
+      await btn(p, 'Back to the trip').click();
+      await sleep(2500);
+      await shot(p, 'bookings-after-stay');
+    });
+  } else note('in-app hotel booking skipped: live hotel search is off');
 }
 
 if (tripId && want('money')) {
@@ -663,6 +698,7 @@ if (tripId && want('friend')) {
         const [popup] = await Promise.all([p.context().waitForEvent('page', { timeout: 8000 }).catch(() => null), r.click()]);
         const u = popup ? decodeURIComponent(popup.url()) : '';
         check('reminder opens WhatsApp with the amounts', /wa\.me|whatsapp/.test(u) && /₹/.test(u), u.slice(0, 300));
+        check('reminder uses real names, not "You"', !/\bYou →|→ You\b/.test(u), u.slice(0, 300));
         if (popup) await popup.close();
       } else check('settle shows a reminder button when someone owes', false);
       const mark = p.getByRole('button', { name: 'Mark paid' }).first();
