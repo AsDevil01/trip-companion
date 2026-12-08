@@ -48,7 +48,14 @@ export default function TripTabs() {
                 {trip.title}
               </T>
               <T v="caption" c="rgba(255,255,255,0.9)">
-                {[range(trip.start_date, trip.end_date), `${members.length} ${members.length === 1 ? 'person' : 'people'} in the trip`].filter(Boolean).join(' · ')}
+                {[
+                  range(trip.start_date, trip.end_date),
+                  trip.travellers > members.length
+                    ? `${trip.travellers} travellers · ${members.length} joined`
+                    : `${members.length} ${members.length === 1 ? 'person' : 'people'}`,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
               </T>
             </View>
           </Photo>

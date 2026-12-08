@@ -4,6 +4,8 @@ import { Linking, Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { SightPhoto } from '@/components/photo';
+import { useTripGeo } from '@/components/TripExtras';
+import { TripMap } from '@/components/TripMap';
 import { Button, Chip, Col, Empty, Pill, Row, Screen, Sheet, T } from '@/components/ui';
 import { track } from '@/lib/analytics';
 import { itemIcon } from '@/lib/bookingMeta';
@@ -15,8 +17,11 @@ import { sightPlace } from '@/lib/photos';
 import { useTheme } from '@/theme';
 
 export default function Timeline() {
-  const { trip } = useTrip();
+  const { trip, messages } = useTrip();
   const { c } = useTheme();
+  const geo = useTripGeo(trip?.id, trip?.updated_at);
+  const [showMap, setShowMap] = useState(true);
+  const [now] = useState(() => Date.now());
   const days = trip?.plan?.days ?? [];
   const todayIdx = days.findIndex((d) => d.date === isoDay(new Date()));
   const [sel, setSel] = useState(Math.max(0, todayIdx));
@@ -24,6 +29,11 @@ export default function Timeline() {
   if (!trip) return null;
   const d = days[sel];
   const where = trip.destination ?? '';
+  const dayPoints = (geo?.points ?? []).filter((p) => p.day === sel + 1);
+  // What Trip AI changed in the last day, so the timeline can point it out.
+  const recent = messages.filter((m) => m.kind === 'action' && m.payload?.status === 'applied' && now - Date.parse(m.created_at) < 86_400_000);
+  const changedLines = recent.flatMap((m) => (m.payload?.changes ?? []) as string[]).filter((l) => l.startsWith(`Day ${sel + 1}`) || new RegExp(`Day ${sel + 1}\\b`).test(l));
+  const justChanged = (title: string) => changedLines.some((l) => l.toLowerCase().includes(title.toLowerCase()));
 
   return (
     <View style={{ flex: 1 }}>
@@ -38,10 +48,14 @@ export default function Timeline() {
               ))}
             </Row>
             {d?.label ? (
-              <T v="bodyStrong" style={{ marginTop: 2 }}>
-                {d.label}
-              </T>
+              <Row between>
+                <T v="bodyStrong" style={{ marginTop: 2, flex: 1 }}>
+                  {d.label}
+                </T>
+                {dayPoints.length ? <Button label={showMap ? 'Hide map' : 'Map'} icon="map" kind="ghost" small grow={false} onPress={() => setShowMap((v) => !v)} /> : null}
+              </Row>
             ) : null}
+            {showMap && dayPoints.length ? <TripMap points={geo!.points} centre={geo!.centre} day={sel + 1} height={190} /> : null}
             <Col gap={0}>
               {(d?.items ?? []).map((it, i) => (
                 <Pressable
@@ -64,6 +78,14 @@ export default function Timeline() {
                     {i < (d?.items.length ?? 0) - 1 ? <View style={{ width: 1, flex: 1, backgroundColor: c.border, marginTop: 4 }} /> : null}
                   </View>
                   <View style={{ flex: 1, gap: 2, paddingBottom: 6 }}>
+                    {justChanged(it.title) ? (
+                      <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: c.ai, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}>
+                        <Icon name="sparkles" size={11} color={c.aiIcon} />
+                        <T v="label" c="aiIcon">
+                          Just changed
+                        </T>
+                      </View>
+                    ) : null}
                     <T v="bodyStrong">{it.title}</T>
                     <T v="caption" c="textSecondary">
                       {[it.place, it.duration, it.cost_per_person ? `about ${inr(it.cost_per_person)} each` : null].filter(Boolean).join(' · ')}

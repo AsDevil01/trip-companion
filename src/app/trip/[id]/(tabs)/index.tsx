@@ -4,6 +4,7 @@ import { Linking, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Carousel, PlaceCard } from '@/components/photo';
+import { MapCard, TripTools, useTripGeo, WeatherCard } from '@/components/TripExtras';
 import { Button, Card, Col, Notice, Row, Screen, SectionTitle, Sheet, Status, T, useToast } from '@/components/ui';
 import { deleteTrip, removeMember } from '@/lib/api';
 import { track } from '@/lib/analytics';
@@ -16,7 +17,8 @@ import { sightPlace } from '@/lib/photos';
 import { useTheme } from '@/theme';
 
 export default function Overview() {
-  const { trip, bookings, expenses, settlements, members, me, canEdit, myRole, nameOf } = useTrip();
+  const { trip, bookings, expenses, settlements, members, me, canEdit, canPost, myRole, nameOf } = useTrip();
+  const geo = useTripGeo(trip?.id, trip?.updated_at);
   const { c } = useTheme();
   const toast = useToast();
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -48,7 +50,7 @@ export default function Overview() {
           <SectionTitle>Places on the plan</SectionTitle>
           <Carousel itemWidth={156} gap={10}>
             {sights.map((s) => (
-              <PlaceCard key={s} place={s} near={trip.destination} theme={trip.theme} title={s} width={156} height={118} onPress={() => router.push(`${base}/timeline`)} />
+              <PlaceCard key={s} place={s} near={trip.destination} theme={trip.theme} title={s.charAt(0).toUpperCase() + s.slice(1)} width={156} height={118} onPress={() => router.push(`${base}/timeline`)} />
             ))}
           </Carousel>
         </>
@@ -126,6 +128,12 @@ export default function Overview() {
           <Button label="Preview Travel Mode" kind="secondary" grow={false} onPress={() => router.push(`${base}/travel`)} />
         </Card>
       ) : null}
+
+      <TripTools trip={trip} link={link} canPost={canPost} />
+
+      <WeatherCard trip={trip} geo={geo} />
+
+      <MapCard trip={trip} geo={geo} />
 
       <Row gap={8}>
         <Button label="Invite friends" icon="whatsapp" kind="secondary" onPress={invite} />
