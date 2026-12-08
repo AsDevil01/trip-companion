@@ -795,6 +795,69 @@ if (tripId && want('chat')) {
     await sleep(1500);
     await scrollShots(p, 'timeline-after-change', 2);
   });
+  await step('map-and-weather', p, async () => {
+    await p.goto(`${BASE}/trip/${tripId}`);
+    await sleep(2500);
+    const weather = await p.getByText('Weather', { exact: true }).waitFor({ timeout: 25000 }).then(() => true).catch(() => false);
+    check('overview shows the weather for the trip dates', weather);
+    const map = await p.getByLabel("Map of the trip's places").first().waitFor({ timeout: 60000 }).then(() => true).catch(() => false);
+    check('overview shows a map of the places', map);
+    if (map) {
+      await p.getByLabel("Map of the trip's places").first().scrollIntoViewIfNeeded();
+      await sleep(5000); // tiles
+      const pins = await p.locator('.maplibregl-marker').count();
+      note(`map pins: ${pins}`);
+      check('the map has pins for the places', pins >= 2, `${pins}`);
+    }
+    await scrollShots(p, 'overview-map-weather', 4);
+  });
+  await step('packing', p, async () => {
+    await p.getByRole('button', { name: /^Packing list/ }).first().click();
+    await sleep(2000);
+    await p.getByRole('button', { name: /Make a list with AI|Suggest more with AI/ }).click();
+    const got = await p.getByRole('checkbox').first().waitFor({ timeout: 90000 }).then(() => true).catch(() => false);
+    check('AI makes a packing list', got);
+    const n = await p.getByRole('checkbox').count();
+    note(`packing items: ${n}`);
+    check('packing list has 10+ things', n >= 10, `${n}`);
+    await p.getByRole('checkbox').first().click();
+    await sleep(1500);
+    check('ticking an item counts it', /1 of \d+ packed by you/.test(await text(p)), (await text(p)).slice(0, 200));
+    await p.getByPlaceholder('e.g. Trek shoes').fill('QA umbrella');
+    await p.getByRole('button', { name: 'Add to list' }).click();
+    await p.getByText('QA umbrella').waitFor({ timeout: 10000 }).catch(() => {});
+    check('adding your own item works', /QA umbrella/.test(await text(p)));
+    await scrollShots(p, 'packing', 3);
+  });
+  await step('calendar', p, async () => {
+    await p.goto(`${BASE}/trip/${tripId}`);
+    await sleep(2500);
+    const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 10000 }).catch(() => null), p.getByRole('button', { name: /^Add to calendar/ }).first().click()]);
+    if (dl) {
+      const path = await dl.path();
+      const ics = path ? (await import('node:fs')).readFileSync(path, 'utf8') : '';
+      const events = (ics.match(/BEGIN:VEVENT/g) || []).length;
+      note(`calendar file ${dl.suggestedFilename()}: ${events} events`);
+      check('calendar file has the trip and its plan', /BEGIN:VCALENDAR/.test(ics) && events >= 4, `${events}`);
+    } else check('Add to calendar downloads a file', false);
+  });
+  await step('poll-create', p, async () => {
+    await openTab(p, 'Chat');
+    await sleep(1500);
+    if (await p.getByPlaceholder('Ask, or tell it what to change').count()) await tapLowest(p, 'Trip AI');
+    await p.getByRole('switch', { name: 'Poll' }).click();
+    await p.getByPlaceholder('Which stay should we book?').fill('Which day for the waterfall?');
+    await p.getByPlaceholder('Choice 1').fill('Saturday');
+    await p.getByPlaceholder('Choice 2').fill('Sunday');
+    await shot(p, 'poll-new');
+    await p.getByRole('button', { name: 'Post poll' }).click();
+    await p.getByText('Which day for the waterfall?').last().waitFor({ timeout: 10000 });
+    await p.getByRole('button', { name: /^Saturday/ }).last().click();
+    await sleep(1500);
+    check('own vote shows on the poll', /1 vote/.test(await text(p)));
+    await scrollMainToBottom(p);
+    await shot(p, 'poll-voted');
+  });
   await step('private-ai', p, async () => {
     await openTab(p, 'Chat');
     await sleep(1500);
@@ -869,6 +932,20 @@ if (tripId && want('friend')) {
       check('host sees the friend’s message live (no reload)', seen, `${Date.now() - t0} ms`);
       await scrollMainToBottom(p);
       await shot(p, 'A-sees-B-live');
+    });
+    await step('friend-votes', b, async () => {
+      await scrollMainToBottom(b);
+      const opt = b.getByRole('button', { name: /^Sunday/ }).last();
+      const has = await opt.waitFor({ timeout: 10000 }).then(() => true).catch(() => false);
+      check('friend sees the poll', has);
+      if (has) {
+        await opt.click();
+        const t0 = Date.now();
+        const live = await p.getByText('2 votes').first().waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
+        check('host sees the friend’s vote live', live, `${Date.now() - t0} ms`);
+        await scrollMainToBottom(p);
+        await shot(p, 'A-sees-poll-votes');
+      }
     });
     await step('friend-adds-expense', b, async () => {
       await b.goto(`${BASE}/trip/${tripId}/add-expense`);
