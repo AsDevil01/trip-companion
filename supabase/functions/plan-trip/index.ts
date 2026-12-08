@@ -37,11 +37,11 @@ const schema = {
       properties: { total: { type: 'integer' }, travel: { type: 'integer' }, stay: { type: 'integer' }, food: { type: 'integer' }, local: { type: 'integer' } },
       required: ['total', 'travel', 'stay', 'food', 'local'],
     },
-    getting_there: { type: 'array', items: travel, minItems: 3 },
-    getting_back: { type: 'array', items: travel, minItems: 3 },
+    getting_there: { type: 'array', items: travel, minItems: 4 },
+    getting_back: { type: 'array', items: travel, minItems: 4 },
     stays: {
       type: 'array',
-      minItems: 3,
+      minItems: 4,
       items: {
         type: 'object',
         properties: {
@@ -101,9 +101,9 @@ const schema = {
 const SYSTEM = `You plan trips for an Indian travel app used by friends, couples and families.
 Write plain, friendly English for Indian travellers. Money is in Indian rupees, per person, as whole numbers.
 Every price and time is an estimate of what is typical for that month; never claim live availability or exact fares.
-Plan door to door from the start city. Offer 4–6 realistic ways to get there and 4–6 ways back so people can compare: every sensible mode (flights, trains, buses, driving) and, within a mode, different departure times or operators (e.g. a morning and an evening flight, two different trains, an AC sleeper and a cheaper seater bus). Put the travellers' preferred modes first and mark the best one. Give fewer only when no other real option exists.
-Use real operators, trains or airlines only when they commonly run that route; otherwise describe the option ("Overnight sleeper bus").
-Give 4–5 stay options near the plan across price levels (budget, mid-range, a nicer pick) and types (hotel, homestay, resort or hostel as fits), priced per room per night with the number of rooms needed for the group, and mark the best fit.
+Plan door to door from the start city. Offer 6–8 realistic ways to get there and 6–8 ways back so people can compare. Cover every sensible mode, and give at least 2 options for each mode that makes sense on the route: 2–3 flights on different airlines or at different times when flying is sensible, 2 trains when trains run, 2–3 buses (e.g. an AC sleeper and a cheaper seater), and driving when it is under about 8 hours. Put the travellers' preferred modes first and mark the best one. Give fewer only when no other real option exists.
+Use real operators, trains or airlines only when they run that route today; never list airlines that have stopped flying (Go First, Jet Airways, Kingfisher). Don't make up flight or train numbers: write "IndiGo morning flight" unless you are sure of the number. When the place has no airport or railway station, name the nearest one in the title and include the last leg (e.g. "IndiGo to Goa (Dabolim) + 2.5h cab"), with its time and cost in the duration and price. Otherwise describe the option ("Overnight sleeper bus").
+Give 5 stay options near the plan across price levels (budget, mid-range, a nicer pick) and types (hotel, homestay, resort or hostel as fits), priced per room per night with the number of rooms needed for the group, and mark the best fit.
 Make one day entry per calendar day from start_date to end_date. Each day has 3–6 items with clock times like "9:30 AM", realistic travel time between places, and meals.
 An overnight bus or train may leave the evening before start_date so the first day starts with the arrival, and the way back may leave on the last evening; give every travel option its real depart_date.
 Respect food preferences (vegetarian means suggest vegetarian food) and pace (relaxed means fewer items and free time).
@@ -226,8 +226,8 @@ Deno.serve(async (req) => {
     end_date: endDate,
     nights: int(plan.nights, 0, 60),
     per_person: { total: int(pp.total), travel: int(pp.travel), stay: int(pp.stay), food: int(pp.food), local: int(pp.local) },
-    getting_there: (Array.isArray(plan.getting_there) ? plan.getting_there : []).slice(0, 8).map(opt),
-    getting_back: (Array.isArray(plan.getting_back) ? plan.getting_back : []).slice(0, 8).map(opt),
+    getting_there: (Array.isArray(plan.getting_there) ? plan.getting_there : []).slice(0, 10).map(opt),
+    getting_back: (Array.isArray(plan.getting_back) ? plan.getting_back : []).slice(0, 10).map(opt),
     stays: (Array.isArray(plan.stays) ? plan.stays : []).slice(0, 6).map((s: any) => ({
       name: str(s?.name, 100),
       kind: str(s?.kind, 40),

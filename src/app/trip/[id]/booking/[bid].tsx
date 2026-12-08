@@ -409,7 +409,7 @@ export default function BookingScreen() {
           })}
           {canPost && (b.kind === 'stay' || mainLeg) && allOptions.length < 10 ? (
             <Button
-              label={finding ? 'Finding more…' : b.kind === 'stay' ? 'Show more stays' : 'Show more ways to go'}
+              label={finding ? 'Finding more…' : b.kind === 'stay' ? 'Show more stays' : modeFilter ? `Show more ${(MODE_NAME[modeFilter] ?? modeFilter).toLowerCase()}` : 'Show more ways to go'}
               icon="sparkles"
               kind="secondary"
               grow={false}
@@ -417,8 +417,7 @@ export default function BookingScreen() {
               onPress={async () => {
                 setFinding(true);
                 try {
-                  const r = await moreOptions(trip.id, b.kind === 'stay' ? 'stay' : isBack ? 'back' : 'there');
-                  setModeFilter(null);
+                  const r = await moreOptions(trip.id, b.kind === 'stay' ? 'stay' : isBack ? 'back' : 'there', modeFilter);
                   await refresh();
                   toast(r.added ? `Added ${r.added} more` : 'No new options found');
                 } catch (e) {
