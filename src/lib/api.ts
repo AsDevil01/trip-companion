@@ -147,9 +147,9 @@ export async function applySuggestion(messageId: string) {
 }
 
 /** Asks the AI for more ways to get there or back, or more stays, and adds them to the plan. */
-export async function moreOptions(tripId: string, which: 'there' | 'back' | 'stay') {
-  track('more_options', { which });
-  return fn<{ ok: boolean; added: number }>('trip-ai', { action: 'more', trip_id: tripId, which });
+export async function moreOptions(tripId: string, which: 'there' | 'back' | 'stay', mode?: string | null) {
+  track('more_options', { which, mode: mode ?? null });
+  return fn<{ ok: boolean; added: number }>('trip-ai', { action: 'more', trip_id: tripId, which, mode: mode ?? undefined });
 }
 
 /** Undoes a change Trip AI made. */

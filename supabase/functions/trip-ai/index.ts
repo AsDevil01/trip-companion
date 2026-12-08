@@ -211,7 +211,7 @@ Deno.serve(async (req) => {
   if (!who) return fail('Please reload the app and try again.', 401);
   const { user, db } = who;
 
-  let body: { action?: string; trip_id?: string; text?: string; private?: boolean; message_id?: string; op_id?: string; which?: string };
+  let body: { action?: string; trip_id?: string; text?: string; private?: boolean; message_id?: string; op_id?: string; which?: string; mode?: string };
   try {
     body = await req.json();
   } catch {
@@ -276,6 +276,7 @@ Deno.serve(async (req) => {
   // ---------- more ways to travel or stay ----------
   if (body.action === 'more') {
     const which = body.which === 'back' ? 'back' : body.which === 'stay' ? 'stay' : 'there';
+    const mode = which !== 'stay' && ['bus', 'train', 'flight', 'cab'].includes(String(body.mode)) ? String(body.mode) : null;
     const { data: visible } = await db.from('trips').select('id').eq('id', str(body.trip_id, 40)).maybeSingle();
     if (!visible) return fail("You're not part of this trip.", 403);
     if (!(await underQuota(user.id))) return fail("You've used today's AI limit for this test. Try again tomorrow.", 429);
@@ -318,7 +319,7 @@ Deno.serve(async (req) => {
     const ask =
       which === 'stay'
         ? `Suggest 4 more places to stay in or near ${t.destination} for ${t.travellers} people, ${t.start_date} to ${t.end_date}, across price levels (budget, mid-range, nicer) and types. Not these: ${known || 'none'}. Give rooms needed for the group and typical price per room per night in rupees.`
-        : `Suggest 4 more ways to travel from ${from} to ${to} for ${t.travellers} people, leaving around ${which === 'back' ? t.end_date : t.start_date}. Cover other modes and other departure times or operators than these: ${known || 'none'}. Typical fares per person in rupees; an overnight journey that arrives on ${t.start_date} morning leaves the day before.`;
+        : `Suggest 4 more ${mode ? `${mode} options` : 'ways'} to travel from ${from} to ${to} for ${t.travellers} people, leaving around ${which === 'back' ? t.end_date : t.start_date}. ${mode ? `Only ${mode}s, on other operators or at other departure times than` : 'Cover other modes, and other departure times or operators, than'} these: ${known || 'none'}. Typical fares per person in rupees; an overnight journey that arrives on ${t.start_date} morning leaves the day before.`;
     try {
       const r = await askAI<{ options: Record<string, unknown>[] }>({
         task: 'chat',
@@ -339,7 +340,7 @@ Deno.serve(async (req) => {
           which === 'stay'
             ? { name: str(o.name, 100), kind: str(o.kind, 40), area: str(o.area, 80), price_per_night: n(o.price_per_night), rooms: Math.max(1, Math.min(20, n(o.rooms))) || 1, note: str(o.note, 200) || undefined, best: false }
             : {
-                mode: ['bus', 'train', 'flight', 'drive', 'cab'].includes(String(o.mode)) ? String(o.mode) : 'bus',
+                mode: ['bus', 'train', 'flight', 'drive', 'cab'].includes(String(o.mode)) ? String(o.mode) : mode ?? 'bus',
                 title: str(o.title, 100),
                 depart: str(o.depart, 30),
                 arrive: str(o.arrive, 30),
