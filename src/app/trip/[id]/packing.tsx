@@ -10,6 +10,29 @@ import { supabase } from '@/lib/supabase';
 import { useTrip } from '@/lib/trip';
 import { useTheme } from '@/theme';
 
+// When the AI is busy: a sensible start for the kind of place, so nobody is left with an empty list.
+const BASE: [string, string, boolean][] = [
+  ['Photo ID (Aadhaar or other)', 'documents', false],
+  ['Tickets and hotel bookings (on phone)', 'documents', false],
+  ['Phone charger', 'gadgets', false],
+  ['Power bank', 'gadgets', true],
+  ['Toothbrush and paste', 'toiletries', false],
+  ['Sunscreen', 'toiletries', true],
+  ['Regular medicines', 'health', false],
+  ['First-aid kit', 'health', true],
+  ['Comfortable walking shoes', 'clothes', false],
+  ['Water bottle', 'other', false],
+];
+const BY_THEME: Record<string, [string, string, boolean][]> = {
+  beach: [['Swimwear', 'clothes', false], ['Flip-flops', 'clothes', false], ['Sunglasses and cap', 'clothes', false], ['Light cotton clothes', 'clothes', false]],
+  hills: [['Warm jacket or fleece', 'clothes', false], ['Light rain jacket', 'clothes', false], ['Motion-sickness tablets', 'health', true], ['Mosquito repellent', 'health', true]],
+  snow: [['Thermal inners', 'clothes', false], ['Heavy jacket, gloves and cap', 'clothes', false], ['Lip balm and moisturiser', 'toiletries', false], ['Motion-sickness tablets', 'health', true]],
+  backwaters: [['Light cotton clothes', 'clothes', false], ['Mosquito repellent', 'health', true], ['Light rain jacket', 'clothes', false]],
+  desert: [['Scarf or stole for sun and dust', 'clothes', false], ['Sunglasses and cap', 'clothes', false], ['Warm layer for nights', 'clothes', false]],
+  heritage: [['Clothes that cover shoulders and knees', 'clothes', false], ['Hat or cap', 'clothes', false]],
+  city: [['Day bag', 'other', false], ['Smart outfit for dinner', 'clothes', false]],
+};
+
 const CATS: { value: string; label: string }[] = [
   { value: 'documents', label: 'Documents' },
   { value: 'clothes', label: 'Clothes' },
@@ -104,7 +127,19 @@ export default function Packing() {
       toast(r.added ? `Added ${r.added} things to pack` : 'Nothing new to add');
       load();
     } catch (e) {
-      toast((e as Error).message);
+      // The free AI is busy: start them off with a list for this kind of place instead.
+      if (!list.length) {
+        const have = new Set(list.map((i) => i.title.toLowerCase()));
+        const rows = [...BASE, ...(BY_THEME[trip.theme] ?? [])].filter(([t]) => !have.has(t.toLowerCase())).map(([title, category, shared]) => ({ title, category, shared }));
+        try {
+          await addPacking(trip.id, me, rows);
+          track('packing_starter', { reason: 'ai_busy' });
+          toast('The AI is busy, so here’s a starter list. Ask for more later.');
+          load();
+        } catch {
+          toast((e as Error).message);
+        }
+      } else toast((e as Error).message);
     } finally {
       setAsking(false);
     }
