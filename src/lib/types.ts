@@ -191,7 +191,7 @@ export type Message = {
   id: string;
   trip_id: string;
   user_id: string | null;
-  kind: 'user' | 'ai' | 'system' | 'proposal' | 'action';
+  kind: 'user' | 'ai' | 'system' | 'proposal' | 'action' | 'poll';
   body: string | null;
   payload: (Partial<Proposal> & Partial<Omit<Change, 'status'>> & { basis?: string; asked?: string; private?: boolean; model?: string; choices?: string[] }) | null;
   visible_to: string | null;

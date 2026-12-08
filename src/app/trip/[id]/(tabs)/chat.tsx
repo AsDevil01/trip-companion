@@ -11,13 +11,14 @@ import { clock, day } from '@/lib/format';
 import { useTrip } from '@/lib/trip';
 import type { Change, Message, PlanItem, Proposal } from '@/lib/types';
 import { useDictation } from '@/lib/voice';
+import { closePoll, createPoll, type Poll, votePoll } from '@/lib/extras';
 import { useTheme } from '@/theme';
 import { type } from '@/theme/tokens';
 
 const pointer = Platform.OS === 'web' ? ({ cursor: 'pointer' } as object) : null;
 
 export default function Chat() {
-  const params = useLocalSearchParams<{ ai?: string; q?: string }>();
+  const params = useLocalSearchParams<{ ai?: string; q?: string; poll?: string }>();
   const { trip, messages, me, nameOf, canPost, canEdit, refresh } = useTrip();
   const { profile } = useAuth();
   const { c, trip: themeOf } = useTheme();
@@ -33,6 +34,12 @@ export default function Chat() {
   // "Wrong?" on an AI answer opens a short report.
   const [report, setReport] = useState<Message | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [pollOpen, setPollOpen] = useState(params.poll === '1');
+  const [seenPoll, setSeenPoll] = useState(params.poll ?? '');
+  if ((params.poll ?? '') !== seenPoll) {
+    setSeenPoll(params.poll ?? '');
+    if (params.poll === '1') setPollOpen(true);
+  }
   const dictation = useDictation((heard) => setText((t) => (t ? `${t} ${heard}` : heard)));
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   // A new question passed in from another tab (this tab stays mounted).
@@ -174,7 +181,9 @@ export default function Chat() {
           </View>
         ) : null}
         {messages.map((m, i) =>
-          m.payload?.v === 2 && (m.kind === 'action' || m.kind === 'proposal') ? (
+          m.kind === 'poll' ? (
+            <PollCard key={m.id} m={m} me={me} who={nameOf(m.user_id)} nameOf={nameOf} canVote={canPost} canClose={m.user_id === me || canEdit} />
+          ) : m.payload?.v === 2 && (m.kind === 'action' || m.kind === 'proposal') ? (
             <ChangeCard
               key={m.id}
               m={m}
@@ -233,7 +242,7 @@ export default function Chat() {
         <View style={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: 12, gap: 8, backgroundColor: c.page, borderTopWidth: 1, borderTopColor: c.border }}>
           <Row gap={6}>
             <Toggle on={ai} icon="sparkles" label="Trip AI" onPress={() => setAi((v) => !v)} />
-            {ai ? <Toggle on={priv} icon="lock" label="Only me" onPress={() => setPriv((v) => !v)} /> : null}
+            {ai ? <Toggle on={priv} icon="lock" label="Only me" onPress={() => setPriv((v) => !v)} /> : <Toggle on={false} icon="poll" label="Poll" onPress={() => setPollOpen(true)} />}
             <T v="caption" c="textSecondary" style={{ flex: 1, textAlign: 'right' }} lines={1}>
               {ai ? (priv ? 'Only you see the answer' : 'Everyone sees the answer') : 'Message the group'}
             </T>
@@ -273,7 +282,142 @@ export default function Chat() {
           </T>
         </View>
       )}
+      <NewPoll visible={pollOpen} tripId={trip.id} onClose={() => setPollOpen(false)} onMade={() => toast('Poll posted')} />
       <ReportSheet m={report} tripId={trip.id} onClose={() => setReport(null)} onSent={() => toast('Thanks. We read every report and use them to fix Trip AI.')} />
+    </View>
+  );
+}
+
+function NewPoll({ visible, tripId, onClose, onMade }: { visible: boolean; tripId: string; onClose: () => void; onMade: () => void }) {
+  const [q, setQ] = useState('');
+  const [opts, setOpts] = useState(['', '']);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const close = () => {
+    setQ('');
+    setOpts(['', '']);
+    setErr('');
+    onClose();
+  };
+  const filled = opts.map((o) => o.trim()).filter(Boolean);
+  return (
+    <Sheet visible={visible} onClose={close} title="Ask the group">
+      <Field value={q} onChangeText={setQ} placeholder="Which stay should we book?" maxLength={140} />
+      <Row gap={6} wrap>
+        {['Which dates work?', 'Which stay?', 'Train or bus?'].map((s) => (
+          <Chip key={s} label={s} onPress={() => setQ(s)} />
+        ))}
+      </Row>
+      {opts.map((o, i) => (
+        <Field key={i} value={o} onChangeText={(v) => setOpts((x) => x.map((y, j) => (j === i ? v : y)))} placeholder={`Choice ${i + 1}`} maxLength={60} />
+      ))}
+      {opts.length < 6 ? <Button label="Add a choice" icon="plus" kind="ghost" grow={false} onPress={() => setOpts((x) => [...x, ''])} /> : null}
+      {err ? (
+        <T v="caption" c="danger">
+          {err}
+        </T>
+      ) : null}
+      <Button
+        label="Post poll"
+        grow={false}
+        loading={busy}
+        disabled={q.trim().length < 3 || filled.length < 2}
+        onPress={async () => {
+          setBusy(true);
+          try {
+            await createPoll(tripId, q.trim(), filled);
+            track('poll_created', { options: filled.length });
+            close();
+            onMade();
+          } catch (e) {
+            setErr((e as Error).message);
+          } finally {
+            setBusy(false);
+          }
+        }}
+      />
+    </Sheet>
+  );
+}
+
+/** A group vote; everyone sees the counts move as people vote. */
+function PollCard({ m, me, who, nameOf, canVote, canClose }: { m: Message; me: string; who: string; nameOf: (id: string | null) => string; canVote: boolean; canClose: boolean }) {
+  const { c } = useTheme();
+  const toast = useToast();
+  const p = m.payload as unknown as Poll;
+  const votes = Object.entries(p.votes ?? {});
+  const mine = p.votes?.[me];
+  const counts = p.options.map((_, i) => votes.filter(([, v]) => v === i).length);
+  const top = Math.max(0, ...counts);
+  const vote = async (i: number) => {
+    try {
+      await votePoll(m.id, mine === i ? null : i);
+      track('poll_voted');
+    } catch (e) {
+      toast((e as Error).message);
+    }
+  };
+  return (
+    <View style={{ backgroundColor: c.card, borderRadius: 16, padding: 12, gap: 8, maxWidth: '92%', borderWidth: 1, borderColor: c.border }}>
+      <Row gap={6}>
+        <Icon name="poll" size={14} color={c.link} />
+        <T v="caption" c="textSecondary">{`${m.user_id === me ? 'You' : who} asked${p.closed ? ' · closed' : ''}`}</T>
+      </Row>
+      <T v="bodyStrong">{p.question}</T>
+      {p.options.map((o, i) => {
+        const n = counts[i];
+        const pct = votes.length ? Math.round((n / votes.length) * 100) : 0;
+        const chosen = mine === i;
+        const names = votes.filter(([, v]) => v === i).map(([u]) => (u === me ? 'you' : nameOf(u)));
+        return (
+          <Pressable
+            key={i}
+            accessibilityRole="button"
+            accessibilityState={{ selected: chosen, disabled: !canVote || p.closed }}
+            accessibilityLabel={`${o}, ${n} ${n === 1 ? 'vote' : 'votes'}`}
+            disabled={!canVote || p.closed}
+            onPress={() => vote(i)}
+            style={{ borderRadius: 12, borderWidth: chosen ? 2 : 1, borderColor: chosen ? c.link : c.border, overflow: 'hidden' }}>
+            <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${pct}%`, backgroundColor: p.closed && n === top && n > 0 ? c.tag : c.sunken }} />
+            <Row between style={{ paddingVertical: 9, paddingHorizontal: 12 }}>
+              <Row gap={6} style={{ flex: 1 }}>
+                {chosen ? <Icon name="check" size={14} color={c.link} /> : null}
+                <T v="body" style={{ flex: 1 }}>
+                  {o}
+                </T>
+              </Row>
+              <T v="caption" c="textSecondary">
+                {votes.length ? `${n} · ${pct}%` : ''}
+              </T>
+            </Row>
+            {names.length ? (
+              <T v="label" c="textSecondary" style={{ paddingHorizontal: 12, paddingBottom: 7, marginTop: -4 }}>
+                {names.join(', ')}
+              </T>
+            ) : null}
+          </Pressable>
+        );
+      })}
+      <Row between>
+        <T v="label" c="textSecondary">
+          {votes.length ? `${votes.length} ${votes.length === 1 ? 'vote' : 'votes'}${!p.closed && canVote ? ' · tap again to take back' : ''}` : 'No votes yet'}
+        </T>
+        {canClose && !p.closed ? (
+          <Button
+            label="Close poll"
+            kind="ghost"
+            small
+            grow={false}
+            onPress={async () => {
+              try {
+                await closePoll(m.id);
+              } catch (e) {
+                toast((e as Error).message);
+              }
+            }}
+          />
+        ) : null}
+      </Row>
     </View>
   );
 }
@@ -374,7 +518,7 @@ function ChangeCard({ m, me, who, canEdit, busy, onApply, onUndo, onDismiss, onV
   );
 }
 
-function Toggle({ on, icon, label, onPress }: { on: boolean; icon: 'sparkles' | 'lock'; label: string; onPress: () => void }) {
+function Toggle({ on, icon, label, onPress }: { on: boolean; icon: 'sparkles' | 'lock' | 'poll'; label: string; onPress: () => void }) {
   const { c } = useTheme();
   return (
     <Pressable accessibilityRole="switch" aria-checked={on} accessibilityLabel={label} onPress={onPress} style={[{ flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 999, paddingVertical: 6, paddingHorizontal: 10, backgroundColor: on ? c.selected : c.card, borderWidth: on ? 0 : 1, borderColor: c.borderStrong }, pointer]}>
