@@ -6,7 +6,7 @@ import { AppState, Linking, Pressable, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { Glass, Photo, PressScale, shadow } from '@/components/photo';
 import { Back, Button, Card, Checkbox, Chip, Col, Empty, Field, Notice, Row, Screen, SectionTitle, Status, T, useToast } from '@/components/ui';
-import { addExpense, appConfig, postSystem, readTicket, updateBooking } from '@/lib/api';
+import { addExpense, appConfig, moreOptions, postSystem, readTicket, updateBooking } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { bookingStatus, kindIcon, TRAVEL_KINDS } from '@/lib/bookingMeta';
 import { ago, day, inr, placeName } from '@/lib/format';
@@ -54,6 +54,8 @@ export default function BookingScreen() {
   const [payer, setPayer] = useState(me);
   const [split, setSplit] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [modeFilter, setModeFilter] = useState<string | null>(null);
+  const [finding, setFinding] = useState(false);
   const opened = useRef(false);
 
   // Coming back from a partner site: ask if they booked.
@@ -87,13 +89,16 @@ export default function BookingScreen() {
   const isTravel = TRAVEL_KINDS.includes(b.kind);
   // Only a journey can be the way back ("Getting back · …", "Return train", "Bus home"); a "Homestay" is not.
   const isBack = isTravel && /\b(back|return|home)\b/i.test(b.title);
-  const options: (TravelOption | StayOption)[] =
-    b.kind === 'stay'
-      ? plan?.stays ?? []
-      : isTravel
-        ? (isBack ? plan?.getting_back ?? [] : plan?.getting_there ?? []).filter((o) => o.mode === b.kind || (b.kind === 'cab' && o.mode === 'drive') || (b.kind === 'drive' && o.mode === 'cab'))
-        : [];
-  const chosen = (b.details.option as TravelOption | StayOption | undefined) ?? options.find((o) => o.best) ?? options[0];
+  // The main journeys ("Getting there · …") offer every way to go, same mode first; other trips (a cab to a
+  // waterfall) only their own mode.
+  const mainLeg = isTravel && /^getting (there|back)\b/i.test(b.title);
+  const sameMode = (o: TravelOption) => o.mode === b.kind || (b.kind === 'cab' && o.mode === 'drive') || (b.kind === 'drive' && o.mode === 'cab');
+  const legs = isBack ? plan?.getting_back ?? [] : plan?.getting_there ?? [];
+  const allOptions: (TravelOption | StayOption)[] =
+    b.kind === 'stay' ? plan?.stays ?? [] : isTravel ? (mainLeg ? [...legs.filter(sameMode), ...legs.filter((o) => !sameMode(o))] : legs.filter(sameMode)) : [];
+  const modes = mainLeg ? Array.from(new Set(legs.map((o) => o.mode))) : [];
+  const options = modeFilter ? allOptions.filter((o) => 'mode' in o && o.mode === modeFilter) : allOptions;
+  const chosen = (b.details.option as TravelOption | StayOption | undefined) ?? allOptions.find((o) => o.best) ?? allOptions[0];
   const from = isBack ? trip.destination : trip.start_city;
   const to = isBack ? trip.start_city : trip.destination;
   const travelOpt = isTravel && chosen && 'depart' in chosen ? (chosen as TravelOption) : null;
@@ -303,15 +308,29 @@ export default function BookingScreen() {
         </Card>
       ) : null}
 
-      {options.length && b.status === 'to_book' ? (
+      {allOptions.length && b.status === 'to_book' ? (
         <>
-          <SectionTitle>{b.kind === 'stay' ? 'AI picks to compare' : `Ways to go · ${placeName(from)} to ${placeName(to)}`}</SectionTitle>
+          <SectionTitle>{b.kind === 'stay' ? `AI picks to compare · ${allOptions.length}` : `Ways to go · ${placeName(from)} to ${placeName(to)}`}</SectionTitle>
+          {modes.length > 1 ? (
+            <Row gap={6} wrap>
+              <Chip label={`All ${allOptions.length}`} selected={!modeFilter} onPress={() => setModeFilter(null)} />
+              {modes.map((m) => (
+                <Chip key={m} icon={kindIcon[m] ?? 'route'} label={`${MODE_NAME[m] ?? m} ${legs.filter((o) => o.mode === m).length}`} selected={modeFilter === m} onPress={() => setModeFilter(modeFilter === m ? null : m)} />
+              ))}
+            </Row>
+          ) : null}
           {options.map((o, i) => {
             const sel = chosen === o || JSON.stringify(chosen) === JSON.stringify(o);
             const pick = canPost
               ? () => {
-                  save({ details: { ...b.details, option: o } });
-                  track('option_chosen', { kind: b.kind, best: !!o.best });
+                  // Picking a train for "Getting there · <bus>" makes it a train booking.
+                  const t = 'mode' in o ? (o as TravelOption) : null;
+                  const switchMode = mainLeg && t && t.mode !== b.kind && TRAVEL_KINDS.includes(t.mode as never);
+                  save({
+                    details: { ...b.details, option: o },
+                    ...(switchMode ? { kind: t!.mode as Booking['kind'], title: `${isBack ? 'Getting back' : 'Getting there'} · ${t!.title}`.slice(0, 160) } : {}),
+                  });
+                  track('option_chosen', { kind: b.kind, best: !!o.best, switched: !!switchMode });
                 }
               : undefined;
             if ('depart' in o) {
@@ -388,6 +407,28 @@ export default function BookingScreen() {
               </Card>
             );
           })}
+          {canPost && (b.kind === 'stay' || mainLeg) && allOptions.length < 10 ? (
+            <Button
+              label={finding ? 'Finding more…' : b.kind === 'stay' ? 'Show more stays' : 'Show more ways to go'}
+              icon="sparkles"
+              kind="secondary"
+              grow={false}
+              loading={finding}
+              onPress={async () => {
+                setFinding(true);
+                try {
+                  const r = await moreOptions(trip.id, b.kind === 'stay' ? 'stay' : isBack ? 'back' : 'there');
+                  setModeFilter(null);
+                  await refresh();
+                  toast(r.added ? `Added ${r.added} more` : 'No new options found');
+                } catch (e) {
+                  toast((e as Error).message);
+                } finally {
+                  setFinding(false);
+                }
+              }}
+            />
+          ) : null}
         </>
       ) : null}
 
@@ -521,3 +562,5 @@ export default function BookingScreen() {
     </Screen>
   );
 }
+
+const MODE_NAME: Record<string, string> = { flight: 'Flights', train: 'Trains', bus: 'Buses', drive: 'Drive', cab: 'Cab' };

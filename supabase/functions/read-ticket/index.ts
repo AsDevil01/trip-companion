@@ -1,5 +1,5 @@
 // Reads a ticket photo or screenshot and returns the booking details. The image is not stored.
-import { caller, cors, fail, geminiJSON, json, logCall, underQuota } from './shared.ts';
+import { askAI, caller, cors, fail, json, logCall, underQuota } from './shared.ts';
 
 const KINDS = ['bus', 'train', 'flight', 'cab', 'drive', 'stay', 'activity', 'insurance', 'other'];
 
@@ -54,28 +54,29 @@ Deno.serve(async (req) => {
   if (!(await underQuota(user.id))) return fail("You've used today's AI limit for this test. Try again tomorrow.", 429);
 
   try {
-    const ask = (tier: 'lite' | 'flash', deadlineMs: number) =>
-      geminiJSON<Read>({
+    const ask = (deadlineMs: number, models?: string[]) =>
+      askAI<Read>({
+        task: 'ticket',
         system: SYSTEM,
         parts: [{ inlineData: { mimeType: mime, data: body.image! } }, { text: 'Read the booking details from this image.' }],
         schema,
-        tier,
         maxTokens: 2000,
         temperature: 0,
         deadlineMs,
-        hedgeMs: 8_000,
+        models,
       });
-    let { data } = await ask('lite', 30_000);
-    // A quick read that missed most of a readable ticket: ask the stronger model once and keep the fuller answer.
+    const first = await ask(30_000);
+    let data = first.data;
+    // A quick read that missed most of a readable ticket: ask a stronger model once and keep the fuller answer.
     if (data.readable !== false && filled(data) < 5) {
       try {
-        const second = (await ask('flash', 35_000)).data;
+        const second = (await ask(35_000, ['gemini-3.8-flash', 'gemini-3.6-flash'])).data;
         if (filled(second) > filled(data)) data = second;
       } catch {
         // keep the first reading
       }
     }
-    await logCall(user.id, 'read-ticket', true);
+    await logCall(user.id, 'read-ticket', true, { model: first.model, ms: first.ms });
     if (!data.readable) return fail("We couldn't find a ticket in that photo. Try a clearer screenshot.", 422);
     const s = (v: unknown, n = 120) => (v == null ? undefined : String(v).trim().slice(0, n) || undefined);
     const fields = {
@@ -93,8 +94,8 @@ Deno.serve(async (req) => {
     };
     return json({ fields });
   } catch (e) {
-    await logCall(user.id, 'read-ticket', false);
     const msg = String((e as Error).message);
+    await logCall(user.id, 'read-ticket', false, { error: msg });
     console.error(`read-ticket failed: ${msg}`);
     return fail(msg.startsWith('quota') ? 'The free AI is busy right now. Try again in a few minutes.' : "Couldn't read that photo. Try again or enter the details yourself.", msg.startsWith('quota') ? 429 : 502);
   }
