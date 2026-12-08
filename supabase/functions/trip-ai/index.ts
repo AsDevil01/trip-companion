@@ -323,7 +323,7 @@ Deno.serve(async (req) => {
     try {
       const r = await askAI<{ options: Record<string, unknown>[] }>({
         task: 'chat',
-        system: 'You suggest realistic travel and stay options for an Indian trip-planning app. Use real operators, trains, airlines and stays only when you are confident they exist on that route or in that place; otherwise describe the option. Prices are typical estimates, never live fares.',
+        system: 'You suggest realistic travel and stay options for an Indian trip-planning app. Use real operators, trains, airlines and stays only when you are confident they exist on that route or in that place today; otherwise describe the option. Never list airlines that have stopped flying (Go First, Jet Airways, Kingfisher), and never make up flight or train numbers: write "IndiGo evening flight" unless you are sure of the number. When the place has no airport or station, name the nearest one in the title and include the last leg (e.g. "IndiGo to Goa (Dabolim) + 2.5h cab"). Prices are typical estimates, never live fares.',
         parts: [{ text: ask }],
         schema: moreSchema,
         maxTokens: 3000,
