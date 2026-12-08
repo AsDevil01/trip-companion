@@ -104,6 +104,20 @@ function tidyPlace(s: string): string {
 function quickRead(text: string, today: string): Partial<Parsed> & { withMe?: boolean } {
   const t = text.toLowerCase();
   const out: Partial<Parsed> & { withMe?: boolean } = {};
+  // Well-known places, in the order they were typed: "Ooty or Kodaikanal" stays a choice of two.
+  // A place after "from" is where they start, not where they go.
+  const fromPlace = PLACES.find((p) => new RegExp(`\\b(?:from|leaving|starting at|starting from)\\s+${p}\\b`).test(t));
+  if (fromPlace) out.start_city = tidyPlace(fromPlace);
+  const found = PLACES.map((p) => ({ p, i: t.search(new RegExp(`(?<!(?:from|leaving|at)\\s)\\b${p}\\b`)) }))
+    .filter((x) => x.i >= 0)
+    .sort((a, b) => a.i - b.i)
+    .map((x) => x.p)
+    .filter((p, i, all) => !all.some((q, j) => j !== i && q.includes(p) && q !== p)); // "goa" inside "south goa"
+  if (found.length) {
+    const two = found.slice(0, 3);
+    const between = two.length > 1 ? t.slice(t.indexOf(two[0]) + two[0].length, t.indexOf(two[1])) : '';
+    out.destination = two.join(/\bor\b|\//.test(between) ? ' or ' : ' and ');
+  }
   // "with 4 friends", "me and 3 friends", "me + 2 others": the person typing goes too.
   const plus =
     /(?:\bwith|\bme and|\bme \+|\bme &|\bmyself and|\bi and)\s+(?:my\s+)?(\d{1,2})\s*(?:friends|buddies|colleagues|cousins|others|guys|girls)\b/.exec(t) ??
@@ -150,6 +164,15 @@ function quickRead(text: string, today: string): Partial<Parsed> & { withMe?: bo
   return out;
 }
 
+const PLACES = [
+  'goa', 'north goa', 'south goa', 'gokarna', 'coorg', 'madikeri', 'chikmagalur', 'sakleshpur', 'hampi', 'mysuru', 'mysore', 'kabini', 'bandipur',
+  'ooty', 'kodaikanal', 'coonoor', 'yercaud', 'munnar', 'wayanad', 'alleppey', 'alappuzha', 'kochi', 'varkala', 'kovalam', 'thekkady',
+  'pondicherry', 'puducherry', 'mahabalipuram', 'rameswaram', 'kanyakumari', 'madurai', 'udupi', 'mangaluru', 'murudeshwar', 'dandeli',
+  'agumbe', 'nandi hills', 'lonavala', 'mahabaleshwar', 'alibaug', 'matheran', 'nashik', 'udaipur', 'jaipur', 'jaisalmer', 'jodhpur',
+  'pushkar', 'rishikesh', 'haridwar', 'mussoorie', 'nainital', 'manali', 'kasol', 'shimla', 'dharamshala', 'mcleodganj', 'spiti',
+  'leh', 'ladakh', 'srinagar', 'gulmarg', 'darjeeling', 'gangtok', 'shillong', 'andaman', 'havelock', 'varanasi', 'agra', 'amritsar',
+  'hyderabad', 'chennai', 'mumbai', 'delhi', 'kolkata', 'bengaluru', 'bangalore', 'pune', 'auroville', 'tirupati', 'araku', 'vizag',
+];
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -185,10 +208,12 @@ Deno.serve(async (req) => {
   const quick = quickRead(text, today);
 
   let ai: Partial<Parsed> = {};
+  let aiOk = false;
   if (await underQuota(who.user.id)) {
     try {
       const r = await askAI<Parsed>({ task: 'parse', system: SYSTEM(today, from), parts: [{ text }], schema, maxTokens: 1200, temperature: 0, deadlineMs: 10_000 });
       ai = r.data;
+      aiOk = true;
       await logCall(who.user.id, 'parse-trip', true, { model: r.model, ms: r.ms });
     } catch (e) {
       const msg = String((e as Error).message);
@@ -212,7 +237,8 @@ Deno.serve(async (req) => {
   if (!whoGoing && travellers > 2) whoGoing = 'friends';
 
   return json({
-    destination: tidyPlace(String(pick('destination') ?? '')).slice(0, 80),
+    // The quick reading only names a place when the AI couldn't answer; the AI saying "none" wins.
+    destination: tidyPlace(String((aiOk ? ai.destination : quick.destination) ?? '')).slice(0, 80),
     start_city: String(pick('start_city') ?? '').slice(0, 60),
     start_date: start ?? null,
     end_date: end ?? null,
