@@ -379,7 +379,18 @@ if (tripId && want('travel')) {
     note(`getting there shows: ${when ? when[0] : 'no date'}`);
     if (day1Arrives && when && /PM/.test(when[3])) check('overnight bus shows the evening before day 1', when[2] === '24', when[0]);
     const options = p.locator('text=each');
-    note(`getting-there options shown: ${await options.count()}`);
+    const shown = await options.count();
+    note(`getting-there options shown: ${shown}`);
+    check('several ways to get there are offered', shown >= 3, `${shown}`);
+    const more = p.getByRole('button', { name: 'Show more ways to go' });
+    if (await more.count()) {
+      await more.click();
+      await p.waitForFunction((n) => (document.body.innerText.match(/\beach\b/g) || []).length > n, shown, { timeout: 90000 }).catch(() => {});
+      const after = await options.count();
+      note(`after "Show more ways to go": ${after}`);
+      check('Show more ways to go adds options', after > shown, `${shown} → ${after}`);
+      await shot(p, 'more-ways');
+    } else note('no "Show more ways to go" button (list already full)');
     const book = p.getByRole('button', { name: /^Book on / }).first();
     if (await book.count()) {
       // Remember the address the app asks to open: partner sites often refuse a test browser in a
@@ -732,7 +743,7 @@ if (tripId && want('chat')) {
     await sleep(1500);
     await tapLowest(p, 'Trip AI').catch(() => note('no Trip AI toggle'));
     await sleep(500);
-    const ai = p.getByPlaceholder('Ask about places, stays or travel');
+    const ai = p.getByPlaceholder('Ask, or tell it what to change');
     const had = await answers(p);
     await ai.fill('Suggest a good veg lunch place near Abbey Falls');
     await p.getByRole('button', { name: 'Send' }).click();
@@ -746,22 +757,39 @@ if (tripId && want('chat')) {
     await shot(p, 'chat-ai-answer');
   });
   await step('ai-changes-plan', p, async () => {
-    const ai = p.getByPlaceholder('Ask about places, stays or travel');
+    const ai = p.getByPlaceholder('Ask, or tell it what to change');
     if (!(await ai.count())) await tapLowest(p, 'Trip AI');
-    await p.getByPlaceholder('Ask about places, stays or travel').fill('On the second day, move lunch to 2 PM and add a coffee estate walk before it.');
+    await p.getByPlaceholder('Ask, or tell it what to change').fill('On the second day, move lunch to 2 PM and add a coffee estate walk before it.');
     await p.getByRole('button', { name: 'Send' }).click();
     const t0 = Date.now();
-    const apply = p.getByRole('button', { name: 'Apply change' }).last();
-    const r = await waitForAI(p, 'change', () => apply.waitFor({ timeout: 150000 }));
-    if (r.what !== 'done') throw new Error(`no proposal (${r.what})`);
-    check('Trip AI proposes a change within 60s', Date.now() - t0 < 60000, `${Date.now() - t0} ms`);
+    // The owner's own small change is made straight away, with Undo.
+    const undo = p.getByRole('button', { name: 'Undo' }).last();
+    const r = await waitForAI(p, 'change', () => undo.waitFor({ timeout: 150000 }));
+    if (r.what !== 'done') throw new Error(`no change made (${r.what})`);
+    check('Trip AI makes the change within 60s', Date.now() - t0 < 60000, `${Date.now() - t0} ms`);
     await scrollMainToBottom(p);
     await sleep(800);
-    await shot(p, 'proposal');
-    await apply.click();
-    await sleep(3000);
+    await shot(p, 'change-made');
+    const card = await text(p);
+    check('change card says what changed', /Trip AI changed the plan/.test(card) && /Day 2/.test(card), card.slice(-400));
+    await undo.click();
+    await p.getByText('Change undone').last().waitFor({ timeout: 20000 }).catch(() => {});
+    check('Undo puts the plan back', /Change undone/.test(await text(p)));
+    await shot(p, 'change-undone');
+    // Ask again so the timeline below shows the change.
+    await p.getByPlaceholder('Ask, or tell it what to change').fill('Yes, do that change again: on day 2 move lunch to 2 PM and add a coffee estate walk before it.');
+    await p.getByRole('button', { name: 'Send' }).click();
+    await waitForAI(p, 'change-again', () => p.getByRole('button', { name: 'Undo' }).last().waitFor({ timeout: 150000 }));
+    await sleep(1500);
     await scrollMainToBottom(p);
-    await shot(p, 'proposal-applied');
+    await shot(p, 'change-made-again');
+    // Report a wrong answer: the short form saves to feedback.
+    await p.getByRole('button', { name: 'Wrong?' }).last().click();
+    await p.getByRole('button', { name: 'Didn’t do what I asked' }).click();
+    await shot(p, 'report-sheet');
+    await p.getByRole('button', { name: 'Send report' }).click();
+    await p.getByText(/Thanks\. We read every report/).waitFor({ timeout: 10000 }).catch(() => {});
+    check('AI report is sent', /We read every report/.test(await text(p)));
     await openTab(p, 'Timeline');
     await p.getByRole('button', { name: /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+/ }).nth(1).click().catch(() => {});
     await sleep(1500);
@@ -770,11 +798,11 @@ if (tripId && want('chat')) {
   await step('private-ai', p, async () => {
     await openTab(p, 'Chat');
     await sleep(1500);
-    if (!(await p.getByPlaceholder('Ask about places, stays or travel').count())) await tapLowest(p, 'Trip AI');
+    if (!(await p.getByPlaceholder('Ask, or tell it what to change').count())) await tapLowest(p, 'Trip AI');
     await tapLowest(p, 'Only me');
     check('private mode says only you see it', /Only you see the answer/.test(await text(p)));
     const had = await answers(p);
-    await p.getByPlaceholder('Ask about places, stays or travel').fill('Private: is 2000 rupees enough for my own shopping there?');
+    await p.getByPlaceholder('Ask, or tell it what to change').fill('Private: is 2000 rupees enough for my own shopping there?');
     await p.getByRole('button', { name: 'Send' }).click();
     const r = await waitForAI(p, 'private', () => p.waitForFunction((n) => document.body.innerText.split('Wrong?').length - 1 > n, had, { timeout: 150000 }));
     check('private question gets an answer', r.what === 'done', r.what);
