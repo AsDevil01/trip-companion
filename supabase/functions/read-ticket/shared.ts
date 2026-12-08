@@ -42,202 +42,225 @@ export async function underQuota(userId: string): Promise<boolean> {
   return (count ?? 0) < DAILY_LIMIT;
 }
 
-export async function logCall(userId: string, fn: string, ok: boolean) {
-  await admin().from('ai_calls').insert({ user_id: userId, fn, ok });
+/** One row per AI request: which model answered (or why none did) and how long it took. */
+export async function logCall(userId: string, fn: string, ok: boolean, info: { model?: string; ms?: number; error?: string } = {}) {
+  await admin()
+    .from('ai_calls')
+    .insert({ user_id: userId, fn, ok, model: info.model ?? null, ms: info.ms ?? null, error: info.error ? info.error.slice(0, 500) : null });
 }
 
-// ---------- Gemini ----------
+// ---------- AI models ----------
+// Each task tries a fixed list of models in order (no racing, so one request spends one model's quota at a time).
+// Gemini's free tier gives Flash-Lite far more requests than Flash (about 500 a day vs 20), so Flash-Lite leads
+// everywhere except the full plan. Gemma 4 is slow and often busy, so it is the last resort. The lists can be
+// changed without a deploy through app_config key "ai_routes" (JSON: {"chat": ["model", ...], ...}).
 const API = 'https://generativelanguage.googleapis.com/v1beta';
-let cache: { flash: string[]; lite: string[] } | null = null;
 
-const version = (n: string) => parseFloat((/gemini-(\d+(?:\.\d+)?)/.exec(n) ?? [])[1] ?? '0');
+export type Task = 'parse' | 'chat' | 'plan' | 'ticket';
 
-async function models(key: string) {
-  if (cache) return cache;
-  const out = { flash: [] as string[], lite: [] as string[] };
+const ROUTES: Record<Task, string[]> = {
+  parse: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemma-4-26b-a4b-it'],
+  chat: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemma-4-31b-it', 'gemma-4-26b-a4b-it'],
+  plan: ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.1-flash-lite', 'gemma-4-31b-it'],
+  ticket: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemma-4-31b-it'],
+};
+/** How long to wait for one model before trying the next. */
+const ATTEMPT_MS: Record<Task, number> = { parse: 4_500, chat: 25_000, plan: 60_000, ticket: 15_000 };
+
+let routeCache: { at: number; routes: Record<Task, string[]> } | null = null;
+async function routes(): Promise<Record<Task, string[]>> {
+  if (routeCache && Date.now() - routeCache.at < 5 * 60_000) return routeCache.routes;
+  let out = ROUTES;
   try {
-    const res = await fetch(`${API}/models?pageSize=200`, { headers: { 'x-goog-api-key': key } });
-    if (res.ok) {
-      const data = await res.json();
-      const names: string[] = (data.models ?? [])
-        .filter((m: { supportedGenerationMethods?: string[] }) => (m.supportedGenerationMethods ?? []).includes('generateContent'))
-        .map((m: { name: string }) => String(m.name).replace(/^models\//, ''));
-      const textModel = (n: string) => !/image|tts|audio|live|embed|vision|thinking|robotics|computer|native/.test(n);
-      const stable = names.filter((n) => /^gemini-\d+(\.\d+)?-flash(-lite)?$/.test(n));
-      const any = names.filter((n) => /^gemini-\d+(\.\d+)?-flash/.test(n) && textModel(n));
-      out.flash = (stable.filter((n) => !n.endsWith('-lite')).length ? stable.filter((n) => !n.endsWith('-lite')) : any.filter((n) => !/lite/.test(n))).sort((a, b) => version(b) - version(a));
-      out.lite = (stable.filter((n) => n.endsWith('-lite')).length ? stable.filter((n) => n.endsWith('-lite')) : any.filter((n) => /lite/.test(n))).sort((a, b) => version(b) - version(a));
+    const { data } = await admin().from('app_config').select('value').eq('key', 'ai_routes').maybeSingle();
+    if (data?.value) {
+      const custom = JSON.parse(data.value) as Partial<Record<Task, string[]>>;
+      out = { ...ROUTES, ...Object.fromEntries(Object.entries(custom).filter(([, v]) => Array.isArray(v) && v.length)) } as Record<Task, string[]>;
     }
   } catch {
-    // fall through to known names
+    // defaults
   }
-  if (!out.flash.length) out.flash = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-2.5-flash'];
-  if (!out.lite.length) out.lite = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite'];
-  cache = out;
+  routeCache = { at: Date.now(), routes: out };
   return out;
 }
 
-function stripFences(t: string) {
-  return t.replace(/^\s*```(?:json)?/i, '').replace(/```\s*$/i, '').trim();
+// Models that are rate-limited, overloaded or gone rest for a while. Kept in Postgres so every function sees it.
+async function coldModels(): Promise<Set<string>> {
+  try {
+    const { data } = await admin().from('ai_model_health').select('model').gt('cold_until', new Date().toISOString());
+    return new Set((data ?? []).map((r: { model: string }) => r.model));
+  } catch {
+    return new Set();
+  }
+}
+function rest(model: string, ms: number, status: number, error: string) {
+  // Fire and forget: a failed write only means the next request tries the model again.
+  admin()
+    .from('ai_model_health')
+    .upsert({ model, cold_until: new Date(Date.now() + ms).toISOString(), last_status: status, last_error: error.slice(0, 300), updated_at: new Date().toISOString() })
+    .then(() => {}, () => {});
+}
+/** Milliseconds until the free daily quota resets (midnight Pacific time). */
+function untilPacificMidnight() {
+  const now = new Date();
+  const pt = new Date(now.toLocaleString('en-US', { timeZone: 'America/Los_Angeles' }));
+  const next = new Date(pt);
+  next.setHours(24, 0, 0, 0);
+  return Math.max(60_000, next.getTime() - pt.getTime());
+}
+
+/** Pulls the JSON object out of a reply, even when a model wrote some reasoning or a code fence first. */
+export function readJSON<T>(text: string): T {
+  const t = text.replace(/^\s*```(?:json)?/i, '').replace(/```\s*$/i, '').trim();
+  try {
+    return JSON.parse(t) as T;
+  } catch {
+    const end = t.lastIndexOf('}');
+    for (let i = t.indexOf('{'); i !== -1 && i < end; i = t.indexOf('{', i + 1)) {
+      try {
+        return JSON.parse(t.slice(i, end + 1)) as T;
+      } catch {
+        // try the next brace
+      }
+    }
+    throw new Error('no JSON');
+  }
 }
 
 export type Part = { text: string } | { inlineData: { mimeType: string; data: string } };
 
 type Opts = {
+  task: Task;
   system: string;
   parts: Part[];
   schema: Record<string, unknown>;
-  tier?: 'flash' | 'lite';
   maxTokens?: number;
   temperature?: number;
   /** Give up after this long (default 130 s; edge functions stop at 150 s). */
   deadlineMs?: number;
-  /** Start the backup tier after this long (default 15 s for lite, 25 s for flash). */
-  hedgeMs?: number;
-  /** Stop waiting for one model after this long and try the next (default 75 s). */
-  attemptMs?: number;
+  /** Try these models instead of the task's usual list. */
+  models?: string[];
 };
 
 type Kind = 'quota' | 'busy' | 'gone' | 'bad';
-
 class AIError extends Error {
-  constructor(message: string, readonly kind: Kind = 'bad') {
+  constructor(message: string, readonly kind: Kind = 'bad', readonly status = 0) {
     super(message);
   }
 }
 
-/** Every model a chain tried, with why each failed. */
-class ChainError extends Error {
-  constructor(readonly errors: AIError[], label: string) {
-    super(errors.map((e) => e.message).join(' | ') || `${label}: nothing tried`);
+// Request shapes, newest first. Gemma takes no system instruction or JSON schema, so it gets the last shape, with
+// the rules and the expected JSON written into the prompt. A shape a model refuses (400) is remembered.
+const SHAPES = ['schema', 'mime', 'prompt'] as const;
+type Shape = (typeof SHAPES)[number];
+const refused = new Map<string, Set<Shape>>();
+
+function body(model: string, shape: Shape, o: Opts) {
+  const gemma = /^gemma/.test(model);
+  const generationConfig: Record<string, unknown> = { temperature: o.temperature ?? 0.6, maxOutputTokens: o.maxTokens ?? 8192 };
+  if (!gemma) generationConfig.thinkingConfig = /gemini-2\./.test(model) ? { thinkingBudget: 512 } : { thinkingLevel: 'low' };
+  if (shape === 'prompt') {
+    const rules = `${o.system}\n\nReply with only a JSON object that follows this JSON schema, no other text:\n${JSON.stringify(o.schema)}`;
+    return { contents: [{ role: 'user', parts: [{ text: rules }, ...o.parts] }], generationConfig };
   }
+  generationConfig.responseMimeType = 'application/json';
+  if (shape === 'schema') generationConfig.responseJsonSchema = o.schema;
+  return { systemInstruction: { parts: [{ text: o.system }] }, contents: [{ role: 'user', parts: o.parts }], generationConfig };
 }
 
-/** Models that answered "not found" (retired, or not offered to this key). Skipped from then on. */
-const gone = new Set<string>();
-
-/** One model, trying the newer structured-output field names first and older ones if the request shape is refused. */
-async function ask<T>(key: string, model: string, opts: Opts, stop: AbortSignal, deadline: number): Promise<{ model: string; data: T }> {
+async function ask<T>(key: string, model: string, o: Opts, deadline: number): Promise<T> {
+  const shapes = SHAPES.filter((s) => !refused.get(model)?.has(s) && !(/^gemma/.test(model) && s !== 'prompt'));
   let last = '';
-  for (const variant of [0, 1, 2]) {
-    const generationConfig: Record<string, unknown> = { temperature: opts.temperature ?? 0.6, maxOutputTokens: opts.maxTokens ?? 8192 };
-    if (variant === 0) generationConfig.responseFormat = { text: { mimeType: 'APPLICATION_JSON', schema: opts.schema } };
-    else if (variant === 1) {
-      generationConfig.responseMimeType = 'application/json';
-      generationConfig.responseJsonSchema = opts.schema;
-    } else generationConfig.responseMimeType = 'application/json';
-    // Quick answers: little hidden reasoning before the JSON.
-    if (variant < 2) generationConfig.thinkingConfig = /gemini-2\./.test(model) ? { thinkingBudget: 512 } : { thinkingLevel: 'low' };
-    const body = { systemInstruction: { parts: [{ text: opts.system }] }, contents: [{ role: 'user', parts: opts.parts }], generationConfig };
-
-    const ctl = new AbortController();
-    const onStop = () => ctl.abort();
-    stop.addEventListener('abort', onStop);
-    const timer = setTimeout(() => ctl.abort(), Math.max(3_000, Math.min(opts.attemptMs ?? 75_000, deadline - Date.now())));
+  for (const shape of shapes) {
+    // Leave time for a backup model: one attempt never takes more than ~60% of what is left.
+    const left = deadline - Date.now();
+    const ms = Math.max(2_000, Math.min(ATTEMPT_MS[o.task], left > 12_000 ? left * 0.6 : left - 500));
     const t1 = Date.now();
+    let res: Response;
     try {
-      const res = await fetch(`${API}/models/${model}:generateContent`, {
+      res = await fetch(`${API}/models/${model}:generateContent`, {
         method: 'POST',
         headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-        signal: ctl.signal,
+        body: JSON.stringify(body(model, shape, o)),
+        signal: AbortSignal.timeout(ms),
       });
-      if (res.ok) {
-        const data = await res.json();
-        const text = (data.candidates?.[0]?.content?.parts ?? []).filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text ?? '').join('');
-        try {
-          const parsed = JSON.parse(stripFences(text)) as T;
-          console.log(`gemini ${model} ok in ${Date.now() - t1}ms`);
-          return { model, data: parsed };
-        } catch {
-          const flat1 = (t: string) => t.replace(/\s+/g, ' ');
-          throw new AIError(`unreadable answer from ${model} (finish=${data.candidates?.[0]?.finishReason}, chars=${text.length}, starts "${flat1(text.slice(0, 160))}", ends "${flat1(text.slice(-160))}")`);
-        }
+    } catch {
+      throw new AIError(`${model}: no answer after ${Date.now() - t1}ms`, 'busy', 0);
+    }
+    if (res.ok) {
+      const data = await res.json();
+      const text = (data.candidates?.[0]?.content?.parts ?? [])
+        .filter((p: { thought?: boolean }) => !p.thought)
+        .map((p: { text?: string }) => p.text ?? '')
+        .join('');
+      try {
+        const parsed = readJSON<T>(text);
+        console.log(`ai ${o.task} ${model} ok in ${Date.now() - t1}ms`);
+        return parsed;
+      } catch {
+        const flat1 = (t: string) => t.replace(/\s+/g, ' ');
+        throw new AIError(`${model}: unreadable answer (finish=${data.candidates?.[0]?.finishReason}, chars=${text.length}, starts "${flat1(text.slice(0, 120))}", ends "${flat1(text.slice(-120))}")`);
       }
-      const err = await res.text();
-      last = `${res.status} ${err.slice(0, 200)}`;
-      if (res.status === 400 && variant < 2) continue; // the request shape wasn't accepted; try older field names
-      if (res.status === 404) gone.add(model);
-      throw new AIError(`${model}: ${last}`, res.status === 429 ? 'quota' : res.status === 404 ? 'gone' : res.status >= 500 ? 'busy' : 'bad');
-    } catch (e) {
-      if (e instanceof AIError) throw e;
-      throw new AIError(`${model}: ${stop.aborted ? 'stopped' : `no answer after ${Date.now() - t1}ms`}`, 'busy');
-    } finally {
-      clearTimeout(timer);
-      stop.removeEventListener('abort', onStop);
     }
-  }
-  throw new AIError(`${model}: ${last}`);
-}
-
-/** Tries models one after another until one answers. */
-async function chain<T>(key: string, list: string[], opts: Opts, stop: AbortSignal, deadline: number, label: string) {
-  const errors: AIError[] = [];
-  for (const model of list.filter((m) => !gone.has(m)).slice(0, 4)) {
-    if (stop.aborted || Date.now() > deadline - 3_000) break;
-    try {
-      return await ask<T>(key, model, opts, stop, deadline);
-    } catch (e) {
-      const err = e instanceof AIError ? e : new AIError(String(e));
-      errors.push(err);
-      if (!stop.aborted) console.error(`gemini ${label}: ${err.message}`);
+    const err = (await res.text()).replace(/\s+/g, ' ');
+    last = `${res.status} ${err.slice(0, 200)}`;
+    if (res.status === 400) {
+      if (!refused.has(model)) refused.set(model, new Set());
+      refused.get(model)!.add(shape);
+      continue; // try a plainer request shape
     }
+    const kind: Kind = res.status === 429 ? 'quota' : res.status === 404 ? 'gone' : res.status >= 500 ? 'busy' : 'bad';
+    throw new AIError(`${model}: ${last}`, kind, res.status);
   }
-  throw new ChainError(errors, label);
+  throw new AIError(`${model}: ${last || 'no request shape accepted'}`);
 }
 
-/** One round: the newest model of the chosen tier first; if it is slow, busy or failing, the other tier as a backup. */
-async function round<T>(key: string, m: { flash: string[]; lite: string[] }, opts: Opts, deadline: number) {
-  const main = opts.tier === 'lite' ? m.lite : m.flash;
-  const backup = opts.tier === 'lite' ? m.flash : m.lite;
-  const stop = new AbortController();
-  let hedge: ReturnType<typeof setTimeout> | undefined;
-  const first = chain<T>(key, main, opts, stop.signal, deadline, 'main');
-  const second = new Promise<void>((go) => {
-    hedge = setTimeout(go, opts.hedgeMs ?? (opts.tier === 'lite' ? 15_000 : 25_000));
-    first.catch(() => {
-      clearTimeout(hedge);
-      go();
-    });
-  }).then(() => (stop.signal.aborted ? Promise.reject(new AIError('not needed', 'busy')) : chain<T>(key, backup, opts, stop.signal, deadline, 'backup')));
-  try {
-    return await Promise.any([first, second]);
-  } finally {
-    clearTimeout(hedge);
-    stop.abort();
-  }
-}
-
-const flat = (e: unknown): AIError[] =>
-  e instanceof AggregateError ? (e.errors as unknown[]).flatMap(flat) : e instanceof ChainError ? e.errors : e instanceof AIError ? [e] : [new AIError(String((e as Error)?.message ?? e))];
+export type AIResult<T> = { model: string; data: T; ms: number };
 
 /**
- * Asks Gemini for JSON that matches `schema`. Gemini's free models often answer "high demand" (503) or hit a
- * per-minute limit (429) for a few seconds at a time, so when every model of a round was busy, the round is tried
- * again after a short pause while there is time left.
+ * Asks for JSON that matches `schema`, trying the task's models in order. A busy model (503) gets one quick retry;
+ * a rate-limited one (429) rests for a minute, or until the daily reset when the day's quota is used up; a model that
+ * doesn't answer in time rests briefly. When every model was busy, one more pass runs if there is time.
+ * Errors starting with "quota" mean the free AI is busy; others mean the answer couldn't be used.
  */
-export async function geminiJSON<T>(opts: Opts): Promise<{ model: string; data: T }> {
+export async function askAI<T>(o: Opts): Promise<AIResult<T>> {
   const key = Deno.env.get('GEMINI_API_KEY');
   if (!key) throw new Error('The AI key is not set up yet.');
-  const m = await models(key);
-  const deadline = Date.now() + (opts.deadlineMs ?? 130_000); // edge functions stop at 150 s
+  const t0 = Date.now();
+  const deadline = t0 + (o.deadlineMs ?? 130_000);
+  const list = o.models?.length ? o.models : (await routes())[o.task];
   const errors: AIError[] = [];
-  let busy = false;
-  for (const pause of [0, 2_000, 5_000, 10_000]) {
-    if (pause) {
-      if (!busy || Date.now() + pause + 12_000 > deadline) break;
-      console.log(`gemini: every model was busy, trying again in ${pause / 1000}s`);
-      await new Promise((r) => setTimeout(r, pause));
+  for (let pass = 0; pass < 2; pass++) {
+    const cold = await coldModels();
+    const todo = list.filter((m) => !cold.has(m));
+    // Everything resting: still try the first model rather than fail without asking.
+    if (!todo.length && pass === 0) todo.push(list[0]);
+    for (const model of todo) {
+      if (Date.now() > deadline - 2_000) break;
+      for (let retry = 0; retry < 2; retry++) {
+        try {
+          const data = await ask<T>(key, model, o, deadline);
+          return { model, data, ms: Date.now() - t0 };
+        } catch (e) {
+          const err = e instanceof AIError ? e : new AIError(String(e));
+          errors.push(err);
+          console.error(`ai ${o.task}: ${err.message}`);
+          if (err.kind === 'busy' && err.status === 503 && retry === 0 && Date.now() < deadline - 5_000) {
+            await new Promise((r) => setTimeout(r, 1_200 + Math.random() * 800));
+            continue; // one quick retry on the same model
+          }
+          if (err.kind === 'quota') rest(model, /per ?day|PerDay|daily/i.test(err.message) ? untilPacificMidnight() : 60_000, err.status, err.message);
+          else if (err.kind === 'gone') rest(model, 7 * 86_400_000, err.status, err.message);
+          else if (err.kind === 'busy') rest(model, err.status ? 20_000 : 30_000, err.status, err.message);
+          break;
+        }
+      }
     }
-    try {
-      return await round<T>(key, m, opts, deadline);
-    } catch (e) {
-      const errs = flat(e);
-      errors.push(...errs);
-      busy = errs.some((x) => x.kind === 'busy' || x.kind === 'quota');
-    }
+    const busy = errors.some((x) => x.kind === 'busy' || x.kind === 'quota');
+    if (!busy || Date.now() > deadline - 15_000) break;
+    await new Promise((r) => setTimeout(r, 3_000));
   }
   const msg = errors.map((x) => x.message).join(' || ');
-  if (errors.some((x) => x.kind === 'busy' || x.kind === 'quota')) throw new Error(`quota: the free AI is busy or at its limit (${msg.slice(0, 300)})`);
+  if (errors.some((x) => x.kind === 'busy' || x.kind === 'quota')) throw new Error(`quota: the free AI is busy or at its limit (${msg.slice(0, 400)})`);
   throw new Error(`AI unavailable (${msg.slice(0, 400)})`);
 }

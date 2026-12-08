@@ -1,20 +1,23 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { Avatar, Button, Card, Col, Field, ListRow, Notice, Row, Screen, Sheet, T, useToast } from '@/components/ui';
+import { Icon } from '@/components/Icon';
+import { Avatar, Button, Card, Chip, Col, Field, ListRow, Notice, Row, Screen, Sheet, T, useToast } from '@/components/ui';
 import { track } from '@/lib/analytics';
-import { sendFeedback } from '@/lib/api';
+import { type FeedbackCategory, sendFeedback } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useTheme } from '@/theme';
 
 export default function You() {
   const { profile, isGuest, user, setName, signInWithGoogle, signOut, problem, googleEnabled } = useAuth();
-  const { mode } = useTheme();
+  const { mode, c } = useTheme();
   const toast = useToast();
   const [editing, setEditing] = useState(false);
   const [name, setNameText] = useState(profile?.name ?? '');
   const [feedback, setFeedback] = useState('');
+  const [fbKind, setFbKind] = useState<FeedbackCategory | null>(null);
+  const [stars, setStars] = useState(0);
   const [sendingFb, setSendingFb] = useState(false);
 
   const google = async () => {
@@ -59,7 +62,22 @@ export default function You() {
         <T v="caption" c="textSecondary">
           Anything confusing, broken or missing. It goes straight to the team.
         </T>
+        <Row gap={6} wrap>
+          {FB_KINDS.map((k) => (
+            <Chip key={k.value} label={k.label} selected={fbKind === k.value} onPress={() => setFbKind(fbKind === k.value ? null : k.value)} />
+          ))}
+        </Row>
         <Field value={feedback} onChangeText={setFeedback} multiline placeholder="The bookings screen was confusing because…" />
+        <Row gap={4}>
+          <T v="caption" c="textSecondary">
+            How is it so far?
+          </T>
+          {[1, 2, 3, 4, 5].map((n) => (
+            <Pressable key={n} accessibilityRole="button" accessibilityLabel={`${n} of 5`} onPress={() => setStars(stars === n ? 0 : n)} hitSlop={6}>
+              <Icon name="star" size={20} color={n <= stars ? c.aiIcon : c.borderStrong} />
+            </Pressable>
+          ))}
+        </Row>
         <Button
           label="Send feedback"
           kind="secondary"
@@ -69,9 +87,11 @@ export default function You() {
           onPress={async () => {
             setSendingFb(true);
             try {
-              await sendFeedback(feedback, 'you');
-              track('feedback', { screen: 'you', length: feedback.trim().length });
+              await sendFeedback(feedback, 'you', { category: fbKind ?? undefined, rating: stars || undefined });
+              track('feedback', { screen: 'you', length: feedback.trim().length, category: fbKind, rating: stars || null });
               setFeedback('');
+              setFbKind(null);
+              setStars(0);
               toast('Thanks! We read every note.');
             } catch {
               toast('Couldn’t send that. Check your internet and try again.');
@@ -101,3 +121,11 @@ export default function You() {
     </Screen>
   );
 }
+
+const FB_KINDS: { value: FeedbackCategory; label: string }[] = [
+  { value: 'bug', label: 'Something broke' },
+  { value: 'confusing', label: 'Confusing' },
+  { value: 'ai', label: 'Trip AI' },
+  { value: 'idea', label: 'Idea' },
+  { value: 'praise', label: 'I like it' },
+];

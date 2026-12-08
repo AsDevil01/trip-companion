@@ -1,15 +1,16 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { ComponentRef, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { Button, Col, Row, T, useToast } from '@/components/ui';
-import { askTrip, postSystem, sendMessage, updatePlan, updateProposal } from '@/lib/api';
+import { Button, Chip, Col, Field, Row, Sheet, T, useToast } from '@/components/ui';
+import { applySuggestion, askTrip, postSystem, sendFeedback, sendMessage, undoChange, updatePlan, updateProposal } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { clock, day } from '@/lib/format';
 import { useTrip } from '@/lib/trip';
-import type { Message, PlanItem, Proposal } from '@/lib/types';
+import type { Change, Message, PlanItem, Proposal } from '@/lib/types';
+import { useDictation } from '@/lib/voice';
 import { useTheme } from '@/theme';
 import { type } from '@/theme/tokens';
 
@@ -29,6 +30,10 @@ export default function Chat() {
   // The last question Trip AI couldn't answer, so it can be asked again without retyping.
   const [failed, setFailed] = useState<{ q: string; priv: boolean; msg: string } | null>(null);
   const [sending, setSending] = useState(false);
+  // "Wrong?" on an AI answer opens a short report.
+  const [report, setReport] = useState<Message | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const dictation = useDictation((heard) => setText((t) => (t ? `${t} ${heard}` : heard)));
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   // A new question passed in from another tab (this tab stays mounted).
   const [seenParams, setSeenParams] = useState(`${params.q ?? ''}|${params.ai ?? ''}`);
@@ -43,7 +48,7 @@ export default function Chat() {
   if (messages.length !== seenCount) {
     setSeenCount(messages.length);
     const newest = messages[messages.length - 1];
-    if (thinking && newest && (newest.kind === 'ai' || newest.kind === 'proposal')) setThinking(false);
+    if (thinking && newest && (newest.kind === 'ai' || newest.kind === 'proposal' || newest.kind === 'action')) setThinking(false);
   }
 
   useEffect(() => {
@@ -73,16 +78,16 @@ export default function Chat() {
       });
   };
 
-  const send = async () => {
-    const body = text.trim();
+  const send = async (typed?: string) => {
+    const body = (typed ?? text).trim();
     if (!body || sending) return;
-    const isAi = ai || /^@trip\b/i.test(body);
+    const isAi = typed ? true : ai || /^@trip\b/i.test(body);
     // Private only while the Trip AI switch shows "Only me"; an @trip message with the switch off goes to everyone.
     const isPriv = ai && priv;
     setSending(true);
     try {
       await sendMessage(trip.id, me, body, isPriv ? me : null);
-      setText('');
+      if (!typed) setText('');
       setFailed(null);
       track('chat_sent', { ai: isAi, private: isPriv });
       if (isAi) ask(body.replace(/^@trip\s*/i, ''), isPriv);
@@ -122,6 +127,33 @@ export default function Chat() {
     }
   };
 
+  // New-style changes run on the server, which also keeps the record used for Undo.
+  const applyV2 = async (m: Message) => {
+    setBusyId(m.id);
+    try {
+      await applySuggestion(m.id);
+      await refresh();
+      toast('Plan updated');
+    } catch (e) {
+      toast((e as Error).message);
+    } finally {
+      setBusyId(null);
+    }
+  };
+  const undoV2 = async (m: Message) => {
+    if (!m.payload?.op_id) return;
+    setBusyId(m.id);
+    try {
+      await undoChange(m.payload.op_id);
+      await refresh();
+      toast('Change undone');
+    } catch (e) {
+      toast((e as Error).message);
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const dismiss = async (m: Message) => {
     await updateProposal(m.id, { ...(m.payload as Proposal), status: 'dismissed' });
     track('proposal_dismissed');
@@ -141,9 +173,39 @@ export default function Chat() {
             </T>
           </View>
         ) : null}
-        {messages.map((m) => (
-          <Bubble key={m.id} m={m} me={me} name={nameOf(m.user_id)} accent={theme.accent} canEdit={canEdit} onApply={() => applyProposal(m)} onDismiss={() => dismiss(m)} onFlag={() => { track('ai_flagged', { message_id: m.id }); toast('Thanks. We use these to make answers better.'); }} />
-        ))}
+        {messages.map((m, i) =>
+          m.payload?.v === 2 && (m.kind === 'action' || m.kind === 'proposal') ? (
+            <ChangeCard
+              key={m.id}
+              m={m}
+              me={me}
+              who={nameOf(m.payload.requested_by ?? m.user_id)}
+              canEdit={canEdit}
+              busy={busyId === m.id}
+              onApply={() => applyV2(m)}
+              onUndo={() => undoV2(m)}
+              onDismiss={() => dismiss(m)}
+              onView={() => router.push(`/trip/${trip.id}/timeline` as never)}
+            />
+          ) : (
+            <Bubble
+              key={m.id}
+              m={m}
+              me={me}
+              name={nameOf(m.user_id)}
+              accent={theme.accent}
+              canEdit={canEdit}
+              latest={i === messages.length - 1 || (i === messages.length - 2 && messages[i + 1].kind !== 'user')}
+              onChoice={canPost && !thinking ? (q) => send(q) : undefined}
+              onApply={() => applyProposal(m)}
+              onDismiss={() => dismiss(m)}
+              onFlag={() => {
+                track('ai_flagged', { message_id: m.id });
+                setReport(m);
+              }}
+            />
+          ),
+        )}
         {thinking ? (
           <Row gap={8} style={{ alignSelf: 'flex-start', maxWidth: '88%', backgroundColor: c.ai, borderRadius: 14, paddingVertical: 9, paddingHorizontal: 12 }}>
             <ActivityIndicator size="small" color={c.aiIcon} />
@@ -181,15 +243,25 @@ export default function Chat() {
               <TextInput
                 value={text}
                 onChangeText={setText}
-                placeholder={ai ? 'Ask about places, stays or travel' : 'Message, or start with @trip'}
+                placeholder={dictation.listening ? 'Listening…' : ai ? 'Ask, or tell it what to change' : 'Message, or start with @trip'}
                 placeholderTextColor={c.textSecondary}
-                onSubmitEditing={send}
+                onSubmitEditing={() => send()}
                 blurOnSubmit={false}
                 returnKeyType="send"
                 style={[type.body, { flex: 1, color: c.text, paddingVertical: 10, outlineStyle: 'none' } as object]}
               />
+              {dictation.available ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={dictation.listening ? 'Stop listening' : 'Speak your message'}
+                  onPress={dictation.listening ? dictation.stop : dictation.start}
+                  hitSlop={8}
+                  style={[{ padding: 4, borderRadius: 14, backgroundColor: dictation.listening ? c.selected : 'transparent' }, pointer]}>
+                  <Icon name="microphone" size={18} color={dictation.listening ? c.onSelected : c.textSecondary} />
+                </Pressable>
+              ) : null}
             </View>
-            <Pressable accessibilityRole="button" accessibilityLabel="Send" onPress={send} disabled={!text.trim() || sending} style={[{ width: 44, height: 44, borderRadius: 22, backgroundColor: text.trim() ? c.action : c.sunken, alignItems: 'center', justifyContent: 'center' }, pointer]}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Send" onPress={() => send()} disabled={!text.trim() || sending} style={[{ width: 44, height: 44, borderRadius: 22, backgroundColor: text.trim() ? c.action : c.sunken, alignItems: 'center', justifyContent: 'center' }, pointer]}>
               <Icon name="arrow-up" size={20} color={text.trim() ? '#FFFFFF' : c.textSecondary} />
             </Pressable>
           </Row>
@@ -200,6 +272,103 @@ export default function Chat() {
             You&apos;re a viewer in this trip, so you can read the chat but not post.
           </T>
         </View>
+      )}
+      <ReportSheet m={report} tripId={trip.id} onClose={() => setReport(null)} onSent={() => toast('Thanks. We read every report and use them to fix Trip AI.')} />
+    </View>
+  );
+}
+
+const REASONS = ['Wrong information', 'Didn’t do what I asked', 'Changed the wrong thing', 'Not helpful'];
+
+function ReportSheet({ m, tripId, onClose, onSent }: { m: Message | null; tripId: string; onClose: () => void; onSent: () => void }) {
+  const [reason, setReason] = useState<string | null>(null);
+  const [note, setNote] = useState('');
+  const [sending, setSending] = useState(false);
+  const close = () => {
+    setReason(null);
+    setNote('');
+    onClose();
+  };
+  return (
+    <Sheet visible={!!m} onClose={close} title="What went wrong?">
+      <Row gap={8} wrap>
+        {REASONS.map((r) => (
+          <Chip key={r} label={r} selected={reason === r} onPress={() => setReason(r)} />
+        ))}
+      </Row>
+      <Field value={note} onChangeText={setNote} multiline placeholder="Anything else? (optional)" maxLength={1000} />
+      <Button
+        label="Send report"
+        grow={false}
+        loading={sending}
+        disabled={!reason && note.trim().length < 3}
+        onPress={async () => {
+          if (!m) return;
+          setSending(true);
+          try {
+            await sendFeedback([reason, note.trim()].filter(Boolean).join(': '), 'chat', {
+              category: 'ai',
+              rating: 1,
+              trip_id: tripId,
+              context: { message_id: m.id, asked: m.payload?.asked, answer: m.body?.slice(0, 600), model: m.payload?.model, reason },
+            });
+            track('feedback', { screen: 'chat', category: 'ai' });
+            close();
+            onSent();
+          } catch {
+            // keep the sheet open so nothing typed is lost
+          } finally {
+            setSending(false);
+          }
+        }}
+      />
+    </Sheet>
+  );
+}
+
+/** A change Trip AI made (with Undo) or suggested (a planner applies it). */
+function ChangeCard({ m, me, who, canEdit, busy, onApply, onUndo, onDismiss, onView }: { m: Message; me: string; who: string; canEdit: boolean; busy: boolean; onApply: () => void; onUndo: () => void; onDismiss: () => void; onView: () => void }) {
+  const { c } = useTheme();
+  const p = m.payload as unknown as Change;
+  const pending = m.kind === 'proposal' && p.status === 'pending';
+  const done = m.kind === 'action' && p.status === 'applied';
+  const mine = p.requested_by === me;
+  return (
+    <View style={{ backgroundColor: c.card, borderRadius: 16, padding: 12, gap: 8, maxWidth: '92%', borderLeftWidth: 3, borderLeftColor: done ? c.success : pending ? c.aiIcon : c.border }}>
+      <Row gap={5}>
+        <Icon name={done ? 'check' : p.status === 'undone' ? 'undo' : 'sparkles'} size={13} color={done ? c.success : c.aiIcon} />
+        <T v="caption" c="textSecondary">
+          {pending ? `Suggested change${mine ? '' : ` from ${who}`}` : p.status === 'undone' ? 'Change undone' : p.status === 'dismissed' ? 'Suggestion not applied' : `Trip AI changed the plan${mine ? '' : ` for ${who}`}`}
+        </T>
+      </Row>
+      <Col gap={3}>
+        {(p.changes ?? []).map((line, i) => (
+          <Row key={i} gap={6} center={false}>
+            <T v="caption" c="textSecondary">
+              •
+            </T>
+            <T v="caption" style={{ flex: 1, textDecorationLine: p.status === 'undone' || p.status === 'dismissed' ? 'line-through' : 'none' }}>
+              {line}
+            </T>
+          </Row>
+        ))}
+      </Col>
+      {pending ? (
+        canEdit ? (
+          <Row gap={8}>
+            <Button label="Apply change" small loading={busy} onPress={onApply} />
+            <Button label="Not now" kind="secondary" small disabled={busy} onPress={onDismiss} />
+          </Row>
+        ) : (
+          <T v="caption" c="textSecondary">
+            A planner can apply this.
+          </T>
+        )
+      ) : (
+        <Row gap={8}>
+          {done && (mine || canEdit) ? <Button label="Undo" icon="undo" kind="secondary" small grow={false} loading={busy} onPress={onUndo} /> : null}
+          {p.status === 'applied' ? <Button label="View plan" kind="ghost" small grow={false} onPress={onView} /> : null}
+        </Row>
       )}
     </View>
   );
@@ -217,7 +386,7 @@ function Toggle({ on, icon, label, onPress }: { on: boolean; icon: 'sparkles' | 
   );
 }
 
-function Bubble({ m, me, name, accent, canEdit, onApply, onDismiss, onFlag }: { m: Message; me: string; name: string; accent: string; canEdit: boolean; onApply: () => void; onDismiss: () => void; onFlag: () => void }) {
+function Bubble({ m, me, name, accent, canEdit, latest, onChoice, onApply, onDismiss, onFlag }: { m: Message; me: string; name: string; accent: string; canEdit: boolean; latest?: boolean; onChoice?: (q: string) => void; onApply: () => void; onDismiss: () => void; onFlag: () => void }) {
   const { c } = useTheme();
   if (m.kind === 'system')
     return (
@@ -292,6 +461,13 @@ function Bubble({ m, me, name, accent, canEdit, onApply, onDismiss, onFlag }: { 
         <T v="body" selectable mask>
           {m.body}
         </T>
+        {latest && onChoice && m.payload?.choices?.length ? (
+          <Row gap={6} wrap>
+            {m.payload.choices.map((q) => (
+              <Chip key={q} label={q} onPress={() => onChoice(q)} />
+            ))}
+          </Row>
+        ) : null}
         <Row gap={6}>
           <T v="caption" c="textSecondary">
             {basis === 'plan' ? 'From your plan' : basis === 'mixed' ? 'From your plan and general knowledge' : 'General knowledge · check before you go'}

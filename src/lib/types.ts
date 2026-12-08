@@ -174,13 +174,26 @@ export type Proposal = {
   applied_by?: string;
 };
 
+/** A change Trip AI made (kind 'action', with Undo) or suggested (kind 'proposal' with v: 2, applied by a planner). */
+export type Change = {
+  v: 2;
+  summary: string;
+  changes: string[];
+  status: 'pending' | 'applied' | 'dismissed' | 'undone';
+  op_id?: string;
+  requested_by?: string;
+  applied_by?: string;
+  undone_by?: string;
+  big?: boolean;
+};
+
 export type Message = {
   id: string;
   trip_id: string;
   user_id: string | null;
-  kind: 'user' | 'ai' | 'system' | 'proposal';
+  kind: 'user' | 'ai' | 'system' | 'proposal' | 'action';
   body: string | null;
-  payload: (Partial<Proposal> & { basis?: string; asked?: string; private?: boolean }) | null;
+  payload: (Partial<Proposal> & Partial<Omit<Change, 'status'>> & { basis?: string; asked?: string; private?: boolean; model?: string; choices?: string[] }) | null;
   visible_to: string | null;
   created_at: string;
 };

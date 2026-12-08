@@ -1,5 +1,5 @@
 // Builds a full trip plan with Gemini and saves it as a new trip owned by the caller.
-import { admin, caller, cors, fail, geminiJSON, json, logCall, underQuota } from './shared.ts';
+import { admin, askAI, caller, cors, fail, json, logCall, underQuota } from './shared.ts';
 
 const THEMES = ['hills', 'beach', 'backwaters', 'desert', 'snow', 'heritage', 'city', 'plain'];
 const MODES = ['bus', 'train', 'flight', 'drive', 'cab'];
@@ -37,10 +37,11 @@ const schema = {
       properties: { total: { type: 'integer' }, travel: { type: 'integer' }, stay: { type: 'integer' }, food: { type: 'integer' }, local: { type: 'integer' } },
       required: ['total', 'travel', 'stay', 'food', 'local'],
     },
-    getting_there: { type: 'array', items: travel },
-    getting_back: { type: 'array', items: travel },
+    getting_there: { type: 'array', items: travel, minItems: 3 },
+    getting_back: { type: 'array', items: travel, minItems: 3 },
     stays: {
       type: 'array',
+      minItems: 3,
       items: {
         type: 'object',
         properties: {
@@ -100,9 +101,9 @@ const schema = {
 const SYSTEM = `You plan trips for an Indian travel app used by friends, couples and families.
 Write plain, friendly English for Indian travellers. Money is in Indian rupees, per person, as whole numbers.
 Every price and time is an estimate of what is typical for that month; never claim live availability or exact fares.
-Plan door to door from the start city. Offer 2–3 realistic ways to get there and 2–3 ways back (fewer only if no other option exists), matching the travellers' preferred modes when given, and mark the best one.
+Plan door to door from the start city. Offer 4–6 realistic ways to get there and 4–6 ways back so people can compare: every sensible mode (flights, trains, buses, driving) and, within a mode, different departure times or operators (e.g. a morning and an evening flight, two different trains, an AC sleeper and a cheaper seater bus). Put the travellers' preferred modes first and mark the best one. Give fewer only when no other real option exists.
 Use real operators, trains or airlines only when they commonly run that route; otherwise describe the option ("Overnight sleeper bus").
-Give 2–3 stay options near the plan, priced per room per night with the number of rooms needed for the group, and mark the best fit.
+Give 4–5 stay options near the plan across price levels (budget, mid-range, a nicer pick) and types (hotel, homestay, resort or hostel as fits), priced per room per night with the number of rooms needed for the group, and mark the best fit.
 Make one day entry per calendar day from start_date to end_date. Each day has 3–6 items with clock times like "9:30 AM", realistic travel time between places, and meals.
 An overnight bus or train may leave the evening before start_date so the first day starts with the arrival, and the way back may leave on the last evening; give every travel option its real depart_date.
 Respect food preferences (vegetarian means suggest vegetarian food) and pace (relaxed means fewer items and free time).
@@ -170,20 +171,20 @@ Deno.serve(async (req) => {
   let plan: Record<string, any>;
   let model = '';
   try {
-    const out = await geminiJSON<Record<string, any>>({
+    const out = await askAI<Record<string, any>>({
+      task: 'plan',
       system: SYSTEM,
       parts: [{ text: `Plan this trip. Details as JSON:\n${JSON.stringify(ask, null, 1)}` }],
       schema,
-      tier: 'flash',
-      maxTokens: 24000,
+      maxTokens: 20000,
       temperature: 0.5,
     });
     plan = out.data;
     model = out.model;
-    await logCall(user.id, 'plan-trip', true);
+    await logCall(user.id, 'plan-trip', true, { model: out.model, ms: out.ms });
   } catch (e) {
-    await logCall(user.id, 'plan-trip', false);
     const msg = String((e as Error).message);
+    await logCall(user.id, 'plan-trip', false, { error: msg });
     console.error(`plan-trip failed: ${msg}`);
     return fail(msg.startsWith('quota') ? "The free AI is busy right now. Try again in a few minutes." : "The AI couldn't plan this one. Try again, or add a bit more detail.", msg.startsWith('quota') ? 429 : 502);
   }
@@ -225,9 +226,9 @@ Deno.serve(async (req) => {
     end_date: endDate,
     nights: int(plan.nights, 0, 60),
     per_person: { total: int(pp.total), travel: int(pp.travel), stay: int(pp.stay), food: int(pp.food), local: int(pp.local) },
-    getting_there: (Array.isArray(plan.getting_there) ? plan.getting_there : []).slice(0, 4).map(opt),
-    getting_back: (Array.isArray(plan.getting_back) ? plan.getting_back : []).slice(0, 4).map(opt),
-    stays: (Array.isArray(plan.stays) ? plan.stays : []).slice(0, 4).map((s: any) => ({
+    getting_there: (Array.isArray(plan.getting_there) ? plan.getting_there : []).slice(0, 8).map(opt),
+    getting_back: (Array.isArray(plan.getting_back) ? plan.getting_back : []).slice(0, 8).map(opt),
+    stays: (Array.isArray(plan.stays) ? plan.stays : []).slice(0, 6).map((s: any) => ({
       name: str(s?.name, 100),
       kind: str(s?.kind, 40),
       area: str(s?.area, 80),

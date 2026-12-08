@@ -1,6 +1,6 @@
 // Reads what someone typed ("3 of us, Coorg, next long weekend, veg, bus") and returns trip details
 // the app can fill in, so they don't have to pick them again.
-import { caller, cors, fail, geminiJSON, json, logCall, underQuota } from './shared.ts';
+import { askAI, caller, cors, fail, json, logCall, underQuota } from './shared.ts';
 
 type Parsed = {
   destination: string;
@@ -187,12 +187,13 @@ Deno.serve(async (req) => {
   let ai: Partial<Parsed> = {};
   if (await underQuota(who.user.id)) {
     try {
-      const r = await geminiJSON<Parsed>({ system: SYSTEM(today, from), parts: [{ text }], schema, tier: 'lite', maxTokens: 1200, temperature: 0, deadlineMs: 9_000, hedgeMs: 4_000 });
+      const r = await askAI<Parsed>({ task: 'parse', system: SYSTEM(today, from), parts: [{ text }], schema, maxTokens: 1200, temperature: 0, deadlineMs: 10_000 });
       ai = r.data;
-      await logCall(who.user.id, 'parse-trip', true);
+      await logCall(who.user.id, 'parse-trip', true, { model: r.model, ms: r.ms });
     } catch (e) {
-      console.error(`parse-trip AI failed: ${String((e as Error).message).slice(0, 300)}`);
-      await logCall(who.user.id, 'parse-trip', false);
+      const msg = String((e as Error).message);
+      console.error(`parse-trip AI failed: ${msg.slice(0, 300)}`);
+      await logCall(who.user.id, 'parse-trip', false, { error: msg });
     }
   }
 

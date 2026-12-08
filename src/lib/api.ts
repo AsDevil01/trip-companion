@@ -2,6 +2,8 @@ import { track } from './analytics';
 import { niceError, supabase } from './supabase';
 import type { Booking, Expense, HotelBooking, HotelDetails, HotelSearch, Member, Message, ParsedTrip, PlanRequest, Prebook, Settlement, TicketFields, Trip, TripPlan } from './types';
 
+const APP_VERSION = '2026.12.08';
+
 async function fn<T>(name: string, body: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.functions.invoke(name, { body });
   if (error) {
@@ -138,6 +140,24 @@ export async function askTrip(tripId: string, text: string, isPrivate: boolean) 
   return fn<{ ok: boolean }>('trip-ai', { trip_id: tripId, text, private: isPrivate });
 }
 
+/** Applies a change Trip AI suggested (planners only). */
+export async function applySuggestion(messageId: string) {
+  track('proposal_applied', { v: 2 });
+  return fn<{ ok: boolean; changes?: string[] }>('trip-ai', { action: 'apply', message_id: messageId });
+}
+
+/** Asks the AI for more ways to get there or back, or more stays, and adds them to the plan. */
+export async function moreOptions(tripId: string, which: 'there' | 'back' | 'stay') {
+  track('more_options', { which });
+  return fn<{ ok: boolean; added: number }>('trip-ai', { action: 'more', trip_id: tripId, which });
+}
+
+/** Undoes a change Trip AI made. */
+export async function undoChange(opId: string) {
+  track('proposal_undone', { v: 2 });
+  return fn<{ ok: boolean }>('trip-ai', { action: 'undo', op_id: opId });
+}
+
 export async function updateProposal(messageId: string, payload: Message['payload']) {
   const { error } = await supabase.from('messages').update({ payload }).eq('id', messageId);
   if (error) throw new Error(niceError(error));
@@ -235,9 +255,28 @@ export async function bookHotel(b: { prebookId: string; transactionId: string; r
 
 // ---------- app settings kept in the database ----------
 let config: Record<string, string> | null = null;
-/** Saves a note from the person. Goes to the database, so it arrives even with analytics off. */
-export async function sendFeedback(body: string, screen: string) {
-  const { error } = await supabase.from('feedback').insert({ body: body.trim().slice(0, 2000), screen });
+export type FeedbackCategory = 'bug' | 'idea' | 'ai' | 'confusing' | 'praise';
+
+/** Saves a note from the person, with what they were looking at. Goes to the database, so it arrives even with analytics off. */
+export async function sendFeedback(
+  body: string,
+  screen: string,
+  more: { category?: FeedbackCategory; rating?: number; trip_id?: string | null; context?: Record<string, unknown> } = {},
+) {
+  const context: Record<string, unknown> = { ...(more.context ?? {}), app_version: APP_VERSION };
+  if (typeof window !== 'undefined' && typeof navigator !== 'undefined') {
+    context.viewport = `${window.innerWidth}x${window.innerHeight}`;
+    context.user_agent = navigator.userAgent.slice(0, 200);
+    context.path = window.location?.pathname;
+  }
+  const { error } = await supabase.from('feedback').insert({
+    body: body.trim().slice(0, 2000),
+    screen,
+    category: more.category ?? null,
+    rating: more.rating ?? null,
+    trip_id: more.trip_id ?? null,
+    context,
+  });
   if (error) throw new Error(niceError(error));
 }
 
