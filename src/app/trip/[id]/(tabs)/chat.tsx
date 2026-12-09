@@ -225,7 +225,7 @@ export default function Chat() {
               onApply={() => applyV2(m)}
               onUndo={() => undoV2(m)}
               onDismiss={() => dismiss(m)}
-              onView={() => router.push(`/trip/${trip.id}/timeline` as never)}
+              onView={() => router.push(`/trip/${trip.id}/${viewFor(m.payload?.changes ?? [])}` as never)}
             />
           ) : (
             <Bubble
@@ -529,6 +529,10 @@ function ReportSheet({ m, tripId, onClose, onSent }: { m: Message | null; tripId
 }
 
 /** A change Trip AI made (with Undo) or suggested (a planner applies it). */
+/** Where a change shows best: stay filters on Stays, the way to travel on Bookings, the rest on the plan. */
+const viewFor = (changes: string[]) => (changes.every((c) => /^Stay filters/.test(c)) ? 'stays' : changes.every((c) => /^(Getting (there|back)|Travel:|Stay:|People:)/.test(c)) ? 'bookings' : 'timeline');
+const VIEW_LABEL: Record<string, string> = { stays: 'See stays', bookings: 'See bookings', timeline: 'View plan' };
+
 function ChangeCard({ m, me, who, canEdit, busy, onApply, onUndo, onDismiss, onView }: { m: Message; me: string; who: string; canEdit: boolean; busy: boolean; onApply: () => void; onUndo: () => void; onDismiss: () => void; onView: () => void }) {
   const { c } = useTheme();
   const p = m.payload as unknown as Change;
@@ -569,7 +573,7 @@ function ChangeCard({ m, me, who, canEdit, busy, onApply, onUndo, onDismiss, onV
       ) : (
         <Row gap={8}>
           {done && (mine || canEdit) ? <Button label="Undo" icon="undo" kind="secondary" small grow={false} loading={busy} onPress={onUndo} /> : null}
-          {p.status === 'applied' ? <Button label="View plan" kind="ghost" small grow={false} onPress={onView} /> : null}
+          {p.status === 'applied' ? <Button label={VIEW_LABEL[viewFor(p.changes ?? [])]} kind="ghost" small grow={false} onPress={onView} /> : null}
         </Row>
       )}
     </View>
