@@ -314,6 +314,22 @@ if (want('plan')) {
     check('budget can be changed', /About ₹8,000 each/.test(await text(p)));
   });
 
+  await step('type-a-change', p, async () => {
+    // A follow-up typed on the review screen changes only what it mentions.
+    const box = p.getByPlaceholder('Make it 5 of us, by train, Gokarna instead');
+    await box.click();
+    await box.pressSequentially('make it 4 of us, and a relaxed pace', { delay: 15 });
+    await box.press('Enter');
+    const t0 = Date.now();
+    await p.getByText(/^Changed: |I couldn't spot a change/).first().waitFor({ timeout: 25000 });
+    check('a typed change is read within 15s', Date.now() - t0 < 15000, `${Date.now() - t0} ms`);
+    const t = await text(p);
+    await shot(p, 'review-typed-change');
+    check('typed change: says what changed', /Changed: .*Who: 4 of you/.test(t), t.slice(-500));
+    check('typed change: Who shows 4', /4 of you/.test(t));
+    check('typed change: the rest stays (place, dates, budget, bus, veg)', /Coorg/.test(t) && /Fri 25\s*–\s*Sun 27 Dec/.test(t) && /About ₹8,000 each/.test(t) && /\bBus\b/.test(t) && /Vegetarian/.test(t), t.slice(0, 600));
+  });
+
   await step('plan-trip', p, async () => {
     const name = p.getByPlaceholder('Your name');
     if (await name.count()) await name.fill('QA Asha');
@@ -737,10 +753,23 @@ if (tripId && want('chat')) {
   await step('chat-and-ai', p, async () => {
     await p.goto(`${BASE}/trip/${tripId}/chat`);
     await sleep(2500);
+    // Alone in the trip, there's no one else to message, so Trip AI starts on.
+    check('Trip AI is on when you are alone in the trip', (await p.getByPlaceholder('Ask, or tell it what to change').count()) > 0);
+    await tapLowest(p, 'Trip AI');
+    await sleep(500);
     const box = p.getByPlaceholder('Message, or start with @trip');
     await box.fill('Booked the stay and the buses. Anything we should carry?');
     await p.getByRole('button', { name: 'Send' }).click();
     await sleep(1500);
+    // A group message that reads like a change offers to hand it to Trip AI.
+    await box.fill('Can we add a sunset point on day 2?');
+    await p.getByRole('button', { name: 'Send' }).click();
+    await p.getByText('That went to the group. Want Trip AI to make the change in the plan?').waitFor({ timeout: 8000 }).then(
+      () => check('a change sent to the group offers Ask Trip AI', true),
+      () => check('a change sent to the group offers Ask Trip AI', false),
+    );
+    await shot(p, 'chat-hand-over');
+    await p.getByRole('button', { name: 'No', exact: true }).click().catch(() => {});
     await tapLowest(p, 'Trip AI').catch(() => note('no Trip AI toggle'));
     await sleep(500);
     const ai = p.getByPlaceholder('Ask, or tell it what to change');
@@ -794,6 +823,88 @@ if (tripId && want('chat')) {
     await p.getByRole('button', { name: /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+/ }).nth(1).click().catch(() => {});
     await sleep(1500);
     await scrollShots(p, 'timeline-after-change', 2);
+  });
+  await step('ai-people-and-travel', p, async () => {
+    await p.goto(`${BASE}/trip/${tripId}/chat`);
+    await sleep(2500);
+    const ai = p.getByPlaceholder('Ask, or tell it what to change');
+    if (!(await ai.count())) await tapLowest(p, 'Trip AI');
+    const undos = await p.getByRole('button', { name: 'Undo' }).count();
+    // The bus there is booked, so only the way back changes.
+    await p.getByPlaceholder('Ask, or tell it what to change').fill('We are 5 people now, and let\'s come back by train');
+    await p.getByRole('button', { name: 'Send' }).click();
+    const t0 = Date.now();
+    const r = await waitForAI(p, 'people-travel', () => p.waitForFunction((n) => [...document.querySelectorAll('[role="button"]')].filter((b) => b.innerText.trim() === 'Undo').length > n, undos, { timeout: 150000 }));
+    check('people and travel change made at once (no Apply)', r.what === 'done', r.what);
+    note(`people + travel took ${Date.now() - t0} ms`);
+    await sleep(1500);
+    await scrollMainToBottom(p);
+    await shot(p, 'chat-people-travel');
+    const t = await text(p);
+    check('card: people 3 → 5', /People: \d → 5/.test(t), t.slice(-600));
+    check('card: way back by train', /Getting back: |Travel: by train/.test(t), t.slice(-600));
+    await openTab(p, 'Bookings');
+    await sleep(1500);
+    const b = await text(p);
+    await shot(p, 'bookings-after-train');
+    check('bookings: the way back is a train now', /Getting back · [^\n]*(Express|Exp|Train|train|Mail|Shatabdi|Intercity|Vande)/.test(b), b.slice(0, 600));
+    check('header: 5 travellers', /5 travellers/.test(b), b.slice(0, 200));
+  });
+  await step('ai-stay-filters', p, async () => {
+    await openTab(p, 'Chat');
+    const ai = p.getByPlaceholder('Ask, or tell it what to change');
+    if (!(await ai.count())) await tapLowest(p, 'Trip AI');
+    const had = await p.getByRole('button', { name: 'See stays' }).count();
+    await p.getByPlaceholder('Ask, or tell it what to change').fill('Show me stays under 4000 a night with breakfast');
+    await p.getByRole('button', { name: 'Send' }).click();
+    const r = await waitForAI(p, 'stay-filters', () => p.waitForFunction((n) => [...document.querySelectorAll('[role="button"]')].filter((b) => b.innerText.trim() === 'See stays').length > n, had, { timeout: 150000 }));
+    check('stay filters set from chat', r.what === 'done', r.what);
+    await scrollMainToBottom(p);
+    await shot(p, 'chat-stay-filters');
+    await p.getByRole('button', { name: 'See stays' }).last().click();
+    await p.getByText(/Stays in /).first().waitFor({ timeout: 20000 });
+    await sleep(4000);
+    const t = await text(p);
+    await shot(p, 'stays-filtered-from-chat');
+    check('stays: price cap chip from chat', /Under ₹4,000\/night/.test(t), t.slice(0, 600));
+    check('stays: says filters came from Trip AI', /Filters set from what you asked Trip AI/.test(t));
+    const sel = await p.evaluate(() => [...document.querySelectorAll('[role="button"],[role="checkbox"]')].filter((b) => /^Breakfast$/.test(b.innerText.trim())).map((b) => b.getAttribute('aria-selected') ?? b.getAttribute('aria-checked') ?? b.getAttribute('aria-pressed')));
+    note(`breakfast chip state: ${JSON.stringify(sel)}`);
+    await p.goBack();
+    await sleep(1500);
+  });
+  await step('ai-new-place', p, async () => {
+    await p.goto(`${BASE}/trip/${tripId}/chat`);
+    await sleep(2500);
+    const ai = p.getByPlaceholder('Ask, or tell it what to change');
+    if (!(await ai.count())) await tapLowest(p, 'Trip AI');
+    await p.getByPlaceholder('Ask, or tell it what to change').fill('Actually, let\'s go to Gokarna instead of Coorg');
+    await p.getByRole('button', { name: 'Send' }).click();
+    const t0 = Date.now();
+    const r = await waitForAI(p, 'new-place', () => p.getByText(/Making a new plan for/).first().waitFor({ timeout: 150000 }));
+    check('a new place starts a new plan', r.what === 'done', r.what);
+    await shot(p, 'chat-replanning');
+    await p.getByText(/New plan for Gokarna/).first().waitFor({ timeout: 170000 });
+    note(`new place planned in ${Math.round((Date.now() - t0) / 1000)}s`);
+    await sleep(2000);
+    await scrollMainToBottom(p);
+    await shot(p, 'chat-new-place');
+    const t = await text(p);
+    check('card: place changed to Gokarna', /Place: .*Coorg.* → .*Gokarna/.test(t), t.slice(-700));
+    check('card: keeps what is already booked', /Kept what's already booked/.test(t), t.slice(-700));
+    await openTab(p, 'Overview');
+    await sleep(2500);
+    const o = await text(p);
+    await shot(p, 'overview-gokarna');
+    check('overview shows Gokarna', /Gokarna/.test(o), o.slice(0, 300));
+    check('people kept at 5 after the new plan', /5 travellers/.test(o), o.slice(0, 200));
+    // Undo puts the Coorg trip back, so the rest of the run uses it.
+    await openTab(p, 'Chat');
+    await p.getByRole('button', { name: 'Undo' }).last().click();
+    await p.getByText('Change undone').last().waitFor({ timeout: 20000 }).catch(() => {});
+    await openTab(p, 'Overview');
+    await sleep(2500);
+    check('Undo brings back Coorg', /Coorg|Madikeri/.test(await text(p)));
   });
   await step('map-and-weather', p, async () => {
     await p.goto(`${BASE}/trip/${tripId}`);
