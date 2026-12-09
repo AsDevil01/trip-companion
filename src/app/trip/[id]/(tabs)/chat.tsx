@@ -4,7 +4,7 @@ import { ActivityIndicator, Platform, Pressable, ScrollView, TextInput, View } f
 
 import { Icon } from '@/components/Icon';
 import { Button, Chip, Col, Field, Row, Sheet, T, useToast } from '@/components/ui';
-import { applySuggestion, askTrip, postSystem, sendFeedback, sendMessage, undoChange, updatePlan, updateProposal } from '@/lib/api';
+import { applySuggestion, askTrip, postSystem, type Replan, replanTrip, sendFeedback, sendMessage, undoChange, updatePlan, updateProposal } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { clock, day } from '@/lib/format';
@@ -17,19 +17,28 @@ import { type } from '@/theme/tokens';
 
 const pointer = Platform.OS === 'web' ? ({ cursor: 'pointer' } as object) : null;
 
+// Group messages that read like a change to the plan ("make it 4 people", "let's go by train", "Gokarna instead").
+const LOOKS_LIKE_CHANGE = /\b(change|make it|instead|switch|move|shift|add|remove|cancel|go by|by (bus|train|flight|car)|fly|people|of us|budget|cheaper|dates?|extend|another day|veg)\b/i;
+
 export default function Chat() {
   const params = useLocalSearchParams<{ ai?: string; q?: string; poll?: string }>();
-  const { trip, messages, me, nameOf, canPost, canEdit, refresh } = useTrip();
+  const { trip, members, messages, me, nameOf, canPost, canEdit, refresh } = useTrip();
   const { profile } = useAuth();
   const { c, trip: themeOf } = useTheme();
   const toast = useToast();
   const [text, setText] = useState(params.q ?? '');
-  const [ai, setAi] = useState(params.ai === '1' || !!params.q);
+  // Trip AI starts on when nobody else is in the trip yet: there's no one else to message.
+  const [aiPick, setAi] = useState<boolean | null>(params.ai === '1' || !!params.q ? true : null);
+  const ai = aiPick ?? members.length <= 1;
   const [priv, setPriv] = useState(false);
   const [thinking, setThinking] = useState(false);
   const [slow, setSlow] = useState(false);
   // The last question Trip AI couldn't answer, so it can be asked again without retyping.
-  const [failed, setFailed] = useState<{ q: string; priv: boolean; msg: string } | null>(null);
+  const [failed, setFailed] = useState<{ q: string; priv: boolean; msg: string; replan?: { r: Replan; mid?: string } } | null>(null);
+  // A new place asked for in chat: the trip is being planned again.
+  const [replanning, setReplanning] = useState<string | null>(null);
+  // A message to the group that reads like a change to the plan, with Trip AI off: offer to hand it over.
+  const [handOver, setHandOver] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   // "Wrong?" on an AI answer opens a short report.
   const [report, setReport] = useState<Message | null>(null);
@@ -47,7 +56,7 @@ export default function Chat() {
   if (`${params.q ?? ''}|${params.ai ?? ''}` !== seenParams) {
     setSeenParams(`${params.q ?? ''}|${params.ai ?? ''}`);
     if (params.q) setText(params.q);
-    if (params.ai === '1') setAi(true);
+    if (params.ai === '1' || params.q) setAi(true);
   }
 
   // Stop the thinking indicator when the AI's reply lands.
@@ -73,12 +82,29 @@ export default function Chat() {
   if (!trip) return null;
   const theme = themeOf(trip.theme);
 
+  const replan = (r: Replan, mid?: string) => {
+    setFailed(null);
+    setReplanning(r.destination ?? `from ${r.start_city}`);
+    replanTrip(trip.id, r, mid)
+      .then(() => {
+        refresh();
+        toast(`New plan for ${r.destination ?? 'the trip'} is ready`);
+      })
+      .catch((e) => setFailed({ q: '', priv: false, msg: (e as Error).message, replan: { r, mid } }))
+      .finally(() => setReplanning(null));
+  };
+
   const ask = (q: string, isPriv: boolean) => {
     setFailed(null);
+    setHandOver(null);
     setSlow(false);
     setThinking(true);
     askTrip(trip.id, q, isPriv)
-      .then(() => refresh())
+      .then((out) => {
+        refresh();
+        setThinking(false);
+        if (out.replan) replan(out.replan);
+      })
       .catch((e) => {
         setThinking(false);
         setFailed({ q, priv: isPriv, msg: (e as Error).message });
@@ -98,6 +124,7 @@ export default function Chat() {
       setFailed(null);
       track('chat_sent', { ai: isAi, private: isPriv });
       if (isAi) ask(body.replace(/^@trip\s*/i, ''), isPriv);
+      else if (LOOKS_LIKE_CHANGE.test(body)) setHandOver(body);
     } catch (e) {
       toast((e as Error).message);
     } finally {
@@ -138,7 +165,11 @@ export default function Chat() {
   const applyV2 = async (m: Message) => {
     setBusyId(m.id);
     try {
-      await applySuggestion(m.id);
+      const out = await applySuggestion(m.id);
+      if (out.replan) {
+        replan(out.replan, out.message_id);
+        return;
+      }
       await refresh();
       toast('Plan updated');
     } catch (e) {
@@ -215,6 +246,33 @@ export default function Chat() {
             />
           ),
         )}
+        {handOver && !thinking ? (
+          <View style={{ alignSelf: 'flex-start', maxWidth: '88%', backgroundColor: c.ai, borderRadius: 16, borderBottomLeftRadius: 4, padding: 12, gap: 8 }}>
+            <T v="body">That went to the group. Want Trip AI to make the change in the plan?</T>
+            <Row gap={8}>
+              <Button
+                label="Ask Trip AI"
+                icon="sparkles"
+                small
+                grow={false}
+                onPress={() => {
+                  const q = handOver;
+                  setAi(true);
+                  ask(q, false);
+                }}
+              />
+              <Button label="No" kind="ghost" small grow={false} onPress={() => setHandOver(null)} />
+            </Row>
+          </View>
+        ) : null}
+        {replanning ? (
+          <Row gap={8} style={{ alignSelf: 'flex-start', maxWidth: '88%', backgroundColor: c.ai, borderRadius: 14, paddingVertical: 9, paddingHorizontal: 12 }}>
+            <ActivityIndicator size="small" color={c.aiIcon} />
+            <T v="caption" c="textSecondary" style={{ flexShrink: 1 }}>
+              {`Making a new plan for ${replanning}: days, ways to travel and stays. This takes up to a minute.`}
+            </T>
+          </Row>
+        ) : null}
         {thinking ? (
           <Row gap={8} style={{ alignSelf: 'flex-start', maxWidth: '88%', backgroundColor: c.ai, borderRadius: 14, paddingVertical: 9, paddingHorizontal: 12 }}>
             <ActivityIndicator size="small" color={c.aiIcon} />
@@ -232,7 +290,7 @@ export default function Chat() {
             </Row>
             <T v="body">{failed.msg}</T>
             <Row>
-              <Button label="Try again" icon="refresh" small grow={false} onPress={() => ask(failed.q, failed.priv)} />
+              <Button label="Try again" icon="refresh" small grow={false} onPress={() => (failed.replan ? replan(failed.replan.r, failed.replan.mid) : ask(failed.q, failed.priv))} />
             </Row>
           </View>
         ) : null}
@@ -241,7 +299,7 @@ export default function Chat() {
       {canPost ? (
         <View style={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: 12, gap: 8, backgroundColor: c.page, borderTopWidth: 1, borderTopColor: c.border }}>
           <Row gap={6}>
-            <Toggle on={ai} icon="sparkles" label="Trip AI" onPress={() => setAi((v) => !v)} />
+            <Toggle on={ai} icon="sparkles" label="Trip AI" onPress={() => setAi(!ai)} />
             {ai ? <Toggle on={priv} icon="lock" label="Only me" onPress={() => setPriv((v) => !v)} /> : <Toggle on={false} icon="poll" label="Poll" onPress={() => setPollOpen(true)} />}
             <T v="caption" c="textSecondary" style={{ flex: 1, textAlign: 'right' }} lines={1}>
               {ai ? (priv ? 'Only you see the answer' : 'Everyone sees the answer') : 'Message the group'}

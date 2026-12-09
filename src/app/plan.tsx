@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
 
 import { Icon, IconName } from '@/components/Icon';
 import { GlassIcon, Hero, shadow } from '@/components/photo';
@@ -8,6 +8,7 @@ import { Button, Card, Chip, Col, Field, Notice, Row, Screen, Seg, Sheet, Skelet
 import { parseTrip } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
+import { useDictation } from '@/lib/voice';
 import { longWeekends } from '@/lib/dates';
 import { addDays, day, inr, isoDay, nextWeekend, nightsBetween, parseDay, range } from '@/lib/format';
 import { CITIES, ideasFrom, themeForPlace } from '@/lib/ideas';
@@ -86,6 +87,11 @@ export default function Plan() {
   const [otherDate, setOtherDate] = useState('');
   const [draftWords, setDraftWords] = useState(words);
   const readId = useRef(0);
+  // Follow-up messages ("make it 5 of us, by train") that change the details above.
+  const [more, setMore] = useState('');
+  const [changing, setChanging] = useState(false);
+  const [lastChange, setLastChange] = useState<{ said: string; changed: string[] } | null>(null);
+  const dictation = useDictation((heard) => setMore((t) => (t ? `${t} ${heard}` : heard)));
 
   const change = (patch: Partial<Draft>) => {
     setD((x) => {
@@ -134,6 +140,89 @@ export default function Plan() {
       })
       .finally(() => {
         if (id === readId.current) setReading(false);
+      });
+  };
+
+  // Reads a follow-up and changes only what it mentions; the rest stays as it is.
+  const followUp = (said: string) => {
+    const text = said.trim();
+    if (!text || changing) return;
+    const id = ++readId.current;
+    setChanging(true);
+    setMore('');
+    parseTrip(text, home, today)
+      .then((p: ParsedTrip) => {
+        if (id !== readId.current) return;
+        const changed: string[] = [];
+        // The details as they were when the change was sent (the box is locked meanwhile).
+        const x = d;
+        {
+          const n: Draft = { ...x };
+          if (p.destination && p.destination.toLowerCase() !== x.destination.toLowerCase()) {
+            n.destination = p.destination;
+            changed.push(`Where: ${p.destination}`);
+          }
+          if (p.start_city && p.start_city.toLowerCase() !== x.from.toLowerCase()) {
+            n.from = p.start_city;
+            changed.push(`From ${p.start_city}`);
+          }
+          // "Make it 4 days" keeps the start they already have; named dates or months move the trip.
+          const len = /\b(\d{1,2})\s*(day|night)s?\b/i.exec(text);
+          const namesWhen = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|weekend|christmas|diwali|holi|new year|next week|month|\d{1,2}(st|nd|rd|th)\b|\d{1,2}[/.-]\d{1,2}/i.test(text);
+          if (len && !namesWhen) {
+            const n2 = Math.min(14, Math.max(1, Number(len[1]) - (len[2].toLowerCase() === 'day' ? 1 : 0)));
+            n.end = addDays(x.start, n2);
+          } else if (p.start_date && (p.start_date !== x.start || (p.end_date ?? '') !== x.end)) {
+            n.start = p.start_date;
+            n.end = p.end_date ?? addDays(p.start_date, Math.max(1, nightsBetween(x.start, x.end)));
+            n.dateLabel = p.date_label || '';
+          }
+          if (n.start !== x.start || n.end !== x.end) {
+            n.datesAssumed = false;
+            changed.push(`When: ${range(n.start, n.end)}`);
+          }
+          const people = p.travellers ?? (p.who === 'solo' ? 1 : p.who === 'couple' ? 2 : null);
+          if (people && people !== x.travellers) {
+            n.travellers = people;
+            n.who = p.who ?? (people === 1 ? 'solo' : people === 2 ? 'couple' : x.who === 'family' ? 'family' : 'friends');
+            changed.push(`Who: ${peopleLine(n)}`);
+          } else if (p.who && p.who !== x.who) {
+            n.who = p.who;
+            changed.push(`Who: ${peopleLine(n)}`);
+          }
+          if (people || p.who) n.peopleAssumed = false;
+          if (p.budget_per_person && p.budget_per_person !== x.budget) {
+            n.budget = p.budget_per_person;
+            changed.push(`Budget: about ${inr(p.budget_per_person)} each`);
+          }
+          if (p.modes?.length && JSON.stringify(p.modes) !== JSON.stringify(x.modes)) {
+            n.modes = p.modes;
+            changed.push(`Getting there: ${p.modes.map((m) => MODE_LABEL[m]?.[0] ?? m).join(' or ')}`);
+          }
+          if (p.food && p.food !== x.food) {
+            n.food = p.food;
+            changed.push(p.food === 'veg' ? 'Vegetarian food' : 'Any food');
+          }
+          if (p.pace && p.pace !== x.pace) {
+            n.pace = p.pace;
+            changed.push(p.pace === 'packed' ? 'Packed days' : 'Relaxed pace');
+          }
+          if (p.wishes && !changed.length && !x.wishes.toLowerCase().includes(p.wishes.toLowerCase())) {
+            n.wishes = x.wishes ? `${x.wishes}, ${p.wishes}` : p.wishes;
+            changed.push(`Also: ${p.wishes}`);
+          }
+          setD(n);
+        }
+        setLastChange({ said: text, changed });
+        setEdited(true);
+        setWords((w) => (w.trim() ? `${w.trim().replace(/[.,]?$/, '.')} ${text}` : text));
+        track('plan_form_followup', { changed: changed.length });
+      })
+      .catch(() => {
+        if (id === readId.current) setLastChange({ said: text, changed: [] });
+      })
+      .finally(() => {
+        if (id === readId.current) setChanging(false);
       });
   };
 
@@ -260,6 +349,60 @@ export default function Plan() {
         <Line icon="route" label="Getting there" loading={reading} value={d.modes.length ? d.modes.map((m) => MODE_LABEL[m]?.[0] ?? m).join(' or ') : 'Whatever works best'} onPress={() => setEditing('modes')} />
         <Line icon="leaf" label="Food and pace" loading={reading} value={`${d.food === 'veg' ? 'Vegetarian' : 'Any food'} · ${d.pace === 'packed' ? 'Packed days' : 'Relaxed'}`} onPress={() => setEditing('style')} />
         <Line icon="heart" label="Also" loading={reading} value={d.wishes ? cap(d.wishes) : 'Anything else? (optional)'} muted={!d.wishes} onPress={() => setEditing('wishes')} last />
+      </Card>
+
+      <Card gap={8}>
+        <Row gap={8}>
+          <Icon name="sparkles" size={15} color={c.aiIcon} />
+          <T v="bodyStrong" style={{ flex: 1 }}>
+            Want to change something? Just type it
+          </T>
+        </Row>
+        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: c.sunken, borderRadius: 22, paddingLeft: 14, paddingRight: 4, minHeight: 44 }}>
+          <TextInput
+            value={more}
+            onChangeText={setMore}
+            onSubmitEditing={() => followUp(more)}
+            placeholder={dictation.listening ? 'Listening…' : 'Make it 5 of us, by train, Gokarna instead'}
+            placeholderTextColor={c.textSecondary}
+            returnKeyType="send"
+            editable={!changing && !reading}
+            accessibilityLabel="Type a change to the trip"
+            style={{ flex: 1, color: c.text, fontSize: 15, paddingVertical: 10 }}
+          />
+          {dictation.available && !more.trim() ? (
+            <Pressable accessibilityRole="button" accessibilityLabel={dictation.listening ? 'Stop listening' : 'Speak a change'} onPress={dictation.listening ? dictation.stop : dictation.start} style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="microphone" size={18} color={dictation.listening ? c.danger : c.textSecondary} />
+            </Pressable>
+          ) : (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Change the trip"
+              disabled={!more.trim() || changing || reading}
+              onPress={() => followUp(more)}
+              style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: more.trim() ? c.action : c.border, alignItems: 'center', justifyContent: 'center' }}>
+              {changing ? <ActivityIndicator size="small" color={c.onAction} /> : <Icon name="send" size={16} color={c.onAction} />}
+            </Pressable>
+          )}
+        </View>
+        {changing ? (
+          <T v="caption" c="textSecondary">
+            Updating your trip…
+          </T>
+        ) : lastChange ? (
+          lastChange.changed.length ? (
+            <Row gap={6} center={false}>
+              <Icon name="check" size={14} color={c.success} />
+              <T v="caption" c="textSecondary" style={{ flex: 1 }}>
+                {`Changed: ${lastChange.changed.join(' · ')}`}
+              </T>
+            </Row>
+          ) : (
+            <T v="caption" c="textSecondary">
+              {`I couldn't spot a change in “${lastChange.said}”. Try “4 of us” or “by train”, or tap a detail above.`}
+            </T>
+          )
+        ) : null}
       </Card>
 
       {!profile?.name ? <Field label="Your name, so friends know who planned it" value={name} onChangeText={setNameText} placeholder="Your name" maxLength={40} /> : null}

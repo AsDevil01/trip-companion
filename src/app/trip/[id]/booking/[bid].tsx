@@ -54,7 +54,8 @@ export default function BookingScreen() {
   const [payer, setPayer] = useState(me);
   const [split, setSplit] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [modeFilter, setModeFilter] = useState<string | null>(null);
+  // undefined: follow the way to travel asked for in Trip AI or on the plan form ("by train").
+  const [modePick, setModeFilter] = useState<string | null | undefined>(undefined);
   const [finding, setFinding] = useState(false);
   const opened = useRef(false);
 
@@ -97,6 +98,9 @@ export default function BookingScreen() {
   const allOptions: (TravelOption | StayOption)[] =
     b.kind === 'stay' ? plan?.stays ?? [] : isTravel ? (mainLeg ? [...legs.filter(sameMode), ...legs.filter((o) => !sameMode(o))] : legs.filter(sameMode)) : [];
   const modes = mainLeg ? Array.from(new Set(legs.map((o) => o.mode))) : [];
+  const askedModes = ((trip.request ?? {}) as { modes?: string[] }).modes ?? [];
+  const askedMode = askedModes.length === 1 && modes.includes(askedModes[0] as TravelOption['mode']) ? askedModes[0] : null;
+  const modeFilter = modePick === undefined ? askedMode : modePick;
   const options = modeFilter ? allOptions.filter((o) => 'mode' in o && o.mode === modeFilter) : allOptions;
   const chosen = (b.details.option as TravelOption | StayOption | undefined) ?? allOptions.find((o) => o.best) ?? allOptions[0];
   const from = isBack ? trip.destination : trip.start_city;
