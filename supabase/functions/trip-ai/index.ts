@@ -752,7 +752,7 @@ Deno.serve(async (req) => {
     }
   }
   // The model may word a change that waits for a tap as done; say plainly what is lined up instead.
-  if (landing === 'suggested' && canEdit(me?.role) && !/suggest|apply|confirm/i.test(answer)) answer = `I've lined this up: ${result!.changes.join('; ')}.`;
+  if (landing === 'suggested' && canEdit(me?.role) && !/suggest|apply|confirm/i.test(answer)) answer = `I've lined up the change below.`;
   if (landing === 'suggested' && canEdit(me?.role)) answer += `\n\nTap Apply below to make this change${result?.why.length ? `: ${result.why.join(' and ')}, so I'm checking first` : ''}.`;
   else if (landing === 'suggested' && !/suggest/i.test(answer)) answer += '\n\nI’ve sent this to the planners as a suggestion.';
   if (landing === 'conflict') answer = 'Someone changed the plan while I was working on it. Ask me again and I’ll use the latest version.';

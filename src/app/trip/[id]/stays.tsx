@@ -164,8 +164,17 @@ export default function Stays() {
       {state === 'ready' ? (
         <>
           <T v="caption" c="textSecondary">
-            {list.length ? `${list.length} places with rooms for your dates` : 'No rooms match. Try fewer filters or another area.'}
+            {list.length ? `${list.length} places with rooms for your dates` : 'No rooms match these filters.'}
           </T>
+          {!list.length && (res?.hotels.length ?? 0) > 0 ? (
+            <Button
+              label={`Show all ${res?.hotels.length} places`}
+              icon="x"
+              kind="secondary"
+              grow={false}
+              onPress={() => setPicks({ sort: 'top', freeCancel: false, breakfast: false, noCap: true })}
+            />
+          ) : null}
           {list.map((h) => (
             <HotelCard key={h.id} h={h} nights={nights} rooms={rooms} theme={trip.theme} onPress={() => open(h)} dark={dark} />
           ))}
