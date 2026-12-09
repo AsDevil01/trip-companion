@@ -829,20 +829,26 @@ if (tripId && want('chat')) {
     await sleep(2500);
     const ai = p.getByPlaceholder('Ask, or tell it what to change');
     if (!(await ai.count())) await tapLowest(p, 'Trip AI');
-    const undos = await p.getByRole('button', { name: 'Undo' }).count();
-    // The bus there is booked, so only the way back changes.
+    const applies = await p.getByRole('button', { name: 'Apply change' }).count();
+    // The way back is booked (its ticket photo was read earlier), so switching it waits for a tap that says why.
     await p.getByPlaceholder('Ask, or tell it what to change').fill('We are 5 people now, and let\'s come back by train');
     await p.getByRole('button', { name: 'Send' }).click();
     const t0 = Date.now();
-    const r = await waitForAI(p, 'people-travel', () => p.waitForFunction((n) => [...document.querySelectorAll('[role="button"]')].filter((b) => b.innerText.trim() === 'Undo').length > n, undos, { timeout: 150000 }));
-    check('people and travel change made at once (no Apply)', r.what === 'done', r.what);
+    const r = await waitForAI(p, 'people-travel', () => p.waitForFunction((n) => [...document.querySelectorAll('[role="button"]')].filter((b) => b.innerText.trim() === 'Apply change').length > n, applies, { timeout: 150000 }));
+    check('a change to a booked journey asks first', r.what === 'done', r.what);
     note(`people + travel took ${Date.now() - t0} ms`);
     await sleep(1500);
     await scrollMainToBottom(p);
     await shot(p, 'chat-people-travel');
-    const t = await text(p);
-    check('card: people 3 → 5', /People: \d → 5/.test(t), t.slice(-600));
+    let t = await text(p);
+    check('it says why it asks: the way back is booked', /already booked/.test(t), t.slice(-600));
+    check('card: people → 5', /People: \d → 5/.test(t), t.slice(-600));
     check('card: way back by train', /Getting back: |Travel: by train/.test(t), t.slice(-600));
+    await p.getByRole('button', { name: 'Apply change' }).last().click();
+    await p.getByText('Plan updated').last().waitFor({ timeout: 20000 }).catch(() => {});
+    await sleep(1500);
+    t = await text(p);
+    check('Apply makes the change', /Plan updated/.test(t) || (await p.getByRole('button', { name: 'Undo' }).count()) > 0);
     await openTab(p, 'Bookings');
     await sleep(1500);
     const b = await text(p);
