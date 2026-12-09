@@ -1,0 +1,1285 @@
+{
+ "base": "https://trip-companion.expo.app",
+ "started": "2026-12-09T04:44:03.334Z",
+ "only": [
+  "plan",
+  "look",
+  "travel",
+  "stay",
+  "money",
+  "chat",
+  "friend",
+  "privacy",
+  "you",
+  "more",
+  "desktop"
+ ],
+ "steps": [
+  {
+   "name": "open-site",
+   "ok": true,
+   "ms": 8782
+  },
+  {
+   "name": "type-trip",
+   "ok": true,
+   "ms": 8230
+  },
+  {
+   "name": "edit-a-detail",
+   "ok": true,
+   "ms": 1362
+  },
+  {
+   "name": "type-a-change",
+   "ok": true,
+   "ms": 5727
+  },
+  {
+   "name": "plan-trip",
+   "ok": true,
+   "ms": 23051
+  },
+  {
+   "name": "timeline",
+   "ok": true,
+   "ms": 12249
+  },
+  {
+   "name": "bookings-list",
+   "ok": true,
+   "ms": 1600
+  },
+  {
+   "name": "book-bus-there",
+   "ok": true,
+   "ms": 18330
+  },
+  {
+   "name": "ticket-photo-back",
+   "ok": true,
+   "ms": 15716
+  },
+  {
+   "name": "stays-search",
+   "ok": true,
+   "ms": 14887
+  },
+  {
+   "name": "hotel-and-room",
+   "ok": true,
+   "ms": 21644
+  },
+  {
+   "name": "pay-with-test-card",
+   "ok": true,
+   "ms": 78535
+  },
+  {
+   "name": "add-expense",
+   "ok": true,
+   "ms": 5815
+  },
+  {
+   "name": "settle",
+   "ok": true,
+   "ms": 2096
+  },
+  {
+   "name": "delete-expense",
+   "ok": true,
+   "ms": 10403
+  },
+  {
+   "name": "chat-and-ai",
+   "ok": true,
+   "ms": 19272
+  },
+  {
+   "name": "ai-changes-plan",
+   "ok": true,
+   "ms": 32693
+  },
+  {
+   "name": "ai-people-and-travel",
+   "ok": true,
+   "ms": 21965
+  },
+  {
+   "name": "ai-stay-filters",
+   "ok": true,
+   "ms": 15172
+  },
+  {
+   "name": "ai-new-place",
+   "ok": true,
+   "ms": 38876
+  },
+  {
+   "name": "map-and-weather",
+   "ok": true,
+   "ms": 9566
+  },
+  {
+   "name": "packing",
+   "ok": true,
+   "ms": 13464
+  },
+  {
+   "name": "calendar",
+   "ok": true,
+   "ms": 2711
+  },
+  {
+   "name": "poll-create",
+   "ok": true,
+   "ms": 6488
+  },
+  {
+   "name": "private-ai",
+   "ok": true,
+   "ms": 15228
+  },
+  {
+   "name": "invite",
+   "ok": true,
+   "ms": 2344
+  },
+  {
+   "name": "friend-joins-on-iphone",
+   "ok": true,
+   "ms": 15831
+  },
+  {
+   "name": "live-chat",
+   "ok": true,
+   "ms": 7539
+  },
+  {
+   "name": "friend-votes",
+   "ok": true,
+   "ms": 1416
+  },
+  {
+   "name": "friend-adds-expense",
+   "ok": true,
+   "ms": 8700
+  },
+  {
+   "name": "settle-two-people",
+   "ok": true,
+   "ms": 4209
+  },
+  {
+   "name": "travel-and-story",
+   "ok": true,
+   "ms": 7179
+  },
+  {
+   "name": "friend-leaves",
+   "ok": true,
+   "ms": 11644
+  },
+  {
+   "name": "friend-rejoins-and-is-removed",
+   "ok": true,
+   "ms": 17690
+  },
+  {
+   "name": "analytics-off-and-feedback",
+   "ok": true,
+   "ms": 14159
+  },
+  {
+   "name": "join-chat-then-delete-everything",
+   "ok": true,
+   "ms": 25584
+  },
+  {
+   "name": "feedback",
+   "ok": true,
+   "ms": 2979
+  },
+  {
+   "name": "you-and-dark",
+   "ok": true,
+   "ms": 46234
+  },
+  {
+   "name": "idea-card",
+   "ok": true,
+   "ms": 5833
+  },
+  {
+   "name": "long-weekend-card",
+   "ok": true,
+   "ms": 6100
+  },
+  {
+   "name": "place-choices",
+   "ok": true,
+   "ms": 8384
+  },
+  {
+   "name": "pick-options",
+   "ok": true,
+   "ms": 5545
+  },
+  {
+   "name": "cities",
+   "ok": true,
+   "ms": 53669
+  },
+  {
+   "name": "no-destination-plan",
+   "ok": true,
+   "ms": 26511
+  },
+  {
+   "name": "my-trips",
+   "ok": true,
+   "ms": 3236
+  },
+  {
+   "name": "deep-links",
+   "ok": true,
+   "ms": 14952
+  },
+  {
+   "name": "desktop",
+   "ok": true,
+   "ms": 9225
+  }
+ ],
+ "checks": [
+  {
+   "name": "home loads within 15s",
+   "ok": true,
+   "detail": "4981 ms"
+  },
+  {
+   "name": "discover shows place photos",
+   "ok": true,
+   "detail": "{\"total\":9,\"loaded\":9,\"broken\":[],\"pending\":0,\"hosts\":[\"thumb.wikimedia.org\",\"upload.wikimedia.org\"]}"
+  },
+  {
+   "name": "typed trip read within 12s",
+   "ok": true,
+   "detail": "5455 ms"
+  },
+  {
+   "name": "read: place",
+   "ok": true,
+   "detail": "From Bengaluru\nCoorg\nPhoto: Wikipedia\n“Coorg on the Christmas long weekend, 3 of us, veg food, bus is fine”\nHere’s what I got\nFilled from your words\nWhere\nCoorg\nStarting from Bengaluru\nWhen\nFri 25 – Sun 27 Dec · 2 nights\nChristmas long weekend\nWho\n3 of you\nBudget\nFlexible\nGetting there\nBus\nFood and pace\nVegetarian · Relaxed\nAlso\nAnything else? (optional)\nWant to change something? Just type it\nYour"
+  },
+  {
+   "name": "read: dates are the Christmas long weekend",
+   "ok": true
+  },
+  {
+   "name": "read: 3 people",
+   "ok": true,
+   "detail": "From Bengaluru\nCoorg\nPhoto: Wikipedia\n“Coorg on the Christmas long weekend, 3 of us, veg food, bus is fine”\nHere’s what I got\nFilled from your words\nWhere\nCoorg\nStarting from Bengaluru\nWhen\nFri 25 – Sun 27 Dec · 2 nights\nChristmas long weekend\nWho\n3 of you\nBudget\nFlexible\nGetting there\nBus\nFood and "
+  },
+  {
+   "name": "read: bus",
+   "ok": true
+  },
+  {
+   "name": "read: vegetarian",
+   "ok": true
+  },
+  {
+   "name": "budget can be changed",
+   "ok": true
+  },
+  {
+   "name": "a typed change is read within 15s",
+   "ok": true,
+   "detail": "4808 ms"
+  },
+  {
+   "name": "typed change: says what changed",
+   "ok": true,
+   "detail": "us is fine. make it 4 of us, and a relaxed pace”\nHere’s what I got\nFilled from your words\nWhere\nCoorg\nStarting from Bengaluru\nWhen\nFri 25 – Sun 27 Dec · 2 nights\nChristmas long weekend\nWho\n4 of you\nBudget\nAbout ₹8,000 each, all in\nGetting there\nBus\nFood and pace\nVegetarian · Relaxed\nAlso\nAnything else? (optional)\nWant to change something? Just type it\nChanged: Who: 4 of you\nYour name, so friends k"
+  },
+  {
+   "name": "typed change: Who shows 4",
+   "ok": true
+  },
+  {
+   "name": "typed change: the rest stays (place, dates, budget, bus, veg)",
+   "ok": true,
+   "detail": "From Bengaluru\nCoorg\nPhoto: Wikipedia\n“Coorg on the Christmas long weekend, 3 of us, veg food, bus is fine. make it 4 of us, and a relaxed pace”\nHere’s what I got\nFilled from your words\nWhere\nCoorg\nStarting from Bengaluru\nWhen\nFri 25 – Sun 27 Dec · 2 nights\nChristmas long weekend\nWho\n4 of you\nBudget\nAbout ₹8,000 each, all in\nGetting there\nBus\nFood and pace\nVegetarian · Relaxed\nAlso\nAnything else? "
+  },
+  {
+   "name": "plan ready within 90s",
+   "ok": true,
+   "detail": "17s"
+  },
+  {
+   "name": "timeline has a chip per day",
+   "ok": true,
+   "detail": "3"
+  },
+  {
+   "name": "bookings include getting there, stay and getting back",
+   "ok": true,
+   "detail": "Invite\nCoorg Christmas Weekend\nFri 25 – Sun 27 Dec · 4 travellers · 1 joined\nPhoto: Wikipedia\nOverview\nTimeline\nBookings\nExpenses\nChat\n0 of 3 done\n₹7,800 each\nGetting there · KSRTC Airavat Club Class AC Sleeper\nTo book · nobody yet\nOpen\nStay · Coorg Coffee Estate Homestay\nTo book · nobody yet\nOpen\nGetting back · KSRTC Airavat Club Class AC Sleeper\nTo book · nobody yet\nOpen\nAdd something to book\nTa"
+  },
+  {
+   "name": "overnight bus shows the evening before day 1",
+   "ok": true,
+   "detail": "Thu 24 Dec, 11:00 PM"
+  },
+  {
+   "name": "several ways to get there are offered",
+   "ok": true,
+   "detail": "5"
+  },
+  {
+   "name": "partner link opens the route",
+   "ok": true,
+   "detail": "https://www.redbus.in/bus-tickets/bangalore-to-madikeri?onward=24-Dec-2026"
+  },
+  {
+   "name": "trip details copied before opening the partner",
+   "ok": true,
+   "detail": "Bengaluru → Madikeri, Coorg, Karnataka\nThu 24 Dec\n4 people\nKSRTC Airavat Club Class AC Sleeper · 11:00 PM"
+  },
+  {
+   "name": "bus marked booked",
+   "ok": true
+  },
+  {
+   "name": "ticket read within 30s",
+   "ok": true,
+   "detail": "6318 ms"
+  },
+  {
+   "name": "ticket fields filled (PNR, fare)",
+   "ok": true,
+   "detail": "KSRTC Airavat Club Class | Madikeri | Bengaluru (Majestic) | 27 Dec 2026 | 10:30 PM | 04:40 AM | 12, 13, 14 | KA24123456 | 2340"
+  },
+  {
+   "name": "stay shows check-in to check-out",
+   "ok": true,
+   "detail": "Bookings\nStay · Coorg Coffee Estate Homestay\nTo book · nobody yet\nFri, 25 Dec to Sun, 27 Dec\nReal hotels · live prices\nFind a stay in Madikeri\nPhotos, ratings and prices for your dates. Book right here.\nAI picks to compare · 5\nCoorg Coffee Estate Homestay\n₹3,600\nHomestay · Madikeri · per night, 2 rooms\nAI estimate · check the live price\nCozy estate stay with great hospitality\nBest fit for your pla"
+  },
+  {
+   "name": "Booking.com gets check-in before check-out",
+   "ok": true,
+   "detail": "https://www.booking.com/searchresults.html?ss=Madikeri&checkin=2026-12-25&checkout=2026-12-27&group_adults=4&no_rooms=2"
+  },
+  {
+   "name": "hotels load within 20s",
+   "ok": true,
+   "detail": "2014 ms"
+  },
+  {
+   "name": "at least 8 hotels",
+   "ok": false,
+   "detail": "2"
+  },
+  {
+   "name": "hotel photos load",
+   "ok": true,
+   "detail": "{\"total\":5,\"loaded\":5,\"broken\":[],\"pending\":0,\"hosts\":[\"thumb.wikimedia.org\",\"static.cupid.travel\"]}"
+  },
+  {
+   "name": "payment form uses the card width",
+   "ok": true,
+   "detail": "{\"w\":344,\"frames\":[344,344]}"
+  },
+  {
+   "name": "pay button is full width and tall enough",
+   "ok": true,
+   "detail": "{\"text\":\"Pay ₹2,25,682.86\",\"w\":344,\"h\":48}"
+  },
+  {
+   "name": "when the card form can’t load, the app says so and offers Try again",
+   "ok": true
+  },
+  {
+   "name": "card number field is wide enough to read on Chrome phone size",
+   "ok": true,
+   "detail": "{\"boxW\":344,\"sizes\":[{\"vw\":344,\"number\":302}]}"
+  },
+  {
+   "name": "card form found and filled",
+   "ok": true
+  },
+  {
+   "name": "stay booking confirmed",
+   "ok": true,
+   "detail": "Fri 25 – Sun 27 Dec\nTaj Madikeri Resort & Spa Coorg\nTest booking confirmed\nDeluxe Queen Cottage · Breakfast included\nBooking ID AHv2Nb-uc · Hotel ref test\n₹2,25,682.86 added to the trip's expenses\nThis was a test. No room is reserved and no money was taken.\nBack to the trip"
+  },
+  {
+   "name": "expense saved",
+   "ok": true
+  },
+  {
+   "name": "throwaway expense saved",
+   "ok": true
+  },
+  {
+   "name": "deleting an expense asks first",
+   "ok": true
+  },
+  {
+   "name": "Keep it keeps the expense",
+   "ok": true
+  },
+  {
+   "name": "expense deleted",
+   "ok": true
+  },
+  {
+   "name": "Trip AI is on when you are alone in the trip",
+   "ok": true
+  },
+  {
+   "name": "a change sent to the group offers Ask Trip AI",
+   "ok": true
+  },
+  {
+   "name": "Trip AI answers",
+   "ok": true,
+   "detail": "done"
+  },
+  {
+   "name": "Trip AI answers within 45s",
+   "ok": true,
+   "detail": "10154 ms"
+  },
+  {
+   "name": "Trip AI makes the change within 60s",
+   "ok": true,
+   "detail": "11325 ms"
+  },
+  {
+   "name": "change card says what changed",
+   "ok": true,
+   "detail": " knowledge · check before you go\nWrong?\nOn the second day, move lunch to 2 PM and add a coffee estate walk before it.\n10:18 AM\nTrip AI\nMoved lunch to 2:00 PM and added a coffee estate walk before it on day 2.\nFrom your plan\nWrong?\nTrip AI changed the plan\n•\nDay 2: added 1:00 PM Coffee Plantation Walk\n•\nDay 2: Vegetarian Lunch moved to 2:00 PM\nUndo\nView plan\nTrip AI\nOnly me\nEveryone sees the answer"
+  },
+  {
+   "name": "Undo puts the plan back",
+   "ok": true
+  },
+  {
+   "name": "AI report is sent",
+   "ok": true
+  },
+  {
+   "name": "a change to a booked journey asks first",
+   "ok": true,
+   "detail": "done"
+  },
+  {
+   "name": "it says why it asks: the way back is booked",
+   "ok": true,
+   "detail": "offee Plantation Walk…\nUndo\nView plan\nWe are 5 people now, and let's come back by train\n10:18 AM\nTrip AI\nI've lined up the change below.\n\nTap Apply below to make this change: the way back is already booked, so I'm checking first.\nFrom your plan\nWrong?\nSuggested change\n•\nPeople: 4 → 5\n•\nStay is booked for 4 people: check it has room for 5\n•\nGetting back: Mysuru - Bengaluru Express (Boarding at Mysu"
+  },
+  {
+   "name": "card: people → 5",
+   "ok": true,
+   "detail": "offee Plantation Walk…\nUndo\nView plan\nWe are 5 people now, and let's come back by train\n10:18 AM\nTrip AI\nI've lined up the change below.\n\nTap Apply below to make this change: the way back is already booked, so I'm checking first.\nFrom your plan\nWrong?\nSuggested change\n•\nPeople: 4 → 5\n•\nStay is booked for 4 people: check it has room for 5\n•\nGetting back: Mysuru - Bengaluru Express (Boarding at Mysu"
+  },
+  {
+   "name": "card: way back by train",
+   "ok": true,
+   "detail": "offee Plantation Walk…\nUndo\nView plan\nWe are 5 people now, and let's come back by train\n10:18 AM\nTrip AI\nI've lined up the change below.\n\nTap Apply below to make this change: the way back is already booked, so I'm checking first.\nFrom your plan\nWrong?\nSuggested change\n•\nPeople: 4 → 5\n•\nStay is booked for 4 people: check it has room for 5\n•\nGetting back: Mysuru - Bengaluru Express (Boarding at Mysu"
+  },
+  {
+   "name": "Apply makes the change",
+   "ok": true
+  },
+  {
+   "name": "bookings: the way back is a train now",
+   "ok": true,
+   "detail": "Invite\nCoorg Christmas Weekend\nFri 25 – Sun 27 Dec · 5 travellers · 1 joined\nPhoto: Wikipedia\nOverview\nTimeline\nBookings\nExpenses\nChat\n2 of 3 done\n₹7,280 each\nGetting there · KSRTC Airavat Club Class AC Sleeper\nBooked by you · added by hand\n₹2,340 · paid by you\nView\nStay · Coorg Coffee Estate Homestay\nBooked by you · test booking in the app\n₹2,25,682.86 · paid by you\nView\nGetting back · Mysuru - B"
+  },
+  {
+   "name": "header: 5 travellers",
+   "ok": true,
+   "detail": "Invite\nCoorg Christmas Weekend\nFri 25 – Sun 27 Dec · 5 travellers · 1 joined\nPhoto: Wikipedia\nOverview\nTimeline\nBookings\nExpenses\nChat\n2 of 3 done\n₹7,280 each\nGetting there · KSRTC Airavat Club Class "
+  },
+  {
+   "name": "stay filters set from chat",
+   "ok": true,
+   "detail": "done"
+  },
+  {
+   "name": "stays: price cap chip from chat",
+   "ok": true,
+   "detail": "Change\nFri 25 – Sun 27 Dec · 5 guests · 2 rooms\nStays in Madikeri\nPhoto: Wikipedia\nTest bookings: real hotels and prices, but nothing is reserved and no money is taken.\nTop picks\nLowest price\nBest rated\nFree cancellation\nBreakfast\nUnder ₹4,000/night\nFilters set from what you asked Trip AI\nNo rooms match these filters.\nShow all 2 places\nMore places on other sites\nOpen Booking.com\nHotels and homesta"
+  },
+  {
+   "name": "stays: says filters came from Trip AI",
+   "ok": true
+  },
+  {
+   "name": "a new place starts a new plan",
+   "ok": true,
+   "detail": "done"
+  },
+  {
+   "name": "card: place changed to Gokarna",
+   "ok": true,
+   "detail": " changed the plan\n•\nStay filters: under ₹4,000 a night, breakfast included\nUndo\nSee stays\nActually, let's go to Gokarna instead of Coorg\n10:19 AM\nTrip AI\nI'm making a new plan for Gokarna for your Christmas weekend trip.\nFrom your plan\nWrong?\nTrip AI changed the plan\n•\nPlace: Madikeri, Coorg, Karnataka → Gokarna, Karnataka\n•\nNew day plan, ways to travel and stays\n•\nKept what's already booked: Stay"
+  },
+  {
+   "name": "card: keeps what is already booked",
+   "ok": true,
+   "detail": " changed the plan\n•\nStay filters: under ₹4,000 a night, breakfast included\nUndo\nSee stays\nActually, let's go to Gokarna instead of Coorg\n10:19 AM\nTrip AI\nI'm making a new plan for Gokarna for your Christmas weekend trip.\nFrom your plan\nWrong?\nTrip AI changed the plan\n•\nPlace: Madikeri, Coorg, Karnataka → Gokarna, Karnataka\n•\nNew day plan, ways to travel and stays\n•\nKept what's already booked: Stay"
+  },
+  {
+   "name": "overview shows Gokarna",
+   "ok": true,
+   "detail": "Invite\nGokarna weekend\nFri 25 – Sun 27 Dec · 5 travellers · 1 joined\nPhoto: Wikipedia\nOverview\nTimeline\nBookings\nExpenses\nChat\nA relaxed beach getaway with friends in Gokarna\nPlaces on the plan\nKudle Beach\nOm Beach\nMahabaleshwar Temple\nParadise Beach\nAll-in cost\nAI estimate\n₹7,800\neach\nTravel ₹1,600"
+  },
+  {
+   "name": "people kept at 5 after the new plan",
+   "ok": true,
+   "detail": "Invite\nGokarna weekend\nFri 25 – Sun 27 Dec · 5 travellers · 1 joined\nPhoto: Wikipedia\nOverview\nTimeline\nBookings\nExpenses\nChat\nA relaxed beach getaway with friends in Gokarna\nPlaces on the plan\nKudle "
+  },
+  {
+   "name": "Undo brings back Coorg",
+   "ok": true
+  },
+  {
+   "name": "overview shows the weather for the trip dates",
+   "ok": true
+  },
+  {
+   "name": "overview shows a map of the places",
+   "ok": true
+  },
+  {
+   "name": "the map has pins for the places",
+   "ok": true,
+   "detail": "9"
+  },
+  {
+   "name": "AI makes a packing list",
+   "ok": true
+  },
+  {
+   "name": "packing list has 10+ things",
+   "ok": true,
+   "detail": "18"
+  },
+  {
+   "name": "ticking an item counts it",
+   "ok": true,
+   "detail": "Trip\nPacking list\n1 of 18 packed by you · shared items need one person\nSuggest more with AI\nDOCUMENTS\nAadhaar card\nBus and train tickets\nFor the group · Nobody yet\nCLOTHES\nWarm woolen sweaters\nLight j"
+  },
+  {
+   "name": "adding your own item works",
+   "ok": true
+  },
+  {
+   "name": "calendar file has the trip and its plan",
+   "ok": true,
+   "detail": "20"
+  },
+  {
+   "name": "own vote shows on the poll",
+   "ok": true
+  },
+  {
+   "name": "private mode says only you see it",
+   "ok": true
+  },
+  {
+   "name": "private question gets an answer",
+   "ok": true,
+   "detail": "done"
+  },
+  {
+   "name": "private answer is marked only you",
+   "ok": true
+  },
+  {
+   "name": "WhatsApp share has the join link",
+   "ok": true,
+   "detail": "https://wa.me/?text=Join my trip \"Coorg Christmas Weekend\" (Fri 25 – Sun 27 Dec). See the plan, chat and split costs: https://trip-companion.expo.app/join/243b6000e8384bd5"
+  },
+  {
+   "name": "friend sees who booked, by name",
+   "ok": true,
+   "detail": "Invite\nCoorg Christmas Weekend\nFri 25 – Sun 27 Dec · 5 travellers · 2 joined\nPhoto: Wikipedia\nOverview\nTimeline\nBookings\nExpenses\nChat\n2 of 3 done\n₹7,280 each\nGetting there · KSRTC Airavat Club Class AC Sleeper\nBooked by QA Asha · added by hand\n₹2,340 · paid by QA Asha\nView\nStay · Coorg Coffee Estate Homestay\nBooked by QA Asha · test booking in the app\n₹2,25,682.86 · paid by QA Asha\nView\nGetting b"
+  },
+  {
+   "name": "friend sees the chat history",
+   "ok": true
+  },
+  {
+   "name": "friend does not see a private AI question",
+   "ok": true
+  },
+  {
+   "name": "host sees the friend’s message live (no reload)",
+   "ok": true,
+   "detail": "7 ms"
+  },
+  {
+   "name": "friend sees the poll",
+   "ok": true
+  },
+  {
+   "name": "host sees the friend’s vote live",
+   "ok": true,
+   "detail": "1288 ms"
+  },
+  {
+   "name": "host sees friend’s expense",
+   "ok": true
+  },
+  {
+   "name": "reminder opens WhatsApp with the amounts",
+   "ok": true,
+   "detail": "https://wa.me/?text=Coorg Christmas Weekend: settle up\nQA Asha → QA Ben: ₹300\nPay on any UPI app."
+  },
+  {
+   "name": "reminder uses real names, not \"You\"",
+   "ok": true,
+   "detail": "https://wa.me/?text=Coorg Christmas Weekend: settle up\nQA Asha → QA Ben: ₹300\nPay on any UPI app."
+  },
+  {
+   "name": "story share opens WhatsApp with the trip",
+   "ok": true,
+   "detail": "https://wa.me/?text=Coorg Christmas Weekend · Fri 25 – Sun 27 Dec\n2 of us · 5 places\nBest bits: Visit Abbey Falls, Sunset at Raja's Seat, Dubare Elephant Interaction\nI spent ₹2,31,912.86 (planned ₹7,280)"
+  },
+  {
+   "name": "leaving asks first",
+   "ok": true
+  },
+  {
+   "name": "host still sees the friend’s expense with their name",
+   "ok": true,
+   "detail": "Invite\nCoorg Christmas Weekend\nFri 25 – Sun 27 Dec · 5 travellers · 1 joined\nPhoto: Wikipedia\nOverview\nTimeline\nBookings\nExpenses\nChat\nTrip spend\n₹2,32,212.86\nYou get back\n₹0\nSettle up\nSnacks for the bus\nQA Ben (left) paid · split 2\n₹600\nDinner at the homestay\nYou paid · split 1\n₹1,250\nTaj Madikeri Resort & Spa Coorg (test)\nYou paid · split 1\n₹2,25,682.86\nGetting back · KSRTC Airavat Club Class AC"
+  },
+  {
+   "name": "a friend who left keeps their name",
+   "ok": true,
+   "detail": "Invite\nCoorg Christmas Weekend\nFri 25 – Sun 27 Dec · 5 travellers · 1 joined\nPhoto: Wikipedia\nOverview\nTimeline\nBookings\nExpenses\nChat\nTrip spend\n₹2,32,212.86\nYou get back\n₹0\nSettle up\nSnacks for the bus\nQA Ben (left) paid · split 2\n₹600\nDinner at the homestay\nYou paid · split 1\n₹1,250\nTaj Madikeri Resort & Spa Coorg (test)\nYou paid · split 1\n₹2,25,682.86\nGetting back · KSRTC Airavat Club Class AC"
+  },
+  {
+   "name": "removing someone asks first",
+   "ok": true
+  },
+  {
+   "name": "removed friend is gone from the list",
+   "ok": true,
+   "detail": "Coorg Christmas Weekend · Fri 25 – Sun 27 Dec\nInvite friends\nPhoto: Wikipedia\nShare on WhatsApp\nCopy link\nMore apps\n1 person\nQ\nYou\nOwner\nAnyone with the link can join as a member. The owner can make people co-planners or viewers."
+  },
+  {
+   "name": "removed friend can no longer open the trip",
+   "ok": true,
+   "detail": "My trips\nCan't open this trip\nYou’re not in this trip any more, or it was deleted. Ask a friend in it for the invite link to join again."
+  },
+  {
+   "name": "welcome does not come back after saying no",
+   "ok": true
+  },
+  {
+   "name": "analytics shows as off",
+   "ok": true,
+   "detail": "false"
+  },
+  {
+   "name": "analytics switch turns on",
+   "ok": true,
+   "detail": "true"
+  },
+  {
+   "name": "analytics switch turns off",
+   "ok": true,
+   "detail": "false"
+  },
+  {
+   "name": "welcome does not come back after turning analytics off",
+   "ok": true
+  },
+  {
+   "name": "feedback sends with analytics off",
+   "ok": true
+  },
+  {
+   "name": "delete everything finishes",
+   "ok": true
+  },
+  {
+   "name": "deleted person’s messages are gone for others",
+   "ok": true
+  },
+  {
+   "name": "deleted person left the trip",
+   "ok": true
+  },
+  {
+   "name": "feedback sends",
+   "ok": true
+  },
+  {
+   "name": "long weekend dates carried over",
+   "ok": true
+  },
+  {
+   "name": "review offers to pick between places",
+   "ok": true,
+   "detail": "From Bengaluru\nOoty or Kodaikanal\n“Ooty or Kodaikanal, me and 2 friends, sometime in feb”\nHere’s what I got\nFilled from your words\nWhere\nOoty or Kodaikanal\nI’ll pick the better fit, or tap to choose\nWhen\nFri 5 – Sun 7 Feb · 2 nights\nSometime in feb\nWho\n3 of you\nBudget\nFlexible\nGetting there\nWhatever works best\nFood and pace\nAny food · Relaxed\nAlso\nAnything else? (optional)\nWant to change something"
+  },
+  {
+   "name": "\"me and 2 friends\" is 3 people",
+   "ok": true,
+   "detail": "From Bengaluru\nOoty or Kodaikanal\n“Ooty or Kodaikanal, me and 2 friends, sometime in feb”\nHere’s what I got\nFilled from your words\nWhere\nOoty or Kodaikanal\nI’ll pick the better fit, or tap to choose\nWhen\nFri 5 – Sun 7 Feb · 2 nights\nSometime in feb\nWho\n3 of you\nBudget\nFlexible\nGetting there\nWhatever works best\nFood and pace\nAny food · Relaxed\nAlso\nAnything else? (optional)\nWant to change something"
+  },
+  {
+   "name": "picking a place sets it",
+   "ok": true,
+   "detail": "From Bengaluru\nKodaikanal\nPhoto: Wikipedia\n“Ooty or Kodaikanal, me and 2 friends, sometime in feb”\nHere’s what I got\nFilled from your words\nWhere\nKodaikanal\nStarting from Bengaluru\nWhen\nFri 5 – Sun 7 Feb · 2 nights\nSometime in feb\nWho\n3 of you\nBudget\nFlexible\nGetting there\nWhatever works best\nFood a"
+  }
+ ],
+ "console": [],
+ "failedRequests": [
+  {
+   "who": "A",
+   "url": "https://7c41e23ae1e0.w.hcaptcha.com/logo.png",
+   "error": "net::ERR_ABORTED",
+   "type": "fetch"
+  },
+  {
+   "who": "A",
+   "url": "https://r.stripe.com/b",
+   "error": "net::ERR_ABORTED",
+   "type": "ping"
+  },
+  {
+   "who": "A",
+   "url": "https://r.stripe.com/b",
+   "error": "net::ERR_ABORTED",
+   "type": "ping"
+  },
+  {
+   "who": "A",
+   "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/6/45/29.pbf",
+   "error": "net::ERR_ABORTED",
+   "type": "fetch"
+  },
+  {
+   "who": "B",
+   "url": "https://archive-api.open-meteo.com/v1/archive?latitude=12.42602&longitude=75.7382&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,weather_code&timezone=Asia%2FKolkata&start_date=2025-12-25&end_date=2025-12-27",
+   "error": "Load request cancelled",
+   "type": "fetch"
+  },
+  {
+   "who": "A",
+   "url": "https://archive-api.open-meteo.com/v1/archive?latitude=12.42602&longitude=75.7382&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,weather_code&timezone=Asia%2FKolkata&start_date=2025-12-25&end_date=2025-12-27",
+   "error": "net::ERR_ABORTED",
+   "type": "fetch"
+  },
+  {
+   "who": "A",
+   "url": "https://imoawrlstbhajrtdelsi.supabase.co/functions/v1/geocode",
+   "error": "net::ERR_ABORTED",
+   "type": "fetch"
+  },
+  {
+   "who": "A",
+   "url": "https://imoawrlstbhajrtdelsi.supabase.co/functions/v1/geocode",
+   "error": "net::ERR_ABORTED",
+   "type": "fetch"
+  }
+ ],
+ "badResponses": [],
+ "calls": [
+  {
+   "who": "A",
+   "fn": "parse-trip",
+   "status": 200,
+   "ms": 5164
+  },
+  {
+   "who": "A",
+   "fn": "parse-trip",
+   "status": 200,
+   "ms": 4640
+  },
+  {
+   "who": "A",
+   "fn": "plan-trip",
+   "status": 200,
+   "ms": 15611
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 6022
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 2714
+  },
+  {
+   "who": "A",
+   "fn": "hotels",
+   "action": "status",
+   "status": 200,
+   "ms": 6696
+  },
+  {
+   "who": "A",
+   "fn": "hotels",
+   "action": "status",
+   "status": 200,
+   "ms": 324
+  },
+  {
+   "who": "A",
+   "fn": "read-ticket",
+   "status": 200,
+   "ms": 6119
+  },
+  {
+   "who": "A",
+   "fn": "hotels",
+   "action": "status",
+   "status": 200,
+   "ms": 321
+  },
+  {
+   "who": "A",
+   "fn": "hotels",
+   "action": "search",
+   "status": 200,
+   "ms": 1979
+  },
+  {
+   "who": "A",
+   "fn": "hotels",
+   "action": "details",
+   "status": 200,
+   "ms": 1249
+  },
+  {
+   "who": "A",
+   "fn": "hotels",
+   "action": "prebook",
+   "status": 200,
+   "ms": 3552
+  },
+  {
+   "who": "A",
+   "fn": "hotels",
+   "action": "book",
+   "status": 200,
+   "ms": 4107
+  },
+  {
+   "who": "A",
+   "fn": "trip-ai",
+   "status": 200,
+   "ms": 9585
+  },
+  {
+   "who": "A",
+   "fn": "trip-ai",
+   "status": 200,
+   "ms": 10447
+  },
+  {
+   "who": "A",
+   "fn": "trip-ai",
+   "action": "undo",
+   "status": 200,
+   "ms": 3503
+  },
+  {
+   "who": "A",
+   "fn": "trip-ai",
+   "status": 200,
+   "ms": 8770
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 1685
+  },
+  {
+   "who": "A",
+   "fn": "trip-ai",
+   "status": 200,
+   "ms": 8589
+  },
+  {
+   "who": "A",
+   "fn": "trip-ai",
+   "action": "apply",
+   "status": 200,
+   "ms": 3063
+  },
+  {
+   "who": "A",
+   "fn": "trip-ai",
+   "status": 200,
+   "ms": 7364
+  },
+  {
+   "who": "A",
+   "fn": "hotels",
+   "action": "status",
+   "status": 200,
+   "ms": 696
+  },
+  {
+   "who": "A",
+   "fn": "hotels",
+   "action": "search",
+   "status": 200,
+   "ms": 1139
+  },
+  {
+   "who": "A",
+   "fn": "trip-ai",
+   "status": 200,
+   "ms": 6048
+  },
+  {
+   "who": "A",
+   "fn": "plan-trip",
+   "status": 200,
+   "ms": 16620
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 3323
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 1023
+  },
+  {
+   "who": "A",
+   "fn": "trip-ai",
+   "action": "undo",
+   "status": 200,
+   "ms": 3776
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 1356
+  },
+  {
+   "who": "A",
+   "fn": "packing-ai",
+   "status": 200,
+   "ms": 7444
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 1916
+  },
+  {
+   "who": "A",
+   "fn": "trip-ai",
+   "status": 200,
+   "ms": 8188
+  },
+  {
+   "who": "B",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 1471
+  },
+  {
+   "who": "B",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 1875
+  },
+  {
+   "who": "B",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 1287
+  },
+  {
+   "who": "D",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 959
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 1056
+  },
+  {
+   "who": "A",
+   "fn": "hotels",
+   "action": "status",
+   "status": 200,
+   "ms": 1917
+  },
+  {
+   "who": "A",
+   "fn": "hotels",
+   "action": "search",
+   "status": 200,
+   "ms": 453
+  },
+  {
+   "who": "A",
+   "fn": "hotels",
+   "action": "status",
+   "status": 200,
+   "ms": 772
+  },
+  {
+   "who": "A",
+   "fn": "parse-trip",
+   "status": 200,
+   "ms": 2972
+  },
+  {
+   "who": "A",
+   "fn": "parse-trip",
+   "status": 200,
+   "ms": 2851
+  },
+  {
+   "who": "A",
+   "fn": "plan-trip",
+   "status": 200,
+   "ms": 12096
+  },
+  {
+   "who": "A",
+   "fn": "hotels",
+   "action": "status",
+   "status": 200,
+   "ms": 675
+  },
+  {
+   "who": "A",
+   "fn": "hotels",
+   "action": "search",
+   "status": 200,
+   "ms": 459
+  }
+ ],
+ "notes": [
+  "trip 64f7b2cd-896d-4edf-ad03-31ebdd9a4b7c planned in 17s",
+  "day 1 opens with a morning arrival: true",
+  "getting there shows: Thu 24 Dec, 11:00 PM",
+  "getting-there options shown: 5",
+  "no \"Show more ways to go\" button (list already full)",
+  "partner link: https://www.redbus.in/bus-tickets/bangalore-to-madikeri?onward=24-Dec-2026",
+  "partner site did not load in the test browser (chrome-error://chromewebdata/); the link itself is checked above",
+  "partner page says:  | ",
+  "A opened https://www.booking.com/searchresults.html?ss=Madikeri&checkin=2026-12-25&checkout=2026-12-27&group_adults=4&no_rooms=2",
+  "live hotel search: on",
+  "payment layout: {\"w\":344,\"frames\":[344,344],\"outline\":[\"form:344\",\"div.StripeElement:344\",\"div.__PrivateStripeElement:344\",\"div.StripeElement:344\",\"div.__PrivateStripeElement:344\",\"div.lp-submit-button-wrapper:344\",\"button.lp-submit-button:344\",\"div#st-error-message:344\"],\"button\":{\"text\":\"Pay ₹2,25,682.86\",\"w\":344,\"h\":48}}",
+  "payment assets: https://payment-wrapper.liteapi.travel/dist/liteAPIPayment.js?v=a1 | https://payment-wrapper.liteapi.travel/dist/liteAPIPaymentStripe.js | https://js.stripe.com/v3",
+  "payment frames as shown: {\"host\":[{\"src\":\"inner-accessory-target-67afc51b96af6e4419a3918741f62eec.html\",\"name\":\"__privateStripeFrame2447\",\"x\":30,\"y\":442,\"w\":344,\"h\":63,\"style\":\"border: 0px !important; margin: -4px; padding: 0px !important; width: calc(100% + 8px); min-width: 100% !important; overflow: hidden !important; display: block !important; user-select: none !important; transform: translate(0px) !important; color-scheme: light \",\"chain\":[\"div.__PrivateStripeElement:344\",\"div.StripeElement:344\",\"form:344\",\"div#tc-payment.css-g5y9jx:344\"]},{\"src\":\"inner-accessory-target-67afc51b96af6e4419a3918741f62eec.html\",\"name\":\"__privateStripeFrame2443\",\"x\":30,\"y\":501,\"w\":344,\"h\":490,\"style\":\"border: 0px !important; margin: -4px; padding: 0px !important; width: calc(100% + 8px); min-width: 100% !important; overflow: hidden !important; display: block !important; user-select: none !important; transform: translate(0px) !important; color-scheme: light \",\"chain\":[\"div.__PrivateStripeElement:344\",\"div.StripeElement:344\",\"form:344\",\"div#tc-payment.css-g5y9jx:344\"]},{\"src\":\"roller-with-preconnect-ef7abbb04848a57007a0bfb0470f548e.html\",\"name\":\"__privateStripeController2441\",\"x\":0,\"y\":839,\"w\":0,\"h\":0,\"style\":\"border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important; margin: 0px !important; padding: 0px !important; width: 0px !important; min-width: 0px !important; overflow: hidden !important\",\"chain\":[\"body:412\",\"html:412\"]},{\"src\":\"quest-inner-google-pay-a51ba58bf7d2666b996d2eec03d1abc7.html\",\"name\":\"__privateStripeFrame2445\",\"x\":0,\"y\":839,\"w\":412,\"h\":1,\"style\":\"border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important; margin: 0px !important; padding: 0px !important; width: 1px !important; min-width: 100% !important; overflow: hidden !importan\",\"chain\":[\"body:412\",\"html:412\"]},{\"src\":\"-request-inner-browser-6d6a59f8db551c0e116e1900ab3b81cb.html\",\"name\":\"__privateStripeFrame2446\",\"x\":0,\"y\":839,\"w\":412,\"h\":1,\"style\":\"border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important; margin: 0px !important; padding: 0px !important; width: 1px !important; min-width: 100% !important; overflow: hidden !importan\",\"chain\":[\"body:412\",\"html:412\"]},{\"src\":\"/v3/hcaptcha-invisible-b7444ea901c860cd9e0b5302f66f6a99.html\",\"name\":\"hcaptcha-invisible\",\"x\":0,\"y\":839,\"w\":412,\"h\":1,\"style\":\"border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important; margin: 0px !important; padding: 0px !important; width: 1px !important; min-width: 100% !important; overflow: hidden !importan\",\"chain\":[\"body:412\",\"html:412\"]},{\"src\":\".stripe.com/v3/m-outer-0edadf75b42c6ef7240c043f3272f3f9.html\",\"name\":\"__privateStripeMetricsControll\",\"x\":0,\"y\":839,\"w\":412,\"h\":1,\"style\":\"border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important; margin: 0px !important; padding: 0px !important; width: 1px !important; min-width: 100% !important; overflow: hidden !importan\",\"chain\":[\"body:412\",\"html:412\"]}],\"inner\":[{\"url\":\"h-preconnect-ef7abbb04848a57007a0bfb0470f548e.html\",\"vw\":0,\"vh\":0,\"bodyW\":0,\"bodyH\":0,\"inputs\":[],\"widest\":0,\"up\":[]},{\"url\":\"r-google-pay-a51ba58bf7d2666b996d2eec03d1abc7.html\",\"vw\":157,\"vh\":0,\"bodyW\":141,\"bodyH\":0,\"inputs\":[],\"widest\":0,\"up\":[]},{\"url\":\"nner-browser-6d6a59f8db551c0e116e1900ab3b81cb.html\",\"vw\":157,\"vh\":0,\"bodyW\":141,\"bodyH\":0,\"inputs\":[],\"widest\":0,\"up\":[]},{\"url\":\"ssory-target-67afc51b96af6e4419a3918741f62eec.html\",\"vw\":131,\"vh\":187,\"bodyW\":131,\"bodyH\":0,\"inputs\":[\"number:90\",\"expiry:90\",\"cvc:90\",\"postalCode:90\",\"text:232\"],\"widest\":232,\"up\":[\"input.p-Input-input.p-Fieldset-input:90[block]\",\"div.p-Input:90[block]\",\"div.p-CardNumberInput:90[block]\",\"div:90[block]\",\"div.p-Field:90[block]\",\"div.p-GridCell.p-GridCell--12:102[inline-block]\",\"div.p-Grid.p-CardForm:102[block]\",\"div:90[block]\",\"div:90[block]\",\"form:90[block]\",\"div.p-AccordionPanelContents:122[block]\",\"div.AnimateSinglePresenceItem:122[block]\",\"div.AnimateSinglePresence.p-AccordionPanel:122[block]\",\"div.AccordionItem.p-AccordionItem:123[block]\",\"div.p-Accordion.p-Accordion--grouped:123[block]\",\"div:123[block]\",\"div.Fade-item:123[block]\",\"div.Fade:123[block]\",\"div.FadeWrapper:123[block]\",\"div.p-PaymentElement.de7zKgf4__p-Root:123[block]\",\"div.p-HeightObserverProvider-container:123[block]\",\"div.p-HeightObserverProvider:131[block]\"]},{\"url\":\"ssory-target-67afc51b96af6e4419a3918741f62eec.html\",\"vw\":131,\"vh\":24,\"bodyW\":131,\"bodyH\":0,\"inputs\":[],\"widest\":131,\"up\":[]},{\"url\":\"https://pay.google.com/gp/p/ui/payframe\",\"vw\":0,\"vh\":0,\"bodyW\":0,\"bodyH\":0,\"inputs\":[],\"widest\":0,\"up\":[]},{\"url\":\"ha-invisible-b7444ea901c860cd9e0b5302f66f6a99.html\",\"vw\":157,\"vh\":0,\"bodyW\":304,\"bodyH\":158,\"inputs\":[],\"widest\":0,\"up\":[]},{\"url\":\"m/stripethirdparty-srv/assets/v38.5/GooglePay.html\",\"vw\":342,\"vh\":145,\"bodyW\":342,\"bodyH\":145,\"inputs\":[],\"widest\":342,\"up\":[]},{\"url\":\"m/v3/m-outer-0edadf75b42c6ef7240c043f3272f3f9.html\",\"vw\":157,\"vh\":0,\"bodyW\":304,\"bodyH\":158,\"inputs\":[],\"widest\":0,\"up\":[]},{\"url\":\"thirdparty-srv/assets/v38.5/HCaptchaInvisible.html\",\"vw\":788,\"vh\":394,\"bodyW\":772,\"bodyH\":0,\"inputs\":[],\"widest\":788,\"up\":[]},{\"url\":\"https://m.stripe.network/inner.html\",\"vw\":788,\"vh\":394,\"bodyW\":772,\"bodyH\":0,\"inputs\":[],\"widest\":0,\"up\":[]},{\"url\":\"1230bba1f4309b71f51a2d1074c57/static/hcaptcha.html\",\"vw\":300,\"vh\":150,\"bodyW\":300,\"bodyH\":150,\"inputs\":[],\"widest\":300,\"up\":[]},{\"url\":\"1230bba1f4309b71f51a2d1074c57/static/hcaptcha.html\",\"vw\":0,\"vh\":0,\"bodyW\":0,\"bodyH\":0,\"inputs\":[],\"widest\":0,\"up\":[]},{\"url\":\"https://pay.google.com/gp/p/ui/payframe\",\"vw\":0,\"vh\":0,\"bodyW\":0,\"bodyH\":0,\"inputs\":[],\"widest\":0,\"up\":[]}]}",
+  "card number field in Chrome's Pixel 7 emulation: 90px in a 344px form",
+  "payment form on iPhone Safari: form 322px, card frames [], frames [], all frames 4, errors [\"Failed to preconnect to https://api.stripe.com/. Error: Unacceptable TLS certificate\",\"Failed to load resource: Unacceptable TLS certificate\",\"Unhandled expressCheckout Element loaderror {error: undefined}\",\"Unhandled payment Element loaderror {error: undefined}\"]",
+  "iPhone Safari: the payment provider's form can't load in the test runner's Safari ([\"Failed to preconnect to https://api.stripe.com/. Error: Unacceptable TLS certificate\",\"Failed to load resource: Unacceptable TLS certificate\"])",
+  "payment form on Chrome phone size: form 344px, card frames [{\"vw\":344,\"number\":302}], frames [\"et-67afc51b96af6e4419a3918741f62eec.html 344x63\",\"et-67afc51b96af6e4419a3918741f62eec.html 344x381\"], all frames 14, errors []",
+  "card form frames: [{\"frame\":\"https://js.stripe.com/v3/elements-inner-accessory-target-67afc51b96af6e4419a3918741f62eec.html#__shared_params__[version\",\"fields\":[{\"name\":\"number\",\"ph\":\"1234 1234 1234 1234\",\"ac\":\"cc-number\",\"type\":\"text\"},{\"name\":\"expiry\",\"ph\":\"MM / YY\",\"ac\":\"cc-exp\",\"type\":\"text\"},{\"name\":\"cvc\",\"ph\":\"CVC\",\"ac\":\"cc-csc\",\"type\":\"text\"},{\"name\":\"postalCode\",\"ph\":\"12345\",\"ac\":\"billing postal-code\",\"type\":\"text\"},{\"name\":\"\",\"ph\":\"\",\"ac\":\"\",\"type\":\"text\"},{\"name\":\"\",\"ph\":\"\",\"ac\":\"\",\"ty",
+  "people + travel took 9212 ms",
+  "breakfast chip state: [\"true\"]",
+  "new place planned in 23s",
+  "map pins: 9",
+  "packing items: 18",
+  "calendar file Coorg Christmas Weekend.ics: 20 events",
+  "A opened https://wa.me/?text=Join%20my%20trip%20%22Coorg%20Christmas%20Weekend%22%20(Fri%2025%20%E2%80%93%20Sun%2027%20Dec).%20See%20the%20plan%2C%20chat%20and%20split%20costs%3A%20https%3A%2F%2Ftrip-companion.expo.app%2Fjoin%2F243b6000e8384bd5",
+  "A opened https://wa.me/?text=Coorg%20Christmas%20Weekend%3A%20settle%20up%0AQA%20Asha%20%E2%86%92%20QA%20Ben%3A%20%E2%82%B9300%0APay%20on%20any%20UPI%20app.",
+  "A opened https://wa.me/?text=Coorg%20Christmas%20Weekend%20%C2%B7%20Fri%2025%20%E2%80%93%20Sun%2027%20Dec%0A2%20of%20us%20%C2%B7%205%20places%0ABest%20bits%3A%20Visit%20Abbey%20Falls%2C%20Sunset%20at%20Raja%27s%20Seat%2C%20Dubare%20Elephant%20Interaction%0AI%20spent%20%E2%82%B92%2C31%2C912.86%20(planned%20%E",
+  "beach trip b15c297e-ba1e-4684-9edf-9ce23d3f6cf0"
+ ],
+ "images": [
+  {
+   "where": "discover",
+   "total": 9,
+   "loaded": 9,
+   "broken": [],
+   "pending": 0,
+   "hosts": [
+    "thumb.wikimedia.org",
+    "upload.wikimedia.org"
+   ]
+  },
+  {
+   "where": "overview",
+   "total": 4,
+   "loaded": 4,
+   "broken": [],
+   "pending": 0,
+   "hosts": [
+    "thumb.wikimedia.org",
+    "upload.wikimedia.org"
+   ]
+  },
+  {
+   "where": "timeline",
+   "total": 3,
+   "loaded": 3,
+   "broken": [],
+   "pending": 0,
+   "hosts": [
+    "thumb.wikimedia.org",
+    "upload.wikimedia.org"
+   ]
+  },
+  {
+   "where": "timeline-day2",
+   "total": 2,
+   "loaded": 2,
+   "broken": [],
+   "pending": 0,
+   "hosts": [
+    "thumb.wikimedia.org"
+   ]
+  },
+  {
+   "where": "stays",
+   "total": 5,
+   "loaded": 5,
+   "broken": [],
+   "pending": 0,
+   "hosts": [
+    "thumb.wikimedia.org",
+    "static.cupid.travel"
+   ]
+  },
+  {
+   "where": "hotel",
+   "total": 22,
+   "loaded": 17,
+   "broken": [],
+   "pending": 5,
+   "hosts": [
+    "static.cupid.travel"
+   ]
+  },
+  {
+   "where": "B-join",
+   "total": 1,
+   "loaded": 1,
+   "broken": [],
+   "pending": 0,
+   "hosts": [
+    "thumb.wikimedia.org"
+   ]
+  },
+  {
+   "where": "B-overview",
+   "total": 5,
+   "loaded": 5,
+   "broken": [],
+   "pending": 0,
+   "hosts": [
+    "thumb.wikimedia.org",
+    "upload.wikimedia.org"
+   ]
+  },
+  {
+   "where": "story",
+   "total": 3,
+   "loaded": 3,
+   "broken": [],
+   "pending": 0,
+   "hosts": [
+    "thumb.wikimedia.org",
+    "upload.wikimedia.org"
+   ]
+  },
+  {
+   "where": "discover-Mumbai",
+   "total": 7,
+   "loaded": 7,
+   "broken": [],
+   "pending": 0,
+   "hosts": [
+    "thumb.wikimedia.org",
+    "upload.wikimedia.org"
+   ]
+  },
+  {
+   "where": "discover-Delhi",
+   "total": 7,
+   "loaded": 7,
+   "broken": [],
+   "pending": 0,
+   "hosts": [
+    "thumb.wikimedia.org"
+   ]
+  },
+  {
+   "where": "discover-Hyderabad",
+   "total": 5,
+   "loaded": 5,
+   "broken": [],
+   "pending": 0,
+   "hosts": [
+    "thumb.wikimedia.org",
+    "upload.wikimedia.org"
+   ]
+  },
+  {
+   "where": "discover-Chennai",
+   "total": 6,
+   "loaded": 6,
+   "broken": [],
+   "pending": 0,
+   "hosts": [
+    "thumb.wikimedia.org"
+   ]
+  },
+  {
+   "where": "discover-Pune",
+   "total": 5,
+   "loaded": 5,
+   "broken": [],
+   "pending": 0,
+   "hosts": [
+    "thumb.wikimedia.org"
+   ]
+  },
+  {
+   "where": "discover-Kolkata",
+   "total": 5,
+   "loaded": 5,
+   "broken": [],
+   "pending": 0,
+   "hosts": [
+    "thumb.wikimedia.org"
+   ]
+  }
+ ],
+ "finished": "2026-12-09T04:55:47.027Z",
+ "summary": {
+  "steps": 47,
+  "failedSteps": 0,
+  "checks": 106,
+  "failedChecks": 1,
+  "consoleErrors": 0,
+  "badResponses": 0
+ }
+}
