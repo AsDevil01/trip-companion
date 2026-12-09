@@ -127,6 +127,8 @@ export type Outcome = {
   changes: string[];
   /** Changes that need a confirm tap even for planners: deleting expenses, changing booked things. */
   big: boolean;
+  /** Why it needs the tap, in a few words each ("the way back is already booked"). */
+  why: string[];
   /** Only expense adds by the person themself: fine for any member to apply. */
   memberSafe: boolean;
   problems: string[];
@@ -270,6 +272,11 @@ export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, o
   const changes: string[] = [];
   const problems: string[] = [];
   let big = false;
+  const why: string[] = [];
+  const confirm = (reason: string) => {
+    big = true;
+    if (!why.includes(reason)) why.push(reason);
+  };
   let memberSafe = true;
   const needMore: Outcome['needMore'] = [];
   let replan: Outcome['replan'] = null;
@@ -312,20 +319,30 @@ export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, o
     });
     const prefix = kind === 'T' ? 'Getting there' : kind === 'B' ? 'Getting back' : 'Stay';
     const booking = state.bookings.find((b) => b.title.startsWith(`${prefix} ·`));
-    if (booking?.status === 'booked') big = true;
+    // Switching something already booked waits for a tap; once confirmed the booking becomes the new pick, to book,
+    // and the change line says the old one may need cancelling.
+    let was = '';
+    if (booking?.status === 'booked') {
+      confirm(kind === 'T' ? 'the way there is already booked' : kind === 'B' ? 'the way back is already booked' : 'the stay is already booked');
+      was = booking.title.split(' · ').slice(1).join(' · ');
+      booking.status = 'to_book';
+      booking.status_source = null;
+      booking.details = { ...booking.details, replaced: booking.title };
+    }
+    const cancel = was ? ` (you'd booked ${was}: cancel it if you don't need it)` : '';
     if (kind === 'S') {
       const nights = Math.max(1, state.trip.start_date && state.trip.end_date ? daysBetween(state.trip.start_date, state.trip.end_date) : (plan.nights ?? 1));
       const cost = (o: Option) => ((o.price_per_night ?? 0) * (o.rooms ?? 1) * nights) / Math.max(1, state.trip.travellers);
       const delta = Math.round(cost(chosen) - cost(old));
       pp.stay = Math.max(0, (pp.stay ?? 0) + delta);
       pp.total = Math.max(0, (pp.total ?? 0) + delta);
-      if (booking && booking.status !== 'booked') booking.title = `Stay · ${chosen.name}`.slice(0, 160);
-      changes.push(`Stay: ${chosen.name}${delta ? ` (${delta > 0 ? '+' : '−'}${inr(Math.abs(delta))} per person)` : ''}`);
+      if (booking) booking.title = `Stay · ${chosen.name}`.slice(0, 160);
+      changes.push(`Stay: ${chosen.name}${delta ? ` (${delta > 0 ? '+' : '−'}${inr(Math.abs(delta))} per person)` : ''}${cancel}`);
     } else {
       const delta = Math.round((chosen.price_per_person ?? 0) - (old.price_per_person ?? 0));
       pp.travel = Math.max(0, (pp.travel ?? 0) + delta);
       pp.total = Math.max(0, (pp.total ?? 0) + delta);
-      if (booking && booking.status !== 'booked') {
+      if (booking) {
         booking.title = `${prefix} · ${chosen.title}`.slice(0, 160);
         if (['bus', 'train', 'flight', 'cab', 'drive'].includes(String(chosen.mode))) booking.kind = String(chosen.mode);
         booking.details = {
@@ -333,7 +350,7 @@ export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, o
           when: chosen.depart_date ? `${dayName(chosen.depart_date)}, ${chosen.depart ?? ''}`.replace(/, $/, '') : chosen.depart,
         };
       }
-      changes.push(`${prefix}: ${chosen.title}${delta ? ` (${delta > 0 ? '+' : '−'}${inr(Math.abs(delta))} per person)` : ''}`);
+      changes.push(`${prefix}: ${chosen.title}${delta ? ` (${delta > 0 ? '+' : '−'}${inr(Math.abs(delta))} per person)` : ''}${cancel}`);
     }
     return true;
   };
@@ -480,14 +497,17 @@ export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, o
             const perRoom = (o: Option) => Math.max(1, was / Math.max(1, o.rooms ?? 1));
             const share = (o: Option | undefined, people: number) => (o ? ((o.price_per_night ?? 0) * (o.rooms ?? 1) * nights) / Math.max(1, people) : 0);
             const chosen = (plan.stays ?? []).find((o) => o.best) ?? plan.stays?.[0];
+            const stayBooked = state.bookings.some((b) => b.title.startsWith('Stay ·') && b.status === 'booked');
             const before = share(chosen, was);
-            for (const o of plan.stays ?? []) o.rooms = Math.max(1, Math.min(20, Math.ceil(now / perRoom(o))));
+            // A booked stay keeps its rooms (that is what was booked); the other options are resized.
+            for (const o of plan.stays ?? []) if (!(stayBooked && o === chosen)) o.rooms = Math.max(1, Math.min(20, Math.ceil(now / perRoom(o))));
             const delta = Math.round(share(chosen, now) - before);
             if (delta && plan.per_person) {
               plan.per_person.stay = Math.max(0, (plan.per_person.stay ?? 0) + delta);
               plan.per_person.total = Math.max(0, (plan.per_person.total ?? 0) + delta);
             }
-            if (chosen) changes.push(`Stay: ${chosen.rooms} room${chosen.rooms === 1 ? '' : 's'} at ${chosen.name}`);
+            if (chosen && stayBooked && now > was) changes.push(`Stay is booked for ${was} people: check it has room for ${now}`);
+            else if (chosen && !stayBooked) changes.push(`Stay: ${chosen.rooms} room${chosen.rooms === 1 ? '' : 's'} at ${chosen.name}`);
           }
         }
         if (op.budget_per_person && op.budget_per_person !== state.trip.budget_per_person) {
@@ -587,7 +607,7 @@ export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, o
           break;
         }
         if (b.status === status) break;
-        if (b.status === 'booked') big = true;
+        if (b.status === 'booked') confirm(`${b.title.split(' · ')[0]} is marked booked`);
         b.status = status;
         b.status_source = status === 'booked' ? 'marked in chat' : null;
         if (status === 'booked') b.details = { ...b.details, booked_by: me };
@@ -623,7 +643,7 @@ export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, o
           problems.push(`no expense ${op.expense}`);
           break;
         }
-        big = true;
+        confirm('it deletes an expense');
         state.removeExpenses.push(e);
         state.expenses = state.expenses.filter((x) => x !== e);
         changes.push(`Removed expense ${e.title} ${inr(e.amount)}`);
@@ -637,6 +657,7 @@ export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, o
     state,
     changes,
     big,
+    why,
     memberSafe: memberSafe && changes.length > 0,
     problems,
     needMore,

@@ -108,7 +108,7 @@ Rules for changes:
 - "I paid 1200 for dinner" means add_expense paid by the person asking. "Make it cheaper" or other vague asks: suggest 2–4 concrete options in "choices" instead of guessing.
 - Only fill the fields of the change you are making. Never rename the trip unless asked.
 - One message can hold several changes ("4 of us, by train, and veg food" is set_trip + set_travel). Make all of them.
-- For a planner, every change is made at once and can be undone. Deleting expenses, changing something already booked, and plan changes asked by a member (not a planner) are sent as a suggestion a planner applies with one tap: for those say "I've suggested …" and never claim it is done.
+- For a planner, every change is made at once and can be undone. Deleting expenses, changing something already booked (the snapshot says which bookings are booked), and plan changes asked by a member (not a planner) are sent as a suggestion a planner applies with one tap: for those say "I've suggested …" and never claim it is done.
 - For change_place say you're making a new plan for the place; don't add other edits to the old days.
 - You can't change who is in the trip (Invite screen) or delete the trip.
 For questions, answer briefly and concretely in plain text from the plan first. For general facts (timings, fees, weather, distances) say they are typical and suggest checking. Never invent live prices or availability. Money is in rupees.
@@ -751,7 +751,10 @@ Deno.serve(async (req) => {
       if (!/suggest/i.test(answer)) answer += '\n\nI’ve sent this to the planners as a suggestion.';
     }
   }
-  if (landing === 'suggested' && !/suggest/i.test(answer)) answer += canEdit(me?.role) ? '\n\nTap Apply below to make this change.' : '\n\nI’ve sent this to the planners as a suggestion.';
+  // The model may word a change that waits for a tap as done; say plainly what is lined up instead.
+  if (landing === 'suggested' && canEdit(me?.role) && !/suggest|apply|confirm/i.test(answer)) answer = `I've lined this up: ${result!.changes.join('; ')}.`;
+  if (landing === 'suggested' && canEdit(me?.role)) answer += `\n\nTap Apply below to make this change${result?.why.length ? `: ${result.why.join(' and ')}, so I'm checking first` : ''}.`;
+  else if (landing === 'suggested' && !/suggest/i.test(answer)) answer += '\n\nI’ve sent this to the planners as a suggestion.';
   if (landing === 'conflict') answer = 'Someone changed the plan while I was working on it. Ask me again and I’ll use the latest version.';
 
   await a.from('messages').insert({
