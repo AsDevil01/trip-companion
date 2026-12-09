@@ -108,7 +108,7 @@ function quickRead(text: string, today: string): Partial<Parsed> & { withMe?: bo
   // A place after "from" is where they start, not where they go.
   const fromPlace = PLACES.find((p) => new RegExp(`\\b(?:from|leaving|starting at|starting from)\\s+${p}\\b`).test(t));
   if (fromPlace) out.start_city = tidyPlace(fromPlace);
-  const found = PLACES.map((p) => ({ p, i: t.search(new RegExp(`(?<!(?:from|leaving|at)\\s)\\b${p}\\b`)) }))
+  const found = PLACES.map((p) => ({ p, i: t.search(new RegExp(`(?<!(?:from|leaving|at|of|not|skip|than)\\s)\\b${p}\\b`)) }))
     .filter((x) => x.i >= 0)
     .sort((a, b) => a.i - b.i)
     .map((x) => x.p)
@@ -186,7 +186,8 @@ Upcoming long weekends: ${lw.map((x) => `${x.label}: ${x.start} to ${x.end}`).jo
 If they give a length ("4 days", "a week") but no dates, start on the next weekend's Friday. If they give no timing at all, leave the dates empty.
 Count everyone going: "3 of us" is 3, "me and my wife" is 2 (couple), "4 friends" means a group of 4, but "with 4 friends" or "me and 4 friends" is 5 (the person typing goes too), "family of 5" is 5. Leave travellers 0 if not said.
 Budgets are in rupees: "10k each" is 10000 per person; a group total is divided by the number of people.
-Only fill what they actually said or clearly implied. Never invent a destination.`;
+Only fill what they actually said or clearly implied. Never invent a destination.
+They may be changing an earlier request ("make it 5 of us", "by train instead", "Gokarna instead of Coorg"): fill only what this message says. In "X instead of Y" or "not Y, X", the destination is X.`;
 };
 
 Deno.serve(async (req) => {

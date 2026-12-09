@@ -29,9 +29,21 @@ export default function Stays() {
   const [state, setState] = useState<'loading' | 'ready' | 'off' | 'error'>('loading');
   const [error, setError] = useState('');
   const [res, setRes] = useState<HotelSearch | null>(null);
-  const [sort, setSort] = useState<Sort>('top');
-  const [freeCancel, setFreeCancel] = useState(false);
-  const [breakfast, setBreakfast] = useState(false);
+  // Filters asked for in Trip AI ("hotels under 3k with breakfast") are the starting point; taps here override them.
+  const asked = ((trip?.request ?? {}) as { stay_filters?: { sort?: Sort; free_cancel?: boolean; breakfast?: boolean; max_price?: number } }).stay_filters ?? {};
+  const [picks, setPicks] = useState<{ sort?: Sort; freeCancel?: boolean; breakfast?: boolean; noCap?: boolean }>({});
+  const [seenAsked, setSeenAsked] = useState(JSON.stringify(asked));
+  if (JSON.stringify(asked) !== seenAsked) {
+    // Trip AI changed the filters while this screen was open: show what was asked.
+    setSeenAsked(JSON.stringify(asked));
+    setPicks({});
+  }
+  const sort: Sort = picks.sort ?? (['top', 'price', 'rating'].includes(String(asked.sort)) ? (asked.sort as Sort) : 'top');
+  const freeCancel = picks.freeCancel ?? !!asked.free_cancel;
+  const breakfast = picks.breakfast ?? !!asked.breakfast;
+  const maxPrice = picks.noCap ? null : asked.max_price ?? null;
+  const setSort = (v: Sort) => setPicks((p) => ({ ...p, sort: v }));
+  const fromChat = Object.keys(asked).length > 0;
   const [editing, setEditing] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
@@ -69,10 +81,11 @@ export default function Stays() {
     let h = (res?.hotels ?? []).slice();
     if (freeCancel) h = h.filter((x) => x.refundable);
     if (breakfast) h = h.filter((x) => /breakfast|board|inclusive/i.test(x.board));
+    if (maxPrice) h = h.filter((x) => x.perNight <= maxPrice);
     if (sort === 'price') h.sort((a, b) => a.perNight - b.perNight);
     if (sort === 'rating') h.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
     return h;
-  }, [res, sort, freeCancel, breakfast]);
+  }, [res, sort, freeCancel, breakfast, maxPrice]);
 
   if (!trip) return null;
   const nights = nightsBetween(checkin, checkout);
@@ -121,8 +134,17 @@ export default function Stays() {
           <Chip label="Top picks" selected={sort === 'top'} onPress={() => setSort('top')} />
           <Chip label="Lowest price" selected={sort === 'price'} onPress={() => setSort('price')} />
           <Chip label="Best rated" selected={sort === 'rating'} onPress={() => setSort('rating')} />
-          <Chip label="Free cancellation" icon="undo" selected={freeCancel} onPress={() => setFreeCancel((v) => !v)} />
-          <Chip label="Breakfast" icon="coffee" selected={breakfast} onPress={() => setBreakfast((v) => !v)} />
+          <Chip label="Free cancellation" icon="undo" selected={freeCancel} onPress={() => setPicks((p) => ({ ...p, freeCancel: !freeCancel }))} />
+          <Chip label="Breakfast" icon="coffee" selected={breakfast} onPress={() => setPicks((p) => ({ ...p, breakfast: !breakfast }))} />
+          {asked.max_price ? <Chip label={`Under ${inr(asked.max_price)}/night`} icon="wallet" selected={!!maxPrice} onPress={() => setPicks((p) => ({ ...p, noCap: !p.noCap }))} /> : null}
+        </Row>
+      ) : null}
+      {fromChat && (state === 'ready' || state === 'loading') ? (
+        <Row gap={5}>
+          <Icon name="sparkles" size={13} color={c.aiIcon} />
+          <T v="caption" c="textSecondary">
+            Filters set from what you asked Trip AI
+          </T>
         </Row>
       ) : null}
 

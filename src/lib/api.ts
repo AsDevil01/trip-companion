@@ -137,13 +137,22 @@ export async function postSystem(tripId: string, userId: string, body: string) {
 
 export async function askTrip(tripId: string, text: string, isPrivate: boolean) {
   track('ai_asked', { private: isPrivate, length: text.length });
-  return fn<{ ok: boolean }>('trip-ai', { trip_id: tripId, text, private: isPrivate });
+  return fn<{ ok: boolean; landing?: string | null; replan?: Replan | null }>('trip-ai', { trip_id: tripId, text, private: isPrivate });
+}
+
+/** A new place or starting city asked for in Trip AI. */
+export type Replan = { destination?: string; start_city?: string };
+
+/** Plans an existing trip again for a new place, keeping its dates, people, budget and preferences. Can take a minute. */
+export async function replanTrip(tripId: string, replan: Replan, messageId?: string) {
+  track('trip_replanned', { from_suggestion: !!messageId });
+  return fn<{ trip_id: string; op_id?: string }>('plan-trip', { replan_trip_id: tripId, ...replan, message_id: messageId });
 }
 
 /** Applies a change Trip AI suggested (planners only). */
 export async function applySuggestion(messageId: string) {
   track('proposal_applied', { v: 2 });
-  return fn<{ ok: boolean; changes?: string[] }>('trip-ai', { action: 'apply', message_id: messageId });
+  return fn<{ ok: boolean; changes?: string[]; replan?: Replan; message_id?: string }>('trip-ai', { action: 'apply', message_id: messageId });
 }
 
 /** Asks the AI for more ways to get there or back, or more stays, and adds them to the plan. */

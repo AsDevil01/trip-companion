@@ -128,11 +128,125 @@ type Req = {
   pace?: string;
   modes?: string[];
   wishes?: string;
+  /** Plan an existing trip again for a new destination and/or starting city (asked in Trip AI). */
+  replan_trip_id?: string;
+  /** The suggestion this replan answers, closed when done. */
+  message_id?: string;
 };
 
 const int = (v: unknown, lo = 0, hi = 10_000_000) => Math.max(lo, Math.min(hi, Math.round(Number(v) || 0)));
 const str = (v: unknown, max = 200) => String(v ?? '').trim().slice(0, max);
 const isoOk = (s: unknown) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+
+// deno-lint-ignore no-explicit-any
+type Clean = Record<string, any>;
+
+/** Bookings: always the way there, the stay and the way back (from the best options), then any tickets the AI listed. */
+function bookingRows(clean: Clean) {
+  // deno-lint-ignore no-explicit-any
+  const best = (list: any[]) => list.find((o) => o.best) ?? list[0];
+  const there = best(clean.getting_there);
+  const back = best(clean.getting_back);
+  const stay = best(clean.stays);
+  const nice = (iso: string, time?: string) => {
+    const d = new Date(`${iso}T00:00:00Z`);
+    if (Number.isNaN(d.getTime())) return time || undefined;
+    const s = d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+    return time ? `${s}, ${time}` : s;
+  };
+  // deno-lint-ignore no-explicit-any
+  const travelRow = (o: any, label: string, when?: string) => (o && o.mode !== 'drive' ? { kind: o.mode, title: `${label} · ${o.title || o.mode}`, when } : null);
+  return [
+    travelRow(there, 'Getting there', nice(there?.depart_date ?? clean.start_date, there?.depart)),
+    stay ? { kind: 'stay', title: `Stay · ${stay.name || stay.kind || 'Stay'}`, when: `${nice(clean.start_date)} to ${nice(clean.end_date)}` } : null,
+    travelRow(back, 'Getting back', nice(back?.depart_date ?? clean.end_date, back?.depart)),
+    // deno-lint-ignore no-explicit-any
+    ...clean.checklist.filter((c: any) => !['bus', 'train', 'flight', 'cab', 'drive', 'stay'].includes(c.kind)),
+    // deno-lint-ignore no-explicit-any
+  ].filter(Boolean) as any[];
+}
+
+/**
+ * Puts a new plan on an existing trip: the chat, people and expenses stay; bookings not yet booked are replaced
+ * by the new plan's. Saved as one change with Undo.
+ */
+// deno-lint-ignore no-explicit-any
+async function saveReplan(db: any, old: any, clean: Clean, startCity: string, request: Record<string, unknown>, travellers: number, userId: string, model: string, messageId?: string) {
+  const patch = {
+    title: clean.title,
+    destination: clean.destination,
+    start_city: startCity,
+    start_date: clean.start_date,
+    end_date: clean.end_date,
+    travellers,
+    budget_per_person: old.budget_per_person,
+    theme: clean.theme,
+    request,
+    plan: clean,
+  };
+  const { data: updated } = await db.from('trips').update(patch).eq('id', old.id).eq('updated_at', old.updated_at).select('id');
+  if (!updated?.length) return fail('Someone changed the trip just now. Ask Trip AI again.', 409);
+  const { data: open } = await db.from('bookings').select('*').eq('trip_id', old.id).neq('status', 'booked');
+  const booked = (await db.from('bookings').select('title').eq('trip_id', old.id).eq('status', 'booked')).data ?? [];
+  if (open?.length) await db.from('bookings').delete().in('id', open.map((b: { id: string }) => b.id));
+  // Something already booked for the old plan (a stay, a bus) keeps its place; its new counterpart isn't added.
+  const prefix = (t: string) => t.split(' · ')[0];
+  const rows = bookingRows(clean).filter((r) => !booked.some((b: { title: string }) => ['Getting there', 'Stay', 'Getting back'].includes(prefix(b.title)) && prefix(b.title) === prefix(r.title)));
+  const { data: added } = rows.length
+    ? await db
+        .from('bookings')
+        .insert(rows.map((c, i) => ({ trip_id: old.id, kind: c.kind, title: c.title, sort: i + 1, details: { when: c.when, note: c.note } })))
+        .select('id')
+    : { data: [] };
+  const was = old.destination || 'the old place';
+  const now = clean.destination || 'the new place';
+  const changes = [
+    was.toLowerCase() !== now.toLowerCase() ? `Place: ${was} → ${now}` : `Starting from ${startCity}`,
+    `New day plan, ways to travel and stays`,
+    ...(booked.length ? [`Kept what's already booked: ${booked.map((b: { title: string }) => b.title).join(', ')}`.slice(0, 200)] : []),
+  ];
+  const summary = was.toLowerCase() !== now.toLowerCase() ? `New plan for ${now}` : `New plan from ${startCity}`;
+  const { data: op } = await db
+    .from('trip_ops')
+    .insert({
+      trip_id: old.id,
+      actor_id: userId,
+      summary,
+      changes,
+      ops: [{ op: 'change_place', destination: clean.destination, start_city: startCity }],
+      before: {
+        trip: { title: old.title, destination: old.destination, start_city: old.start_city, start_date: old.start_date, end_date: old.end_date, travellers: old.travellers, budget_per_person: old.budget_per_person, theme: old.theme, request: old.request ?? {}, plan: old.plan },
+        bookings: [],
+        removed_bookings: open ?? [],
+      },
+      after: { trip: patch, bookings: [], added_bookings: (added ?? []).map((b: { id: string }) => b.id), added_expenses: [] },
+    })
+    .select('id')
+    .single();
+  const payload = { v: 2, summary, changes, op_id: op?.id, status: 'applied', requested_by: userId };
+  let cardId: string | undefined;
+  if (messageId) {
+    // The planner applied a member's suggestion: that card becomes the change.
+    const { data: m } = await db.from('messages').select('id,payload,user_id').eq('id', messageId).eq('trip_id', old.id).eq('kind', 'proposal').maybeSingle();
+    if (m) {
+      await db.from('messages').update({ kind: 'action', body: summary, payload: { ...m.payload, ...payload, requested_by: m.payload?.requested_by ?? m.user_id, applied_by: userId } }).eq('id', m.id);
+      cardId = m.id;
+    }
+  }
+  if (!cardId) {
+    const { data: card } = await db.from('messages').insert({ trip_id: old.id, user_id: userId, kind: 'action', body: summary, payload }).select('id').single();
+    cardId = card?.id;
+  }
+  if (op?.id && cardId) await db.from('trip_ops').update({ message_id: cardId }).eq('id', op.id);
+  await db.from('messages').insert({
+    trip_id: old.id,
+    user_id: null,
+    kind: 'ai',
+    body: `Your new plan for ${now} is ready: ${clean.nights} night${clean.nights === 1 ? '' : 's'}, about ₹${Number(clean.per_person?.total ?? 0).toLocaleString('en-IN')} each. Ask me for any changes.`,
+    payload: { basis: 'plan', model },
+  });
+  return json({ trip_id: old.id, op_id: op?.id });
+}
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
@@ -147,9 +261,40 @@ Deno.serve(async (req) => {
   } catch {
     return fail('Bad request');
   }
-  const travellers = int(r.travellers ?? 2, 1, 30);
   const today = new Date().toISOString().slice(0, 10);
   if (!(await underQuota(user.id))) return fail("You've used today's AI limit for this test. Try again tomorrow.", 429);
+
+  // Planning again: the trip's own dates, people, budget and preferences, with the new place.
+  // deno-lint-ignore no-explicit-any
+  let old: any = null;
+  if (r.replan_trip_id) {
+    const a = admin();
+    const { data: t } = await a.from('trips').select('id,title,destination,start_city,start_date,end_date,travellers,budget_per_person,theme,request,plan,updated_at').eq('id', str(r.replan_trip_id, 40)).maybeSingle();
+    const { data: me } = t ? await a.from('trip_members').select('role').eq('trip_id', t.id).eq('user_id', user.id).maybeSingle() : { data: null };
+    if (!t || !me) return fail("You're not part of this trip.", 403);
+    if (me.role !== 'owner' && me.role !== 'planner') return fail('A planner can plan the trip again.', 403);
+    old = t;
+    const prev = (t.request ?? {}) as Req;
+    const destination = str(r.destination, 80) || t.destination;
+    const startCity = str(r.start_city, 60) || t.start_city;
+    // Their first words named the old place, so they're left out once the place changes.
+    const samePlace = destination.toLowerCase() === String(t.destination ?? '').toLowerCase();
+    const nights = t.start_date && t.end_date ? Math.round((Date.parse(t.end_date) - Date.parse(t.start_date)) / 86_400_000) : 2;
+    r = {
+      ...prev,
+      text: samePlace ? prev.text : undefined,
+      destination,
+      start_city: startCity,
+      start_date: t.start_date ?? prev.start_date,
+      end_date: t.end_date ?? prev.end_date,
+      length: nights <= 2 ? 'weekend' : nights <= 5 ? 'short' : 'week',
+      travellers: t.travellers ?? prev.travellers,
+      budget_per_person: t.budget_per_person ?? prev.budget_per_person,
+      replan_trip_id: t.id,
+      message_id: r.message_id,
+    };
+  }
+  const travellers = int(r.travellers ?? 2, 1, 30);
 
   const ask = {
     today,
@@ -285,6 +430,8 @@ Deno.serve(async (req) => {
 
   // ---- save ----
   const db = admin();
+  const request = { ...r, travellers, replan_trip_id: undefined, message_id: undefined };
+  if (old) return await saveReplan(db, old, clean, ask.start_city, request, travellers, user.id, model, r.message_id);
   const { data: trip, error } = await db
     .from('trips')
     .insert({
@@ -297,32 +444,14 @@ Deno.serve(async (req) => {
       travellers,
       budget_per_person: r.budget_per_person ? int(r.budget_per_person) : null,
       theme: clean.theme,
-      request: { ...r, travellers },
+      request,
       plan: clean,
     })
     .select('id')
     .single();
   if (error || !trip) return fail("Couldn't save the trip. Try again.", 500);
 
-  // Bookings: always the way there, the stay and the way back (from the best options), then any tickets the AI listed.
-  const best = <T extends { best: boolean }>(list: T[]) => list.find((o) => o.best) ?? list[0];
-  const there = best(clean.getting_there);
-  const back = best(clean.getting_back);
-  const stay = best(clean.stays);
-  const nice = (iso: string, time?: string) => {
-    const d = new Date(`${iso}T00:00:00Z`);
-    if (Number.isNaN(d.getTime())) return time || undefined;
-    const s = d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
-    return time ? `${s}, ${time}` : s;
-  };
-  const travelRow = (o: ReturnType<typeof opt> | undefined, label: string, when?: string) =>
-    o && o.mode !== 'drive' ? { kind: o.mode, title: `${label} · ${o.title || o.mode}`, when } : null;
-  const rows = [
-    travelRow(there, 'Getting there', nice(there?.depart_date ?? clean.start_date, there?.depart)),
-    stay ? { kind: 'stay', title: `Stay · ${stay.name || stay.kind || 'Stay'}`, when: `${nice(clean.start_date)} to ${nice(clean.end_date)}` } : null,
-    travelRow(back, 'Getting back', nice(back?.depart_date ?? clean.end_date, back?.depart)),
-    ...clean.checklist.filter((c) => !['bus', 'train', 'flight', 'cab', 'drive', 'stay'].includes(c.kind)),
-  ].filter(Boolean);
+  const rows = bookingRows(clean);
   if (rows.length) {
     await db.from('bookings').insert(
       rows.map((c: any, i: number) => ({ trip_id: trip.id, kind: c.kind, title: c.title, sort: i + 1, details: { when: c.when, note: c.note } })),

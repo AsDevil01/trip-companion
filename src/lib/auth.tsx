@@ -83,6 +83,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     (async () => {
       const { data } = await supabase.auth.getSession();
       let s = data.session;
+      if (s) {
+        // A saved session for an account that no longer exists (deleted test data) would fail every save. Start over
+        // as a new guest; a network error keeps the session.
+        const { error: gone } = await supabase.auth.getUser();
+        if (gone && (gone.status === 401 || gone.status === 403 || /does not exist|not found/i.test(gone.message))) {
+          await supabase.auth.signOut({ scope: 'local' });
+          s = null;
+        }
+      }
       if (!s) {
         // Everyone starts as a guest so they can plan right away. Google sign-in later keeps the same trips.
         const { data: anon, error } = await supabase.auth.signInAnonymously();

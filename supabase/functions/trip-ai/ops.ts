@@ -2,18 +2,7 @@
 // plain-English line per change. Pure functions (no database), so they are easy to test.
 
 export const ITEM_KINDS = ['travel', 'stay', 'food', 'sight', 'activity', 'free'] as const;
-export const OPS = [
-  'add_item',
-  'update_item',
-  'move_item',
-  'remove_item',
-  'replace_day',
-  'set_trip',
-  'choose_option',
-  'set_booking',
-  'add_expense',
-  'remove_expense',
-] as const;
+export const OPS = ['add_item', 'update_item', 'move_item', 'remove_item', 'replace_day', 'set_trip', 'choose_option', 'set_booking', 'add_expense', 'remove_expense', 'set_travel', 'set_stay_filters', 'change_place'] as const;
 export type OpName = (typeof OPS)[number];
 
 /** One edit as the model writes it. Refs come from the snapshot: D2 (day 2), D2.3 (its 3rd item), T1/B1 (ways there/back), S1, K1, E1, M1. */
@@ -44,16 +33,84 @@ export type Op = {
   paid_by?: string;
   split_with?: string[];
   category?: string;
+  /** set_travel: bus, train, flight, drive or cab; which = there, back or both (default both). */
+  mode?: string;
+  which?: string;
+  /** set_trip: food and pace for the rest of the planning. */
+  food?: string;
+  pace?: string;
+  /** set_stay_filters */
+  max_price_per_night?: number;
+  breakfast?: boolean;
+  free_cancellation?: boolean;
+  sort?: string;
+  /** change_place: a new destination and/or starting city; the trip is planned again. */
+  destination?: string;
+  start_city?: string;
 };
 
-export type Item = { time: string; title: string; kind: string; place?: string; duration?: string; cost_per_person?: number; note?: string };
+export type Item = {
+  time: string;
+  title: string;
+  kind: string;
+  place?: string;
+  duration?: string;
+  cost_per_person?: number;
+  note?: string;
+};
 type Day = { date: string; label: string; items: Item[] };
-type Option = { mode?: string; title: string; depart?: string; arrive?: string; duration?: string; price_per_person: number; best?: boolean; depart_date?: string; name?: string; kind?: string; area?: string; price_per_night?: number; rooms?: number };
+type Option = {
+  mode?: string;
+  title: string;
+  depart?: string;
+  arrive?: string;
+  duration?: string;
+  price_per_person: number;
+  best?: boolean;
+  depart_date?: string;
+  name?: string;
+  kind?: string;
+  area?: string;
+  price_per_night?: number;
+  rooms?: number;
+};
 // deno-lint-ignore no-explicit-any
-export type Plan = Record<string, any> & { days: Day[]; getting_there: Option[]; getting_back: Option[]; stays: Option[]; per_person: Record<string, number> };
-export type TripRow = { title: string; start_date: string | null; end_date: string | null; travellers: number; budget_per_person: number | null; plan: Plan };
-export type BookingRow = { id: string; kind: string; title: string; status: string; status_source: string | null; details: Record<string, unknown>; amount: number | null; paid_by: string | null };
-export type ExpenseRow = { id: string; title: string; category: string; amount: number; paid_by: string; split: { user_id: string; share: number }[]; created_by?: string };
+export type Plan = Record<string, any> & {
+  days: Day[];
+  getting_there: Option[];
+  getting_back: Option[];
+  stays: Option[];
+  per_person: Record<string, number>;
+};
+// deno-lint-ignore no-explicit-any
+export type TripRow = {
+  title: string;
+  start_date: string | null;
+  end_date: string | null;
+  travellers: number;
+  budget_per_person: number | null;
+  plan: Plan;
+  request?: Record<string, any>;
+};
+export type BookingRow = {
+  id: string;
+  kind: string;
+  title: string;
+  status: string;
+  status_source: string | null;
+  details: Record<string, unknown>;
+  amount: number | null;
+  paid_by: string | null;
+};
+export type ExpenseRow = {
+  id: string;
+  title: string;
+  category: string;
+  amount: number;
+  paid_by: string;
+  split: { user_id: string; share: number }[];
+  created_by?: string;
+};
 export type Member = { user_id: string; role: string; name: string };
 
 export type State = {
@@ -68,11 +125,24 @@ export type Outcome = {
   state: State;
   /** One plain line per change, e.g. "Day 2: Lunch moved to 2:00 PM". */
   changes: string[];
-  /** Changes that need a confirm tap even for planners: dates, people, deleting expenses, undoing bookings. */
+  /** Changes that need a confirm tap even for planners: deleting expenses, changing booked things. */
   big: boolean;
   /** Only expense adds by the person themself: fine for any member to apply. */
   memberSafe: boolean;
   problems: string[];
+  /** Ways to travel by a mode the plan has no option for yet: fetch some, then apply again. */
+  needMore: { which: 'there' | 'back'; mode: string }[];
+  /** A new place or starting city: the trip is planned again. */
+  replan: { destination?: string; start_city?: string } | null;
+};
+
+const MODES = ['bus', 'train', 'flight', 'drive', 'cab'];
+const MODE_WORD: Record<string, string> = {
+  bus: 'bus',
+  train: 'train',
+  flight: 'flight',
+  drive: 'own car',
+  cab: 'cab',
 };
 
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
@@ -97,10 +167,17 @@ export function niceTime(t?: string): string {
   return `${((h + 11) % 12) + 1}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
 }
 const sortDay = (d: Day) => d.items.sort((a, b) => (minutes(a.time) ?? 9999) - (minutes(b.time) ?? 9999));
-const str = (v: unknown, n = 120) => String(v ?? '').trim().slice(0, n);
+const str = (v: unknown, n = 120) =>
+  String(v ?? '')
+    .trim()
+    .slice(0, n);
 
 function cleanItem(x: Partial<Item>): Item {
-  const out: Item = { time: niceTime(x.time) || '', title: str(x.title, 120), kind: (ITEM_KINDS as readonly string[]).includes(String(x.kind)) ? String(x.kind) : 'sight' };
+  const out: Item = {
+    time: niceTime(x.time) || '',
+    title: str(x.title, 120),
+    kind: (ITEM_KINDS as readonly string[]).includes(String(x.kind)) ? String(x.kind) : 'sight',
+  };
   if (x.place) out.place = str(x.place, 120);
   if (x.duration) out.duration = str(x.duration, 30);
   if (x.cost_per_person && Number(x.cost_per_person) > 0) out.cost_per_person = Math.round(Number(x.cost_per_person));
@@ -118,7 +195,14 @@ const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00
 const dayName = (d?: string) => {
   if (!d) return '';
   const x = new Date(`${d}T00:00:00Z`);
-  return Number.isNaN(x.getTime()) ? d : x.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  return Number.isNaN(x.getTime())
+    ? d
+    : x.toLocaleDateString('en-IN', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        timeZone: 'UTC',
+      });
 };
 
 /** The text snapshot the model sees, with the refs it uses for edits. */
@@ -166,18 +250,30 @@ export function equalSplit(amount: number, people: string[], payer?: string) {
     extra.set(p, 1);
     left -= 1;
   }
-  return people.map((p) => ({ user_id: p, share: (base + (extra.get(p) ?? 0)) / 100 }));
+  return people.map((p) => ({
+    user_id: p,
+    share: (base + (extra.get(p) ?? 0)) / 100,
+  }));
 }
 
 /** Applies the model's edits to a copy of the trip. Edits it can't use are skipped and listed in `problems`. */
 export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, ops: Op[], members: Member[], me: string): Outcome {
-  const state: State = { trip: clone(start.trip), bookings: clone(start.bookings), expenses: clone(start.expenses), addExpenses: [], removeExpenses: [] };
+  const state: State = {
+    trip: clone(start.trip),
+    bookings: clone(start.bookings),
+    expenses: clone(start.expenses),
+    addExpenses: [],
+    removeExpenses: [],
+  };
   const plan = state.trip.plan;
   plan.days ??= [];
   const changes: string[] = [];
   const problems: string[] = [];
   let big = false;
   let memberSafe = true;
+  const needMore: Outcome['needMore'] = [];
+  let replan: Outcome['replan'] = null;
+  const req = (state.trip.request ??= {});
   const dayAt = (n?: number) => (n && n >= 1 && n <= plan.days.length ? plan.days[n - 1] : null);
   const label = (n: number) => `Day ${n}`;
   // Items are found by their ref in the snapshot the model saw, even after earlier edits move things around.
@@ -192,11 +288,54 @@ export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, o
   };
   const memberRef = (ref?: string) => {
     const m = /^M(\d+)/i.exec(String(ref ?? '').trim());
-    return m ? members[Number(m[1]) - 1]?.user_id ?? null : null;
+    return m ? (members[Number(m[1]) - 1]?.user_id ?? null) : null;
   };
   const refIndex = (prefix: string, ref?: string) => {
     const m = new RegExp(`^${prefix}(\\d+)$`, 'i').exec(String(ref ?? '').trim());
     return m ? Number(m[1]) - 1 : -1;
+  };
+
+  /** Makes option i of the ways there (T), back (B) or stays (S) the chosen one; false if there is no such option. */
+  const choose = (kind: 'T' | 'B' | 'S', i: number): boolean => {
+    const list = kind === 'T' ? plan.getting_there : kind === 'B' ? plan.getting_back : plan.stays;
+    const chosen = list?.[i];
+    if (!list || !chosen) return false;
+    const old = list.find((o) => o.best) ?? list[0];
+    if (old === chosen) return true;
+    list.forEach((o) => (o.best = o === chosen));
+    const pp = (plan.per_person ??= {
+      total: 0,
+      travel: 0,
+      stay: 0,
+      food: 0,
+      local: 0,
+    });
+    const prefix = kind === 'T' ? 'Getting there' : kind === 'B' ? 'Getting back' : 'Stay';
+    const booking = state.bookings.find((b) => b.title.startsWith(`${prefix} ·`));
+    if (booking?.status === 'booked') big = true;
+    if (kind === 'S') {
+      const nights = Math.max(1, state.trip.start_date && state.trip.end_date ? daysBetween(state.trip.start_date, state.trip.end_date) : (plan.nights ?? 1));
+      const cost = (o: Option) => ((o.price_per_night ?? 0) * (o.rooms ?? 1) * nights) / Math.max(1, state.trip.travellers);
+      const delta = Math.round(cost(chosen) - cost(old));
+      pp.stay = Math.max(0, (pp.stay ?? 0) + delta);
+      pp.total = Math.max(0, (pp.total ?? 0) + delta);
+      if (booking && booking.status !== 'booked') booking.title = `Stay · ${chosen.name}`.slice(0, 160);
+      changes.push(`Stay: ${chosen.name}${delta ? ` (${delta > 0 ? '+' : '−'}${inr(Math.abs(delta))} per person)` : ''}`);
+    } else {
+      const delta = Math.round((chosen.price_per_person ?? 0) - (old.price_per_person ?? 0));
+      pp.travel = Math.max(0, (pp.travel ?? 0) + delta);
+      pp.total = Math.max(0, (pp.total ?? 0) + delta);
+      if (booking && booking.status !== 'booked') {
+        booking.title = `${prefix} · ${chosen.title}`.slice(0, 160);
+        if (['bus', 'train', 'flight', 'cab', 'drive'].includes(String(chosen.mode))) booking.kind = String(chosen.mode);
+        booking.details = {
+          ...booking.details,
+          when: chosen.depart_date ? `${dayName(chosen.depart_date)}, ${chosen.depart ?? ''}`.replace(/, $/, '') : chosen.depart,
+        };
+      }
+      changes.push(`${prefix}: ${chosen.title}${delta ? ` (${delta > 0 ? '+' : '−'}${inr(Math.abs(delta))} per person)` : ''}`);
+    }
+    return true;
   };
 
   for (const op of ops.slice(0, 12)) {
@@ -221,7 +360,20 @@ export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, o
           break;
         }
         const before = `${r.item.time} ${r.item.title}`;
-        const next = cleanItem({ ...r.item, ...Object.fromEntries(Object.entries({ time: op.time, title: op.title, kind: op.kind, place: op.place, duration: op.duration, cost_per_person: op.cost_per_person, note: op.note }).filter(([, v]) => v !== undefined && v !== '')) });
+        const next = cleanItem({
+          ...r.item,
+          ...Object.fromEntries(
+            Object.entries({
+              time: op.time,
+              title: op.title,
+              kind: op.kind,
+              place: op.place,
+              duration: op.duration,
+              cost_per_person: op.cost_per_person,
+              note: op.note,
+            }).filter(([, v]) => v !== undefined && v !== ''),
+          ),
+        });
         Object.keys(r.item).forEach((k) => delete (r.item as Record<string, unknown>)[k]);
         Object.assign(r.item, next);
         sortDay(r.day);
@@ -256,7 +408,10 @@ export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, o
       }
       case 'replace_day': {
         const d = dayAt(op.day);
-        const items = (op.items ?? []).filter((x) => x && x.title).slice(0, 12).map(cleanItem);
+        const items = (op.items ?? [])
+          .filter((x) => x && x.title)
+          .slice(0, 12)
+          .map(cleanItem);
         if (!d || !items.length) {
           problems.push(`couldn't rebuild day ${op.day}`);
           break;
@@ -264,7 +419,12 @@ export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, o
         d.items = items;
         sortDay(d);
         if (op.label) d.label = str(op.label, 80);
-        changes.push(`${label(op.day!)} rebuilt: ${items.map((x) => x.title).slice(0, 4).join(', ')}${items.length > 4 ? '…' : ''}`);
+        changes.push(
+          `${label(op.day!)} rebuilt: ${items
+            .map((x) => x.title)
+            .slice(0, 4)
+            .join(', ')}${items.length > 4 ? '…' : ''}`,
+        );
         break;
       }
       case 'set_trip': {
@@ -279,13 +439,17 @@ export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, o
           if (daysBetween(start, end) < 0 || daysBetween(start, end) > 20) {
             problems.push('those dates don’t work');
           } else {
-            big = true;
             const offset = state.trip.start_date ? daysBetween(state.trip.start_date, start) : 0;
             const want = daysBetween(start, end) + 1;
             for (const d of plan.days) if (iso(d.date)) d.date = shift(d.date, offset);
             for (const o of [...(plan.getting_there ?? []), ...(plan.getting_back ?? [])]) if (iso(o.depart_date)) o.depart_date = shift(o.depart_date!, offset);
             // A longer trip gets free days at the end; a shorter one loses its last days.
-            while (plan.days.length < want) plan.days.push({ date: shift(start, plan.days.length), label: 'Free day', items: [] });
+            while (plan.days.length < want)
+              plan.days.push({
+                date: shift(start, plan.days.length),
+                label: 'Free day',
+                items: [],
+              });
             if (plan.days.length > want) {
               const dropped = plan.days.splice(want);
               changes.push(`Removed ${dropped.length === 1 ? 'the last day' : `the last ${dropped.length} days`} from the plan`);
@@ -303,53 +467,116 @@ export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, o
         if (op.travellers && op.travellers !== state.trip.travellers) {
           if (op.travellers < 1 || op.travellers > 30) problems.push('number of people must be 1–30');
           else {
-            big = true;
-            changes.push(`People: ${state.trip.travellers} → ${op.travellers}`);
-            state.trip.travellers = Math.round(op.travellers);
+            const was = Math.max(1, state.trip.travellers);
+            const now = Math.round(op.travellers);
+            changes.push(`People: ${was} → ${now}`);
+            state.trip.travellers = now;
+            req.travellers = now;
+            if (now === 1) req.who = 'solo';
+            else if (now === 2 && req.who !== 'family') req.who = 'couple';
+            else if (now > 2 && (req.who === 'solo' || req.who === 'couple' || !req.who)) req.who = 'friends';
+            // Rooms grow or shrink with the group, and each person's share of the stay follows.
+            const nights = Math.max(1, state.trip.start_date && state.trip.end_date ? daysBetween(state.trip.start_date, state.trip.end_date) : (plan.nights ?? 1));
+            const perRoom = (o: Option) => Math.max(1, was / Math.max(1, o.rooms ?? 1));
+            const share = (o: Option | undefined, people: number) => (o ? ((o.price_per_night ?? 0) * (o.rooms ?? 1) * nights) / Math.max(1, people) : 0);
+            const chosen = (plan.stays ?? []).find((o) => o.best) ?? plan.stays?.[0];
+            const before = share(chosen, was);
+            for (const o of plan.stays ?? []) o.rooms = Math.max(1, Math.min(20, Math.ceil(now / perRoom(o))));
+            const delta = Math.round(share(chosen, now) - before);
+            if (delta && plan.per_person) {
+              plan.per_person.stay = Math.max(0, (plan.per_person.stay ?? 0) + delta);
+              plan.per_person.total = Math.max(0, (plan.per_person.total ?? 0) + delta);
+            }
+            if (chosen) changes.push(`Stay: ${chosen.rooms} room${chosen.rooms === 1 ? '' : 's'} at ${chosen.name}`);
           }
         }
         if (op.budget_per_person && op.budget_per_person !== state.trip.budget_per_person) {
           state.trip.budget_per_person = Math.max(500, Math.round(op.budget_per_person));
+          req.budget_per_person = state.trip.budget_per_person;
           changes.push(`Budget: ${inr(state.trip.budget_per_person)} per person`);
+        }
+        if ((op.food === 'veg' || op.food === 'any') && op.food !== (req.food ?? 'any')) {
+          req.food = op.food;
+          changes.push(op.food === 'veg' ? 'Food: vegetarian' : 'Food: any');
+        }
+        if ((op.pace === 'relaxed' || op.pace === 'packed') && op.pace !== (req.pace ?? 'relaxed')) {
+          req.pace = op.pace;
+          changes.push(op.pace === 'packed' ? 'Pace: packed days' : 'Pace: relaxed');
         }
         break;
       }
-      case 'choose_option': {
-        const ref = String(op.option ?? '').trim().toUpperCase();
-        const kind = ref[0];
-        const list = kind === 'T' ? plan.getting_there : kind === 'B' ? plan.getting_back : kind === 'S' ? plan.stays : null;
-        const i = refIndex(kind ?? 'X', ref);
-        const chosen = list?.[i];
-        if (!list || !chosen) {
-          problems.push(`no option ${op.option}`);
+      case 'set_travel': {
+        const mode = String(op.mode ?? '')
+          .toLowerCase()
+          .replace(/^car$/, 'drive')
+          .replace(/^plane$/, 'flight');
+        if (!MODES.includes(mode)) {
+          problems.push(`unknown way to travel ${op.mode}`);
           break;
         }
-        const old = list.find((o) => o.best) ?? list[0];
-        if (old === chosen) break;
-        list.forEach((o) => (o.best = o === chosen));
-        const pp = (plan.per_person ??= { total: 0, travel: 0, stay: 0, food: 0, local: 0 });
-        const prefix = kind === 'T' ? 'Getting there' : kind === 'B' ? 'Getting back' : 'Stay';
-        const booking = state.bookings.find((b) => b.title.startsWith(`${prefix} ·`));
-        if (booking?.status === 'booked') big = true;
-        if (kind === 'S') {
-          const nights = Math.max(1, state.trip.start_date && state.trip.end_date ? daysBetween(state.trip.start_date, state.trip.end_date) : plan.nights ?? 1);
-          const cost = (o: Option) => ((o.price_per_night ?? 0) * (o.rooms ?? 1) * nights) / Math.max(1, state.trip.travellers);
-          const delta = Math.round(cost(chosen) - cost(old));
-          pp.stay = Math.max(0, (pp.stay ?? 0) + delta);
-          pp.total = Math.max(0, (pp.total ?? 0) + delta);
-          if (booking && booking.status !== 'booked') booking.title = `Stay · ${chosen.name}`.slice(0, 160);
-          changes.push(`Stay: ${chosen.name}${delta ? ` (${delta > 0 ? '+' : '−'}${inr(Math.abs(delta))} per person)` : ''}`);
-        } else {
-          const delta = Math.round((chosen.price_per_person ?? 0) - (old.price_per_person ?? 0));
-          pp.travel = Math.max(0, (pp.travel ?? 0) + delta);
-          pp.total = Math.max(0, (pp.total ?? 0) + delta);
-          if (booking && booking.status !== 'booked') {
-            booking.title = `${prefix} · ${chosen.title}`.slice(0, 160);
-            if (['bus', 'train', 'flight', 'cab', 'drive'].includes(String(chosen.mode))) booking.kind = String(chosen.mode);
-            booking.details = { ...booking.details, when: chosen.depart_date ? `${dayName(chosen.depart_date)}, ${chosen.depart ?? ''}`.replace(/, $/, '') : chosen.depart };
-          }
-          changes.push(`${prefix}: ${chosen.title}${delta ? ` (${delta > 0 ? '+' : '−'}${inr(Math.abs(delta))} per person)` : ''}`);
+        const which = op.which === 'there' || op.which === 'back' ? [op.which] : ['there', 'back'];
+        for (const w of which as ('there' | 'back')[]) {
+          const list = w === 'there' ? (plan.getting_there ?? []) : (plan.getting_back ?? []);
+          // The planner lists the better options first, so the first one of that mode is the pick.
+          const i = list.findIndex((o) => o.mode === mode);
+          if (i < 0) needMore.push({ which: w, mode });
+          else choose(w === 'there' ? 'T' : 'B', i);
         }
+        if (JSON.stringify(req.modes ?? []) !== JSON.stringify([mode])) {
+          req.modes = [mode];
+          if (!needMore.length && !changes.some((c) => /^Getting (there|back)/.test(c))) changes.push(`Travel: by ${MODE_WORD[mode]}`);
+        }
+        break;
+      }
+      case 'set_stay_filters': {
+        const f: Record<string, unknown> = { ...(req.stay_filters ?? {}) };
+        const said: string[] = [];
+        if (op.max_price_per_night !== undefined) {
+          const n = Math.round(Number(op.max_price_per_night));
+          if (n >= 300) {
+            f.max_price = n;
+            said.push(`under ${inr(n)} a night`);
+          } else if (n === 0) {
+            delete f.max_price;
+            said.push('any price');
+          }
+        }
+        if (typeof op.breakfast === 'boolean') {
+          f.breakfast = op.breakfast;
+          said.push(op.breakfast ? 'breakfast included' : 'breakfast not needed');
+        }
+        if (typeof op.free_cancellation === 'boolean') {
+          f.free_cancel = op.free_cancellation;
+          said.push(op.free_cancellation ? 'free cancellation' : 'any cancellation');
+        }
+        if (['top', 'price', 'rating'].includes(String(op.sort))) {
+          f.sort = op.sort;
+          said.push(op.sort === 'price' ? 'cheapest first' : op.sort === 'rating' ? 'best rated first' : 'top picks first');
+        }
+        if (!said.length || JSON.stringify(f) === JSON.stringify(req.stay_filters ?? {})) break;
+        req.stay_filters = f;
+        changes.push(`Stay filters: ${said.join(', ')}`);
+        break;
+      }
+      case 'change_place': {
+        const dest = str(op.destination, 80);
+        const from = str(op.start_city, 60);
+        if (!dest && !from) {
+          problems.push('change_place needs a destination or a starting city');
+          break;
+        }
+        replan = {
+          destination: dest || undefined,
+          start_city: from || undefined,
+        };
+        break;
+      }
+      case 'choose_option': {
+        const ref = String(op.option ?? '')
+          .trim()
+          .toUpperCase();
+        const kind = ref[0];
+        if (!['T', 'B', 'S'].includes(kind) || !choose(kind as 'T' | 'B' | 'S', refIndex(kind, ref))) problems.push(`no option ${op.option}`);
         break;
       }
       case 'set_booking': {
@@ -378,7 +605,13 @@ export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, o
         }
         if (payer !== me) memberSafe = false;
         const category = ['food', 'travel', 'stay', 'activity', 'other'].includes(String(op.category)) ? String(op.category) : 'other';
-        state.addExpenses.push({ title: str(op.title, 120), category, amount, paid_by: payer, split: equalSplit(amount, among, payer) });
+        state.addExpenses.push({
+          title: str(op.title, 120),
+          category,
+          amount,
+          paid_by: payer,
+          split: equalSplit(amount, among, payer),
+        });
         const payerName = members.find((m) => m.user_id === payer)?.name ?? 'someone';
         changes.push(`Expense: ${str(op.title, 60)} ${inr(amount)} paid by ${payer === me ? 'you' : payerName}${among.length > 1 ? `, split ${among.length} ways` : ''}`);
         break;
@@ -400,5 +633,13 @@ export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, o
         problems.push(`unknown change ${String((op as Op).op)}`);
     }
   }
-  return { state, changes, big, memberSafe: memberSafe && changes.length > 0, problems };
+  return {
+    state,
+    changes,
+    big,
+    memberSafe: memberSafe && changes.length > 0,
+    problems,
+    needMore,
+    replan,
+  };
 }
