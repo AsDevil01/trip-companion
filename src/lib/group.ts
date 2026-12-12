@@ -64,14 +64,20 @@ export function groupSummary(all: MemberPrefs[]) {
   const vegish = all.filter((p) => p.food === 'veg' || p.food === 'egg' || p.food === 'jain').length;
   const jain = count('food', 'jain');
   const lines: string[] = [];
-  if (vegish) lines.push(vegish === n ? (jain ? `All veg, ${jain} Jain` : 'All veg') : `${vegish} of ${n} veg`);
+  if (vegish) lines.push(n === 1 ? (jain ? 'Jain' : 'Veg') : vegish === n ? (jain ? `All veg, ${jain} Jain` : 'All veg') : `${vegish} of ${n} veg`);
   const paces = PACE.map((x) => [x, count('pace', x.value)] as const).sort((a, b) => b[1] - a[1]);
-  if (paces[0][1]) lines.push(`${paces[0][1] === n ? 'Everyone' : `${paces[0][1]} of ${n}`}: ${paces[0][0].label.toLowerCase()}`);
+  const [first, second] = paces;
+  if (first[1]) {
+    if (n === 1) lines.push(`${first[0].label} pace`);
+    else if (first[1] === n) lines.push(`Everyone: ${first[0].label.toLowerCase()}`);
+    else if (first[1] === second[1]) lines.push('Mixed on pace');
+    else lines.push(`${first[1]} of ${n}: ${first[0].label.toLowerCase()}`);
+  }
   // The lowest budget anyone picked is the one the plan has to fit.
   const order: Budget[] = ['low', 'mid', 'high'];
   const tight = order.find((b) => all.some((p) => p.budget === b));
   if (tight) lines.push(`Keep it ${label(BUDGET, tight)?.replace('Under', 'under')} each`);
-  return { lines, vegMajority: vegish * 2 > n, tightBudget: tight ?? null };
+  return { lines, vegMajority: vegish * 2 > n, vegCount: vegish, tightBudget: tight ?? null };
 }
 
 export type BookingPoll = {
@@ -103,8 +109,11 @@ export function pickPatch(b: Booking, o: TravelOption | StayOption): Partial<Boo
   const mainLeg = TRAVEL_KINDS.includes(b.kind) && /^getting (there|back)\b/i.test(b.title);
   const t = 'mode' in o ? (o as TravelOption) : null;
   const switchMode = mainLeg && t && t.mode !== b.kind && TRAVEL_KINDS.includes(t.mode as never);
+  // A stay's title names the place, so it follows the pick.
+  const stay = b.kind === 'stay' && 'name' in o && /^stay\b/i.test(b.title) ? { title: `Stay · ${(o as StayOption).name}`.slice(0, 160) } : {};
   return {
     details: { ...b.details, option: o },
+    ...stay,
     ...(switchMode ? { kind: t!.mode as Booking['kind'], title: `${back ? 'Getting back' : 'Getting there'} · ${t!.title}`.slice(0, 160) } : {}),
   };
 }

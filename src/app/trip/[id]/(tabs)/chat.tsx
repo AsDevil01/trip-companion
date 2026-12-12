@@ -591,7 +591,7 @@ function DatePollCard({ m, me, trip, members, who, nameOf, canVote, canEdit, can
     <View style={{ backgroundColor: c.card, borderRadius: 16, padding: 12, gap: 8, maxWidth: '92%', borderWidth: 1, borderColor: c.border }}>
       <Row gap={6}>
         <Icon name="calendar" size={14} color={c.link} />
-        <T v="caption" c="textSecondary">{`${m.user_id === me ? 'You' : who} asked${(p as { type?: string }).type === 'booking' ? ' the group to vote' : ''}${p.closed ? ' · closed' : ''}`}</T>
+        <T v="caption" c="textSecondary">{`${m.user_id === me ? 'You' : who} asked${p.closed ? ' · closed' : ''}`}</T>
       </Row>
       <T v="bodyStrong">{p.question}</T>
       {!p.closed && canVote ? (
@@ -699,7 +699,7 @@ function PollCard({ m, me, who, nameOf, canVote, canClose, onDecide }: { m: Mess
     <View style={{ backgroundColor: c.card, borderRadius: 16, padding: 12, gap: 8, maxWidth: '92%', borderWidth: 1, borderColor: c.border }}>
       <Row gap={6}>
         <Icon name="poll" size={14} color={c.link} />
-        <T v="caption" c="textSecondary">{`${m.user_id === me ? 'You' : who} asked${p.closed ? ' · closed' : ''}`}</T>
+        <T v="caption" c="textSecondary">{`${m.user_id === me ? 'You' : who} asked${(p as { type?: string }).type === 'booking' ? ' the group to vote' : ''}${p.closed ? ' · closed' : ''}`}</T>
       </Row>
       <T v="bodyStrong">{p.question}</T>
       {p.options.map((o, i) => {
@@ -716,7 +716,7 @@ function PollCard({ m, me, who, nameOf, canVote, canClose, onDecide }: { m: Mess
             disabled={!canVote || p.closed}
             onPress={() => vote(i)}
             style={{ borderRadius: 12, borderWidth: chosen ? 2 : 1, borderColor: chosen ? c.link : c.border, overflow: 'hidden' }}>
-            <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${pct}%`, backgroundColor: p.closed && n === top && n > 0 ? c.tag : c.sunken }} />
+            <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${pct}%`, backgroundColor: (p as { decided?: number }).decided === i || ((p as { decided?: number }).decided == null && p.closed && n === top && n > 0) ? c.tag : c.sunken }} />
             <Row between style={{ paddingVertical: 9, paddingHorizontal: 12 }}>
               <Row gap={6} style={{ flex: 1 }}>
                 {chosen ? <Icon name="check" size={14} color={c.link} /> : null}

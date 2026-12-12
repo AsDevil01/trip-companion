@@ -123,7 +123,7 @@ export function GroupCard({ trip, members, me, canEdit, version }: { trip: Trip;
           <Row gap={8} style={{ backgroundColor: c.sunSoft, borderRadius: 14, padding: 10 }}>
             <Icon name="leaf" size={16} color={c.sunText} />
             <T v="caption" c="sunText" style={{ flex: 1 }}>
-              Most of the group eats veg, and the plan isn&apos;t set to veg yet.
+              {inTrip.length === 1 ? (mine ? 'You eat veg' : 'The one person who answered eats veg') : sum.vegCount === inTrip.length ? 'Everyone who answered eats veg' : `${sum.vegCount} of ${inTrip.length} who answered eat veg`}, and the plan isn&apos;t set to veg yet.
             </T>
             <Button label="Fix it" small grow={false} onPress={() => router.push(`/trip/${trip.id}/chat?q=${encodeURIComponent('Make the food veg-friendly for the whole trip')}` as never)} />
           </Row>

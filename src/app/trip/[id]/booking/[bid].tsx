@@ -15,7 +15,7 @@ import { pickTicketImage } from '@/lib/image';
 import { partnerLinks, whatsappTo } from '@/lib/partners';
 import { equalSplit } from '@/lib/settle';
 import { departDay } from '@/lib/travelDates';
-import { createBookingPoll } from '@/lib/group';
+import { createBookingPoll, pickPatch } from '@/lib/group';
 import { useTrip } from '@/lib/trip';
 import type { Booking, StayOption, TicketFields, TravelOption } from '@/lib/types';
 import { useTheme } from '@/theme';
@@ -330,13 +330,10 @@ export default function BookingScreen() {
             const sel = chosen === o || JSON.stringify(chosen) === JSON.stringify(o);
             const pick = canPost
               ? () => {
-                  // Picking a train for "Getting there · <bus>" makes it a train booking.
+                  // Picking a train for "Getting there · <bus>" makes it a train booking; a stay's title follows the pick.
                   const t = 'mode' in o ? (o as TravelOption) : null;
                   const switchMode = mainLeg && t && t.mode !== b.kind && TRAVEL_KINDS.includes(t.mode as never);
-                  save({
-                    details: { ...b.details, option: o },
-                    ...(switchMode ? { kind: t!.mode as Booking['kind'], title: `${isBack ? 'Getting back' : 'Getting there'} · ${t!.title}`.slice(0, 160) } : {}),
-                  });
+                  save(pickPatch(b, o));
                   track('option_chosen', { kind: b.kind, best: !!o.best, switched: !!switchMode });
                 }
               : undefined;

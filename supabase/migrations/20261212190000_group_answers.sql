@@ -112,7 +112,7 @@ begin
   update public.messages set payload = payload || jsonb_build_object('closed', true, 'decided', p_option) where id = p_message;
   insert into public.messages (trip_id, user_id, kind, body)
   values (m.trip_id, auth.uid(), 'system',
-    coalesce((select name from public.profiles where id = auth.uid()), 'A planner') || ' went with ' || (m.payload->'options'->>p_option) || ' from the vote');
+    coalesce((select name from public.profiles where id = auth.uid()), 'A planner') || ' went with ' || split_part(m.payload->'options'->>p_option, ' · ', 1) || ' from the vote');
 end $$;
 
 revoke all on function public.set_trip_prefs(uuid, text, text, text, text), public.trip_preview_people(text), public.decline_invite(text, text),
