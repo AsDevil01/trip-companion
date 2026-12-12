@@ -12,7 +12,7 @@ import { useTrip } from '@/lib/trip';
 import { useTheme } from '@/theme';
 
 export default function Settle() {
-  const { trip, expenses, settlements, me, nameOf, realName, canPost, refresh } = useTrip();
+  const { trip, expenses, settlements, me, nameOf, realName, canPost, refresh, isNotJoined } = useTrip();
   const { c } = useTheme();
   const toast = useToast();
   if (!trip) return null;
@@ -52,12 +52,20 @@ export default function Settle() {
         <Empty icon="wallet" title="All square" sub="Add expenses as you go and this works out who pays whom." />
       ) : (
         <Card gap={0} style={{ paddingVertical: 2 }}>
-          {plan.map((t, i) => (
+          {plan.map((t, i) => {
+            // Someone who hasn't joined can't mark a payment yet: it waits until they join and say who they are.
+            const waiting = isNotJoined(t.from) ? t.from : isNotJoined(t.to) ? t.to : null;
+            const canMark = canPost && (t.from === me || t.to === me) && !waiting;
+            return (
             <View key={`${t.from}-${t.to}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, borderBottomWidth: i < plan.length - 1 || settlements.length ? 1 : 0, borderBottomColor: c.border }}>
               <Avatar name={realName(t.from)} />
               <View style={{ flex: 1, gap: 2 }}>
                 <T v="bodyStrong">{`${nameOf(t.from)} ${t.from === me ? 'pay' : 'pays'} ${t.to === me ? 'you' : nameOf(t.to)}`}</T>
-                {canPost && (t.from === me || t.to === me) ? (
+                {waiting ? (
+                  <T v="caption" c="textSecondary" style={{ alignSelf: 'flex-start' }}>
+                    {`${realName(waiting)} hasn't joined yet. Send them the invite to settle up here.`}
+                  </T>
+                ) : canMark ? (
                   <T
                     v="caption"
                     c="link"
@@ -68,7 +76,7 @@ export default function Settle() {
               </View>
               <View style={{ alignItems: 'flex-end', gap: 4 }}>
                 <T v="bodyStrong">{inr(t.amount)}</T>
-                {canPost && (t.from === me || t.to === me) ? (
+                {canMark ? (
                   <Button
                     label="Mark paid"
                     small
@@ -87,7 +95,8 @@ export default function Settle() {
                 ) : null}
               </View>
             </View>
-          ))}
+            );
+          })}
           {settlements.map((s, i) => (
             <View key={s.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: i < settlements.length - 1 ? 1 : 0, borderBottomColor: c.border }}>
               <Icon name="check" size={16} color={c.success} />

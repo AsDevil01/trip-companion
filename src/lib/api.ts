@@ -1,6 +1,6 @@
 import { track } from './analytics';
 import { niceError, supabase } from './supabase';
-import type { Booking, Expense, HotelBooking, HotelDetails, HotelSearch, Member, Message, ParsedTrip, PlanRequest, Prebook, Settlement, TicketFields, Trip, TripPlan } from './types';
+import type { Booking, Expense, HotelBooking, HotelDetails, HotelSearch, Member, Message, ParsedTrip, PlanRequest, Prebook, Settlement, TicketFields, Trip, TripPerson, TripPlan } from './types';
 
 const APP_VERSION = '2026.12.08';
 
@@ -69,7 +69,7 @@ export async function deleteTrip(tripId: string) {
 }
 
 export async function loadTripBundle(tripId: string) {
-  const [trip, members, bookings, expenses, settlements, messages, people] = await Promise.all([
+  const [trip, members, bookings, expenses, settlements, messages, people, waiting] = await Promise.all([
     supabase.from('trips').select('*').eq('id', tripId).maybeSingle(),
     supabase.from('trip_members').select('trip_id,user_id,role,joined_at').eq('trip_id', tripId),
     supabase.from('bookings').select('*').eq('trip_id', tripId).order('sort').order('created_at'),
@@ -78,6 +78,8 @@ export async function loadTripBundle(tripId: string) {
     supabase.from('messages').select('*').eq('trip_id', tripId).order('created_at', { ascending: false }).limit(150),
     // Names of members and of anyone who has left but still shows in expenses or chat.
     supabase.rpc('trip_names', { p_trip: tripId }),
+    // People added to split costs with before they joined (fails quietly if the table isn't there yet).
+    supabase.from('trip_people').select('*').eq('trip_id', tripId).order('created_at'),
   ]);
   if (trip.error) throw new Error(niceError(trip.error));
   const ids = (members.data ?? []).map((m) => m.user_id);
@@ -95,7 +97,28 @@ export async function loadTripBundle(tripId: string) {
     expenses: (expenses.data ?? []) as Expense[],
     settlements: (settlements.data ?? []) as Settlement[],
     messages: ((messages.data ?? []) as Message[]).reverse(),
+    people: (waiting.data ?? []) as TripPerson[],
   };
+}
+
+// ---------- people who haven't joined yet ----------
+export async function addTripPerson(tripId: string, name: string): Promise<TripPerson> {
+  const { data, error } = await supabase.from('trip_people').insert({ trip_id: tripId, name: name.trim().slice(0, 40) }).select('*').single();
+  if (error) throw new Error(niceError(error));
+  track('person_added');
+  return data as TripPerson;
+}
+
+export async function removeTripPerson(id: string) {
+  const { error } = await supabase.from('trip_people').delete().eq('id', id);
+  if (error) throw new Error(niceError(error));
+}
+
+/** "That's me": the costs split with this person move to the signed-in member. */
+export async function claimTripPerson(id: string) {
+  const { error } = await supabase.rpc('claim_trip_person', { p_person: id });
+  if (error) throw new Error(niceError(error));
+  track('person_claimed');
 }
 
 export async function setRole(tripId: string, userId: string, role: Member['role']) {

@@ -2,8 +2,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { Button, Card, Col, Empty, Row, Screen, Sheet, T, useToast } from '@/components/ui';
-import { deleteExpense } from '@/lib/api';
+import { Button, Card, Chip, Col, Empty, Row, Screen, Sheet, T, useToast } from '@/components/ui';
+import { claimTripPerson, deleteExpense } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { inr } from '@/lib/format';
 import { balances } from '@/lib/settle';
@@ -12,11 +12,15 @@ import type { Expense } from '@/lib/types';
 import { useTheme } from '@/theme';
 
 export default function Expenses() {
-  const { trip, expenses, settlements, me, nameOf, canPost, canEdit, members, refresh } = useTrip();
+  const { trip, expenses, settlements, me, nameOf, canPost, canEdit, members, refresh, notJoined } = useTrip();
   const { c } = useTheme();
   const toast = useToast();
   const [open, setOpen] = useState<Expense | null>(null);
   const [sure, setSure] = useState(false);
+  // "Were you added before you joined?": names someone else added, for a member to take over.
+  const [claim, setClaim] = useState<string | null>(null);
+  const [notMe, setNotMe] = useState(false);
+  const [claiming, setClaiming] = useState(false);
   const show = (e: Expense | null) => {
     setSure(false);
     setOpen(e);
@@ -25,6 +29,23 @@ export default function Expenses() {
   const total = expenses.reduce((s, e) => s + Number(e.amount), 0);
   const mine = balances(expenses, settlements).get(me) ?? 0;
   const base = `/trip/${trip.id}`;
+  const planned = (trip.plan?.per_person?.total ?? 0) * (trip.travellers ?? 0);
+  const mineToClaim = notJoined.filter((p) => p.created_by !== me);
+  const claimed = mineToClaim.find((p) => p.id === claim);
+  const doClaim = async () => {
+    if (!claimed) return;
+    setClaiming(true);
+    try {
+      await claimTripPerson(claimed.id);
+      toast(`${claimed.name}'s costs are now yours`);
+      setClaim(null);
+      await refresh();
+    } catch (e) {
+      toast((e as Error).message);
+    } finally {
+      setClaiming(false);
+    }
+  };
   const splitLabel = (e: Expense) => {
     const n = e.split.length;
     const left = members.filter((m) => !e.split.some((s) => s.user_id === m.user_id) && (!m.joined_at || m.joined_at <= e.created_at)).map((m) => nameOf(m.user_id));
@@ -40,6 +61,11 @@ export default function Expenses() {
               Trip spend
             </T>
             <T v="title">{inr(total)}</T>
+            {planned ? (
+              <T v="label" c="textSecondary">
+                {`of about ${inr(planned)} planned`}
+              </T>
+            ) : null}
           </Card>
           <Card style={{ flex: 1 }} gap={2}>
             <T v="caption" c="textSecondary">
@@ -50,6 +76,21 @@ export default function Expenses() {
             </T>
           </Card>
         </Row>
+        {canPost && mineToClaim.length && !notMe ? (
+          <Card gap={8}>
+            <T v="bodyStrong">Were you added before you joined?</T>
+            <T v="caption" c="textSecondary">
+              Pick your name and the costs split with it become yours.
+            </T>
+            <Row gap={6} wrap>
+              {mineToClaim.map((p) => (
+                <Chip key={p.id} label={p.name} selected={claim === p.id} onPress={() => setClaim(claim === p.id ? null : p.id)} />
+              ))}
+              <Chip label="None of these" onPress={() => setNotMe(true)} />
+            </Row>
+            {claimed ? <Button label={`Yes, I'm ${claimed.name}`} small grow={false} loading={claiming} onPress={doClaim} /> : null}
+          </Card>
+        ) : null}
         {expenses.length ? <Button label="Settle up" grow={false} onPress={() => router.push(`${base}/settle`)} /> : null}
 
         {expenses.length === 0 ? (

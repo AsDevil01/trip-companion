@@ -251,4 +251,7 @@ export type Expense = {
   created_at: string;
 };
 
+/** Someone in the trip who hasn't joined the app yet; their id stands in for a user id in expense splits. */
+export type TripPerson = { id: string; trip_id: string; name: string; created_by: string; claimed_by: string | null; created_at: string };
+
 export type Settlement = { id: string; trip_id: string; from_user: string; to_user: string; amount: number; marked_by: string; created_at: string };

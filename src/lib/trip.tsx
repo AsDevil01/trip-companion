@@ -17,6 +17,8 @@ type TripCtx = Bundle & {
   canPost: boolean;
   nameOf: (userId?: string | null) => string;
   realName: (userId?: string | null) => string;
+  notJoined: Bundle['people'];
+  isNotJoined: (userId: string) => boolean;
 };
 
 const Ctx = createContext<TripCtx | null>(null);
@@ -96,6 +98,7 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
         });
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'trip_members', filter }, () => refresh())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'trip_people', filter }, () => refresh())
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'trips', filter: `id=eq.${id}` }, (p) => {
         setData((d) => (d ? { ...d, trip: { ...(d.trip as Trip), ...(p.new as Trip) } } : d));
       })
@@ -106,10 +109,12 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
   }, [id, user, refresh]);
 
   const value = useMemo<TripCtx>(() => {
-    const b: Bundle = data ?? { trip: null, members: [], bookings: [], expenses: [], settlements: [], messages: [], former: {} };
+    const b: Bundle = data ?? { trip: null, members: [], bookings: [], expenses: [], settlements: [], messages: [], former: {}, people: [] };
     const me = user?.id ?? '';
     const myRole = b.members.find((m) => m.user_id === me)?.role ?? null;
     const names = new Map(b.members.map((m) => [m.user_id, m.name]));
+    // Someone added before joining shows by the name they were added with.
+    const waiting = new Map(b.people.map((p) => [p.id, p.name]));
     const gone = (uid: string) => (b.former[uid] ? b.former[uid] : '');
     return {
       ...b,
@@ -120,8 +125,11 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
       myRole,
       canEdit: myRole === 'owner' || myRole === 'planner',
       canPost: !!myRole && myRole !== 'viewer',
-      nameOf: (uid) => (!uid ? 'Trip AI' : uid === me ? 'You' : names.get(uid) || (gone(uid) ? `${gone(uid)} (left)` : names.has(uid) ? 'Guest' : 'Someone who left')),
-      realName: (uid) => (uid ? names.get(uid) || gone(uid) || (names.has(uid) ? 'Guest' : 'Someone who left') : 'Trip AI'),
+      nameOf: (uid) => (!uid ? 'Trip AI' : uid === me ? 'You' : names.get(uid) || waiting.get(uid) || (gone(uid) ? `${gone(uid)} (left)` : names.has(uid) ? 'Guest' : 'Someone who left')),
+      realName: (uid) => (uid ? names.get(uid) || waiting.get(uid) || gone(uid) || (names.has(uid) ? 'Guest' : 'Someone who left') : 'Trip AI'),
+      /** People added before they joined and not yet claimed: they can be in splits but can't pay or mark paid. */
+      notJoined: b.people.filter((p) => !p.claimed_by),
+      isNotJoined: (uid: string) => b.people.some((p) => p.id === uid && !p.claimed_by),
     };
   }, [data, loading, error, refresh, user]);
 

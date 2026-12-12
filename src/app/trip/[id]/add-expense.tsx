@@ -4,7 +4,7 @@ import { Platform, Pressable, TextInput, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Avatar, Button, Card, Checkbox, Chip, Col, Field, Row, Screen, T, useToast } from '@/components/ui';
-import { addExpense } from '@/lib/api';
+import { addExpense, addTripPerson } from '@/lib/api';
 import { inr } from '@/lib/format';
 import { equalSplit } from '@/lib/settle';
 import { useTrip } from '@/lib/trip';
@@ -21,7 +21,7 @@ const CATS: [Expense['category'], string][] = [
 ];
 
 export default function AddExpense() {
-  const { trip, members, me, nameOf, refresh } = useTrip();
+  const { trip, members, me, nameOf, refresh, notJoined } = useTrip();
   const { c } = useTheme();
   const toast = useToast();
   const [amount, setAmount] = useState('');
@@ -30,12 +30,31 @@ export default function AddExpense() {
   const [payer, setPayer] = useState(me);
   // Everyone is in the split unless taken out; this keeps working when the people load after the screen opens.
   const [left, setLeft] = useState<string[]>([]);
-  const people = useMemo(() => members.map((m) => m.user_id).filter((id) => !left.includes(id)), [members, left]);
+  // Everyone who can share a cost: members, then people added before they joined.
+  const everyone = useMemo(() => [...members.map((m) => ({ id: m.user_id, name: m.name, joined: true })), ...notJoined.map((p) => ({ id: p.id, name: p.name, joined: false }))], [members, notJoined]);
+  const people = useMemo(() => everyone.map((p) => p.id).filter((id) => !left.includes(id)), [everyone, left]);
   const [saving, setSaving] = useState(false);
+  const [adding, setAdding] = useState<string | null>(null);
+  const [addBusy, setAddBusy] = useState(false);
 
   const amt = Number(amount.replace(/[^\d.]/g, '')) || 0;
   const split = useMemo(() => equalSplit(amt, people, payer), [amt, people, payer]);
   if (!trip) return null;
+  const missing = Math.max(0, (trip.travellers ?? 0) - everyone.length);
+  const addPerson = async () => {
+    const n = (adding ?? '').trim();
+    if (!n) return;
+    setAddBusy(true);
+    try {
+      await addTripPerson(trip.id, n);
+      setAdding(null);
+      await refresh();
+    } catch (e) {
+      toast((e as Error).message);
+    } finally {
+      setAddBusy(false);
+    }
+  };
   const close = () => (router.canGoBack() ? router.back() : router.replace(`/trip/${trip.id}/expenses`));
 
   const save = async () => {
@@ -93,22 +112,45 @@ export default function AddExpense() {
         Split equally between
       </T>
       <Card gap={0} style={{ paddingVertical: 2 }}>
-        {members.map((m, i) => {
-          const on = people.includes(m.user_id);
-          const share = split.find((s) => s.user_id === m.user_id)?.share;
+        {everyone.map((m, i) => {
+          const on = people.includes(m.id);
+          const share = split.find((s) => s.user_id === m.id)?.share;
           return (
-            <Pressable key={m.user_id} onPress={() => setLeft((l) => (on ? [...l, m.user_id] : l.filter((x) => x !== m.user_id)))} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: i < members.length - 1 ? 1 : 0, borderBottomColor: c.border }}>
+            <Pressable key={m.id} onPress={() => setLeft((l) => (on ? [...l, m.id] : l.filter((x) => x !== m.id)))} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: c.border }}>
               <Checkbox on={on} />
               <Avatar name={m.name} size={26} />
-              <T v="body" style={{ flex: 1 }}>
-                {nameOf(m.user_id)}
-              </T>
+              <View style={{ flex: 1 }}>
+                <T v="body">{m.joined ? nameOf(m.id) : m.name}</T>
+                {!m.joined ? (
+                  <T v="label" c="textSecondary">
+                    Not joined yet
+                  </T>
+                ) : null}
+              </View>
               <T v={on ? 'bodyStrong' : 'caption'} c={on ? 'text' : 'textSecondary'}>
                 {on ? (amt ? inr(share ?? 0) : '–') : 'Skipped'}
               </T>
             </Pressable>
           );
         })}
+        {adding === null ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setAdding('')}
+            style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12 }, Platform.OS === 'web' ? ({ cursor: 'pointer' } as object) : null]}>
+            <Icon name="user-plus" size={18} color={c.link} />
+            <T v="body" c="link" style={{ flex: 1 }}>
+              {missing ? `Add someone who hasn't joined (${missing} more going)` : "Add someone who hasn't joined"}
+            </T>
+          </Pressable>
+        ) : (
+          <Row gap={8} style={{ paddingVertical: 8 }}>
+            <View style={{ flex: 1 }}>
+              <Field value={adding} onChangeText={setAdding} placeholder="Their name" maxLength={40} autoFocus onSubmitEditing={addPerson} />
+            </View>
+            <Button label="Add" small grow={false} loading={addBusy} disabled={!adding.trim()} onPress={addPerson} />
+          </Row>
+        )}
       </Card>
       <Col gap={2}>
         <T v="caption" c="textSecondary">
