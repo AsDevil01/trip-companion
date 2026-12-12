@@ -111,6 +111,20 @@ export default function Chat() {
       });
   };
 
+  // One-tap questions and changes, so nobody has to type the common ones.
+  const last = messages[messages.length - 1];
+  const lastHasChoices = last?.kind === 'ai' && !!last.payload?.choices?.length;
+  const req = (trip.request ?? {}) as { food?: string; modes?: string[] };
+  const thereMode = (trip.plan?.getting_there ?? []).find((o) => o.best)?.mode ?? trip.plan?.getting_there?.[0]?.mode;
+  const quick: { label: string; ask: string; icon: 'rupee' | 'train' | 'bus' | 'leaf' | 'cloud' | 'luggage' | 'map-pin' }[] = [
+    { label: 'Cheaper stay', ask: 'Show us a cheaper stay', icon: 'rupee' },
+    thereMode === 'train' ? { label: 'Go by bus', ask: 'Can we go by bus instead?', icon: 'bus' } : { label: 'Go by train', ask: 'Can we go by train instead?', icon: 'train' },
+    ...(req.food === 'veg' ? [] : [{ label: 'Veg food', ask: 'Make the food vegetarian', icon: 'leaf' as const }]),
+    { label: 'Weather', ask: 'What will the weather be like on our dates?', icon: 'cloud' },
+    { label: 'What to pack', ask: 'What should we pack for this trip?', icon: 'luggage' },
+    { label: 'More to do', ask: 'What else is worth doing nearby?', icon: 'map-pin' },
+  ];
+
   const send = async (typed?: string) => {
     const body = (typed ?? text).trim();
     if (!body || sending) return;
@@ -298,6 +312,21 @@ export default function Chat() {
 
       {canPost ? (
         <View style={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: 12, gap: 8, backgroundColor: c.page, borderTopWidth: 1, borderTopColor: c.border }}>
+          {ai && !text.trim() && !thinking && !replanning && !sending && !lastHasChoices ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }} accessibilityLabel="Quick questions for Trip AI">
+              {quick.map((q) => (
+                <Chip
+                  key={q.label}
+                  label={q.label}
+                  icon={q.icon}
+                  onPress={() => {
+                    track('ai_quick_tapped', { label: q.label });
+                    send(q.ask);
+                  }}
+                />
+              ))}
+            </ScrollView>
+          ) : null}
           <Row gap={6}>
             <Toggle on={ai} icon="sparkles" label="Trip AI" onPress={() => setAi(!ai)} />
             {ai ? <Toggle on={priv} icon="lock" label="Only me" onPress={() => setPriv((v) => !v)} /> : <Toggle on={false} icon="poll" label="Poll" onPress={() => setPollOpen(true)} />}

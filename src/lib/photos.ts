@@ -218,6 +218,8 @@ async function bySearch(q: string, about?: string): Promise<Photo | null> {
   return out;
 }
 
+const BROAD_PLACE = /\b(town|area|city|centre|center|village|downtown|market area|local|nearby|around)\b/i;
+
 const clean = (s: string) => s.replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim();
 
 /**
@@ -225,7 +227,8 @@ const clean = (s: string) => s.replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim
  * "Sunset at Raja's Seat" -> "Raja's Seat", "Walk through coffee estate to Abbey Falls" -> "Abbey Falls".
  */
 export function sightPlace(it: { title: string; place?: string | null }): string {
-  if (it.place && it.place.trim()) return clean(it.place.split(',')[0]);
+  // A broad place ("Gokarna Town", "Old town area") says where, not what: the title names the sight then.
+  if (it.place && it.place.trim() && !BROAD_PLACE.test(it.place)) return clean(it.place.split(',')[0]);
   let t = clean(it.title.split(',')[0]);
   t = t.replace(/^(visit|explore|see|tour|discover|enjoy|experience|check out)\s+(the\s+)?/i, '');
   const lead = /^(sunset|sunrise|evening|morning|afternoon|relaxed|slow|quick|short|easy|lazy|leisurely|walk|stroll|drive|trek|hike|boat ride|boating|ride|picnic|lunch|dinner|breakfast|tea|coffee|shopping|time|free time|photo stop|stop)\b/i;

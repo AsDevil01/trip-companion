@@ -9,7 +9,7 @@ import { Button, Card, Col, Notice, Row, Screen, SectionTitle, Sheet, Status, T,
 import { deleteTrip, removeMember } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { bookingStatus, kindIcon } from '@/lib/bookingMeta';
-import { inr, isoDay, nightsBetween } from '@/lib/format';
+import { awayTimes, day, inr, isoDay, nightsBetween } from '@/lib/format';
 import { whatsappShare } from '@/lib/partners';
 import { balances, myShare } from '@/lib/settle';
 import { useTrip } from '@/lib/trip';
@@ -34,6 +34,8 @@ export default function Overview() {
   const over = !!trip.end_date && trip.end_date < today;
   const spent = myShare(expenses, me);
   const link = `${typeof window !== 'undefined' ? window.location.origin : 'https://trip-companion.expo.app'}/join/${trip.invite_token}`;
+  // Overnight journeys mean leaving before the first day or getting home after the last.
+  const away = awayTimes(plan, trip.start_date, trip.end_date);
   const sights = Array.from(new Set((plan?.days ?? []).flatMap((d) => d.items.filter((i) => i.kind === 'sight' || i.kind === 'activity').map((i) => sightPlace(i))))).slice(0, 8);
 
   const invite = () => {
@@ -44,6 +46,17 @@ export default function Overview() {
   return (
     <Screen edges={[]}>
       {plan?.summary ? <T v="body">{plan.summary}</T> : null}
+      {!over && (away.leave || away.home) ? (
+        <Row gap={8} style={{ marginTop: -4 }}>
+          <Icon name="clock" size={14} color={c.textSecondary} />
+          <T v="caption" c="textSecondary" style={{ flex: 1 }}>
+            {[away.leave ? `Leave ${day(away.leave.date)}, ${away.leave.time}` : null, away.home ? `back ${day(away.home.date)}, ${away.home.time}` : null]
+              .filter(Boolean)
+              .join(' · ')
+              .replace(/^back/, 'Back')}
+          </T>
+        </Row>
+      ) : null}
 
       {sights.length ? (
         <>

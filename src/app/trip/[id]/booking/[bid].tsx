@@ -9,7 +9,7 @@ import { Back, Button, Card, Checkbox, Chip, Col, Empty, Field, Notice, Row, Scr
 import { addExpense, appConfig, moreOptions, postSystem, readTicket, updateBooking } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { bookingStatus, kindIcon, TRAVEL_KINDS } from '@/lib/bookingMeta';
-import { ago, day, inr, placeName } from '@/lib/format';
+import { ago, day, duration, inr, placeName } from '@/lib/format';
 import { cleanBoard, useHotelsAvailable } from '@/lib/hotels';
 import { pickTicketImage } from '@/lib/image';
 import { partnerLinks, whatsappTo } from '@/lib/partners';
@@ -350,7 +350,7 @@ export default function BookingScreen() {
                         {t.title}
                       </T>
                       <T v="caption" c="textSecondary">
-                        {t.duration}
+                        {duration(t.duration)}
                       </T>
                     </View>
                     <View style={{ alignItems: 'flex-end' }}>

@@ -75,14 +75,28 @@ export function clock(iso: string): string {
   return `${((h + 11) % 12) + 1}:${m} ${h < 12 ? 'AM' : 'PM'}`;
 }
 
-/** Next Friday to Sunday from today (or this weekend if it's Friday/Saturday). */
+/**
+ * The next Friday to Sunday that is still ahead: this one from Monday to Friday, next week's on Saturday and
+ * Sunday (a weekend that is half over is too late to plan for). Matches the planner's reading of "next weekend".
+ */
 export function nextWeekend(from = new Date()): [string, string] {
   const d = new Date(from.getFullYear(), from.getMonth(), from.getDate());
   const dow = d.getDay();
-  const toFri = dow === 6 ? -1 : (5 - dow + 7) % 7;
+  const toFri = (5 - dow + 7) % 7;
   const fri = new Date(d.getFullYear(), d.getMonth(), d.getDate() + toFri);
   const sun = new Date(fri.getFullYear(), fri.getMonth(), fri.getDate() + 2);
   return [isoDay(fri), isoDay(sun)];
+}
+
+/** Tidies an AI duration: "1h 0m" -> "1h", "0h 45m" -> "45 min", "2h 30m" stays. */
+export function duration(s?: string | null): string {
+  const t = (s ?? '').trim();
+  const m = /^(\d+)\s*h(?:ours?)?\s*(\d+)\s*m(?:in(?:utes?)?)?$/i.exec(t);
+  if (!m) return t;
+  const h = Number(m[1]);
+  const min = Number(m[2]);
+  if (!h) return `${min} min`;
+  return min ? `${h}h ${min}m` : `${h}h`;
 }
 
 export function addDays(s: string, n: number): string {
@@ -97,4 +111,35 @@ export function placeName(s?: string | null): string {
 
 export function firstName(name?: string | null): string {
   return (name ?? '').trim().split(/\s+/)[0] || 'Someone';
+}
+
+/** "10:00 PM" -> minutes after midnight, or null. */
+export function clockMinutes(t?: string | null): number | null {
+  const m = /(\d{1,2})(?::(\d{2}))?\s*(am|pm)/i.exec(t ?? '');
+  if (!m) return null;
+  return (Number(m[1]) % 12) * 60 + (m[3].toLowerCase() === 'pm' ? 720 : 0) + Number(m[2] ?? 0);
+}
+
+type Leg = { title: string; depart: string; arrive: string; depart_date?: string; best?: boolean } | undefined;
+
+/**
+ * When the journey there leaves before the first day, or the way back gets home after the last day (overnight
+ * buses and trains), so the trip can say so plainly. Each part is null when it falls on the trip's own days.
+ */
+export function awayTimes(plan?: { start_date?: string; end_date?: string; getting_there?: Leg[]; getting_back?: Leg[] } | null, start?: string | null, end?: string | null) {
+  const s = start ?? plan?.start_date ?? null;
+  const e = end ?? plan?.end_date ?? null;
+  const pick = (l?: Leg[]) => (l ?? []).find((o) => o?.best) ?? l?.[0];
+  const there = pick(plan?.getting_there);
+  const back = pick(plan?.getting_back);
+  const leave = there?.depart_date && s && there.depart_date < s ? { date: there.depart_date, time: there.depart, title: there.title } : null;
+  let home: { date: string; time: string; title: string } | null = null;
+  if (back && e) {
+    const dep = clockMinutes(back.depart);
+    const arr = clockMinutes(back.arrive);
+    const left = back.depart_date ?? e;
+    const arrives = dep != null && arr != null && arr < dep ? addDays(left, 1) : left;
+    if (arrives > e) home = { date: arrives, time: back.arrive, title: back.title };
+  }
+  return { leave, home };
 }
