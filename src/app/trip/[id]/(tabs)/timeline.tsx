@@ -11,6 +11,7 @@ import { track } from '@/lib/analytics';
 import { itemIcon } from '@/lib/bookingMeta';
 import { awayTimes, day, duration, inr, isoDay, shortDay } from '@/lib/format';
 import { mapsSearch } from '@/lib/partners';
+import { dayRouteUrl, legLabel, stopPoints } from '@/lib/route';
 import { useTrip } from '@/lib/trip';
 import type { PlanItem } from '@/lib/types';
 import { sightPlace } from '@/lib/photos';
@@ -37,6 +38,15 @@ export default function Timeline() {
   // Overnight journeys leave before the first day or get home after the last; say so on those days.
   const away = awayTimes(trip.plan, trip.start_date, trip.end_date);
   const from = trip.start_city || 'home';
+  // Rough distances between stops that are on the map, and Google Maps for the real route.
+  const stops = stopPoints(d?.items ?? [], dayPoints);
+  const legAfter = (i: number) => {
+    const a = stops[i];
+    if (!a) return null;
+    const next = stops.slice(i + 1).find(Boolean);
+    return next ? legLabel(a, next) : null;
+  };
+  const route = dayRouteUrl(d?.items ?? [], where);
 
   return (
     <View style={{ flex: 1 }}>
@@ -59,6 +69,20 @@ export default function Timeline() {
               </Row>
             ) : null}
             {showMap && dayPoints.length ? <TripMap points={geo!.points} centre={geo!.centre} day={sel + 1} height={190} /> : null}
+            {route ? (
+              <Pressable
+                accessibilityRole="link"
+                onPress={() => {
+                  track('day_route_opened', { day: sel + 1 });
+                  Linking.openURL(route);
+                }}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start' }}>
+                <Icon name="map-pin" size={14} color={c.link} />
+                <T v="caption" c="link">
+                  {`Route for ${shortDay(d?.date) || `day ${sel + 1}`} in Google Maps`}
+                </T>
+              </Pressable>
+            ) : null}
             {sel === 0 && away.leave ? <AwayNote icon="arrow-right" text={`You leave ${from} ${day(away.leave.date)}, ${away.leave.time}`} sub={away.leave.title} /> : null}
             <Col gap={0}>
               {(d?.items ?? []).map((it, i) => (
@@ -100,6 +124,14 @@ export default function Timeline() {
                       </T>
                     ) : null}
                     {photoOf(it) ? <SightPhoto place={photoOf(it)!} near={where} height={128} style={{ marginTop: 6 }} /> : null}
+                    {legAfter(i) ? (
+                      <Row gap={5} style={{ marginTop: 6 }}>
+                        <Icon name="arrow-down" size={12} color={c.textSecondary} />
+                        <T v="label" c="textSecondary">
+                          {`${legAfter(i)} to the next stop`}
+                        </T>
+                      </Row>
+                    ) : null}
                   </View>
                 </Pressable>
               ))}

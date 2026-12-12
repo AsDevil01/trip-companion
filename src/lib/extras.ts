@@ -23,7 +23,8 @@ async function invoke<T>(name: string, body: Record<string, unknown>): Promise<T
 }
 
 // ---------- map ----------
-export type MapPoint = { name: string; day: number; lat: number; lon: number };
+/** exact: the spot is from OpenStreetMap; otherwise it is the AI's estimate. */
+export type MapPoint = { name: string; day: number; lat: number; lon: number; exact?: boolean };
 export type TripGeo = { centre: { name: string; lat: number; lon: number } | null; points: MapPoint[]; pending: number };
 
 const geoCache = new Map<string, TripGeo>();

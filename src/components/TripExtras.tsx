@@ -38,6 +38,7 @@ export function useTripGeo(tripId?: string, planKey?: string) {
 export function MapCard({ trip, geo }: { trip: Trip; geo: TripGeo | null }) {
   if (Platform.OS !== 'web' || !geo?.centre || geo.points.length === 0) return null;
   const days = Array.from(new Set(geo.points.map((p) => p.day))).sort((a, b) => a - b);
+  const exact = geo.points.filter((p) => p.exact).length;
   return (
     <>
       <SectionTitle>Map</SectionTitle>
@@ -52,7 +53,7 @@ export function MapCard({ trip, geo }: { trip: Trip; geo: TripGeo | null }) {
           </Row>
         ))}
         <T v="label" c="textSecondary" style={{ marginLeft: 'auto' }}>
-          Spots are approximate
+          {exact === geo.points.length ? 'Spots from OpenStreetMap' : exact ? `${exact} of ${geo.points.length} spots from OpenStreetMap` : 'Spots are approximate'}
         </T>
       </Row>
     </>
