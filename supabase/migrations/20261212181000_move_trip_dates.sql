@@ -81,13 +81,14 @@ begin
 
   insert into public.trip_ops (trip_id, actor_id, summary, changes, ops, before, after)
   values (p_trip, auth.uid(), summary, changes,
-          jsonb_build_array(jsonb_build_object('op', 'set_trip', 'start_date', p_start::text, 'end_date', p_end::text)),
+          -- 'set_travel' makes Undo put the old travel dates back too (it keeps travel options otherwise).
+          jsonb_build_array(jsonb_build_object('op', 'set_trip', 'start_date', p_start::text, 'end_date', p_end::text), jsonb_build_object('op', 'set_travel')),
           jsonb_build_object('trip', before_trip, 'bookings', '[]'::jsonb, 'removed_expenses', '[]'::jsonb),
           jsonb_build_object('trip', after_trip, 'bookings', '[]'::jsonb, 'added_expenses', '[]'::jsonb))
   returning id into op_id;
   insert into public.messages (trip_id, user_id, kind, body, payload)
   values (p_trip, auth.uid(), 'action', summary,
-          jsonb_build_object('v', 2, 'summary', summary, 'changes', changes, 'op_id', op_id, 'status', 'applied', 'requested_by', auth.uid()))
+          jsonb_build_object('v', 2, 'summary', summary, 'changes', changes, 'op_id', op_id, 'status', 'applied', 'requested_by', auth.uid(), 'manual', true))
   returning id into card_id;
   update public.trip_ops set message_id = card_id where id = op_id;
 

@@ -187,6 +187,8 @@ export type Change = {
   applied_by?: string;
   undone_by?: string;
   big?: boolean;
+  /** A person changed this by hand (e.g. moved the dates), not Trip AI. */
+  manual?: boolean;
 };
 
 export type Message = {

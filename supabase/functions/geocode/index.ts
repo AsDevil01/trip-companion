@@ -1,49 +1,14 @@
 // Map positions for a trip: the destination town from Open-Meteo's free geocoder (GeoNames data), and the
-// places in the plan from one quick AI call, kept only when they fall near the town. Each place is then checked
-// against OpenStreetMap (Overpass): a place of the same name near the AI's guess, or the only one near the town,
-// replaces the guess with its real spot. Every answer is stored in places_geo (source 'osm' or 'ai'), so each
-// place is looked up once, ever. (Nominatim refuses cloud servers and Photon's public server times out from here.)
+// places in the plan from one quick AI call, kept only when they fall near the town. Every answer is stored in
+// places_geo, so each place is looked up once, ever. The spots are approximate: the free public OpenStreetMap
+// services (Nominatim, Overpass, Photon) refuse or time out from Supabase's servers, so a real check needs a map
+// service with its own key. places_geo.source is kept for that ('osm' = checked, null = AI guess).
 import { admin, askAI, caller, cors, fail, json } from './shared.ts';
 
 type Geo = { key: string; name: string; lat: number | null; lon: number | null; source?: string | null };
 const clean = (s: string) => s.replace(/\s+/g, ' ').trim();
 const keyOf = (name: string, area: string) => `${clean(name).toLowerCase()}|${clean(area).toLowerCase()}`.slice(0, 200);
 const near = (a: { lat: number; lon: number }, b: { lat: number; lon: number }) => Math.abs(a.lat - b.lat) < 0.65 && Math.abs(a.lon - b.lon) < 0.65;
-
-const km = (a: { lat: number; lon: number }, b: { lat: number; lon: number }) => {
-  const r = (x: number) => (x * Math.PI) / 180;
-  const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lon - a.lon) / 2) ** 2;
-  return 2 * 6371 * Math.asin(Math.sqrt(h));
-};
-const fold = (s: string) => clean(s).toLowerCase().replace(/[^a-z0-9 ]/g, '');
-
-/** OpenStreetMap places with these exact names (any case) within 30 km of the town: name -> spots. */
-async function osm(names: string[], centre: { lat: number; lon: number }) {
-  const out = new Map<string, { lat: number; lon: number }[]>();
-  // Regex specials go in brackets (no backslashes, which Overpass strings would also read); quotes and brackets go.
-  const esc = (n: string) => n.replace(/["\\[\]{}^]/g, '').replace(/[.|?*+()$]/g, (ch) => `[${ch}]`);
-  const alt = names.map(esc).join('|');
-  const where = `(around:30000,${centre.lat.toFixed(4)},${centre.lon.toFixed(4)})`;
-  const q = `[out:json][timeout:12];(nwr["name"~"^(${alt})$",i]${where};nwr["name:en"~"^(${alt})$",i]${where};);out center tags 200;`;
-  const r = await fetch('https://overpass-api.de/api/interpreter', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'TripCompanion/1.0 (group trip planner)' },
-    body: `data=${encodeURIComponent(q)}`,
-    signal: AbortSignal.timeout(15000),
-  });
-  if (!r.ok) throw new Error(`overpass ${r.status}`);
-  const els = ((await r.json()).elements ?? []) as { lat?: number; lon?: number; center?: { lat: number; lon: number }; tags?: Record<string, string> }[];
-  for (const e of els) {
-    const spot = e.center ?? (e.lat != null && e.lon != null ? { lat: e.lat, lon: e.lon } : null);
-    if (!spot) continue;
-    for (const n of [e.tags?.name, e.tags?.['name:en']]) {
-      if (!n) continue;
-      const k = fold(n);
-      out.set(k, [...(out.get(k) ?? []), spot]);
-    }
-  }
-  return out;
-}
 
 /** The town, matched on the state when the destination names one ("Gokarna, Karnataka"). */
 async function town(destination: string) {
@@ -141,32 +106,6 @@ Deno.serve(async (req) => {
       await a.from('places_geo').upsert(rows);
     } catch (e) {
       console.error(`places lookup: ${e}`);
-    }
-  }
-
-  // Check places the AI placed (or couldn't) against OpenStreetMap, once each.
-  const unchecked = wanted.filter((w) => {
-    const g = have.get(keyOf(w.name, area));
-    return g && !g.source;
-  });
-  if (unchecked.length) {
-    try {
-      const found = await osm(
-        unchecked.slice(0, 25).map((w) => w.name),
-        { lat: centre.lat, lon: centre.lon },
-      );
-      const rows = unchecked.slice(0, 25).map((w) => {
-        const g = have.get(keyOf(w.name, area))!;
-        const spots = found.get(fold(w.name)) ?? [];
-        const guess = g.lat != null && g.lon != null ? { lat: g.lat, lon: g.lon } : null;
-        // Near the AI's guess, or the only one of that name near the town.
-        const match = guess ? spots.filter((p) => km(p, guess) <= 5).sort((a, b) => km(a, guess) - km(b, guess))[0] : spots.length === 1 ? spots[0] : undefined;
-        return match ? { key: g.key, name: g.name, lat: match.lat, lon: match.lon, source: 'osm' } : { key: g.key, name: g.name, lat: g.lat, lon: g.lon, source: 'ai' };
-      });
-      for (const row of rows) have.set(row.key, row);
-      await a.from('places_geo').upsert(rows);
-    } catch (e) {
-      console.error(`osm check: ${e}`);
     }
   }
 

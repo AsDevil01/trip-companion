@@ -538,7 +538,11 @@ function DatePollCard({ m, me, trip, members, who, nameOf, canVote, canEdit, can
   const best = top > 0 ? counts.indexOf(top) : -1;
   const bestRange = best >= 0 ? p.ranges[best] : null;
   const isCurrent = (i: number) => p.ranges[i]?.start === trip.start_date && p.ranges[i]?.end === trip.end_date;
-  const waiting = members.filter((x) => x.role !== 'viewer' && !(p.votes?.[x.user_id] ?? []).length).map((x) => (x.user_id === me ? 'you' : nameOf(x.user_id)));
+  const voters = members.filter((x) => x.role !== 'viewer');
+  const waiting = voters.filter((x) => !(p.votes?.[x.user_id] ?? []).length).map((x) => (x.user_id === me ? 'you' : nameOf(x.user_id)));
+  // People going who haven't joined the app yet can't vote, but they still count.
+  const notJoined = Math.max(0, (trip.travellers ?? 0) - voters.length);
+  const outOf = Math.max(votes.length, voters.length + notJoined);
   const toggle = async (i: number) => {
     const next = mine.includes(i) ? mine.filter((x) => x !== i) : [...mine, i];
     try {
@@ -596,12 +600,12 @@ function DatePollCard({ m, me, trip, members, who, nameOf, canVote, canEdit, can
                 {o}
               </T>
               <T v="caption" c={lead || chosen ? 'text' : 'textSecondary'}>
-                {votes.length ? `${n} of ${Math.max(votes.length, members.length)}` : ''}
+                {votes.length ? `${n} of ${outOf}` : ''}
               </T>
             </Row>
             {chosen || lead || isCurrent(i) ? (
-              <T v="label" c={chosen ? 'success' : 'textSecondary'} style={{ marginLeft: 26 }}>
-                {[chosen ? 'Trip moved to these dates' : lead ? 'Works for the most people' : null, isCurrent(i) && !chosen ? 'Current dates' : null].filter(Boolean).join(' · ')}
+              <T v="label" c={chosen && isCurrent(i) ? 'success' : 'textSecondary'} style={{ marginLeft: 26 }}>
+                {[chosen ? (isCurrent(i) ? 'Trip moved to these dates' : 'Picked earlier') : lead ? 'Works for the most people' : null, isCurrent(i) && !chosen ? 'Current dates' : null].filter(Boolean).join(' · ')}
               </T>
             ) : null}
             {names.length ? (
@@ -614,7 +618,13 @@ function DatePollCard({ m, me, trip, members, who, nameOf, canVote, canEdit, can
       })}
       {!p.closed ? (
         <T v="label" c="textSecondary">
-          {waiting.length ? `Waiting on ${waiting.slice(0, 4).join(', ')}${waiting.length > 4 ? ` and ${waiting.length - 4} more` : ''}. Friends who haven't joined can answer once they open the invite.` : 'Everyone has answered.'}
+          {[
+            waiting.length ? `Waiting on ${waiting.slice(0, 4).join(', ')}${waiting.length > 4 ? ` and ${waiting.length - 4} more` : ''}.` : null,
+            notJoined ? `${notJoined} more going ${notJoined === 1 ? "hasn't" : "haven't"} joined yet. Share the invite so they can answer.` : null,
+            !waiting.length && !notJoined ? 'Everyone has answered.' : null,
+          ]
+            .filter(Boolean)
+            .join(' ')}
         </T>
       ) : null}
       {!p.closed && canEdit && bestRange && best >= 0 && !isCurrent(best) ? (
@@ -790,7 +800,7 @@ function ChangeCard({ m, me, who, canEdit, busy, onApply, onUndo, onDismiss, onV
       <Row gap={5}>
         <Icon name={done ? 'check' : p.status === 'undone' ? 'undo' : 'sparkles'} size={13} color={done ? c.success : c.aiIcon} />
         <T v="caption" c="textSecondary">
-          {pending ? `Suggested change${mine ? '' : ` from ${who}`}` : p.status === 'undone' ? 'Change undone' : p.status === 'dismissed' ? 'Suggestion not applied' : `Trip AI changed the plan${mine ? '' : ` for ${who}`}`}
+          {pending ? `Suggested change${mine ? '' : ` from ${who}`}` : p.status === 'undone' ? 'Change undone' : p.status === 'dismissed' ? 'Suggestion not applied' : p.manual ? `${mine ? 'You' : who} changed the dates` : `Trip AI changed the plan${mine ? '' : ` for ${who}`}`}
         </T>
       </Row>
       <Col gap={3}>
