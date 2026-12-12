@@ -16,7 +16,7 @@ type Progress = Record<string, { done: number; total: number }>;
 export default function MyTrips() {
   const { c, dark } = useTheme();
   const [trips, setTrips] = useState<Trip[] | null>(null);
-  const [progress, setProgress] = useState<Progress>({});
+  const [progress, setProgress] = useState<Progress | null>(null);
   const [tab, setTab] = useState<'upcoming' | 'past'>('upcoming');
   const [refreshing, setRefreshing] = useState(false);
 
@@ -24,6 +24,7 @@ export default function MyTrips() {
     try {
       const ts = await myTrips();
       setTrips(ts);
+      if (!ts.length) setProgress({});
       if (ts.length) {
         const { data } = await supabase.from('bookings').select('trip_id,status').in('trip_id', ts.map((t) => t.id));
         const p: Progress = {};
@@ -73,7 +74,7 @@ export default function MyTrips() {
           />
         ) : (
           list.map((t) => {
-            const p = progress[t.id];
+            const p = progress?.[t.id];
             const pct = p && p.total ? p.done / p.total : 0;
             return (
               <PressScale key={t.id} label={t.title} onPress={() => router.push(`/trip/${t.id}`)} style={[{ backgroundColor: c.card, borderRadius: 20, overflow: 'hidden' }, dark ? { borderWidth: 1, borderColor: c.border } : shadow(0.1)]}>
@@ -93,7 +94,7 @@ export default function MyTrips() {
                 <View style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 6 }}>
                   <Row between>
                     <T v="caption" c="textSecondary">
-                      {p && p.total ? `${p.done} of ${p.total} bookings done` : 'Nothing to book yet'}
+                      {p && p.total ? `${p.done} of ${p.total} bookings done` : progress ? 'Nothing to book yet' : ' '}
                     </T>
                     <T v="label" c="link">
                       Open

@@ -60,7 +60,7 @@ export default function Join() {
     <Screen>
       <Hero place={p.destination ?? p.title} theme={p.theme} height={300}>
         <T v="label" c="rgba(255,255,255,0.88)">
-          {`${p.owner_name || 'A friend'} invited you`}
+          {already ? 'Your trip' : `${p.owner_name || 'A friend'} invited you`}
         </T>
         <T v="display" c="#FFFFFF" style={{ fontSize: 30, lineHeight: 36 }} lines={2}>
           {p.title}
