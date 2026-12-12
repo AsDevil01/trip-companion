@@ -85,11 +85,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       let s = data.session;
       if (s) {
         // A saved session for an account that no longer exists (deleted test data) would fail every save. Start over
-        // as a new guest; a network error keeps the session.
-        const { error: gone } = await supabase.auth.getUser();
+        // as a new guest; a network error keeps the session. The profile loads at the same time, so a returning
+        // person waits for one round trip instead of two.
+        const [{ error: gone }] = await Promise.all([supabase.auth.getUser(), loadProfile(s.user)]);
         if (gone && (gone.status === 401 || gone.status === 403 || /does not exist|not found/i.test(gone.message))) {
           await supabase.auth.signOut({ scope: 'local' });
           s = null;
+        } else {
+          setSession(s);
+          setReady(true);
+          return;
         }
       }
       if (!s) {

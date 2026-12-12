@@ -31,7 +31,12 @@ export default function AddExpense() {
   // Everyone is in the split unless taken out; this keeps working when the people load after the screen opens.
   const [left, setLeft] = useState<string[]>([]);
   // Everyone who can share a cost: members, then people added before they joined.
-  const everyone = useMemo(() => [...members.map((m) => ({ id: m.user_id, name: m.name, joined: true })), ...notJoined.map((p) => ({ id: p.id, name: p.name, joined: false }))], [members, notJoined]);
+  // Someone just added shows at once, before the trip's data reloads.
+  const [added, setAdded] = useState<{ id: string; name: string }[]>([]);
+  const everyone = useMemo(() => {
+    const waiting = [...notJoined, ...added.filter((a) => !notJoined.some((p) => p.id === a.id))];
+    return [...members.map((m) => ({ id: m.user_id, name: m.name, joined: true })), ...waiting.map((p) => ({ id: p.id, name: p.name, joined: false }))];
+  }, [members, notJoined, added]);
   const people = useMemo(() => everyone.map((p) => p.id).filter((id) => !left.includes(id)), [everyone, left]);
   const [saving, setSaving] = useState(false);
   const [adding, setAdding] = useState<string | null>(null);
@@ -46,9 +51,10 @@ export default function AddExpense() {
     if (!n) return;
     setAddBusy(true);
     try {
-      await addTripPerson(trip.id, n);
+      const p = await addTripPerson(trip.id, n);
+      setAdded((a) => [...a, { id: p.id, name: p.name }]);
       setAdding(null);
-      await refresh();
+      refresh();
     } catch (e) {
       toast((e as Error).message);
     } finally {
@@ -58,12 +64,13 @@ export default function AddExpense() {
   const close = () => (router.canGoBack() ? router.back() : router.replace(`/trip/${trip.id}/expenses`));
 
   const save = async () => {
-    if (!amt || !people.length || !title.trim()) return;
+    if (!amt || !people.length) return;
     setSaving(true);
     try {
-      await addExpense({ trip_id: trip.id, title: title.trim(), category: cat, amount: amt, paid_by: payer, split });
+      await addExpense({ trip_id: trip.id, title: title.trim() || (CATS.find(([k]) => k === cat)?.[1] ?? 'Expense'), category: cat, amount: amt, paid_by: payer, split });
+      // Wait for the fresh numbers so the list never flashes "No expenses yet".
+      await refresh();
       toast(`Added ${inr(amt)}`);
-      refresh();
       close();
     } catch (e) {
       toast((e as Error).message);
@@ -73,7 +80,7 @@ export default function AddExpense() {
   };
 
   return (
-    <Screen keyboard footer={<Button label="Save expense" grow={false} loading={saving} disabled={!amt || !people.length || !title.trim()} onPress={save} />}>
+    <Screen keyboard footer={<Button label="Save expense" grow={false} loading={saving} disabled={!amt || !people.length} onPress={save} />}>
       <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={close} style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, alignSelf: 'flex-start' }, Platform.OS === 'web' ? ({ cursor: 'pointer' } as object) : null]}>
         <Icon name="x" size={20} color={c.text} />
         <T v="bodyStrong">Add expense</T>

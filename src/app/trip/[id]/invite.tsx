@@ -20,7 +20,7 @@ const ROLES: [Role, string, string][] = [
 ];
 
 export default function Invite() {
-  const { trip, members, me, myRole, refresh, expenses, settlements } = useTrip();
+  const { trip, members, me, myRole, refresh, expenses, settlements, notJoined } = useTrip();
   const toast = useToast();
   const [edit, setEditRaw] = useState<Member | null>(null);
   const [sure, setSure] = useState(false);
@@ -95,8 +95,11 @@ export default function Invite() {
             right={ROLES.find((r) => r[0] === m.role)?.[1] ?? (m.role === 'owner' ? 'Owner' : m.role)}
             onPress={myRole === 'owner' && m.user_id !== me ? () => setEdit(m) : undefined}
             chevron={myRole === 'owner' && m.user_id !== me}
-            last={i === members.length - 1}
+            last={i === members.length - 1 && !notJoined.length}
           />
+        ))}
+        {notJoined.map((p, i) => (
+          <ListRow key={p.id} left={<Avatar name={p.name} />} title={p.name} right="Not joined yet" last={i === notJoined.length - 1} />
         ))}
       </Card>
       <Notice icon="users">Anyone with the link can join as a member. The owner can make people co-planners or viewers.</Notice>

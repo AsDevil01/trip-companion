@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Hero, shadow } from '@/components/photo';
 import { Button, Card, Empty, Field, Loading, Screen, T, useToast } from '@/components/ui';
 import { joinTrip, tripPreview } from '@/lib/api';
+import { supabase } from '@/lib/supabase';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { range } from '@/lib/format';
@@ -12,21 +13,27 @@ type Preview = Awaited<ReturnType<typeof tripPreview>>;
 
 export default function Join() {
   const { token } = useLocalSearchParams<{ token: string }>();
-  const { profile, setName, googleEnabled } = useAuth();
+  const { profile, setName, googleEnabled, user } = useAuth();
   const { dark } = useTheme();
   const toast = useToast();
   const [p, setP] = useState<Preview | null | undefined>(undefined);
   const [name, setNameText] = useState(profile?.name ?? '');
   const [busy, setBusy] = useState(false);
+  // Someone already in the trip (often the planner checking their own link) just opens it.
+  const [already, setAlready] = useState(false);
 
   useEffect(() => {
     tripPreview(String(token))
-      .then((x) => {
+      .then(async (x) => {
+        if (x && user) {
+          const { data } = await supabase.from('trip_members').select('user_id').eq('trip_id', x.trip_id).eq('user_id', user.id).maybeSingle();
+          setAlready(!!data);
+        }
         setP(x);
         track('invite_opened', { found: !!x });
       })
       .catch(() => setP(null));
-  }, [token]);
+  }, [token, user]);
 
   if (p === undefined) return <Loading label="Opening invite…" />;
   if (p === null)
@@ -67,7 +74,11 @@ export default function Join() {
         <T v="body">See the plan, chat with everyone, book your part and split costs.</T>
       </Card>
       {!profile?.name ? <Field label="Your name" value={name} onChangeText={setNameText} placeholder="What friends call you" maxLength={40} /> : null}
-      <Button label="Join the trip" grow={false} loading={busy} disabled={!profile?.name && !name.trim()} onPress={join} />
+      {already ? (
+        <Button label="You're in this trip · Open it" grow={false} onPress={() => router.replace(`/trip/${p.trip_id}`)} />
+      ) : (
+        <Button label="Join the trip" grow={false} loading={busy} disabled={!profile?.name && !name.trim()} onPress={join} />
+      )}
       <T v="caption" c="textSecondary" center>
         {googleEnabled
           ? 'No sign-up needed. You can add Google later to use it on another phone.'
