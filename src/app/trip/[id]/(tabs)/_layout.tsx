@@ -4,7 +4,7 @@ import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Glass, GlassIcon, Photo } from '@/components/photo';
-import { Back, Empty, Loading, MAX_W, Screen, T } from '@/components/ui';
+import { Back, Empty, Loading, MAX_W, Row, Screen, T } from '@/components/ui';
 import { range } from '@/lib/format';
 import { useTrip } from '@/lib/trip';
 import { useTheme } from '@/theme';
@@ -14,28 +14,27 @@ const pointer = Platform.OS === 'web' ? ({ cursor: 'pointer' } as object) : null
 export default function TripTabs() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { trip, loading, error, members } = useTrip();
-  const { c, trip: themeOf } = useTheme();
+  const { c } = useTheme();
 
   if (loading) return <Loading label="Opening your trip…" />;
   if (error || !trip)
     return (
       <Screen>
-        <Back label="My trips" href="/trips" />
+        <Back label="Trips" href="/trips" />
         <Empty icon="alert" title="Can't open this trip" sub={error ?? 'It may have been deleted.'} />
       </Screen>
     );
 
-  const accent = themeOf(trip.theme).accent;
   const base = `/trip/${id}`;
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.page }}>
       <View style={{ flex: 1, width: '100%', maxWidth: MAX_W, alignSelf: 'center' }}>
         <Tabs style={{ flex: 1 }}>
-          <Photo place={trip.destination ?? trip.title} theme={trip.theme} shade="both" credit="top" style={{ height: 158 }}>
+          <Photo place={trip.destination ?? trip.title} theme={trip.theme} shade="both" credit="top" style={{ height: 206 }}>
             <View style={{ position: 'absolute', top: 10, left: 14, right: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <GlassIcon
                 icon="arrow-left"
-                label="Back to My trips"
+                label="Back to trips"
                 onPress={() => {
                   if (router.canGoBack()) router.back();
                   else router.replace('/trips');
@@ -43,38 +42,41 @@ export default function TripTabs() {
               />
               <Glass label="Invite" icon="user-plus" strong onPress={() => router.push(`${base}/invite`)} />
             </View>
-            <View style={{ position: 'absolute', left: 20, right: 20, bottom: 12, gap: 2 }}>
-              <T v="display" c="#FFFFFF" lines={1} style={{ textShadowColor: 'rgba(0,0,0,0.3)', textShadowRadius: 6 }}>
+            <View style={{ position: 'absolute', left: 20, right: 20, bottom: 36, gap: 4 }}>
+              <T v="display" c="#FFFFFF" lines={1} style={{ fontSize: 30, lineHeight: 35, textShadowColor: 'rgba(0,0,0,0.3)', textShadowRadius: 8 }}>
                 {trip.title}
               </T>
-              <T v="caption" c="rgba(255,255,255,0.9)">
-                {[
-                  range(trip.start_date, trip.end_date),
-                  trip.travellers > members.length
-                    ? `${trip.travellers} travellers · ${members.length} joined`
-                    : `${members.length} ${members.length === 1 ? 'person' : 'people'}`,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </T>
+              <Row gap={8}>
+                <Faces names={members.map((m) => m.name)} />
+                <T v="caption" c="rgba(255,255,255,0.92)" lines={1} style={{ flex: 1 }}>
+                  {[
+                    range(trip.start_date, trip.end_date),
+                    trip.travellers > members.length
+                      ? `${trip.travellers} going · ${members.length} joined`
+                      : `${members.length} ${members.length === 1 ? 'person' : 'people'}`,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </T>
+              </Row>
             </View>
           </Photo>
           <TabList asChild>
             <TopBar>
               <TabTrigger name="overview" href={base as never} asChild>
-                <TopTab label="Overview" accent={accent} />
+                <TopTab label="Plan" />
               </TabTrigger>
               <TabTrigger name="timeline" href={`${base}/timeline` as never} asChild>
-                <TopTab label="Timeline" accent={accent} />
+                <TopTab label="Days" />
               </TabTrigger>
               <TabTrigger name="bookings" href={`${base}/bookings` as never} asChild>
-                <TopTab label="Bookings" accent={accent} />
+                <TopTab label="Book" />
               </TabTrigger>
               <TabTrigger name="expenses" href={`${base}/expenses` as never} asChild>
-                <TopTab label="Expenses" accent={accent} />
+                <TopTab label="Money" />
               </TabTrigger>
               <TabTrigger name="chat" href={`${base}/chat` as never} asChild>
-                <TopTab label="Chat" accent={accent} />
+                <TopTab label="Chat" />
               </TabTrigger>
             </TopBar>
           </TabList>
@@ -85,23 +87,56 @@ export default function TripTabs() {
   );
 }
 
-function TopBar({ children, style, ...rest }: TabListProps) {
+function TopBar({ children, style: _style, ...rest }: TabListProps) {
   const { c } = useTheme();
   return (
-    <View {...rest} style={{ borderBottomWidth: 1, borderBottomColor: c.border, marginTop: 4 }}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 16 }}>
+    <View {...rest} style={{ marginTop: -24, backgroundColor: c.page, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 12, paddingBottom: 6 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 6 }}>
         {children}
       </ScrollView>
     </View>
   );
 }
 
-function TopTab({ label, accent, isFocused, ref: _ref, ...props }: TabTriggerSlotProps & { label: string; accent: string }) {
+function TopTab({ label, isFocused, ref: _ref, ...props }: TabTriggerSlotProps & { label: string }) {
+  const { c } = useTheme();
   return (
-    <Pressable {...props} accessibilityRole="tab" aria-selected={!!isFocused} style={[{ paddingTop: 10, paddingBottom: 10, borderBottomWidth: 2, borderBottomColor: isFocused ? accent : 'transparent', marginBottom: -1 }, pointer]}>
-      <T v="label" c={isFocused ? 'text' : 'textSecondary'}>
+    <Pressable
+      {...props}
+      accessibilityRole="tab"
+      aria-selected={!!isFocused}
+      style={({ pressed }) => [
+        { paddingVertical: 8, paddingHorizontal: 16, borderRadius: 999, backgroundColor: isFocused ? c.selected : c.card, borderWidth: 1, borderColor: isFocused ? c.selected : c.border },
+        pointer,
+        pressed && { opacity: 0.85 },
+      ]}>
+      <T v="label" c={isFocused ? 'onSelected' : 'textSecondary'} style={{ fontSize: 13 }}>
         {label}
       </T>
     </Pressable>
+  );
+}
+
+/** Up to four overlapping initials of the people in the trip. */
+function Faces({ names }: { names: string[] }) {
+  const { c } = useTheme();
+  if (!names.length) return null;
+  const shown = names.slice(0, 4);
+  const more = names.length - shown.length;
+  return (
+    <View style={{ flexDirection: 'row' }}>
+      {shown.map((n, i) => (
+        <View key={i} style={{ width: 24, height: 24, borderRadius: 12, marginLeft: i ? -7 : 0, backgroundColor: c.tag, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.9)', alignItems: 'center', justifyContent: 'center' }}>
+          <T v="label" c="tagText" style={{ fontSize: 10.5, lineHeight: 12 }}>
+            {(n || '?').trim().charAt(0).toUpperCase() || '?'}
+          </T>
+        </View>
+      ))}
+      {more > 0 ? (
+        <View style={{ width: 24, height: 24, borderRadius: 12, marginLeft: -7, backgroundColor: c.hero, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.9)', alignItems: 'center', justifyContent: 'center' }}>
+          <T v="label" c="#FFFFFF" style={{ fontSize: 10, lineHeight: 12 }}>{`+${more}`}</T>
+        </View>
+      ) : null}
+    </View>
   );
 }

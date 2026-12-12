@@ -4,7 +4,7 @@ import { RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Glass, Photo, PressScale, shadow } from '@/components/photo';
-import { Button, Card, Col, Empty, MAX_W, Row, Seg, Skeleton, T } from '@/components/ui';
+import { Button, Card, Col, Empty, Eyebrow, MAX_W, Row, Seg, Skeleton, T } from '@/components/ui';
 import { myTrips } from '@/lib/api';
 import { compactRange, isoDay, parseDay } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
@@ -52,9 +52,12 @@ export default function MyTrips() {
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.page }}>
       <ScrollView
-        contentContainerStyle={{ padding: 20, gap: 12, width: '100%', maxWidth: MAX_W, alignSelf: 'center' }}
+        contentContainerStyle={{ padding: 20, paddingBottom: 124, gap: 14, width: '100%', maxWidth: MAX_W, alignSelf: 'center' }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
-        <T v="display">My trips</T>
+        <Col gap={2}>
+          <Eyebrow>{trips?.length ? `${trips.length} ${trips.length === 1 ? 'trip' : 'trips'}` : 'Your trips'}</Eyebrow>
+          <T v="hero">Trips</T>
+        </Col>
         <Seg items={[{ value: 'upcoming', label: 'Upcoming' }, { value: 'past', label: 'Past' }]} value={tab} onChange={setTab} />
         {trips === null ? (
           <Col gap={10}>
@@ -77,13 +80,13 @@ export default function MyTrips() {
             const p = progress?.[t.id];
             const pct = p && p.total ? p.done / p.total : 0;
             return (
-              <PressScale key={t.id} label={t.title} onPress={() => router.push(`/trip/${t.id}`)} style={[{ backgroundColor: c.card, borderRadius: 20, overflow: 'hidden' }, dark ? { borderWidth: 1, borderColor: c.border } : shadow(0.1)]}>
+              <PressScale key={t.id} label={t.title} onPress={() => router.push(`/trip/${t.id}`)} style={[{ backgroundColor: c.card, borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: c.border }, dark ? null : shadow(0.1)]}>
                 <Photo place={t.destination ?? t.title} theme={t.theme} shade="bottom" style={{ height: 168 }}>
                   <View style={{ position: 'absolute', top: 10, left: 10 }}>
                     <Glass label={countdown(t.start_date, t.end_date, today)} icon="calendar" />
                   </View>
                   <View style={{ position: 'absolute', left: 14, right: 14, bottom: 10, gap: 1 }}>
-                    <T v="title" c="#FFFFFF" lines={1}>
+                    <T v="display" c="#FFFFFF" lines={1}>
                       {t.title}
                     </T>
                     <T v="caption" c="rgba(255,255,255,0.88)" lines={1}>
@@ -102,7 +105,7 @@ export default function MyTrips() {
                   </Row>
                   {p && p.total ? (
                     <View style={{ height: 6, borderRadius: 3, backgroundColor: c.sunken, overflow: 'hidden' }}>
-                      <View style={{ width: `${Math.round(pct * 100)}%`, height: 6, backgroundColor: c.booked, borderRadius: 3 }} />
+                      <View style={{ width: `${Math.round(pct * 100)}%`, height: 6, backgroundColor: pct >= 1 ? c.booked : c.sun, borderRadius: 3 }} />
                     </View>
                   ) : null}
                 </View>

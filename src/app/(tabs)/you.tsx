@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { Avatar, Button, Card, Chip, Col, Field, ListRow, Notice, Row, Screen, Sheet, T, useToast } from '@/components/ui';
+import { Avatar, Button, Card, Chip, Col, Eyebrow, Field, ListRow, Notice, Row, Screen, Sheet, T, useToast } from '@/components/ui';
 import { track } from '@/lib/analytics';
 import { type FeedbackCategory, sendFeedback } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -26,8 +26,11 @@ export default function You() {
   };
 
   return (
-    <Screen>
-      <T v="display">You</T>
+    <Screen nav>
+      <Col gap={2}>
+        <Eyebrow>Profile and settings</Eyebrow>
+        <T v="hero">You</T>
+      </Col>
       <Row gap={12}>
         <Avatar name={profile?.name ?? (isGuest ? 'G' : user?.email)} size={52} />
         <View style={{ flex: 1, gap: 1 }}>

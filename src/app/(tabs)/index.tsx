@@ -1,19 +1,21 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { Carousel, Glass, Hero, PlaceCard, PressScale, shadow } from '@/components/photo';
-import { Button, Card, Chip, Row, Screen, SectionTitle, Sheet, T } from '@/components/ui';
+import { Carousel, Glass, Photo, PlaceCard, PressScale, shadow } from '@/components/photo';
+import { Button, Card, Chip, Col, Eyebrow, Row, Screen, SectionTitle, Sheet, T, useToast } from '@/components/ui';
 import { myTrips } from '@/lib/api';
 import { pickTicketImage } from '@/lib/image';
 import { setPendingShot } from '@/lib/pending';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { daysIn, longWeekends } from '@/lib/dates';
-import { compactRange, firstName, isoDay, nextWeekend, range } from '@/lib/format';
+import { compactRange, firstName, isoDay, nextWeekend, parseDay, range } from '@/lib/format';
 import { CITIES, ideasFrom } from '@/lib/ideas';
 import { prefetchPhotos } from '@/lib/photos';
+import { supabase } from '@/lib/supabase';
+import { useDictation } from '@/lib/voice';
 import type { Trip } from '@/lib/types';
 import { useTheme } from '@/theme';
 import { type } from '@/theme/tokens';
@@ -25,7 +27,7 @@ const EXAMPLES = [
   { label: 'Family by train', text: 'Family of 4 with kids, 4 days in January, by train, not too much walking' },
 ];
 
-export default function Discover() {
+export default function Home() {
   const { c, dark } = useTheme();
   const { profile, setHomeCity, problem } = useAuth();
   const city = profile?.home_city || 'Bengaluru';
@@ -34,6 +36,8 @@ export default function Discover() {
   const [focus, setFocus] = useState(false);
   const [pickCity, setPickCity] = useState(false);
   const [next, setNext] = useState<Trip | null>(null);
+  const [toBook, setToBook] = useState(0);
+  const toast = useToast();
   const [wkStart, wkEnd] = nextWeekend();
   const weekends = useMemo(() => longWeekends(isoDay(new Date()), 4), []);
 
@@ -52,7 +56,13 @@ export default function Discover() {
     useCallback(() => {
       const today = isoDay(new Date());
       myTrips()
-        .then((ts) => setNext(ts.find((t) => !t.end_date || t.end_date >= today) ?? null))
+        .then(async (ts) => {
+          const n = ts.find((t) => !t.end_date || t.end_date >= today) ?? null;
+          setNext(n);
+          if (!n) return setToBook(0);
+          const { count } = await supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('trip_id', n.id).eq('status', 'to_book');
+          setToBook(count ?? 0);
+        })
         .catch(() => {});
     }, []),
   );
@@ -65,102 +75,130 @@ export default function Discover() {
     plan({ text: t });
   };
 
-  return (
-    <Screen>
-      <Hero
-        place={hero?.place}
-        theme={hero?.theme}
-        height={340}
-        top={
-          <>
-            <Glass label="Trip Companion" icon="compass" />
-            <Glass label={city} icon="map-pin" onPress={() => setPickCity(true)} />
-          </>
-        }>
-        {hero ? (
-          <T v="label" c="rgba(255,255,255,0.85)">
-            {`${hero.place} · ${hero.line.split(' · ')[0]}`}
-          </T>
-        ) : null}
-        <T v="display" c="#FFFFFF" style={{ fontSize: 34, lineHeight: 40, letterSpacing: -0.5 }}>
-          {first ? `Where next, ${first}?` : 'Where next?'}
-        </T>
-        <T v="body" c="rgba(255,255,255,0.9)" style={{ marginBottom: 34 }}>
-          Type the trip in your words, or paste a link to a reel or blog. I&apos;ll plan it for the whole group.
-        </T>
-      </Hero>
+  const hour = new Date().getHours();
+  const greet = hour < 5 ? 'Up late' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const input = useRef<{ focus: () => void } | null>(null);
+  const addText = useCallback((t: string) => setText((prev) => (prev.trim() ? `${prev.trim()} ${t}` : t)), []);
+  const voice = useDictation(addText);
+  const today = isoDay(new Date());
+  const daysAway = next?.start_date ? Math.round((parseDay(next.start_date)!.getTime() - parseDay(today)!.getTime()) / 86_400_000) : null;
 
-      <View style={{ marginTop: -50 }}>
-        <Card gap={12} style={[{ padding: 14, borderWidth: focus ? 1.5 : 0, borderColor: c.accentBorder }, shadow(dark ? 0.4 : 0.14)]}>
-          <Row gap={8} center={false}>
-            <View style={{ paddingTop: 2 }}>
-              <Icon name="sparkles" size={18} color={c.aiIcon} />
-            </View>
-            <TextInput
-              value={text}
-              onChangeText={setText}
-              onFocus={() => setFocus(true)}
-              onBlur={() => setFocus(false)}
-              multiline
-              accessibilityLabel="Describe your trip"
-              placeholder="3 of us, Coorg, Christmas long weekend, veg food, bus is fine"
-              placeholderTextColor={c.textSecondary}
-              onKeyPress={(e) => {
-                const ev = e.nativeEvent as { key: string; shiftKey?: boolean };
-                if (Platform.OS === 'web' && ev.key === 'Enter' && !ev.shiftKey) {
-                  (e as unknown as { preventDefault?: () => void }).preventDefault?.();
-                  submit();
-                }
-              }}
-              style={[type.body, { flex: 1, fontSize: 15.5, lineHeight: 22, color: c.text, minHeight: 66, textAlignVertical: 'top' }, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null]}
-            />
-          </Row>
-          {!text.trim() ? (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }} style={{ marginHorizontal: -14 }}>
-              <View style={{ width: 8 }} />
-              {EXAMPLES.map((e) => (
-                <Chip
-                  key={e.label}
-                  label={e.label}
-                  tag
-                  onPress={() => {
-                    setText(e.text);
-                    track('example_tapped', { example: e.label });
-                  }}
-                />
-              ))}
-              <View style={{ width: 8 }} />
-            </ScrollView>
+  const pasteLink = async () => {
+    track('home_link_tapped');
+    try {
+      const clip = Platform.OS === 'web' && typeof navigator !== 'undefined' ? await navigator.clipboard?.readText?.() : '';
+      const url = clip?.match(/https?:\/\/\S+/)?.[0];
+      if (url) {
+        addText(url);
+        toast('Added the link you copied. Add anything else, then tap the arrow.');
+        return;
+      }
+    } catch {
+      // The browser may not let pages read what was copied. Fall back to the box.
+    }
+    input.current?.focus();
+    toast('Paste the link to a reel, blog or itinerary in the box.');
+  };
+
+  const fromShot = async () => {
+    const pic = await pickTicketImage().catch(() => null);
+    if (!pic) return;
+    track('discover_plan_tapped', { typed: !!text.trim(), screenshot: true });
+    setPendingShot(pic);
+    plan({ shot: '1', ...(text.trim() ? { text: text.trim() } : {}) });
+  };
+
+  return (
+    <Screen nav>
+      <Row between style={{ marginTop: 4 }}>
+        <Col gap={2} style={{ flex: 1 }}>
+          <Eyebrow>{first ? `${greet}, ${first}` : greet}</Eyebrow>
+          <T v="hero">Where to next?</T>
+        </Col>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Starting from ${city}. Change city`}
+          onPress={() => setPickCity(true)}
+          style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: c.card, borderWidth: 1, borderColor: c.border, borderRadius: 999, paddingVertical: 7, paddingHorizontal: 11 }, Platform.OS === 'web' ? ({ cursor: 'pointer' } as object) : null, pressed && { opacity: 0.8 }]}>
+          <Icon name="map-pin" size={14} color={c.action} />
+          <T v="label">{city}</T>
+          <Icon name="chevron-down" size={13} color={c.mute} />
+        </Pressable>
+      </Row>
+
+      <Card gap={12} style={[{ padding: 16, borderWidth: focus ? 1.5 : 1, borderColor: focus ? c.accentBorder : c.border }, shadow(dark ? 0.4 : 0.1)]}>
+        <Row between>
+          <Eyebrow c="sunText">Describe the trip</Eyebrow>
+          {voice.listening ? (
+            <T v="label" c="action">
+              Listening…
+            </T>
           ) : null}
-          <Row gap={8}>
-            <Button label="Plan it" icon="sparkles" disabled={!text.trim()} onPress={submit} />
-            <Button
-              label="Pick options"
-              kind="secondary"
-              grow={false}
-              onPress={() => {
-                track('discover_plan_tapped', { typed: false });
-                plan({});
-              }}
-            />
+        </Row>
+        <TextInput
+          ref={input as never}
+          value={text}
+          onChangeText={setText}
+          onFocus={() => setFocus(true)}
+          onBlur={() => setFocus(false)}
+          multiline
+          accessibilityLabel="Describe your trip"
+          placeholder="4 of us, hills, Christmas long weekend, veg food, bus is fine"
+          placeholderTextColor={c.mute}
+          onKeyPress={(e) => {
+            const ev = e.nativeEvent as { key: string; shiftKey?: boolean };
+            if (Platform.OS === 'web' && ev.key === 'Enter' && !ev.shiftKey) {
+              (e as unknown as { preventDefault?: () => void }).preventDefault?.();
+              submit();
+            }
+          }}
+          style={[type.title, { fontFamily: 'Fraunces_400Regular', fontSize: 20, lineHeight: 27, color: c.text, minHeight: 82, textAlignVertical: 'top' }, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null]}
+        />
+        <Row between>
+          <Row gap={6} style={{ flex: 1 }} wrap>
+            <Chip label="Link" icon="link" onPress={pasteLink} />
+            <Chip label="Photo" icon="photo" onPress={fromShot} />
+            {voice.available ? <Chip label={voice.listening ? 'Stop' : 'Voice'} icon="microphone" selected={voice.listening} onPress={() => (voice.listening ? voice.stop() : voice.start())} /> : null}
           </Row>
           <Pressable
             accessibilityRole="button"
-            onPress={async () => {
-              const pic = await pickTicketImage().catch(() => null);
-              if (!pic) return;
-              track('discover_plan_tapped', { typed: !!text.trim(), screenshot: true });
-              setPendingShot(pic);
-              plan({ shot: '1', ...(text.trim() ? { text: text.trim() } : {}) });
-            }}
-            style={[{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 2 }, Platform.OS === 'web' ? ({ cursor: 'pointer' } as object) : null]}>
-            <Icon name="photo" size={15} color={c.link} />
-            <T v="caption" c="link">
-              Plan from a screenshot of a reel or post
-            </T>
+            accessibilityLabel="Plan it"
+            disabled={!text.trim()}
+            onPress={submit}
+            style={({ pressed }) => [{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: text.trim() ? c.action : c.sunken }, Platform.OS === 'web' && text.trim() ? ({ cursor: 'pointer' } as object) : null, pressed && { opacity: 0.85 }]}>
+            <Icon name="arrow-up" size={22} color={text.trim() ? '#FFFFFF' : c.mute} strokeWidth={2.4} />
           </Pressable>
-        </Card>
-      </View>
+        </Row>
+      </Card>
+
+      {!text.trim() ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }} style={{ marginHorizontal: -20, marginTop: -4 }}>
+          <View style={{ width: 14 }} />
+          {EXAMPLES.map((e) => (
+            <Chip
+              key={e.label}
+              label={e.label}
+              tag
+              onPress={() => {
+                setText(e.text);
+                track('example_tapped', { example: e.label });
+              }}
+            />
+          ))}
+          <View style={{ width: 14 }} />
+        </ScrollView>
+      ) : null}
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => {
+          track('discover_plan_tapped', { typed: false });
+          plan({});
+        }}
+        style={[{ alignSelf: 'flex-start', paddingVertical: 2 }, Platform.OS === 'web' ? ({ cursor: 'pointer' } as object) : null]}>
+        <T v="caption" c="link" style={{ fontFamily: 'Manrope_600SemiBold' }}>
+          Or pick it step by step
+        </T>
+      </Pressable>
 
       {problem ? (
         <Card gap={8}>
@@ -181,23 +219,46 @@ export default function Discover() {
 
       {next ? (
         <>
-          <SectionTitle>Your next trip</SectionTitle>
-          <PlaceCard
-            place={next.destination ?? next.title}
-            theme={next.theme}
-            title={next.title}
-            sub={[compactRange(next.start_date, next.end_date), next.travellers ? `${next.travellers} people` : null].filter(Boolean).join(' · ')}
-            badge="Open trip"
-            badgeIcon="arrow-right"
-            height={170}
-            onPress={() => router.push(`/trip/${next.id}`)}
-          />
+          <SectionTitle right={<Pressable accessibilityRole="link" onPress={() => router.push('/trips')}><T v="label" c="link">All trips</T></Pressable>}>Your next trip</SectionTitle>
+          <PressScale label={`Open ${next.title}`} onPress={() => router.push(`/trip/${next.id}`)} style={[{ borderRadius: 24, backgroundColor: c.card, overflow: 'hidden', borderWidth: 1, borderColor: c.border }, dark ? null : shadow(0.1)]}>
+            <Photo place={next.destination ?? next.title} theme={next.theme} shade="bottom" style={{ height: 190 }}>
+              <View style={{ position: 'absolute', top: 12, left: 12, flexDirection: 'row', gap: 6 }}>
+                <Glass label={daysAway === null ? 'Dates to pick' : daysAway <= 0 ? 'Happening now' : daysAway === 1 ? 'Tomorrow' : `In ${daysAway} days`} icon="calendar" />
+              </View>
+              <View style={{ position: 'absolute', left: 16, right: 16, bottom: 14, gap: 2 }}>
+                <T v="display" c="#FFFFFF" lines={1}>
+                  {next.title}
+                </T>
+                <T v="caption" c="rgba(255,255,255,0.9)" lines={1}>
+                  {[compactRange(next.start_date, next.end_date), next.travellers ? `${next.travellers} ${next.travellers === 1 ? 'person' : 'people'}` : null].filter(Boolean).join(' · ')}
+                </T>
+              </View>
+            </Photo>
+            <Row between style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
+              {toBook ? (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.sunSoft, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 10 }}>
+                  <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c.sun }} />
+                  <T v="label" c="sunText">{`${toBook} ${toBook === 1 ? 'thing' : 'things'} to book`}</T>
+                </View>
+              ) : (
+                <T v="caption" c="textSecondary">
+                  Plan, bookings and chat in one place
+                </T>
+              )}
+              <Row gap={4}>
+                <T v="label" c="link">
+                  Open trip
+                </T>
+                <Icon name="arrow-right" size={15} color={c.link} />
+              </Row>
+            </Row>
+          </PressScale>
         </>
       ) : null}
 
       {weekends.length ? (
         <>
-          <SectionTitle>Long weekends coming up</SectionTitle>
+          <SectionTitle>Long weekends ahead</SectionTitle>
           <Carousel itemWidth={168} gap={10}>
             {weekends.map((w) => {
               const days = daysIn(w.start, w.end);
@@ -210,14 +271,15 @@ export default function Discover() {
                     track('long_weekend_tapped', { label: w.label });
                     plan({ start: w.start, end: w.end, label: `${w.label} long weekend`, ...(text.trim() ? { text: text.trim() } : {}) });
                   }}
-                  style={[{ width: 168, backgroundColor: c.card, borderRadius: 16, padding: 12, gap: 4 }, dark ? { borderWidth: 1, borderColor: c.border } : shadow(0.08)]}>
+                  style={[{ width: 168, backgroundColor: c.card, borderRadius: 20, padding: 14, gap: 4, borderWidth: 1, borderColor: c.border }, dark ? null : shadow(0.06)]}>
                   <Row gap={6}>
-                    <Icon name="calendar" size={15} color={c.action} />
-                    <T v="label" c="action">
-                      {leave}
-                    </T>
+                    <View style={{ backgroundColor: c.sunSoft, borderRadius: 999, paddingVertical: 3, paddingHorizontal: 8 }}>
+                      <T v="label" c="sunText">
+                        {leave}
+                      </T>
+                    </View>
                   </Row>
-                  <T v="bodyStrong" lines={1}>
+                  <T v="title" lines={1} style={{ fontSize: 19, marginTop: 4 }}>
                     {w.label}
                   </T>
                   <T v="caption" c="textSecondary" lines={1}>
@@ -227,6 +289,25 @@ export default function Discover() {
               );
             })}
           </Carousel>
+        </>
+      ) : null}
+
+      {hero ? (
+        <>
+          <SectionTitle>Idea of the day</SectionTitle>
+          <PlaceCard
+            place={hero.place}
+            theme={hero.theme}
+            title={hero.place}
+            sub={hero.line}
+            badge={`From ${city}`}
+            badgeIcon="sparkles"
+            height={240}
+            onPress={() => {
+              track('idea_tapped', { place: hero.place, city, hero: true });
+              plan({ destination: hero.place, length: hero.length });
+            }}
+          />
         </>
       ) : null}
 

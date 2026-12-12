@@ -85,6 +85,7 @@ export function Screen({
   edges = ['top'],
   contentStyle,
   keyboard,
+  nav,
 }: {
   children: ReactNode;
   scroll?: boolean;
@@ -95,15 +96,17 @@ export function Screen({
   edges?: ('top' | 'bottom')[];
   contentStyle?: StyleProp<ViewStyle>;
   keyboard?: boolean;
+  /** Leaves room at the bottom for the floating tab bar. */
+  nav?: boolean;
 }) {
   const { c } = useTheme();
-  const pad: ViewStyle = padded ? { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 28 } : {};
+  const pad: ViewStyle = padded ? { paddingHorizontal: 20, paddingTop: 16, paddingBottom: nav ? 124 : 28 } : nav ? { paddingBottom: 124 } : {};
   const body = scroll ? (
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={[{ gap: 12 }, pad, contentStyle]} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={[{ gap: 14 }, pad, contentStyle]} keyboardShouldPersistTaps="handled">
       {children}
     </ScrollView>
   ) : (
-    <View style={[{ flex: 1, gap: 12 }, pad, contentStyle]}>{children}</View>
+    <View style={[{ flex: 1, gap: 14 }, pad, contentStyle]}>{children}</View>
   );
   const inner = (
     <View style={{ flex: 1, width: '100%', maxWidth: MAX_W, alignSelf: 'center' }}>
@@ -132,9 +135,10 @@ export function Card({ children, onPress, accent, style, gap = 4, pad = true, fl
     backgroundColor: c.card,
     borderRadius: radius.card,
     gap,
-    ...(pad ? { paddingVertical: 12, paddingHorizontal: 14 } : {}),
-    ...(accent ? { borderWidth: 1.5, borderColor: c.accentBorder } : {}),
-    ...(!flat && !dark ? ({ boxShadow: '0 1px 2px rgba(22, 36, 59, 0.05), 0 6px 18px rgba(22, 36, 59, 0.06)' } as ViewStyle) : {}),
+    ...(pad ? { paddingVertical: 14, paddingHorizontal: 16 } : {}),
+    borderWidth: accent ? 1.5 : 1,
+    borderColor: accent ? c.accentBorder : c.border,
+    ...(!flat && !dark ? ({ boxShadow: c.cardShadow } as ViewStyle) : {}),
   };
   if (!onPress) return <View style={[base, style]}>{children}</View>;
   return (
@@ -191,7 +195,7 @@ export function Button({
           alignItems: 'center',
           justifyContent: 'center',
           gap: 6,
-          minHeight: small ? 36 : 46,
+          minHeight: small ? 36 : 48,
           opacity: disabled ? 0.45 : pressed ? 0.8 : 1,
         },
         grow && { flexGrow: 1, flexBasis: 0 },
@@ -213,7 +217,7 @@ export function Chip({ label, selected, tag, onPress, icon }: { label: string; s
   const content = (
     <>
       {icon ? <Icon name={icon} size={14} color={fg} /> : null}
-      <T v="caption" c={fg}>
+      <T v="caption" c={fg} style={{ fontFamily: 'Manrope_600SemiBold' }}>
         {label}
       </T>
     </>
@@ -224,8 +228,8 @@ export function Chip({ label, selected, tag, onPress, icon }: { label: string; s
     gap: 4,
     backgroundColor: bg,
     borderRadius: radius.chip,
-    paddingVertical: 6,
-    paddingHorizontal: 11,
+    paddingVertical: 7,
+    paddingHorizontal: 12,
     ...(selected || tag ? {} : { borderWidth: 1, borderColor: c.borderStrong }),
   };
   if (!onPress) return <View style={[style, { alignSelf: 'flex-start' }]}>{content}</View>;
@@ -551,7 +555,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastCtx.Provider value={show}>
       {children}
       {msg ? (
-        <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 88, alignItems: 'center', paddingHorizontal: 16 }}>
+        <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 112, alignItems: 'center', paddingHorizontal: 16 }}>
           <View style={{ width: '100%', maxWidth: MAX_W - 32, backgroundColor: c.selected, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <T v="caption" c="onSelected" style={{ flex: 1 }}>
               {msg.text}
@@ -592,11 +596,97 @@ export function Pill({ label, icon, onPress, dark }: { label: string; icon?: Ico
 
 export function SectionTitle({ children, right }: { children: string; right?: ReactNode }) {
   return (
-    <Row between style={{ marginTop: 4 }}>
-      <T v="caption" c="textSecondary">
+    <Row between style={{ marginTop: 8 }}>
+      <T v="title" style={{ fontSize: 19, lineHeight: 24 }}>
         {children}
       </T>
       {right}
     </Row>
+  );
+}
+
+/** Small uppercase label above a heading. */
+export function Eyebrow({ children, c: color = 'mute' }: { children: string; c?: ColorKey | (string & {}) }) {
+  return (
+    <T v="eyebrow" c={color}>
+      {children}
+    </T>
+  );
+}
+
+/** The one dark card on a screen: the next thing to do, with progress. */
+export function HeroCard({
+  eyebrow,
+  title,
+  sub,
+  done,
+  total,
+  action,
+  onAction,
+  secondary,
+  onSecondary,
+  icon,
+}: {
+  eyebrow: string;
+  title: string;
+  sub?: string;
+  done?: number;
+  total?: number;
+  action?: string;
+  onAction?: () => void;
+  secondary?: string;
+  onSecondary?: () => void;
+  icon?: IconName;
+}) {
+  const { c } = useTheme();
+  return (
+    <View style={{ backgroundColor: c.hero, borderRadius: radius.card, padding: 18, gap: 10, ...({ boxShadow: '0 14px 34px rgba(15, 27, 46, 0.22)' } as ViewStyle) }}>
+      <Row between>
+        <Row gap={6}>
+          {icon ? <Icon name={icon} size={14} color={c.sun} /> : null}
+          <T v="eyebrow" c="sun">
+            {eyebrow}
+          </T>
+        </Row>
+        {total ? (
+          <T v="label" c="heroSub">
+            {`${done ?? 0} of ${total} done`}
+          </T>
+        ) : null}
+      </Row>
+      {total ? (
+        <View style={{ flexDirection: 'row', gap: 4 }}>
+          {Array.from({ length: Math.min(total, 12) }).map((_, i) => (
+            <View key={i} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i < (done ?? 0) ? c.sun : 'rgba(255,255,255,0.18)' }} />
+          ))}
+        </View>
+      ) : null}
+      <T v="title" c="heroText">
+        {title}
+      </T>
+      {sub ? (
+        <T v="caption" c="heroSub">
+          {sub}
+        </T>
+      ) : null}
+      {action || secondary ? (
+        <Row gap={10} style={{ marginTop: 4 }}>
+          {action ? (
+            <Pressable accessibilityRole="button" accessibilityLabel={action} onPress={onAction} style={({ pressed }) => [{ backgroundColor: c.heroBtn, borderRadius: radius.button, paddingVertical: 11, paddingHorizontal: 16, flexGrow: 1, alignItems: 'center' }, pointer, pressed && { opacity: 0.85 }]}>
+              <T v="bodyStrong" c="heroBtnText">
+                {action}
+              </T>
+            </Pressable>
+          ) : null}
+          {secondary ? (
+            <Pressable accessibilityRole="button" accessibilityLabel={secondary} onPress={onSecondary} style={({ pressed }) => [{ borderRadius: radius.button, paddingVertical: 11, paddingHorizontal: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', alignItems: 'center' }, pointer, pressed && { opacity: 0.85 }]}>
+              <T v="bodyStrong" c="heroText">
+                {secondary}
+              </T>
+            </Pressable>
+          ) : null}
+        </Row>
+      ) : null}
+    </View>
   );
 }

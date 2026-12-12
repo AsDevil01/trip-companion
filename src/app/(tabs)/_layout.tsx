@@ -1,10 +1,13 @@
+import { router } from 'expo-router';
 import { TabList, TabListProps, TabSlot, Tabs, TabTrigger, TabTriggerSlotProps } from 'expo-router/ui';
-import { Platform, Pressable, View } from 'react-native';
+import { Platform, Pressable, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, IconName } from '@/components/Icon';
 import { T } from '@/components/ui';
 import { useTheme } from '@/theme';
+
+const web = Platform.OS === 'web';
 
 export default function TabsLayout() {
   return (
@@ -12,11 +15,15 @@ export default function TabsLayout() {
       <TabSlot style={{ flex: 1 }} />
       <TabList asChild>
         <NavBar>
-          <TabTrigger name="discover" href="/" asChild>
-            <NavItem icon="compass" label="Discover" />
+          <TabTrigger name="home" href="/" asChild>
+            <NavItem icon="home" label="Home" />
           </TabTrigger>
           <TabTrigger name="trips" href="/trips" asChild>
-            <NavItem icon="luggage" label="My trips" />
+            <NavItem icon="luggage" label="Trips" />
+          </TabTrigger>
+          <StartButton />
+          <TabTrigger name="chats" href="/chats" asChild>
+            <NavItem icon="message" label="Chats" />
           </TabTrigger>
           <TabTrigger name="you" href="/you" asChild>
             <NavItem icon="user" label="You" />
@@ -27,18 +34,56 @@ export default function TabsLayout() {
   );
 }
 
-function NavBar({ children, style, ...rest }: TabListProps) {
-  const { c } = useTheme();
+/** A floating frosted bar over the page, with a round start button in the middle. */
+function NavBar({ children, style: _style, ...rest }: TabListProps) {
+  const { c, dark } = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <View {...rest} style={{ backgroundColor: c.page, alignItems: 'center', paddingTop: 6, paddingBottom: Math.max(insets.bottom, 12) }}>
-      <View style={{ flexDirection: 'row', gap: 6, backgroundColor: c.nav, borderRadius: 999, padding: 5 }}>{children}</View>
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center', paddingHorizontal: 14, paddingBottom: Math.max(insets.bottom, 14) }}>
+      <View
+        {...rest}
+        style={[
+          {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            width: '100%',
+            maxWidth: 452,
+            backgroundColor: c.glass,
+            borderRadius: 28,
+            paddingVertical: 8,
+            paddingHorizontal: 8,
+            borderWidth: 1,
+            borderColor: c.glassBorder,
+            boxShadow: dark ? '0 12px 32px rgba(0,0,0,0.45)' : '0 12px 32px rgba(15,27,46,0.14)',
+          } as ViewStyle,
+          web ? ({ backdropFilter: 'blur(18px) saturate(1.4)', WebkitBackdropFilter: 'blur(18px) saturate(1.4)' } as object) : null,
+        ]}>
+        {children}
+      </View>
     </View>
   );
 }
 
+function StartButton() {
+  const { c } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Plan a new trip"
+      onPress={() => router.push('/plan')}
+      style={({ pressed }) => [
+        { width: 52, height: 52, borderRadius: 26, backgroundColor: c.action, alignItems: 'center', justifyContent: 'center', marginHorizontal: 4, boxShadow: '0 8px 20px rgba(36, 87, 197, 0.35)' } as ViewStyle,
+        web ? ({ cursor: 'pointer' } as object) : null,
+        pressed && { transform: [{ scale: 0.95 }] },
+      ]}>
+      <Icon name="plus" size={24} color="#FFFFFF" strokeWidth={2.4} />
+    </Pressable>
+  );
+}
+
 function NavItem({ icon, label, isFocused, ref: _ref, ...props }: TabTriggerSlotProps & { icon: IconName; label: string }) {
-  const { c, dark } = useTheme();
+  const { c } = useTheme();
   const col = isFocused ? c.navActive : c.navText;
   return (
     <Pressable
@@ -46,15 +91,12 @@ function NavItem({ icon, label, isFocused, ref: _ref, ...props }: TabTriggerSlot
       accessibilityRole="tab"
       aria-selected={!!isFocused}
       accessibilityLabel={label}
-      style={[
-        { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 9, paddingHorizontal: 15, borderRadius: 999 },
-        isFocused && { backgroundColor: dark ? 'rgba(238,241,246,0.12)' : 'rgba(255,255,255,0.14)' },
-        Platform.OS === 'web' ? ({ cursor: 'pointer' } as object) : null,
-      ]}>
-      <Icon name={icon} size={17} color={col} />
-      <T v="label" c={col}>
+      style={[{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, paddingVertical: 6, borderRadius: 18 }, web ? ({ cursor: 'pointer' } as object) : null]}>
+      <Icon name={icon} size={21} color={col} strokeWidth={isFocused ? 2.3 : 1.8} />
+      <T v="label" c={col} style={{ fontSize: 11, lineHeight: 13, fontFamily: isFocused ? 'Manrope_700Bold' : 'Manrope_500Medium' }}>
         {label}
       </T>
+      <View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: isFocused ? c.action : 'transparent' }} />
     </Pressable>
   );
 }

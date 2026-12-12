@@ -34,7 +34,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
           if (Platform.OS === 'web' && typeof window !== 'undefined') window.location.reload();
           else retry();
         }}
-        style={{ backgroundColor: '#285FCB', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 14 }}>
+        style={{ backgroundColor: '#2457C5', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 14 }}>
         <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '600' }}>Reload</Text>
       </Pressable>
     </View>
@@ -44,9 +44,11 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
 export default function RootLayout() {
   const [loaded, fontError] = useFonts({
     Fraunces_400Regular: require('@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.ttf'),
+    Fraunces_500Medium: require('@expo-google-fonts/fraunces/500Medium/Fraunces_500Medium.ttf'),
     Manrope_400Regular: require('@expo-google-fonts/manrope/400Regular/Manrope_400Regular.ttf'),
     Manrope_500Medium: require('@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ttf'),
     Manrope_600SemiBold: require('@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.ttf'),
+    Manrope_700Bold: require('@expo-google-fonts/manrope/700Bold/Manrope_700Bold.ttf'),
   });
 
   useEffect(() => {

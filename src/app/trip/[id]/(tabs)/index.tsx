@@ -5,7 +5,7 @@ import { Linking, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { Carousel, PlaceCard } from '@/components/photo';
 import { MapCard, TripTools, useTripGeo, WeatherCard } from '@/components/TripExtras';
-import { Button, Card, Col, Notice, Row, Screen, SectionTitle, Sheet, Status, T, useToast } from '@/components/ui';
+import { Button, Card, Col, Eyebrow, HeroCard, Notice, Row, Screen, SectionTitle, Sheet, T, useToast } from '@/components/ui';
 import { deleteTrip, removeMember } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { bookingStatus, kindIcon } from '@/lib/bookingMeta';
@@ -45,6 +45,65 @@ export default function Overview() {
 
   return (
     <Screen edges={[]}>
+      {live ? (
+        <HeroCard eyebrow="On the trip" icon="route" title="You're on the trip" sub="Travel Mode shows what's next, your tickets and food nearby." action="Open Travel Mode" onAction={() => router.push(`${base}/travel`)} />
+      ) : over ? (
+        <HeroCard eyebrow="That's a wrap" icon="heart" title="Look back and settle up" sub="See the trip story and clear who owes whom." action="Trip story" onAction={() => router.push(`${base}/story`)} secondary="Settle up" onSecondary={() => router.push(`${base}/settle`)} />
+      ) : next ? (
+        <HeroCard
+          eyebrow="Next step"
+          icon={kindIcon[next.kind]}
+          done={done}
+          total={bookings.length}
+          title={next.title}
+          sub={bookingStatus(next, nameOf).label}
+          action="Compare and book"
+          onAction={() => router.push(`${base}/booking/${next.id}`)}
+          secondary="All"
+          onSecondary={() => router.push(`${base}/bookings`)}
+        />
+      ) : bookings.length ? (
+        <HeroCard eyebrow="All booked" icon="check" done={bookings.length} total={bookings.length} title="Everything's booked" sub="Travel Mode opens on the day with your tickets and what's next." action="Preview Travel Mode" onAction={() => router.push(`${base}/travel`)} />
+      ) : null}
+
+      {plan ? (
+        <Row gap={10} center={false}>
+          <Card gap={2} style={{ flex: 1.5 }}>
+            <Eyebrow>All-in cost</Eyebrow>
+            <Row gap={6} center={false} style={{ alignItems: 'baseline', marginTop: 2 }}>
+              <T v="amount" style={{ fontSize: 30, lineHeight: 36 }}>
+                {inr(plan.per_person.total)}
+              </T>
+              <T v="caption" c="textSecondary">
+                each
+              </T>
+            </Row>
+            <T v="label" c="mute">
+              AI estimate · check when you book
+            </T>
+            {spent > 0 ? (
+              <T v="caption" c="success" style={{ marginTop: 2 }}>
+                {`Your share so far: ${inr(spent)}`}
+              </T>
+            ) : null}
+          </Card>
+          <Card gap={2} style={{ flex: 1 }}>
+            <Eyebrow>Trip</Eyebrow>
+            <T v="amount" style={{ fontSize: 30, lineHeight: 36, marginTop: 2 }}>
+              {String(Math.max(1, nightsBetween(trip.start_date, trip.end_date) + 1))}
+            </T>
+            <T v="label" c="mute">
+              {`days · ${trip.travellers} ${trip.travellers === 1 ? 'person' : 'people'}`}
+            </T>
+          </Card>
+        </Row>
+      ) : null}
+      {plan ? (
+        <T v="caption" c="textSecondary" style={{ marginTop: -6 }}>
+          {`Travel ${inr(plan.per_person.travel)} · stay ${inr(plan.per_person.stay)} · food ${inr(plan.per_person.food)} · local ${inr(plan.per_person.local)}`}
+        </T>
+      ) : null}
+
       {plan?.summary ? <T v="body">{plan.summary}</T> : null}
       {!over && (away.leave || away.home) ? (
         <Row gap={8} style={{ marginTop: -4 }}>
@@ -67,79 +126,6 @@ export default function Overview() {
             ))}
           </Carousel>
         </>
-      ) : null}
-
-      {plan ? (
-        <Card gap={2}>
-          <Row between>
-            <T v="caption" c="textSecondary">
-              All-in cost
-            </T>
-            <T v="label" c="textSecondary">
-              AI estimate
-            </T>
-          </Row>
-          <Row gap={6} center={false} style={{ alignItems: 'baseline' }}>
-            <T v="amount">{inr(plan.per_person.total)}</T>
-            <T v="caption" c="textSecondary">
-              each
-            </T>
-          </Row>
-          <T v="caption" c="textSecondary">
-            {`Travel ${inr(plan.per_person.travel)} · stay ${inr(plan.per_person.stay)} · food ${inr(plan.per_person.food)} · local ${inr(plan.per_person.local)}`}
-          </T>
-          {spent > 0 ? (
-            <T v="caption" c="success" style={{ marginTop: 4 }}>
-              {`Your share so far: ${inr(spent)}`}
-            </T>
-          ) : null}
-        </Card>
-      ) : null}
-
-      {live ? (
-        <Card accent gap={6} onPress={() => router.push(`${base}/travel`)}>
-          <Row gap={8}>
-            <Icon name="route" size={18} color={c.link} />
-            <T v="bodyStrong">You&apos;re on the trip</T>
-          </Row>
-          <T v="caption" c="textSecondary">
-            Open Travel Mode for what&apos;s next, tickets and food nearby.
-          </T>
-          <Button label="Open Travel Mode" grow={false} onPress={() => router.push(`${base}/travel`)} />
-        </Card>
-      ) : over ? (
-        <Card accent gap={6}>
-          <T v="bodyStrong">That&apos;s a wrap</T>
-          <T v="caption" c="textSecondary">
-            Settle up and look back at the trip.
-          </T>
-          <Row gap={8}>
-            <Button label="Trip story" onPress={() => router.push(`${base}/story`)} />
-            <Button label="Settle up" kind="secondary" onPress={() => router.push(`${base}/settle`)} />
-          </Row>
-        </Card>
-      ) : next ? (
-        <Card accent gap={8}>
-          <T v="caption" c="textSecondary">
-            {`Next step · ${done} of ${bookings.length} done`}
-          </T>
-          <Row gap={8}>
-            <Icon name={kindIcon[next.kind]} size={18} color={c.text} />
-            <T v="bodyStrong" style={{ flex: 1 }}>
-              {next.title}
-            </T>
-          </Row>
-          <Status {...bookingStatus(next, nameOf)} />
-          <Button label="Compare and book" grow={false} onPress={() => router.push(`${base}/booking/${next.id}`)} />
-        </Card>
-      ) : bookings.length ? (
-        <Card accent gap={6}>
-          <T v="bodyStrong">Everything&apos;s booked</T>
-          <T v="caption" c="textSecondary">
-            Travel Mode opens on the day with tickets and what&apos;s next.
-          </T>
-          <Button label="Preview Travel Mode" kind="secondary" grow={false} onPress={() => router.push(`${base}/travel`)} />
-        </Card>
       ) : null}
 
       {canEdit && !live && !over && trip.travellers > 1 && !bookings.some((b) => b.status === 'booked') && !messages.some((m) => m.kind === 'poll' && (m.payload as { type?: string } | null)?.type === 'dates') ? (
@@ -212,7 +198,7 @@ export default function Overview() {
 
       <Row gap={6} wrap>
         {members.map((m) => (
-          <View key={m.user_id} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.card, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 10 }}>
+          <View key={m.user_id} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.card, borderRadius: 999, paddingVertical: 6, paddingHorizontal: 12, borderWidth: 1, borderColor: c.border }}>
             <T v="caption">{m.user_id === me ? 'You' : m.name}</T>
             <T v="label" c="textSecondary">
               {m.role}
