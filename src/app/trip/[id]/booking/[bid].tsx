@@ -459,8 +459,11 @@ export default function BookingScreen() {
                 onPress={async () => {
                   setAsking(true);
                   try {
-                    // The current pick first, then the next best, up to four.
-                    const ranked = [...options].sort((x, y) => Number(y === chosen) - Number(x === chosen) || Number(!!y.best) - Number(!!x.best)).slice(0, 4);
+                    // The current pick first, then the first of each other way to go (a train beside the buses), then the rest, up to four.
+                    const sorted = [...options].sort((x, y) => Number(y === chosen) - Number(x === chosen) || Number(!!y.best) - Number(!!x.best));
+                    const modeOf = (o: (typeof options)[number]) => ('mode' in o ? (o as TravelOption).mode : 'stay');
+                    const firsts = sorted.filter((o, i) => sorted.findIndex((x) => modeOf(x) === modeOf(o)) === i);
+                    const ranked = [...firsts, ...sorted.filter((o) => !firsts.includes(o))].slice(0, 4);
                     const labels = ranked.map((o) =>
                       'depart' in o ? `${(o as TravelOption).title} · ${(o as TravelOption).depart} · ${inr((o as TravelOption).price_per_person)}` : `${(o as StayOption).name} · ${inr((o as StayOption).price_per_night)} a night`,
                     );
