@@ -6,6 +6,8 @@ import { Icon } from '@/components/Icon';
 import { Carousel, Glass, Hero, PlaceCard, PressScale, shadow } from '@/components/photo';
 import { Button, Card, Chip, Row, Screen, SectionTitle, Sheet, T } from '@/components/ui';
 import { myTrips } from '@/lib/api';
+import { pickTicketImage } from '@/lib/image';
+import { setPendingShot } from '@/lib/pending';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { daysIn, longWeekends } from '@/lib/dates';
@@ -84,7 +86,7 @@ export default function Discover() {
           {first ? `Where next, ${first}?` : 'Where next?'}
         </T>
         <T v="body" c="rgba(255,255,255,0.9)" style={{ marginBottom: 34 }}>
-          Type the trip in your words. I&apos;ll plan it for the whole group.
+          Type the trip in your words, or paste a link to a reel or blog. I&apos;ll plan it for the whole group.
         </T>
       </Hero>
 
@@ -142,6 +144,21 @@ export default function Discover() {
               }}
             />
           </Row>
+          <Pressable
+            accessibilityRole="button"
+            onPress={async () => {
+              const pic = await pickTicketImage().catch(() => null);
+              if (!pic) return;
+              track('discover_plan_tapped', { typed: !!text.trim(), screenshot: true });
+              setPendingShot(pic);
+              plan({ shot: '1', ...(text.trim() ? { text: text.trim() } : {}) });
+            }}
+            style={[{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 2 }, Platform.OS === 'web' ? ({ cursor: 'pointer' } as object) : null]}>
+            <Icon name="photo" size={15} color={c.link} />
+            <T v="caption" c="link">
+              Plan from a screenshot of a reel or post
+            </T>
+          </Pressable>
         </Card>
       </View>
 

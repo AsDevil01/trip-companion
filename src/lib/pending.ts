@@ -12,3 +12,16 @@ export function takePendingPlan(): PlanRequest | null {
   pending = null;
   return r;
 }
+
+// A screenshot picked on Discover, handed to the plan screen (too big for the URL).
+let shot: { data: string; mime: string } | null = null;
+
+export function setPendingShot(s: { data: string; mime: string }) {
+  shot = s;
+}
+
+export function takePendingShot() {
+  const s = shot;
+  shot = null;
+  return s;
+}

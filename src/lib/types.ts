@@ -87,6 +87,8 @@ export type ParsedTrip = {
   pace: 'relaxed' | 'packed' | null;
   modes: TravelMode[];
   wishes: string;
+  /** A link or screenshot they shared: whether it could be read, and the page's title. */
+  source?: { kind: 'link' | 'image'; title: string; ok: boolean } | null;
 };
 
 // ---------- hotels (liteAPI) ----------

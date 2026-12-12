@@ -32,9 +32,10 @@ export async function myTrips(): Promise<Trip[]> {
 }
 
 /** Reads a typed trip request ("3 of us, Coorg, long weekend, veg, bus") into fields the plan screen can fill. */
-export async function parseTrip(text: string, homeCity: string, today: string): Promise<ParsedTrip> {
+/** Reads a typed trip request, a pasted link (blog, reel, video) in it, or a screenshot of a travel post. */
+export async function parseTrip(text: string, homeCity: string, today: string, shot?: { data: string; mime: string } | null): Promise<ParsedTrip> {
   const t0 = Date.now();
-  const out = await fn<ParsedTrip>('parse-trip', { text, home_city: homeCity, today });
+  const out = await fn<ParsedTrip>('parse-trip', { text, home_city: homeCity, today, ...(shot ? { image: shot.data, mime: shot.mime } : {}) });
   track('trip_text_parsed', {
     ms: Date.now() - t0,
     got_place: !!out.destination,
@@ -42,6 +43,8 @@ export async function parseTrip(text: string, homeCity: string, today: string): 
     got_people: !!out.travellers,
     got_budget: !!out.budget_per_person,
     got_modes: out.modes?.length ?? 0,
+    source: out.source?.kind ?? 'typed',
+    source_read: out.source ? out.source.ok : null,
   });
   return out;
 }
