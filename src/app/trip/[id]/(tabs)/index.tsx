@@ -4,6 +4,7 @@ import { Linking, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Carousel, PlaceCard } from '@/components/photo';
+import { GroupCard } from '@/components/Group';
 import { MapCard, TripTools, useTripGeo, WeatherCard } from '@/components/TripExtras';
 import { Button, Card, Col, Eyebrow, HeroCard, Notice, Row, Screen, SectionTitle, Sheet, T, useToast } from '@/components/ui';
 import { deleteTrip, removeMember } from '@/lib/api';
@@ -116,6 +117,8 @@ export default function Overview() {
           </T>
         </Row>
       ) : null}
+
+      {trip.travellers > 1 || members.length > 1 ? <GroupCard trip={trip} members={members} me={me} canEdit={canEdit} version={`${messages.length}:${messages.filter((m) => (m.payload as { type?: string } | null)?.type === "prefs").map((m) => m.body).join("|")}`} /> : null}
 
       {sights.length ? (
         <>

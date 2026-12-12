@@ -4,12 +4,13 @@ import { ActivityIndicator, Platform, Pressable, ScrollView, TextInput, View } f
 
 import { Icon } from '@/components/Icon';
 import { Button, Chip, Col, Field, Row, Sheet, T, useToast } from '@/components/ui';
-import { applySuggestion, askTrip, postSystem, setTripDates, type Replan, replanTrip, sendFeedback, sendMessage, undoChange, updatePlan, updateProposal } from '@/lib/api';
+import { applySuggestion, askTrip, postSystem, setTripDates, type Replan, replanTrip, sendFeedback, sendMessage, undoChange, updateBooking, updatePlan, updateProposal } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { clock, day } from '@/lib/format';
+import { type BookingPoll, decideBookingPoll, pickPatch } from '@/lib/group';
 import { useTrip } from '@/lib/trip';
-import type { Change, Member, Message, PlanItem, Proposal, Trip } from '@/lib/types';
+import type { Change, Member, Message, PlanItem, Proposal, StayOption, TravelOption, Trip } from '@/lib/types';
 import { useDictation } from '@/lib/voice';
 import { closePoll, createDatePoll, createPoll, type DatePoll, type Poll, voteDates, votePoll } from '@/lib/extras';
 import { dateChoices, rangeLabel } from '@/lib/dates';
@@ -23,7 +24,7 @@ const LOOKS_LIKE_CHANGE = /\b(change|make it|instead|switch|move|shift|add|remov
 
 export default function Chat() {
   const params = useLocalSearchParams<{ ai?: string; q?: string; poll?: string }>();
-  const { trip, members, messages, me, nameOf, canPost, canEdit, refresh } = useTrip();
+  const { trip, members, messages, bookings, me, nameOf, canPost, canEdit, refresh } = useTrip();
   const { profile } = useAuth();
   const { c, trip: themeOf } = useTheme();
   const toast = useToast();
@@ -234,7 +235,29 @@ export default function Chat() {
             (m.payload as { type?: string } | null)?.type === 'dates' ? (
               <DatePollCard key={m.id} m={m} me={me} trip={trip} members={members} who={nameOf(m.user_id)} nameOf={nameOf} canVote={canPost} canEdit={canEdit} canClose={m.user_id === me || canEdit} />
             ) : (
-              <PollCard key={m.id} m={m} me={me} who={nameOf(m.user_id)} nameOf={nameOf} canVote={canPost} canClose={m.user_id === me || canEdit} />
+              <PollCard
+                key={m.id}
+                m={m}
+                me={me}
+                who={nameOf(m.user_id)}
+                nameOf={nameOf}
+                canVote={canPost}
+                canClose={m.user_id === me || canEdit}
+                onDecide={
+                  canEdit && (m.payload as { type?: string } | null)?.type === 'booking'
+                    ? async (i) => {
+                        const p = m.payload as unknown as BookingPoll;
+                        const b = bookings.find((x) => x.id === p.booking_id);
+                        if (!b) throw new Error('That booking was removed');
+                        if (b.status !== 'to_book') throw new Error('This is already booked');
+                        await updateBooking(b.id, pickPatch(b, p.picks[i] as TravelOption | StayOption));
+                        await decideBookingPoll(m.id, i);
+                        track('booking_poll_decided');
+                        await refresh();
+                      }
+                    : undefined
+                }
+              />
             )
           ) : m.payload?.v === 2 && (m.kind === 'action' || m.kind === 'proposal') ? (
             <ChangeCard
@@ -568,7 +591,7 @@ function DatePollCard({ m, me, trip, members, who, nameOf, canVote, canEdit, can
     <View style={{ backgroundColor: c.card, borderRadius: 16, padding: 12, gap: 8, maxWidth: '92%', borderWidth: 1, borderColor: c.border }}>
       <Row gap={6}>
         <Icon name="calendar" size={14} color={c.link} />
-        <T v="caption" c="textSecondary">{`${m.user_id === me ? 'You' : who} asked${p.closed ? ' · closed' : ''}`}</T>
+        <T v="caption" c="textSecondary">{`${m.user_id === me ? 'You' : who} asked${(p as { type?: string }).type === 'booking' ? ' the group to vote' : ''}${p.closed ? ' · closed' : ''}`}</T>
       </Row>
       <T v="bodyStrong">{p.question}</T>
       {!p.closed && canVote ? (
@@ -655,7 +678,8 @@ function DatePollCard({ m, me, trip, members, who, nameOf, canVote, canEdit, can
 }
 
 /** A group vote; everyone sees the counts move as people vote. */
-function PollCard({ m, me, who, nameOf, canVote, canClose }: { m: Message; me: string; who: string; nameOf: (id: string | null) => string; canVote: boolean; canClose: boolean }) {
+function PollCard({ m, me, who, nameOf, canVote, canClose, onDecide }: { m: Message; me: string; who: string; nameOf: (id: string | null) => string; canVote: boolean; canClose: boolean; onDecide?: (i: number) => Promise<void> }) {
+  const [deciding, setDeciding] = useState(false);
   const { c } = useTheme();
   const toast = useToast();
   const p = m.payload as unknown as Poll;
@@ -732,6 +756,44 @@ function PollCard({ m, me, who, nameOf, canVote, canClose }: { m: Message; me: s
           />
         ) : null}
       </Row>
+      {(() => {
+        const decided = (p as { decided?: number }).decided;
+        if (decided != null)
+          return (
+            <Row gap={6}>
+              <Icon name="check" size={14} color={c.success} />
+              <T v="label" c="success" style={{ flex: 1 }}>
+                {`Going with ${p.options[decided]}`}
+              </T>
+            </Row>
+          );
+        if (!onDecide || p.closed || !votes.length) return null;
+        const tied = counts.map((n, i) => (n === top ? i : -1)).filter((i) => i >= 0);
+        const go = async (i: number) => {
+          setDeciding(true);
+          try {
+            await onDecide(i);
+          } catch (e) {
+            toast((e as Error).message);
+          } finally {
+            setDeciding(false);
+          }
+        };
+        return tied.length === 1 ? (
+          <Button label={`Go with ${p.options[tied[0]].split(' · ')[0]}`} small grow={false} loading={deciding} onPress={() => go(tied[0])} />
+        ) : (
+          <Col gap={6}>
+            <T v="label" c="textSecondary">
+              {`It's a tie. As a planner, you pick:`}
+            </T>
+            <Row gap={6} wrap>
+              {tied.map((i) => (
+                <Chip key={i} label={p.options[i].split(' · ')[0]} onPress={deciding ? undefined : () => go(i)} />
+              ))}
+            </Row>
+          </Col>
+        );
+      })()}
     </View>
   );
 }

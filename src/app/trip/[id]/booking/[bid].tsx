@@ -15,6 +15,7 @@ import { pickTicketImage } from '@/lib/image';
 import { partnerLinks, whatsappTo } from '@/lib/partners';
 import { equalSplit } from '@/lib/settle';
 import { departDay } from '@/lib/travelDates';
+import { createBookingPoll } from '@/lib/group';
 import { useTrip } from '@/lib/trip';
 import type { Booking, StayOption, TicketFields, TravelOption } from '@/lib/types';
 import { useTheme } from '@/theme';
@@ -34,7 +35,8 @@ const FIELDS: [keyof TicketFields, string][] = [
 
 export default function BookingScreen() {
   const { bid } = useLocalSearchParams<{ bid: string }>();
-  const { trip, bookings, members, me, nameOf, realName, canPost, refresh } = useTrip();
+  const { trip, bookings, members, me, nameOf, realName, canPost, refresh, messages } = useTrip();
+  const [asking, setAsking] = useState(false);
   const { c, dark } = useTheme();
   // Live hotel search only shows when the hotel partner accepts our key; otherwise the AI picks and partner sites cover stays.
   const hotelsOn = useHotelsAvailable();
@@ -103,6 +105,7 @@ export default function BookingScreen() {
   const modeFilter = modePick === undefined ? askedMode : modePick;
   const options = modeFilter ? allOptions.filter((o) => 'mode' in o && o.mode === modeFilter) : allOptions;
   const chosen = (b.details.option as TravelOption | StayOption | undefined) ?? allOptions.find((o) => o.best) ?? allOptions[0];
+  const openVote = messages.find((m) => m.kind === 'poll' && (m.payload as { type?: string; booking_id?: string; closed?: boolean } | null)?.booking_id === b.id && !(m.payload as { closed?: boolean }).closed);
   const from = isBack ? trip.destination : trip.start_city;
   const to = isBack ? trip.start_city : trip.destination;
   const travelOpt = isTravel && chosen && 'depart' in chosen ? (chosen as TravelOption) : null;
@@ -431,6 +434,51 @@ export default function BookingScreen() {
                 }
               }}
             />
+          ) : null}
+          {canPost && trip.travellers > 1 && options.length >= 2 ? (
+            openVote ? (
+              <Card gap={6} onPress={() => router.push(`/trip/${trip.id}/chat` as never)}>
+                <Row gap={8}>
+                  <Icon name="poll" size={16} color={c.link} />
+                  <T v="bodyStrong" style={{ flex: 1 }}>
+                    The group is voting on this
+                  </T>
+                  <Icon name="chevron-right" size={16} color={c.mute} />
+                </Row>
+                <T v="caption" c="textSecondary">
+                  {(() => {
+                    const n = Object.keys((openVote.payload as { votes?: Record<string, number> }).votes ?? {}).length;
+                    return `${n} of ${trip.travellers} voted so far. A planner picks the winner in the chat.`;
+                  })()}
+                </T>
+              </Card>
+            ) : (
+              <Button
+                label="Ask the group to vote"
+                icon="poll"
+                kind="secondary"
+                grow={false}
+                loading={asking}
+                onPress={async () => {
+                  setAsking(true);
+                  try {
+                    // The current pick first, then the next best, up to four.
+                    const ranked = [...options].sort((x, y) => Number(y === chosen) - Number(x === chosen) || Number(!!y.best) - Number(!!x.best)).slice(0, 4);
+                    const labels = ranked.map((o) =>
+                      'depart' in o ? `${(o as TravelOption).title} · ${(o as TravelOption).depart} · ${inr((o as TravelOption).price_per_person)}` : `${(o as StayOption).name} · ${inr((o as StayOption).price_per_night)} a night`,
+                    );
+                    const q = b.kind === 'stay' ? 'Which stay should we book?' : isBack ? 'How should we get back?' : 'How should we get there?';
+                    await createBookingPoll(b.id, q, labels, ranked);
+                    track('booking_poll_created', { kind: b.kind, options: ranked.length });
+                    router.push(`/trip/${trip.id}/chat` as never);
+                  } catch (e) {
+                    toast((e as Error).message);
+                  } finally {
+                    setAsking(false);
+                  }
+                }}
+              />
+            )
           ) : null}
         </>
       ) : null}
