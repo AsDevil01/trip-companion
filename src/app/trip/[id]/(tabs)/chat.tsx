@@ -4,14 +4,15 @@ import { ActivityIndicator, Platform, Pressable, ScrollView, TextInput, View } f
 
 import { Icon } from '@/components/Icon';
 import { Button, Chip, Col, Field, Row, Sheet, T, useToast } from '@/components/ui';
-import { applySuggestion, askTrip, postSystem, type Replan, replanTrip, sendFeedback, sendMessage, undoChange, updatePlan, updateProposal } from '@/lib/api';
+import { applySuggestion, askTrip, postSystem, setTripDates, type Replan, replanTrip, sendFeedback, sendMessage, undoChange, updatePlan, updateProposal } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { clock, day } from '@/lib/format';
 import { useTrip } from '@/lib/trip';
-import type { Change, Message, PlanItem, Proposal } from '@/lib/types';
+import type { Change, Member, Message, PlanItem, Proposal, Trip } from '@/lib/types';
 import { useDictation } from '@/lib/voice';
-import { closePoll, createPoll, type Poll, votePoll } from '@/lib/extras';
+import { closePoll, createDatePoll, createPoll, type DatePoll, type Poll, voteDates, votePoll } from '@/lib/extras';
+import { dateChoices, rangeLabel } from '@/lib/dates';
 import { useTheme } from '@/theme';
 import { type } from '@/theme/tokens';
 
@@ -44,10 +45,13 @@ export default function Chat() {
   const [report, setReport] = useState<Message | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [pollOpen, setPollOpen] = useState(params.poll === '1');
+  // ?poll=dates-<time> opens the date poll (the time lets the same link open it again).
+  const [datesOpen, setDatesOpen] = useState(!!params.poll?.startsWith('dates'));
   const [seenPoll, setSeenPoll] = useState(params.poll ?? '');
   if ((params.poll ?? '') !== seenPoll) {
     setSeenPoll(params.poll ?? '');
     if (params.poll === '1') setPollOpen(true);
+    if (params.poll?.startsWith('dates')) setDatesOpen(true);
   }
   const dictation = useDictation((heard) => setText((t) => (t ? `${t} ${heard}` : heard)));
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -227,7 +231,11 @@ export default function Chat() {
         ) : null}
         {messages.map((m, i) =>
           m.kind === 'poll' ? (
-            <PollCard key={m.id} m={m} me={me} who={nameOf(m.user_id)} nameOf={nameOf} canVote={canPost} canClose={m.user_id === me || canEdit} />
+            (m.payload as { type?: string } | null)?.type === 'dates' ? (
+              <DatePollCard key={m.id} m={m} me={me} trip={trip} members={members} who={nameOf(m.user_id)} nameOf={nameOf} canVote={canPost} canEdit={canEdit} canClose={m.user_id === me || canEdit} />
+            ) : (
+              <PollCard key={m.id} m={m} me={me} who={nameOf(m.user_id)} nameOf={nameOf} canVote={canPost} canClose={m.user_id === me || canEdit} />
+            )
           ) : m.payload?.v === 2 && (m.kind === 'action' || m.kind === 'proposal') ? (
             <ChangeCard
               key={m.id}
@@ -369,13 +377,23 @@ export default function Chat() {
           </T>
         </View>
       )}
-      <NewPoll visible={pollOpen} tripId={trip.id} onClose={() => setPollOpen(false)} onMade={() => toast('Poll posted')} />
+      <NewPoll
+        visible={pollOpen}
+        tripId={trip.id}
+        onClose={() => setPollOpen(false)}
+        onMade={() => toast('Poll posted')}
+        onDates={() => {
+          setPollOpen(false);
+          setDatesOpen(true);
+        }}
+      />
+      <NewDatePoll visible={datesOpen} trip={trip} onClose={() => setDatesOpen(false)} onMade={() => toast('Date poll posted. Share the invite so everyone can answer.')} />
       <ReportSheet m={report} tripId={trip.id} onClose={() => setReport(null)} onSent={() => toast('Thanks. We read every report and use them to fix Trip AI.')} />
     </View>
   );
 }
 
-function NewPoll({ visible, tripId, onClose, onMade }: { visible: boolean; tripId: string; onClose: () => void; onMade: () => void }) {
+function NewPoll({ visible, tripId, onClose, onMade, onDates }: { visible: boolean; tripId: string; onClose: () => void; onMade: () => void; onDates: () => void }) {
   const [q, setQ] = useState('');
   const [opts, setOpts] = useState(['', '']);
   const [busy, setBusy] = useState(false);
@@ -391,7 +409,8 @@ function NewPoll({ visible, tripId, onClose, onMade }: { visible: boolean; tripI
     <Sheet visible={visible} onClose={close} title="Ask the group">
       <Field value={q} onChangeText={setQ} placeholder="Which stay should we book?" maxLength={140} />
       <Row gap={6} wrap>
-        {['Which dates work?', 'Which stay?', 'Train or bus?'].map((s) => (
+        <Chip label="Which dates work?" icon="calendar" onPress={onDates} />
+        {['Which stay?', 'Train or bus?'].map((s) => (
           <Chip key={s} label={s} onPress={() => setQ(s)} />
         ))}
       </Row>
@@ -424,6 +443,204 @@ function NewPoll({ visible, tripId, onClose, onMade }: { visible: boolean; tripI
         }}
       />
     </Sheet>
+  );
+}
+
+/** Offers date ranges the length of the trip (and long weekends); the planner ticks the ones to ask about. */
+function NewDatePoll({ visible, trip, onClose, onMade }: { visible: boolean; trip: Trip; onClose: () => void; onMade: () => void }) {
+  const { c } = useTheme();
+  const choices = dateChoices(trip.start_date, trip.end_date);
+  const [picked, setPicked] = useState<string[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const key = (x: { start: string; end: string }) => `${x.start}|${x.end}`;
+  // The trip's own dates and the next two options start ticked.
+  const sel = picked ?? choices.slice(0, 3).map(key);
+  const close = () => {
+    setPicked(null);
+    setErr('');
+    onClose();
+  };
+  const toggle = (k: string) => setPicked(sel.includes(k) ? sel.filter((x) => x !== k) : sel.length >= 6 ? sel : [...sel, k]);
+  return (
+    <Sheet visible={visible} onClose={close} title="Which dates work?">
+      <T v="caption" c="textSecondary">
+        Pick up to 6 options. Everyone ticks all the dates they can make, and you move the trip to the one that works for most.
+      </T>
+      <Col gap={6}>
+        {choices.map((x) => {
+          const k = key(x);
+          const on = sel.includes(k);
+          return (
+            <Pressable
+              key={k}
+              accessibilityRole="checkbox"
+              aria-checked={on}
+              accessibilityLabel={`${x.label}${x.note ? `, ${x.note}` : ''}`}
+              onPress={() => toggle(k)}
+              style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 12, borderWidth: on ? 2 : 1, borderColor: on ? c.link : c.border, backgroundColor: c.card }, pointer]}>
+              <View style={{ width: 20, height: 20, borderRadius: 6, borderWidth: on ? 0 : 1.5, borderColor: c.borderStrong, backgroundColor: on ? c.link : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+                {on ? <Icon name="check" size={14} color={c.onSelected} /> : null}
+              </View>
+              <T v="body" style={{ flex: 1 }}>
+                {x.label}
+              </T>
+              {x.note ? (
+                <T v="label" c="textSecondary">
+                  {x.note}
+                </T>
+              ) : null}
+            </Pressable>
+          );
+        })}
+      </Col>
+      {err ? (
+        <T v="caption" c="danger">
+          {err}
+        </T>
+      ) : null}
+      <Button
+        label={sel.length < 2 ? 'Pick at least 2' : `Ask the group (${sel.length} options)`}
+        grow={false}
+        loading={busy}
+        disabled={sel.length < 2}
+        onPress={async () => {
+          setBusy(true);
+          setErr('');
+          try {
+            const ranges = choices.filter((x) => sel.includes(key(x))).map((x) => ({ start: x.start, end: x.end, label: x.note === 'Current dates' ? x.label : x.note ? `${x.label} (${x.note.replace(' long weekend', '')})` : x.label }));
+            await createDatePoll(trip.id, ranges);
+            track('date_poll_created', { options: ranges.length });
+            close();
+            onMade();
+          } catch (e) {
+            setErr((e as Error).message);
+          } finally {
+            setBusy(false);
+          }
+        }}
+      />
+    </Sheet>
+  );
+}
+
+/** Everyone ticks every range they can make; the one most can make is marked, and a planner moves the trip to it. */
+function DatePollCard({ m, me, trip, members, who, nameOf, canVote, canEdit, canClose }: { m: Message; me: string; trip: Trip; members: Member[]; who: string; nameOf: (id: string | null) => string; canVote: boolean; canEdit: boolean; canClose: boolean }) {
+  const { c } = useTheme();
+  const toast = useToast();
+  const [moving, setMoving] = useState(false);
+  const p = m.payload as unknown as DatePoll;
+  const votes = Object.entries(p.votes ?? {}).filter(([, v]) => Array.isArray(v) && v.length);
+  const mine = p.votes?.[me] ?? [];
+  const counts = p.options.map((_, i) => votes.filter(([, v]) => v.includes(i)).length);
+  const top = Math.max(0, ...counts);
+  // Ties go to the soonest option.
+  const best = top > 0 ? counts.indexOf(top) : -1;
+  const bestRange = best >= 0 ? p.ranges[best] : null;
+  const isCurrent = (i: number) => p.ranges[i]?.start === trip.start_date && p.ranges[i]?.end === trip.end_date;
+  const waiting = members.filter((x) => x.role !== 'viewer' && !(p.votes?.[x.user_id] ?? []).length).map((x) => (x.user_id === me ? 'you' : nameOf(x.user_id)));
+  const toggle = async (i: number) => {
+    const next = mine.includes(i) ? mine.filter((x) => x !== i) : [...mine, i];
+    try {
+      await voteDates(m.id, next);
+      track('date_poll_voted', { picked: next.length });
+    } catch (e) {
+      toast((e as Error).message);
+    }
+  };
+  const move = async () => {
+    if (!bestRange) return;
+    setMoving(true);
+    try {
+      await setTripDates(trip.id, bestRange.start, bestRange.end, m.id);
+      toast(`Trip moved to ${rangeLabel(bestRange.start, bestRange.end)}`);
+    } catch (e) {
+      toast((e as Error).message);
+    } finally {
+      setMoving(false);
+    }
+  };
+  return (
+    <View style={{ backgroundColor: c.card, borderRadius: 16, padding: 12, gap: 8, maxWidth: '92%', borderWidth: 1, borderColor: c.border }}>
+      <Row gap={6}>
+        <Icon name="calendar" size={14} color={c.link} />
+        <T v="caption" c="textSecondary">{`${m.user_id === me ? 'You' : who} asked${p.closed ? ' · closed' : ''}`}</T>
+      </Row>
+      <T v="bodyStrong">{p.question}</T>
+      {!p.closed && canVote ? (
+        <T v="label" c="textSecondary">
+          Tick every option you can make.
+        </T>
+      ) : null}
+      {p.options.map((o, i) => {
+        const n = counts[i];
+        const on = mine.includes(i);
+        const chosen = p.closed && p.chosen === i;
+        const lead = !p.closed && i === best;
+        const names = votes.filter(([, v]) => v.includes(i)).map(([u]) => (u === me ? 'you' : nameOf(u)));
+        return (
+          <Pressable
+            key={i}
+            accessibilityRole="checkbox"
+            aria-checked={on}
+            accessibilityState={{ checked: on, disabled: !canVote || p.closed }}
+            accessibilityLabel={`${o}, ${n} can make it`}
+            disabled={!canVote || p.closed}
+            onPress={() => toggle(i)}
+            style={{ borderRadius: 12, borderWidth: on || chosen ? 2 : 1, borderColor: chosen ? c.success : on ? c.link : c.border, paddingVertical: 9, paddingHorizontal: 12, gap: 3, backgroundColor: lead || chosen ? c.tag : 'transparent' }}>
+            <Row gap={8}>
+              <View style={{ width: 18, height: 18, borderRadius: 5, borderWidth: on ? 0 : 1.5, borderColor: c.borderStrong, backgroundColor: on ? c.link : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+                {on ? <Icon name="check" size={12} color={c.onSelected} /> : null}
+              </View>
+              <T v="body" style={{ flex: 1 }}>
+                {o}
+              </T>
+              <T v="caption" c={lead || chosen ? 'text' : 'textSecondary'}>
+                {votes.length ? `${n} of ${Math.max(votes.length, members.length)}` : ''}
+              </T>
+            </Row>
+            {chosen || lead || isCurrent(i) ? (
+              <T v="label" c={chosen ? 'success' : 'textSecondary'} style={{ marginLeft: 26 }}>
+                {[chosen ? 'Trip moved to these dates' : lead ? 'Works for the most people' : null, isCurrent(i) && !chosen ? 'Current dates' : null].filter(Boolean).join(' · ')}
+              </T>
+            ) : null}
+            {names.length ? (
+              <T v="label" c="textSecondary" style={{ marginLeft: 26 }}>
+                {names.join(', ')}
+              </T>
+            ) : null}
+          </Pressable>
+        );
+      })}
+      {!p.closed ? (
+        <T v="label" c="textSecondary">
+          {waiting.length ? `Waiting on ${waiting.slice(0, 4).join(', ')}${waiting.length > 4 ? ` and ${waiting.length - 4} more` : ''}. Friends who haven't joined can answer once they open the invite.` : 'Everyone has answered.'}
+        </T>
+      ) : null}
+      {!p.closed && canEdit && bestRange && best >= 0 && !isCurrent(best) ? (
+        <Button label={`Move trip to ${rangeLabel(bestRange.start, bestRange.end)}`} icon="calendar" small grow={false} loading={moving} onPress={move} />
+      ) : null}
+      {!p.closed && canClose ? (
+        <Row between>
+          <T v="label" c="textSecondary" style={{ flex: 1 }}>
+            {bestRange && best >= 0 && isCurrent(best) ? 'Most of you can make the current dates.' : ''}
+          </T>
+          <Button
+            label="Close poll"
+            kind="ghost"
+            small
+            grow={false}
+            onPress={async () => {
+              try {
+                await closePoll(m.id);
+              } catch (e) {
+                toast((e as Error).message);
+              }
+            }}
+          />
+        </Row>
+      ) : null}
+    </View>
   );
 }
 

@@ -17,7 +17,7 @@ import { sightPlace } from '@/lib/photos';
 import { useTheme } from '@/theme';
 
 export default function Overview() {
-  const { trip, bookings, expenses, settlements, members, me, canEdit, canPost, myRole, nameOf } = useTrip();
+  const { trip, bookings, expenses, settlements, members, messages, me, canEdit, canPost, myRole, nameOf } = useTrip();
   const geo = useTripGeo(trip?.id, trip?.updated_at);
   const { c } = useTheme();
   const toast = useToast();
@@ -139,6 +139,29 @@ export default function Overview() {
             Travel Mode opens on the day with tickets and what&apos;s next.
           </T>
           <Button label="Preview Travel Mode" kind="secondary" grow={false} onPress={() => router.push(`${base}/travel`)} />
+        </Card>
+      ) : null}
+
+      {canEdit && !live && !over && trip.travellers > 1 && !bookings.some((b) => b.status === 'booked') && !messages.some((m) => m.kind === 'poll' && (m.payload as { type?: string } | null)?.type === 'dates') ? (
+        <Card gap={8}>
+          <Row gap={8}>
+            <Icon name="calendar" size={18} color={c.link} />
+            <T v="bodyStrong" style={{ flex: 1 }}>
+              Not sure everyone&apos;s free?
+            </T>
+          </Row>
+          <T v="caption" c="textSecondary">
+            Ask the group which dates work. Everyone ticks the weekends they can make, and you move the trip in one tap.
+          </T>
+          <Button
+            label="Ask which dates work"
+            kind="secondary"
+            grow={false}
+            onPress={() => {
+              track('date_poll_prompt_tapped');
+              router.push(`${base}/chat?poll=dates-${Date.now()}` as never);
+            }}
+          />
         </Card>
       ) : null}
 

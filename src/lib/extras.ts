@@ -185,6 +185,17 @@ export async function createPoll(tripId: string, question: string, options: stri
   const { error } = await supabase.rpc('create_poll', { p_trip: tripId, p_question: question, p_options: options });
   if (error) throw new Error(error.message);
 }
+/** A date poll: everyone ticks every range that works for them. */
+export type DatePoll = Omit<Poll, 'votes'> & { type: 'dates'; ranges: { start: string; end: string }[]; votes: Record<string, number[]>; chosen?: number | null };
+
+export async function createDatePoll(tripId: string, ranges: { start: string; end: string; label: string }[]) {
+  const { error } = await supabase.rpc('create_date_poll', { p_trip: tripId, p_ranges: ranges });
+  if (error) throw new Error(error.message);
+}
+export async function voteDates(messageId: string, options: number[]) {
+  const { error } = await supabase.rpc('vote_dates', { p_message: messageId, p_options: options });
+  if (error) throw new Error(error.message);
+}
 export async function votePoll(messageId: string, option: number | null) {
   const { error } = await supabase.rpc('vote_poll', { p_message: messageId, p_option: option });
   if (error) throw new Error(error.message);

@@ -172,6 +172,14 @@ export async function replanTrip(tripId: string, replan: Replan, messageId?: str
   return fn<{ trip_id: string; op_id?: string }>('plan-trip', { replan_trip_id: tripId, ...replan, message_id: messageId });
 }
 
+/** Moves the trip to new dates (planners only, nothing booked yet); the plan's days and travel move with it, with Undo in the chat. */
+export async function setTripDates(tripId: string, start: string, end: string, pollId?: string) {
+  track('trip_dates_set', { from_poll: !!pollId });
+  const { data, error } = await supabase.rpc('move_trip_dates', { p_trip: tripId, p_start: start, p_end: end, p_poll: pollId ?? null });
+  if (error) throw new Error(niceError(error));
+  return data as { ok: boolean; changes?: string[] };
+}
+
 /** Applies a change Trip AI suggested (planners only). */
 export async function applySuggestion(messageId: string) {
   track('proposal_applied', { v: 2 });
