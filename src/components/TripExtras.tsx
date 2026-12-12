@@ -111,11 +111,11 @@ export function TripTools({ trip, link, canPost }: { trip: Trip; link: string; c
   const { c } = useTheme();
   const toast = useToast();
   const tools: { icon: 'checklist' | 'calendar' | 'poll'; label: string; sub: string; onPress: () => void; hide?: boolean }[] = [
-    { icon: 'checklist', label: 'Packing list', sub: 'Shared checklist', onPress: () => router.push(`/trip/${trip.id}/packing`) },
+    { icon: 'checklist', label: 'Packing', sub: 'Shared list', onPress: () => router.push(`/trip/${trip.id}/packing`) },
     {
       icon: 'calendar',
-      label: 'Add to calendar',
-      sub: 'Google, Apple, Outlook',
+      label: 'Calendar',
+      sub: 'Google, Apple',
       hide: Platform.OS !== 'web' || !trip.start_date,
       onPress: () => {
         if (downloadCalendar(trip, link)) {
@@ -124,7 +124,7 @@ export function TripTools({ trip, link, canPost }: { trip: Trip; link: string; c
         }
       },
     },
-    { icon: 'poll', label: 'Start a poll', sub: 'Let the group vote', hide: !canPost, onPress: () => router.push(`/trip/${trip.id}/chat?poll=1` as never) },
+    { icon: 'poll', label: 'Vote', sub: 'Ask the group', hide: !canPost, onPress: () => router.push(`/trip/${trip.id}/chat?poll=1` as never) },
   ];
   return (
     <Row gap={8} center={false}>
@@ -135,7 +135,7 @@ export function TripTools({ trip, link, canPost }: { trip: Trip; link: string; c
             key={t.label}
             accessibilityRole="button"
             onPress={t.onPress}
-            style={({ pressed }) => ({ flex: 1, minWidth: 0, gap: 6, padding: 12, borderRadius: 16, backgroundColor: c.card, borderWidth: 1, borderColor: c.border, opacity: pressed ? 0.85 : 1 })}>
+            style={({ pressed }) => ({ flex: 1, minWidth: 0, gap: 6, padding: 12, borderRadius: 18, backgroundColor: c.card, borderWidth: 1, borderColor: c.border, opacity: pressed ? 0.85 : 1 })}>
             <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: c.tag, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name={t.icon} size={18} color={c.tagText} />
             </View>

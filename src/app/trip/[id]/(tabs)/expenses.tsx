@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { Button, Card, Chip, Col, Empty, Row, Screen, Sheet, T, useToast } from '@/components/ui';
+import { Button, Card, Chip, Col, Empty, Eyebrow, Row, Screen, Sheet, T, useToast } from '@/components/ui';
 import { claimTripPerson, deleteExpense } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { inr } from '@/lib/format';
@@ -55,12 +55,12 @@ export default function Expenses() {
   return (
     <View style={{ flex: 1 }}>
       <Screen edges={[]}>
-        <Row gap={8} center={false}>
+        <Row gap={10} center={false} style={{ alignItems: 'stretch' }}>
           <Card style={{ flex: 1 }} gap={2}>
-            <T v="caption" c="textSecondary">
-              Trip spend
+            <Eyebrow>Trip spend</Eyebrow>
+            <T v="amount" style={{ fontSize: 28, lineHeight: 34 }}>
+              {inr(total)}
             </T>
-            <T v="title">{inr(total)}</T>
             {planned ? (
               <T v="label" c="textSecondary">
                 {`of about ${inr(planned)} planned`}
@@ -68,10 +68,8 @@ export default function Expenses() {
             ) : null}
           </Card>
           <Card style={{ flex: 1 }} gap={2}>
-            <T v="caption" c="textSecondary">
-              {mine >= 0 ? 'You get back' : 'You owe'}
-            </T>
-            <T v="title" c={mine > 0.004 ? 'success' : mine < -0.004 ? 'danger' : 'text'}>
+            <Eyebrow>{mine >= 0 ? 'You get back' : 'You owe'}</Eyebrow>
+            <T v="amount" style={{ fontSize: 28, lineHeight: 34 }} c={mine > 0.004 ? 'success' : mine < -0.004 ? 'danger' : 'text'}>
               {inr(Math.abs(mine))}
             </T>
           </Card>

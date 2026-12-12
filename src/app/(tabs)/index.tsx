@@ -86,7 +86,9 @@ export default function Home() {
   const pasteLink = async () => {
     track('home_link_tapped');
     try {
-      const clip = Platform.OS === 'web' && typeof navigator !== 'undefined' ? await navigator.clipboard?.readText?.() : '';
+      // Some browsers ask first or never answer, so give up after a moment and use the box instead.
+      const read = Platform.OS === 'web' && typeof navigator !== 'undefined' ? navigator.clipboard?.readText?.() : undefined;
+      const clip = read ? await Promise.race([read, new Promise<string>((res) => setTimeout(() => res(''), 1500))]) : '';
       const url = clip?.match(/https?:\/\/\S+/)?.[0];
       if (url) {
         addText(url);
@@ -313,7 +315,7 @@ export default function Home() {
 
       {short.length ? (
         <>
-          <SectionTitle right={<T v="caption" c="textSecondary">{range(wkStart, wkEnd)}</T>}>{`Weekend getaways from ${city}`}</SectionTitle>
+          <SectionTitle right={<T v="label" c="mute">{`Next: ${range(wkStart, wkEnd)}`}</T>}>Weekend getaways</SectionTitle>
           <Carousel itemWidth={236}>
             {short.map((i) => (
               <PlaceCard

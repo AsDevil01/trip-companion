@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, usePathname } from 'expo-router';
 import { TabList, TabListProps, TabSlot, Tabs, TabTrigger, TabTriggerSlotProps } from 'expo-router/ui';
 import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -15,6 +15,8 @@ export default function TripTabs() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { trip, loading, error, members } = useTrip();
   const { c } = useTheme();
+  // The chat needs the room, so the photo is shorter there.
+  const inChat = usePathname().endsWith('/chat');
 
   if (loading) return <Loading label="Opening your trip…" />;
   if (error || !trip)
@@ -30,7 +32,7 @@ export default function TripTabs() {
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.page }}>
       <View style={{ flex: 1, width: '100%', maxWidth: MAX_W, alignSelf: 'center' }}>
         <Tabs style={{ flex: 1 }}>
-          <Photo place={trip.destination ?? trip.title} theme={trip.theme} shade="both" credit="top" style={{ height: 206 }}>
+          <Photo place={trip.destination ?? trip.title} theme={trip.theme} shade="both" credit="top" style={{ height: inChat ? 150 : 206 }}>
             <View style={{ position: 'absolute', top: 10, left: 14, right: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <GlassIcon
                 icon="arrow-left"

@@ -1,12 +1,12 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Linking, Pressable, View } from 'react-native';
+import { Linking, Platform, Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { SightPhoto } from '@/components/photo';
 import { useTripGeo } from '@/components/TripExtras';
 import { TripMap } from '@/components/TripMap';
-import { Button, Chip, Col, Empty, Pill, Row, Screen, Sheet, T } from '@/components/ui';
+import { Button, Col, Empty, Pill, Row, Screen, Sheet, T } from '@/components/ui';
 import { track } from '@/lib/analytics';
 import { itemIcon } from '@/lib/bookingMeta';
 import { awayTimes, day, duration, inr, isoDay, shortDay } from '@/lib/format';
@@ -55,14 +55,38 @@ export default function Timeline() {
           <Empty icon="calendar" title="No days yet" sub="Ask Trip AI to build the day-by-day plan." />
         ) : (
           <>
-            <Row gap={6} wrap>
-              {days.map((x, i) => (
-                <Chip key={x.date + i} label={shortDay(x.date) || `Day ${i + 1}`} selected={i === sel} onPress={() => setSel(i)} />
-              ))}
+            <Row gap={8} wrap>
+              {days.map((x, i) => {
+                const on = i === sel;
+                const [wd, dn] = (shortDay(x.date) || `Day ${i + 1}`).split(' ');
+                return (
+                  <Pressable
+                    key={x.date + i}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Day ${i + 1}, ${shortDay(x.date)}`}
+                    aria-pressed={on}
+                    onPress={() => setSel(i)}
+                    style={({ pressed }) => [
+                      { width: 58, paddingVertical: 8, borderRadius: 16, alignItems: 'center', gap: 0, backgroundColor: on ? c.hero : c.card, borderWidth: 1, borderColor: on ? c.hero : c.border },
+                      Platform.OS === 'web' ? ({ cursor: 'pointer' } as object) : null,
+                      pressed && { opacity: 0.85 },
+                    ]}>
+                    <T v="label" c={on ? 'sun' : 'mute'} style={{ fontSize: 11 }}>
+                      {wd ?? ''}
+                    </T>
+                    <T v="title" c={on ? 'heroText' : 'text'} style={{ fontSize: 22, lineHeight: 26 }}>
+                      {dn ?? String(i + 1)}
+                    </T>
+                    <T v="label" c={on ? 'heroSub' : 'mute'} style={{ fontSize: 10.5, lineHeight: 13 }}>
+                      {`Day ${i + 1}`}
+                    </T>
+                  </Pressable>
+                );
+              })}
             </Row>
             {d?.label ? (
               <Row between>
-                <T v="bodyStrong" style={{ marginTop: 2, flex: 1 }}>
+                <T v="title" style={{ marginTop: 2, flex: 1, fontSize: 20 }}>
                   {d.label}
                 </T>
                 {dayPoints.length ? <Button label={showMap ? 'Hide map' : 'Map'} icon="map" kind="ghost" small grow={false} onPress={() => setShowMap((v) => !v)} /> : null}

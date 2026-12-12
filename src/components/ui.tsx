@@ -597,7 +597,7 @@ export function Pill({ label, icon, onPress, dark }: { label: string; icon?: Ico
 export function SectionTitle({ children, right }: { children: string; right?: ReactNode }) {
   return (
     <Row between style={{ marginTop: 8 }}>
-      <T v="title" style={{ fontSize: 19, lineHeight: 24 }}>
+      <T v="title" lines={1} style={{ fontSize: 19, lineHeight: 24, flexShrink: 1 }}>
         {children}
       </T>
       {right}
