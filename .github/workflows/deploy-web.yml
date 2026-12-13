@@ -1,0 +1,33 @@
+# Free path: builds the web app on GitHub and publishes it to EAS Hosting
+# (trip-companion.expo.app). Needs the repository secret EXPO_TOKEN.
+name: Deploy web (GitHub)
+
+on:
+  push:
+    branches: ['main']
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-web
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - name: Check the Expo token is set
+        if: env.EXPO_TOKEN == ''
+        run: echo "::warning::Add the EXPO_TOKEN repository secret to deploy." && exit 1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build the web app
+        run: npx expo export -p web
+      - name: Publish to EAS Hosting
+        run: npx --yes eas-cli@latest deploy --prod --non-interactive
