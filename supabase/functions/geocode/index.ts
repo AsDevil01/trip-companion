@@ -10,7 +10,10 @@ import { admin, askAI, caller, cors, fail, json } from './shared.ts';
 type Geo = { key: string; name: string; lat: number | null; lon: number | null; source?: string | null };
 const clean = (s: string) => s.replace(/\s+/g, ' ').trim();
 const keyOf = (name: string, area: string) => `${clean(name).toLowerCase()}|${clean(area).toLowerCase()}`.slice(0, 200);
-const GEOAPIFY = Deno.env.get('GEOAPIFY_API_KEY') ?? '';
+// The dashboard also lets a space into the name, so that spelling is read too.
+const GEOAPIFY = (Deno.env.get('GEOAPIFY_API_KEY') ?? Deno.env.get('GEOAPIFY API_KEY') ?? '').trim();
+// Names only, never values: shows in the logs whether the map key is set, or set under a near-miss name.
+console.log(`map key ${GEOAPIFY ? 'set' : 'missing'}; similar names: ${Object.keys(Deno.env.toObject()).filter((k) => /geo|apify|map/i.test(k)).join(', ') || 'none'}`);
 const near = (a: { lat: number; lon: number }, b: { lat: number; lon: number }) => Math.abs(a.lat - b.lat) < 0.65 && Math.abs(a.lon - b.lon) < 0.65;
 
 /** The town, matched on the state when the destination names one ("Gokarna, Karnataka"). */
