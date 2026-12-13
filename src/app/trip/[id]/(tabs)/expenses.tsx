@@ -100,7 +100,7 @@ export default function Expenses() {
               ) : null}
               <Pressable accessibilityRole="button" onPress={() => router.push(`${base}/settle`)} style={({ pressed }) => [mine > 0.004 ? heroGhost : heroBtn(c.heroBtn), pressed && { opacity: 0.85 }]}>
                 <T v="bodyStrong" c={mine > 0.004 ? 'heroText' : 'heroBtnText'}>
-                  {mine < -0.004 ? 'Settle up' : mine > 0.004 ? 'Mark as paid' : 'See payments'}
+                  {Math.abs(mine) > 0.004 ? 'Settle up' : 'See payments'}
                 </T>
               </Pressable>
             </Row>

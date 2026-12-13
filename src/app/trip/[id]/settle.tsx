@@ -34,7 +34,7 @@ export default function Settle() {
 
   return (
     <Screen>
-      <Back label="Expenses" href={`/trip/${trip.id}/expenses`} />
+      <Back label="Money" href={`/trip/${trip.id}/expenses`} />
       <T v="display">Settle up</T>
       <T v="caption" c="textSecondary">
         {`${trip.title} · ${inr(total)} spent by ${people} ${people === 1 ? 'person' : 'people'}`}
