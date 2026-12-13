@@ -90,3 +90,40 @@ self.addEventListener('message', (e) => {
       .then((k) => e.source && e.source.postMessage({ type: 'tc-status', files: k.length }));
   }
 });
+
+// Trip reminders sent by the app's server (see lib/push.ts). Tapping one opens the trip.
+self.addEventListener('push', (e) => {
+  let m = {};
+  try {
+    m = e.data ? e.data.json() : {};
+  } catch {
+    m = { body: e.data ? e.data.text() : '' };
+  }
+  e.waitUntil(
+    self.registration.showNotification(m.title || 'Trip Companion', {
+      body: m.body || '',
+      tag: m.tag || undefined,
+      data: { url: typeof m.url === 'string' && m.url.startsWith('/') ? m.url : '/' },
+      icon: '/icons/icon-192.png',
+      badge: '/icons/icon-192.png',
+    }),
+  );
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || '/';
+  e.waitUntil(
+    (async () => {
+      const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      for (const c of all) {
+        if (new URL(c.url).origin === self.location.origin && 'focus' in c) {
+          await c.focus();
+          if ('navigate' in c) return c.navigate(url).catch(() => self.clients.openWindow(url));
+          return;
+        }
+      }
+      return self.clients.openWindow(url);
+    })(),
+  );
+});

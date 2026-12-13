@@ -8,6 +8,7 @@ import { track } from '@/lib/analytics';
 import { type FeedbackCategory, sendFeedback } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { offlineFiles } from '@/lib/offline';
+import { PushState, pushState } from '@/lib/push';
 import { useTheme } from '@/theme';
 
 export default function You() {
@@ -22,9 +23,13 @@ export default function You() {
   const [sendingFb, setSendingFb] = useState(false);
   // Whether the app's files are kept on this device for use without signal.
   const [saved, setSaved] = useState<number | null>(null);
+  const [push, setPush] = useState<PushState | null>(null);
   useEffect(() => {
     let on = true;
     offlineFiles().then((n) => on && setSaved(n));
+    pushState()
+      .then((p) => on && setPush(p))
+      .catch(() => {});
     return () => {
       on = false;
     };
@@ -66,6 +71,7 @@ export default function You() {
 
       <Card gap={0} style={{ paddingVertical: 2 }}>
         <ListRow icon="palette" title="Appearance" right={mode === 'system' ? 'Match phone' : mode === 'dark' ? 'Dark' : 'Light'} onPress={() => router.push('/appearance')} />
+        <ListRow icon="bell" title="Reminders" right={push === 'on' ? 'On' : push === 'blocked' ? 'Blocked' : push === 'unsupported' ? 'Not on this browser' : 'Off'} onPress={() => router.push('/reminders')} />
         <ListRow
           icon="wifi"
           title="Works without signal"

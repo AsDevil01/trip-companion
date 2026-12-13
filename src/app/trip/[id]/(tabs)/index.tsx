@@ -5,13 +5,14 @@ import { Linking, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { Carousel, PlaceCard } from '@/components/photo';
 import { GroupCard } from '@/components/Group';
+import { RemindersCard } from '@/components/RemindersCard';
 import { PackingCard } from '@/components/PackingCard';
 import { MapCard, TripTools, useTripGeo, WeatherCard } from '@/components/TripExtras';
 import { Button, Card, Col, Eyebrow, HeroCard, Notice, Row, Screen, SectionTitle, Sheet, T, useToast } from '@/components/ui';
 import { deleteTrip, removeMember } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { bookingStatus, kindIcon } from '@/lib/bookingMeta';
-import { awayTimes, day, inr, isoDay, nightsBetween } from '@/lib/format';
+import { addDays, awayTimes, day, inr, isoDay, nightsBetween } from '@/lib/format';
 import { whatsappShare } from '@/lib/partners';
 import { balances, myShare } from '@/lib/settle';
 import { nextIndex } from '@/lib/today';
@@ -169,6 +170,7 @@ export default function Overview() {
       ) : null}
 
       {!live && !over ? <PackingCard trip={trip} me={me} solo={members.length <= 1} /> : null}
+      {!over && (live || (trip.start_date != null && trip.start_date <= addDays(today, 14))) ? <RemindersCard /> : null}
 
       <TripTools trip={trip} link={link} canPost={canPost} over={over} />
 
