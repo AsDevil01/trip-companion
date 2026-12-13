@@ -177,8 +177,8 @@ export function Button({
   grow?: boolean;
   testID?: string;
 }) {
-  const { c } = useTheme();
-  const bg = kind === 'primary' ? c.action : kind === 'secondary' ? c.card : 'transparent';
+  const { c, dark } = useTheme();
+  const bg = kind === 'primary' ? c.action : kind === 'secondary' ? (dark ? c.sunken : c.card) : 'transparent';
   const fg = kind === 'primary' ? c.onAction : kind === 'danger' ? c.danger : kind === 'ghost' ? c.link : c.text;
   return (
     <Pressable
@@ -202,7 +202,7 @@ export function Button({
           transform: [{ scale: pressed && !disabled ? 0.97 : 1 }],
         },
         grow && { flexGrow: 1, flexBasis: 0 },
-        kind === 'secondary' && ({ boxShadow: c.cardShadow } as ViewStyle),
+        kind === 'secondary' && !dark && ({ boxShadow: c.cardShadow } as ViewStyle),
         pointer,
         motion,
       ]}>

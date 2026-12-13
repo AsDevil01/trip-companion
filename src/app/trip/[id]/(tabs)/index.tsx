@@ -107,7 +107,7 @@ export default function Overview() {
       {sights.length ? (
         <Carousel itemWidth={156} gap={10}>
           {sights.map((s) => (
-            <PlaceCard key={s} place={s} near={trip.destination} theme={trip.theme} title={s.charAt(0).toUpperCase() + s.slice(1)} width={156} height={118} onPress={() => router.push(`${base}/timeline`)} />
+            <PlaceCard key={s} place={s} near={trip.destination} theme={trip.theme} title={s.charAt(0).toUpperCase() + s.slice(1)} width={156} height={124} small onPress={() => router.push(`${base}/timeline`)} />
           ))}
         </Carousel>
       ) : null}
