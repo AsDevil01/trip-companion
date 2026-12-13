@@ -20,14 +20,19 @@ jobs:
     steps:
       - name: Check the Expo token is set
         if: env.EXPO_TOKEN == ''
-        run: echo "::warning::Add the EXPO_TOKEN repository secret to deploy." && exit 1
+        run: echo "::notice::No EXPO_TOKEN secret yet, so nothing was deployed."
       - uses: actions/checkout@v4
+        if: env.EXPO_TOKEN != ''
       - uses: actions/setup-node@v4
+        if: env.EXPO_TOKEN != ''
         with:
           node-version: 22
           cache: npm
       - run: npm ci
+        if: env.EXPO_TOKEN != ''
       - name: Build the web app
+        if: env.EXPO_TOKEN != ''
         run: npx expo export -p web
       - name: Publish to EAS Hosting
+        if: env.EXPO_TOKEN != ''
         run: npx --yes eas-cli@latest deploy --prod --non-interactive
