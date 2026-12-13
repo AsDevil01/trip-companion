@@ -195,7 +195,7 @@ export async function drawRecap(trip: Trip, f: RecapFacts, o: { money: boolean; 
     ctx.font = `30px ${SANS_B}`;
     const line = `${inr(f.total)} spent together` + (f.top ? ` · most of it on ${f.top}` : '');
     ctx.fillText(fit(ctx, line, W - 144), 72, y + 10);
-    y += 46;
+    y += 64;
   }
 
   // The best bits, with their photos where Wikipedia has one.
