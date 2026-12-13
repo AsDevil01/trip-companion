@@ -100,7 +100,8 @@ export default function Story() {
             </Row>
           </>
         ) : null}
-        <Button label="Share trip story" icon="share" grow={false} onPress={share} />
+        <Button label="Make a recap picture" icon="photo" grow={false} onPress={() => router.push(`/trip/${trip.id}/recap`)} />
+        <Button label="Send the story as text" icon="whatsapp" kind="secondary" grow={false} onPress={share} />
         <Button label="Plan the next trip" kind="secondary" grow={false} onPress={() => router.push('/plan')} />
       </View>
     </Screen>

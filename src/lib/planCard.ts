@@ -4,16 +4,16 @@ import { day, inr, range } from './format';
 import { findPhoto } from './photos';
 import type { Trip } from './types';
 
-const W = 1080;
-const H = 1350;
-const C = { ink: '#0F1B2E', page: '#F7F4EE', card: '#FFFFFF', line: '#E7E1D6', sub: '#4A5566', mute: '#5F6979', sun: '#E3A857', sunText: '#8A5A12', ocean: '#2457C5' };
-const SERIF = '"Fraunces_500Medium", Georgia, serif';
-const SANS = '"Manrope_400Regular", system-ui, sans-serif';
-const SANS_B = '"Manrope_700Bold", system-ui, sans-serif';
+export const W = 1080;
+export const H = 1350;
+export const C = { ink: '#0F1B2E', page: '#F7F4EE', card: '#FFFFFF', line: '#E7E1D6', sub: '#4A5566', mute: '#5F6979', sun: '#E3A857', sunText: '#8A5A12', ocean: '#2457C5' };
+export const SERIF = '"Fraunces_500Medium", Georgia, serif';
+export const SANS = '"Manrope_400Regular", system-ui, sans-serif';
+export const SANS_B = '"Manrope_700Bold", system-ui, sans-serif';
 
 export const canDrawCard = () => typeof document !== 'undefined' && !!document.createElement('canvas').getContext;
 
-function loadImage(url: string): Promise<HTMLImageElement | null> {
+export function loadImage(url: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
@@ -31,7 +31,7 @@ function loadImage(url: string): Promise<HTMLImageElement | null> {
 }
 
 /** Cuts text to fit a width, with an ellipsis. */
-function fit(ctx: CanvasRenderingContext2D, text: string, max: number): string {
+export function fit(ctx: CanvasRenderingContext2D, text: string, max: number): string {
   if (ctx.measureText(text).width <= max) return text;
   let t = text;
   while (t.length > 1 && ctx.measureText(`${t}…`).width > max) t = t.slice(0, -1);
@@ -39,7 +39,7 @@ function fit(ctx: CanvasRenderingContext2D, text: string, max: number): string {
 }
 
 /** Breaks text into at most `lines` lines that fit a width. */
-function wrap(ctx: CanvasRenderingContext2D, text: string, max: number, lines: number): string[] {
+export function wrap(ctx: CanvasRenderingContext2D, text: string, max: number, lines: number): string[] {
   const words = text.split(/\s+/);
   const out: string[] = [];
   let cur = '';
@@ -60,7 +60,7 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, max: number, lines: n
   return out;
 }
 
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+export function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
   ctx.arcTo(x + w, y, x + w, y + h, r);

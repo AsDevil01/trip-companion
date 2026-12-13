@@ -63,7 +63,7 @@ export default function Overview() {
           onAction={() => router.push(`${base}/travel`)}
         />
       ) : over ? (
-        <HeroCard eyebrow="That's a wrap" icon="heart" title="Look back and settle up" sub="See the trip story and clear who owes whom." action="Trip story" onAction={() => router.push(`${base}/story`)} secondary="Settle up" onSecondary={() => router.push(`${base}/settle`)} />
+        <HeroCard eyebrow="That's a wrap" icon="heart" title="Look back and settle up" sub="Make a recap picture for the group and clear who owes whom." action="Trip story" onAction={() => router.push(`${base}/story`)} secondary="Settle up" onSecondary={() => router.push(`${base}/settle`)} />
       ) : next ? (
         <HeroCard
           eyebrow="Next step"
