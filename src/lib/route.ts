@@ -31,14 +31,23 @@ function km(a: { lat: number; lon: number }, b: { lat: number; lon: number }) {
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
-/** "About 6 km · 20 min by road", "About 10 min walk", or null when the two are the same spot. */
-export function legLabel(a: MapPoint, b: MapPoint): string | null {
+/** Rough minutes from one stop to the next, and whether it's a walk; null when the two are the same spot. */
+export function legMinutes(a: MapPoint, b: MapPoint): { mins: number; walk: boolean; road: number } | null {
   const straight = km(a, b);
   if (straight < 0.2) return null;
   const road = straight * 1.35;
-  if (road < 1.5) return `About ${Math.max(5, Math.round(((road / 4.5) * 60) / 5) * 5)} min walk`;
+  if (road < 1.5) return { mins: Math.max(5, Math.round(((road / 4.5) * 60) / 5) * 5), walk: true, road };
   // Town roads are slow; longer hops are mostly highway.
-  const mins = Math.round(((road / (road < 15 ? 25 : 40)) * 60 + 5) / 5) * 5;
+  return { mins: Math.round(((road / (road < 15 ? 25 : 40)) * 60 + 5) / 5) * 5, walk: false, road };
+}
+
+/** "About 6 km · 20 min by road", "About 10 min walk", or null when the two are the same spot. */
+export function legLabel(a: MapPoint, b: MapPoint): string | null {
+  const leg = legMinutes(a, b);
+  if (!leg) return null;
+  const { road } = leg;
+  if (leg.walk) return `About ${leg.mins} min walk`;
+  const mins = leg.mins;
   const time = mins >= 60 ? `${Math.floor(mins / 60)}h${mins % 60 ? ` ${mins % 60} min` : ''}` : `${mins} min`;
   return `About ${road < 10 ? road.toFixed(1).replace(/\.0$/, '') : Math.round(road)} km · ${time} by road`;
 }

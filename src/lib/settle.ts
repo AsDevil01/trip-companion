@@ -54,3 +54,22 @@ export function transfers(bal: Map<string, number>): { from: string; to: string;
 export function myShare(expenses: Expense[], me: string): number {
   return r2(expenses.reduce((sum, e) => sum + Number((e.split ?? []).find((s) => s.user_id === me)?.share ?? 0), 0));
 }
+
+/** Splits by shares (2 for a couple, 1 each otherwise), in paise; the payer, then the biggest share, absorbs leftover paise. */
+export function sharesSplit(amount: number, weights: { user_id: string; n: number }[], payer?: string): { user_id: string; share: number }[] {
+  const on = weights.filter((w) => w.n > 0);
+  const total = on.reduce((s, w) => s + w.n, 0);
+  if (!total) return [];
+  const paise = Math.round(amount * 100);
+  const out = on.map((w) => ({ user_id: w.user_id, p: Math.floor((paise * w.n) / total) }));
+  let left = paise - out.reduce((s, o) => s + o.p, 0);
+  const order = [...out].sort((a, b) => (a.user_id === payer ? -1 : b.user_id === payer ? 1 : 0));
+  for (let i = 0; left > 0; i = (i + 1) % order.length, left--) order[i].p += 1;
+  return out.map((o) => ({ user_id: o.user_id, share: o.p / 100 }));
+}
+
+/** What the people who owe me, or whom I owe, come to: for the Money card's one line. */
+export function myTransfers(bal: Map<string, number>, me: string) {
+  const all = transfers(bal);
+  return { owedToMe: all.filter((t) => t.to === me), iOwe: all.filter((t) => t.from === me) };
+}

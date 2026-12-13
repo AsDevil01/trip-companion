@@ -251,6 +251,8 @@ export type Expense = {
   amount: number;
   paid_by: string;
   split: { user_id: string; share: number }[];
+  /** How it was split; older expenses are equal splits. */
+  split_kind?: 'equal' | 'shares' | 'exact';
   created_by: string;
   created_at: string;
 };

@@ -3,14 +3,22 @@ import { useMemo, useState } from 'react';
 import { Platform, Pressable, TextInput, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { Avatar, Button, Card, Checkbox, Chip, Col, Field, Row, Screen, T, useToast } from '@/components/ui';
+import { Avatar, Button, Card, Checkbox, Chip, Col, Field, Row, Screen, Seg, T, useToast } from '@/components/ui';
 import { addExpense, addTripPerson } from '@/lib/api';
 import { inr } from '@/lib/format';
-import { equalSplit } from '@/lib/settle';
+import { equalSplit, sharesSplit } from '@/lib/settle';
 import { useTrip } from '@/lib/trip';
 import type { Expense } from '@/lib/types';
 import { useTheme } from '@/theme';
 import { type } from '@/theme/tokens';
+
+type SplitKind = NonNullable<Expense['split_kind']>;
+const KINDS: { value: SplitKind; label: string }[] = [
+  { value: 'equal', label: 'Equally' },
+  { value: 'shares', label: 'By shares' },
+  { value: 'exact', label: 'Exact amounts' },
+];
+const money = (v: string) => Number(v.replace(/[^\d.]/g, '')) || 0;
 
 const CATS: [Expense['category'], string][] = [
   ['food', 'Food'],
@@ -42,8 +50,20 @@ export default function AddExpense() {
   const [adding, setAdding] = useState<string | null>(null);
   const [addBusy, setAddBusy] = useState(false);
 
-  const amt = Number(amount.replace(/[^\d.]/g, '')) || 0;
-  const split = useMemo(() => equalSplit(amt, people, payer), [amt, people, payer]);
+  const [kind, setKind] = useState<SplitKind>('equal');
+  // By shares: everyone starts at 1; 2 for a couple or someone who had more; 0 leaves them out.
+  const [shares, setShares] = useState<Record<string, number>>({});
+  // Exact amounts: what each person's part came to.
+  const [exact, setExact] = useState<Record<string, string>>({});
+  const amt = money(amount);
+  const split = useMemo(() => {
+    if (kind === 'shares') return sharesSplit(amt, everyone.map((p) => ({ user_id: p.id, n: shares[p.id] ?? 1 })), payer);
+    if (kind === 'exact') return everyone.map((p) => ({ user_id: p.id, share: Math.round(money(exact[p.id] ?? '') * 100) / 100 })).filter((x) => x.share > 0);
+    return equalSplit(amt, people, payer);
+  }, [kind, amt, everyone, shares, exact, people, payer]);
+  const assigned = Math.round(split.reduce((s, x) => s + x.share, 0) * 100) / 100;
+  const leftToAssign = Math.round((amt - assigned) * 100) / 100;
+  const splitOk = split.length > 0 && (kind !== 'exact' || Math.abs(leftToAssign) < 0.005);
   if (!trip) return null;
   const missing = Math.max(0, (trip.travellers ?? 0) - everyone.length);
   const addPerson = async () => {
@@ -64,10 +84,10 @@ export default function AddExpense() {
   const close = () => (router.canGoBack() ? router.back() : router.replace(`/trip/${trip.id}/expenses`));
 
   const save = async () => {
-    if (!amt || !people.length) return;
+    if (!amt || !splitOk) return;
     setSaving(true);
     try {
-      await addExpense({ trip_id: trip.id, title: title.trim() || (CATS.find(([k]) => k === cat)?.[1] ?? 'Expense'), category: cat, amount: amt, paid_by: payer, split });
+      await addExpense({ trip_id: trip.id, title: title.trim() || (CATS.find(([k]) => k === cat)?.[1] ?? 'Expense'), category: cat, amount: amt, paid_by: payer, split, split_kind: kind });
       // Wait for the fresh numbers so the list never flashes "No expenses yet".
       await refresh();
       toast(`Added ${inr(amt)}`);
@@ -80,7 +100,7 @@ export default function AddExpense() {
   };
 
   return (
-    <Screen keyboard footer={<Button label="Save expense" grow={false} loading={saving} disabled={!amt || !people.length} onPress={save} />}>
+    <Screen keyboard footer={<Button label="Save expense" grow={false} loading={saving} disabled={!amt || !splitOk} onPress={save} />}>
       <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={close} style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, alignSelf: 'flex-start' }, Platform.OS === 'web' ? ({ cursor: 'pointer' } as object) : null]}>
         <Icon name="x" size={20} color={c.text} />
         <T v="bodyStrong">Add expense</T>
@@ -116,12 +136,73 @@ export default function AddExpense() {
         ))}
       </Row>
       <T v="caption" c="textSecondary">
-        Split equally between
+        Split
       </T>
+      <Seg items={KINDS} value={kind} onChange={setKind} />
+      {kind === 'shares' ? (
+        <T v="caption" c="textSecondary">
+          Give 2 to a couple or someone who had more. 0 leaves them out.
+        </T>
+      ) : null}
       <Card gap={0} style={{ paddingVertical: 2 }}>
-        {everyone.map((m, i) => {
-          const on = people.includes(m.id);
+        {everyone.map((m) => {
           const share = split.find((s) => s.user_id === m.id)?.share;
+          const who = (
+            <View style={{ flex: 1 }}>
+              <T v="body">{m.joined ? nameOf(m.id) : m.name}</T>
+              {!m.joined ? (
+                <T v="label" c="textSecondary">
+                  Not joined yet
+                </T>
+              ) : null}
+            </View>
+          );
+          if (kind === 'shares') {
+            const n = shares[m.id] ?? 1;
+            const step = (d: number) => setShares((s) => ({ ...s, [m.id]: Math.max(0, Math.min(9, n + d)) }));
+            return (
+              <View key={m.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: c.border }}>
+                <Avatar name={m.name} size={26} />
+                {who}
+                <T v={n ? 'bodyStrong' : 'caption'} c={n ? 'text' : 'textSecondary'} style={{ minWidth: 64, textAlign: 'right' }}>
+                  {n ? (amt ? inr(share ?? 0) : '–') : 'Skipped'}
+                </T>
+                <Row gap={4}>
+                  <Pressable accessibilityRole="button" accessibilityLabel={`Fewer shares for ${m.name}`} onPress={() => step(-1)} style={[stepStyle(c), Platform.OS === 'web' ? ({ cursor: 'pointer' } as object) : null]}>
+                    <Icon name="minus" size={16} color={c.text} />
+                  </Pressable>
+                  <T v="bodyStrong" style={{ minWidth: 18, textAlign: 'center' }}>
+                    {String(n)}
+                  </T>
+                  <Pressable accessibilityRole="button" accessibilityLabel={`More shares for ${m.name}`} onPress={() => step(1)} style={[stepStyle(c), Platform.OS === 'web' ? ({ cursor: 'pointer' } as object) : null]}>
+                    <Icon name="plus" size={16} color={c.text} />
+                  </Pressable>
+                </Row>
+              </View>
+            );
+          }
+          if (kind === 'exact')
+            return (
+              <View key={m.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: c.border }}>
+                <Avatar name={m.name} size={26} />
+                {who}
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, borderWidth: 1, borderColor: c.borderStrong, borderRadius: 10, paddingHorizontal: 10, height: 40, width: 112 }}>
+                  <T v="body" c="textSecondary">
+                    ₹
+                  </T>
+                  <TextInput
+                    value={exact[m.id] ?? ''}
+                    onChangeText={(v) => setExact((e) => ({ ...e, [m.id]: v.replace(/[^\d.]/g, '') }))}
+                    placeholder="0"
+                    placeholderTextColor={c.textSecondary}
+                    keyboardType="decimal-pad"
+                    accessibilityLabel={`${m.name}'s part`}
+                    style={[type.body, { color: c.text, flex: 1, outlineStyle: 'none', padding: 0 } as object]}
+                  />
+                </View>
+              </View>
+            );
+          const on = people.includes(m.id);
           return (
             <Pressable key={m.id} onPress={() => setLeft((l) => (on ? [...l, m.id] : l.filter((x) => x !== m.id)))} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: c.border }}>
               <Checkbox on={on} />
@@ -161,9 +242,19 @@ export default function AddExpense() {
       </Card>
       <Col gap={2}>
         <T v="caption" c="textSecondary">
-          {amt ? `Rounded to the paisa · adds up to ${inr(amt)}` : 'Enter the amount to see each share'}
+          {!amt
+            ? 'Enter the amount to see each share'
+            : kind === 'exact'
+              ? Math.abs(leftToAssign) < 0.005
+                ? `Adds up to ${inr(amt)}`
+                : leftToAssign > 0
+                  ? `${inr(leftToAssign)} still to give to someone`
+                  : `${inr(-leftToAssign)} more than the total. Take some off.`
+              : `Rounded to the paisa · adds up to ${inr(amt)}`}
         </T>
       </Col>
     </Screen>
   );
 }
+
+const stepStyle = (c: { borderStrong: string }) => ({ width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: c.borderStrong, alignItems: 'center' as const, justifyContent: 'center' as const });

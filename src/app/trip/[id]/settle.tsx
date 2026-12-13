@@ -1,7 +1,9 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Linking, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
+import { AskSheet } from '@/components/Money';
 import { Avatar, Back, Button, Card, Empty, Row, Screen, T, useToast } from '@/components/ui';
 import { markPaid, undoPaid } from '@/lib/api';
 import { track } from '@/lib/analytics';
@@ -15,6 +17,7 @@ export default function Settle() {
   const { trip, expenses, settlements, me, nameOf, realName, canPost, refresh, isNotJoined } = useTrip();
   const { c } = useTheme();
   const toast = useToast();
+  const [asking, setAsking] = useState(false);
   if (!trip) return null;
   const total = expenses.reduce((s, e) => s + Number(e.amount), 0);
   const bal = balances(expenses, settlements);
@@ -115,8 +118,10 @@ export default function Settle() {
           Pay each other on any UPI app. We never hold or move money.
         </T>
       </Row>
-      {plan.length ? <Button label="Remind everyone on WhatsApp" icon="whatsapp" grow={false} onPress={remindAll} /> : null}
+      {plan.some((t) => t.to === me) ? <Button label="Ask for my money with a UPI link" icon="rupee" grow={false} onPress={() => setAsking(true)} /> : null}
+      {plan.length ? <Button label="Remind everyone on WhatsApp" icon="whatsapp" kind={plan.some((t) => t.to === me) ? 'secondary' : 'primary'} grow={false} onPress={remindAll} /> : null}
       <Button label="See trip story" kind="secondary" grow={false} onPress={() => router.push(`/trip/${trip.id}/story`)} />
+      <AskSheet visible={asking} onClose={() => setAsking(false)} rows={plan.filter((t) => t.to === me).map((t) => ({ id: t.from, name: realName(t.from), amount: t.amount }))} trip={trip.title} myName={realName(me)} />
     </Screen>
   );
 }
