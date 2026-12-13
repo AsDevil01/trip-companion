@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { Avatar, Button, Col, Field, Row, Sheet, T, useToast } from '@/components/ui';
+import { Avatar, Button, Col, Field, Row, Sheet, T } from '@/components/ui';
 import { track } from '@/lib/analytics';
 import { firstName, inr } from '@/lib/format';
 import type { IconName } from '@/components/icons';
@@ -31,11 +31,11 @@ export function catColor(c: Record<string, string>, k: Expense['category']) {
  */
 export function AskSheet({ visible, onClose, rows, trip, myName }: { visible: boolean; onClose: () => void; rows: { id: string; name: string; amount: number }[]; trip: string; myName: string }) {
   const { c } = useTheme();
-  const toast = useToast();
   const [vpa, setVpa] = useState('');
   const [draft, setDraft] = useState('');
   const [editing, setEditing] = useState(false);
   const [sent, setSent] = useState<string[]>([]);
+  const [bad, setBad] = useState(false);
   useEffect(() => {
     if (!visible) return;
     getUpi().then((v) => {
@@ -47,9 +47,10 @@ export function AskSheet({ visible, onClose, rows, trip, myName }: { visible: bo
   }, [visible]);
   const save = async () => {
     if (!validUpi(draft)) {
-      toast('That doesn’t look like a UPI ID. It looks like name@bank.');
+      setBad(true);
       return;
     }
+    setBad(false);
     await saveUpi(draft);
     setVpa(draft.trim());
     setEditing(false);
@@ -67,7 +68,20 @@ export function AskSheet({ visible, onClose, rows, trip, myName }: { visible: bo
       {editing ? (
         <Col gap={10}>
           <T v="body">Your UPI ID goes in each message so friends can pay you in one tap.</T>
-          <Field label="Your UPI ID" value={draft} onChangeText={setDraft} placeholder="name@okaxis" autoCapitalize="none" autoCorrect={false} onSubmitEditing={save} />
+          <Field label="Your UPI ID" value={draft} onChangeText={(v) => {
+              setDraft(v);
+              setBad(false);
+            }}
+            placeholder="name@okaxis"
+            autoCapitalize="none"
+            autoCorrect={false}
+            onSubmitEditing={save}
+          />
+          {bad ? (
+            <T v="caption" c="danger">
+              That doesn’t look like a UPI ID. It looks like name@bank, as in your UPI app’s profile.
+            </T>
+          ) : null}
           <Row gap={8} center={false}>
             <Icon name="lock" size={14} color={c.textSecondary} />
             <T v="caption" c="textSecondary" style={{ flex: 1 }}>
