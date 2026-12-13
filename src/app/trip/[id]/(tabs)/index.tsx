@@ -13,6 +13,7 @@ import { bookingStatus, kindIcon } from '@/lib/bookingMeta';
 import { awayTimes, day, inr, isoDay, nightsBetween } from '@/lib/format';
 import { whatsappShare } from '@/lib/partners';
 import { balances, myShare } from '@/lib/settle';
+import { nextIndex } from '@/lib/today';
 import { useTrip } from '@/lib/trip';
 import { sightPlace } from '@/lib/photos';
 import { useTheme } from '@/theme';
@@ -33,6 +34,11 @@ export default function Overview() {
   const today = isoDay(new Date());
   const live = !!trip.start_date && !!trip.end_date && trip.start_date <= today && today <= trip.end_date;
   const over = !!trip.end_date && trip.end_date < today;
+  // On the trip: which day it is and what's next, for the card at the top.
+  const todayNo = Math.max(0, (plan?.days ?? []).findIndex((d) => d.date === today));
+  const todayItems = plan?.days?.[todayNo]?.items ?? [];
+  const nowMins = new Date().getHours() * 60 + new Date().getMinutes();
+  const todayNext = live ? todayItems[nextIndex(todayItems, nowMins)] : undefined;
   const spent = myShare(expenses, me);
   const link = `${typeof window !== 'undefined' ? window.location.origin : 'https://trip-companion.expo.app'}/join/${trip.invite_token}`;
   // Overnight journeys mean leaving before the first day or getting home after the last.
@@ -47,7 +53,14 @@ export default function Overview() {
   return (
     <Screen edges={[]}>
       {live ? (
-        <HeroCard eyebrow="On the trip" icon="route" title="You're on the trip" sub="Travel Mode shows what's next, your tickets and food nearby." action="Open Travel Mode" onAction={() => router.push(`${base}/travel`)} />
+        <HeroCard
+          eyebrow={`Day ${todayNo + 1} of ${plan?.days.length ?? 1} · today`}
+          icon="route"
+          title={todayNext ? `${todayNext.title}${todayNext.time ? ` at ${todayNext.time}` : ''}` : "That's the plan done for today"}
+          sub={todayNext ? 'Next stop. Today shows when to leave, your tickets and what you have spent.' : 'Today shows your tickets and what you have spent.'}
+          action="Open today"
+          onAction={() => router.push(`${base}/travel`)}
+        />
       ) : over ? (
         <HeroCard eyebrow="That's a wrap" icon="heart" title="Look back and settle up" sub="See the trip story and clear who owes whom." action="Trip story" onAction={() => router.push(`${base}/story`)} secondary="Settle up" onSecondary={() => router.push(`${base}/settle`)} />
       ) : next ? (
@@ -64,7 +77,7 @@ export default function Overview() {
           onSecondary={() => router.push(`${base}/bookings`)}
         />
       ) : bookings.length ? (
-        <HeroCard eyebrow="All booked" icon="check" done={bookings.length} total={bookings.length} title="Everything's booked" sub="Travel Mode opens on the day with your tickets and what's next." action="Preview Travel Mode" onAction={() => router.push(`${base}/travel`)} />
+        <HeroCard eyebrow="All booked" icon="check" done={bookings.length} total={bookings.length} title="Everything's booked" sub="On the trip, Today shows what's next, when to leave and your tickets." action="Preview today" onAction={() => router.push(`${base}/travel`)} />
       ) : null}
 
       {plan ? (

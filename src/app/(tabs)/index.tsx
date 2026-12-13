@@ -15,6 +15,7 @@ import { compactRange, firstName, isoDay, nextWeekend, parseDay, range } from '@
 import { CITIES, ideasFrom } from '@/lib/ideas';
 import { prefetchPhotos } from '@/lib/photos';
 import { supabase } from '@/lib/supabase';
+import { nextIndex } from '@/lib/today';
 import { useDictation } from '@/lib/voice';
 import type { Trip } from '@/lib/types';
 import { useTheme } from '@/theme';
@@ -82,6 +83,12 @@ export default function Home() {
   const voice = useDictation(addText);
   const today = isoDay(new Date());
   const daysAway = next?.start_date ? Math.round((parseDay(next.start_date)!.getTime() - parseDay(today)!.getTime()) / 86_400_000) : null;
+  // During the trip the card opens Today and says what's next.
+  const onTrip = daysAway !== null && daysAway <= 0 && !!next?.end_date && next.end_date >= today;
+  const tripDays = next?.plan?.days ?? [];
+  const nowItems = tripDays.find((d) => d.date === today)?.items ?? [];
+  const nowNext = onTrip ? nowItems[nextIndex(nowItems, new Date().getHours() * 60 + new Date().getMinutes())] : undefined;
+  const tripDayNo = tripDays.findIndex((d) => d.date === today);
 
   const pasteLink = async () => {
     track('home_link_tapped');
@@ -222,10 +229,10 @@ export default function Home() {
       {next ? (
         <>
           <SectionTitle right={<Pressable accessibilityRole="link" onPress={() => router.push('/trips')}><T v="label" c="link">All trips</T></Pressable>}>Your next trip</SectionTitle>
-          <PressScale label={`Open ${next.title}`} onPress={() => router.push(`/trip/${next.id}`)} style={[{ borderRadius: 24, backgroundColor: c.card, overflow: 'hidden', borderWidth: 1, borderColor: c.border }, dark ? null : shadow(0.1)]}>
+          <PressScale label={`Open ${next.title}`} onPress={() => router.push(onTrip ? `/trip/${next.id}/travel` : `/trip/${next.id}`)} style={[{ borderRadius: 24, backgroundColor: c.card, overflow: 'hidden', borderWidth: 1, borderColor: c.border }, dark ? null : shadow(0.1)]}>
             <Photo place={next.destination ?? next.title} theme={next.theme} shade="bottom" style={{ height: 190 }}>
               <View style={{ position: 'absolute', top: 12, left: 12, flexDirection: 'row', gap: 6 }}>
-                <Glass label={daysAway === null ? 'Dates to pick' : daysAway <= 0 ? 'Happening now' : daysAway === 1 ? 'Tomorrow' : `In ${daysAway} days`} icon="calendar" />
+                <Glass label={daysAway === null ? 'Dates to pick' : onTrip && tripDayNo >= 0 ? `Day ${tripDayNo + 1} of ${tripDays.length}` : daysAway <= 0 ? 'Happening now' : daysAway === 1 ? 'Tomorrow' : `In ${daysAway} days`} icon="calendar" />
               </View>
               <View style={{ position: 'absolute', left: 16, right: 16, bottom: 14, gap: 2 }}>
                 <T v="display" c="#FFFFFF" lines={1}>
@@ -237,7 +244,11 @@ export default function Home() {
               </View>
             </Photo>
             <Row between style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
-              {toBook ? (
+              {onTrip ? (
+                <T v="caption" c="text" style={{ flex: 1 }} lines={1}>
+                  {nowNext ? `Next: ${nowNext.title}${nowNext.time ? ` · ${nowNext.time}` : ''}` : 'Your day, tickets and spends'}
+                </T>
+              ) : toBook ? (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.sunSoft, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 10 }}>
                   <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c.sun }} />
                   <T v="label" c="sunText">{`${toBook} ${toBook === 1 ? 'thing' : 'things'} to book`}</T>
@@ -249,7 +260,7 @@ export default function Home() {
               )}
               <Row gap={4}>
                 <T v="label" c="link">
-                  Open trip
+                  {onTrip ? 'Open today' : 'Open trip'}
                 </T>
                 <Icon name="arrow-right" size={15} color={c.link} />
               </Row>

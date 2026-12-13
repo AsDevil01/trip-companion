@@ -5,7 +5,7 @@ const POINTS: [string, string][] = [
   ['Plan', 'Type the trip in your own words: who, where, when, budget, food, how you want to travel. The app fills in everything it understood; you only fix what it got wrong. The AI then builds the days, stays, travel options and a cost per person.'],
   ['Shape it together', 'Invite friends on WhatsApp. Everyone sees the same plan and chat. Ask Trip AI anything; changes show as before and after, and a planner approves them.'],
   ['Buses, trains and flights', 'One tap opens redBus, IRCTC or Google Flights on your route with the trip details copied, so you can book in a minute. Add the ticket after and everyone sees it.'],
-  ['Travel and settle', 'Travel Mode shows what is next. Add expenses as you go; Settle up works out who pays whom with the fewest payments.'],
+  ['Travel and settle', 'On the trip, Today shows what is next and when to leave. Add spends as you go, split equally, by shares or exact amounts, and ask friends to pay with a UPI link.'],
 ];
 
 const STAYS_LIVE = 'Real hotels with photos, ratings and prices for your dates. You can book right in the app. For now these are test bookings: no room is reserved and no money is taken (use the test card shown at checkout).';
