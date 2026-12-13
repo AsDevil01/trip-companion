@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
@@ -7,6 +7,7 @@ import { Avatar, Button, Card, Chip, Col, Eyebrow, Field, ListRow, Notice, Row, 
 import { track } from '@/lib/analytics';
 import { type FeedbackCategory, sendFeedback } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { offlineFiles } from '@/lib/offline';
 import { useTheme } from '@/theme';
 
 export default function You() {
@@ -19,6 +20,15 @@ export default function You() {
   const [fbKind, setFbKind] = useState<FeedbackCategory | null>(null);
   const [stars, setStars] = useState(0);
   const [sendingFb, setSendingFb] = useState(false);
+  // Whether the app's files are kept on this device for use without signal.
+  const [saved, setSaved] = useState<number | null>(null);
+  useEffect(() => {
+    let on = true;
+    offlineFiles().then((n) => on && setSaved(n));
+    return () => {
+      on = false;
+    };
+  }, []);
 
   const google = async () => {
     const err = await signInWithGoogle('/you');
@@ -56,6 +66,12 @@ export default function You() {
 
       <Card gap={0} style={{ paddingVertical: 2 }}>
         <ListRow icon="palette" title="Appearance" right={mode === 'system' ? 'Match phone' : mode === 'dark' ? 'Dark' : 'Light'} onPress={() => router.push('/appearance')} />
+        <ListRow
+          icon="wifi"
+          title="Works without signal"
+          sub={saved ? 'The app and the last 5 trips you opened stay on this phone' : 'Ready after your next visit with signal'}
+          right={saved ? 'On' : undefined}
+        />
         <ListRow icon="shield" title="Privacy and data" onPress={() => router.push('/privacy')} />
         <ListRow icon="help" title="How this test works" onPress={() => router.push('/about')} last />
       </Card>

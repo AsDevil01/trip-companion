@@ -3,6 +3,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, 
 import { loadTripBundle } from './api';
 import { useAuth } from './auth';
 import { niceError, supabase } from './supabase';
+import { isOffline, onConnection, savedTrip, saveTrip } from './offline';
 import type { Booking, Expense, Member, Message, Settlement, Trip, TripPlan } from './types';
 
 type Bundle = Awaited<ReturnType<typeof loadTripBundle>>;
@@ -11,6 +12,8 @@ type TripCtx = Bundle & {
   loading: boolean;
   error: string | null;
   refresh: () => Promise<void>;
+  /** When there's no signal: when the copy on this device was saved. */
+  offlineAt: string | null;
   /** Shows a plan this person just saved at once, and keeps a late live update from an earlier save from undoing it. */
   showPlan: (plan: TripPlan) => void;
   me: string;
@@ -39,6 +42,7 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
   const [data, setData] = useState<Bundle | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [offlineAt, setOfflineAt] = useState<string | null>(null);
   const alive = useRef(true);
   // The plan this person saved last, for a few seconds: live updates that arrive out of order can't replace it.
   const mine = useRef<{ json: string; until: number } | null>(null);
@@ -55,12 +59,21 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
   const refresh = useCallback(async () => {
     try {
       const b = await loadTripBundle(id);
+      if (b.trip) saveTrip(id, b).catch(() => {});
       if (alive.current) {
+        setOfflineAt(null);
         setData({ ...b, trip: keepMine(b.trip) });
         setError(b.trip ? null : 'You’re not in this trip any more, or it was deleted. Ask a friend in it for the invite link to join again.');
       }
     } catch (e) {
-      if (alive.current) setError(niceError(e));
+      // No signal: show the copy saved on this device, if there is one.
+      const saved = isOffline(e) ? await savedTrip<Bundle>(id) : null;
+      if (!alive.current) return;
+      if (saved) {
+        setData(saved.data);
+        setOfflineAt(saved.at);
+        setError(null);
+      } else setError(niceError(e));
     } finally {
       if (alive.current) setLoading(false);
     }
@@ -75,6 +88,9 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
       alive.current = false;
     };
   }, [refresh]);
+
+  // Back online: fetch the latest.
+  useEffect(() => onConnection((on) => on && refresh()), [refresh]);
 
   // Live updates for chat, bookings, money and members.
   useEffect(() => {
@@ -134,6 +150,7 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
       loading,
       error,
       refresh,
+      offlineAt,
       showPlan,
       me,
       myRole,
@@ -145,7 +162,7 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
       notJoined: b.people.filter((p) => !p.claimed_by),
       isNotJoined: (uid: string) => b.people.some((p) => p.id === uid && !p.claimed_by),
     };
-  }, [data, loading, error, refresh, showPlan, user]);
+  }, [data, loading, error, refresh, offlineAt, showPlan, user]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -4,6 +4,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, 
 import { Platform } from 'react-native';
 
 import { identify, resetAnalytics, track } from './analytics';
+import { clearSaved } from './offline';
 import { niceError, supabase, SUPABASE_KEY, SUPABASE_URL } from './supabase';
 
 export type Profile = { id: string; name: string | null; home_city: string | null; taste: Record<string, unknown> };
@@ -48,8 +49,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loadProfile = useCallback(async (u: User | null) => {
     if (!u) return setProfile(null);
-    const { data } = await supabase.from('profiles').select('id,name,home_city,taste').eq('id', u.id).maybeSingle();
+    const { data, error } = await supabase.from('profiles').select('id,name,home_city,taste').eq('id', u.id).maybeSingle();
     if (data) setProfile(data as Profile);
+    // No answer (no signal): keep what we have rather than writing a blank profile over the real one.
+    else if (error) setProfile((p) => p ?? { id: u.id, name: (u.user_metadata?.name as string) ?? null, home_city: null, taste: {} });
     else {
       const name = (u.user_metadata?.full_name as string) ?? (u.user_metadata?.name as string) ?? null;
       const { data: made } = await supabase.from('profiles').upsert({ id: u.id, name }).select('id,name,home_city,taste').single();
@@ -90,6 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const [{ error: gone }] = await Promise.all([supabase.auth.getUser(), loadProfile(s.user)]);
         if (gone && (gone.status === 401 || gone.status === 403 || /does not exist|not found/i.test(gone.message))) {
           await supabase.auth.signOut({ scope: 'local' });
+          await clearSaved();
           s = null;
         } else {
           setSession(s);
@@ -156,6 +160,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       signOut: async () => {
         track('signed_out');
+        await clearSaved();
         await supabase.auth.signOut();
         resetAnalytics();
         const { data } = await supabase.auth.signInAnonymously();

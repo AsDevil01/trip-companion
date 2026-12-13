@@ -1,5 +1,6 @@
 import { track } from './analytics';
 import { niceError, supabase } from './supabase';
+import { isOffline, savedTrips, saveTrips } from './offline';
 import type { Booking, Expense, HotelBooking, HotelDetails, HotelSearch, Member, Message, ParsedTrip, PlanRequest, Prebook, Settlement, TicketFields, Trip, TripPerson, TripPlan } from './types';
 
 const APP_VERSION = '2026.12.08';
@@ -27,7 +28,13 @@ async function fn<T>(name: string, body: Record<string, unknown>): Promise<T> {
 // ---------- trips ----------
 export async function myTrips(): Promise<Trip[]> {
   const { data, error } = await supabase.from('trips').select('*').order('start_date', { ascending: true, nullsFirst: false });
-  if (error) throw new Error(niceError(error));
+  if (error) {
+    // No signal: the list saved on this device last time.
+    const saved = isOffline(error) ? await savedTrips<Trip>() : null;
+    if (saved) return saved.data;
+    throw new Error(niceError(error));
+  }
+  saveTrips(data ?? []).catch(() => {});
   return (data ?? []) as Trip[];
 }
 

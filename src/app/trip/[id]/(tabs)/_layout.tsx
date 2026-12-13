@@ -6,6 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Glass, GlassIcon, Photo } from '@/components/photo';
 import { Back, Empty, Loading, MAX_W, Row, Screen, T } from '@/components/ui';
 import { range } from '@/lib/format';
+import { savedAt } from '@/lib/offline';
+import { Icon } from '@/components/Icon';
 import { useTrip } from '@/lib/trip';
 import { useTheme } from '@/theme';
 
@@ -13,7 +15,7 @@ const pointer = Platform.OS === 'web' ? ({ cursor: 'pointer' } as object) : null
 
 export default function TripTabs() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { trip, loading, error, members } = useTrip();
+  const { trip, loading, error, members, offlineAt } = useTrip();
   const { c } = useTheme();
   // The chat needs the room, so the photo is shorter there.
   const inChat = usePathname().endsWith('/chat');
@@ -82,6 +84,7 @@ export default function TripTabs() {
               </TabTrigger>
             </TopBar>
           </TabList>
+          {offlineAt ? <OfflineBar at={offlineAt} /> : null}
           <TabSlot style={{ flex: 1 }} />
         </Tabs>
       </View>
@@ -139,6 +142,19 @@ function Faces({ names }: { names: string[] }) {
           <T v="label" c="#FFFFFF" style={{ fontSize: 10, lineHeight: 12 }}>{`+${more}`}</T>
         </View>
       ) : null}
+    </View>
+  );
+}
+
+/** No signal: say what's showing and that changes wait for signal. */
+export function OfflineBar({ at }: { at: string }) {
+  const { c } = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 16, marginBottom: 6, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 12, backgroundColor: c.sunSoft }}>
+      <Icon name="wifi" size={15} color={c.sunText} />
+      <T v="label" c="sunText" style={{ flex: 1 }}>
+        {`No signal. Showing what was saved at ${savedAt(at)}. Changes need signal.`}
+      </T>
     </View>
   );
 }

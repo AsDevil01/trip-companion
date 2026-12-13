@@ -8,6 +8,7 @@ import { Platform, Pressable, Text, useColorScheme, View } from 'react-native';
 import { Button, Col, Loading, Notice, Sheet, T, ToastProvider } from '@/components/ui';
 import { initAnalytics, screen, setConsent, track } from '@/lib/analytics';
 import { AuthProvider, useAuth } from '@/lib/auth';
+import { startOfflineWorker } from '@/lib/offline';
 import { getItem, setItem } from '@/lib/storage';
 import { ThemeProvider, useTheme } from '@/theme';
 
@@ -53,6 +54,8 @@ export default function RootLayout() {
 
   useEffect(() => {
     initAnalytics();
+    // Keep the app's files on the device so it opens without signal.
+    startOfflineWorker();
   }, []);
 
   // If a font is slow or fails (bad network, a busy server), show the app anyway with the system font.
