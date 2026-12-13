@@ -20,7 +20,7 @@ import { useTheme } from '@/theme';
 const LATE = [15, 30, 60];
 
 export default function Today() {
-  const { trip, bookings, expenses, me, canEdit, canPost, refresh } = useTrip();
+  const { trip, bookings, expenses, me, canEdit, canPost, showPlan } = useTrip();
   const { c } = useTheme();
   const toast = useToast();
   const geo = useTripGeo(trip?.id, trip?.updated_at);
@@ -128,12 +128,12 @@ export default function Today() {
         return;
       }
       await updatePlan(trip.id, plan);
+      showPlan(plan);
       const by = lateBy === 60 ? 'an hour' : `${lateBy} min`;
       await sendMessage(trip.id, me, `Running about ${by} late, so I moved the rest of today ${by} later.`).catch(() => {});
       track('running_late', { mins: lateBy, moved: true });
       setUndo({ plan: before, moved, mins: lateBy });
       setLate(false);
-      await refresh();
     } catch (e) {
       toast((e as Error).message);
     } finally {
@@ -144,8 +144,8 @@ export default function Today() {
     if (!undo) return;
     try {
       await updatePlan(trip.id, undo.plan);
+      showPlan(undo.plan);
       setUndo(null);
-      await refresh();
       toast('Times put back');
     } catch (e) {
       toast((e as Error).message);
@@ -173,7 +173,13 @@ export default function Today() {
       </Row>
       <Eyebrow c="sunText">{`${isToday ? '' : 'Preview · '}Day ${idx + 1} of ${days.length} · ${day(d.date)}`}</Eyebrow>
       <T v="hero" style={{ fontSize: 31, lineHeight: 35 }}>
-        {!isToday ? `Here’s how day ${idx + 1} will look.` : next ? `${greeting(now)} ${next.title} is next.` : `${greeting(now)} That’s the plan done for today.`}
+        {!isToday
+          ? `Here’s how day ${idx + 1} will look.`
+          : next
+            ? next.title.length <= 32 && next.kind !== 'travel' && next.kind !== 'food'
+              ? `${greeting(now)} ${next.title} is next.`
+              : `${greeting(now)} Here’s your day.`
+            : `${greeting(now)} That’s the plan done for today.`}
       </T>
 
       {undo ? (

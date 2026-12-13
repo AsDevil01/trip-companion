@@ -3,7 +3,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, 
 import { loadTripBundle } from './api';
 import { useAuth } from './auth';
 import { niceError, supabase } from './supabase';
-import type { Booking, Expense, Member, Message, Settlement, Trip } from './types';
+import type { Booking, Expense, Member, Message, Settlement, Trip, TripPlan } from './types';
 
 type Bundle = Awaited<ReturnType<typeof loadTripBundle>>;
 
@@ -11,6 +11,8 @@ type TripCtx = Bundle & {
   loading: boolean;
   error: string | null;
   refresh: () => Promise<void>;
+  /** Shows a plan this person just saved at once, and keeps a late live update from an earlier save from undoing it. */
+  showPlan: (plan: TripPlan) => void;
   me: string;
   myRole: Member['role'] | null;
   canEdit: boolean;
@@ -38,12 +40,23 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const alive = useRef(true);
+  // The plan this person saved last, for a few seconds: live updates that arrive out of order can't replace it.
+  const mine = useRef<{ json: string; until: number } | null>(null);
+  const showPlan = useCallback((plan: TripPlan) => {
+    mine.current = { json: JSON.stringify(plan), until: Date.now() + 5000 };
+    setData((d) => (d?.trip ? { ...d, trip: { ...d.trip, plan } } : d));
+  }, []);
+  const keepMine = (t: Trip | null): Trip | null => {
+    const m = mine.current;
+    if (!t || !m || Date.now() > m.until || JSON.stringify(t.plan) === m.json) return t;
+    return { ...t, plan: JSON.parse(m.json) as TripPlan };
+  };
 
   const refresh = useCallback(async () => {
     try {
       const b = await loadTripBundle(id);
       if (alive.current) {
-        setData(b);
+        setData({ ...b, trip: keepMine(b.trip) });
         setError(b.trip ? null : 'You’re not in this trip any more, or it was deleted. Ask a friend in it for the invite link to join again.');
       }
     } catch (e) {
@@ -100,7 +113,7 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
       .on('postgres_changes', { event: '*', schema: 'public', table: 'trip_members', filter }, () => refresh())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'trip_people', filter }, () => refresh())
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'trips', filter: `id=eq.${id}` }, (p) => {
-        setData((d) => (d ? { ...d, trip: { ...(d.trip as Trip), ...(p.new as Trip) } } : d));
+        setData((d) => (d ? { ...d, trip: keepMine({ ...(d.trip as Trip), ...(p.new as Trip) }) } : d));
       })
       .subscribe();
     return () => {
@@ -121,6 +134,7 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
       loading,
       error,
       refresh,
+      showPlan,
       me,
       myRole,
       canEdit: myRole === 'owner' || myRole === 'planner',
@@ -131,7 +145,7 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
       notJoined: b.people.filter((p) => !p.claimed_by),
       isNotJoined: (uid: string) => b.people.some((p) => p.id === uid && !p.claimed_by),
     };
-  }, [data, loading, error, refresh, user]);
+  }, [data, loading, error, refresh, showPlan, user]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

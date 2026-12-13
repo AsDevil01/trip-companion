@@ -24,8 +24,10 @@ export function clockText(mins: number): string {
 /** "in 40 min", "in 1h 10 min" */
 export function inText(mins: number): string {
   if (mins < 60) return `in ${Math.max(1, Math.round(mins))} min`;
-  const h = Math.floor(mins / 60);
-  const r = Math.round(mins % 60);
+  // Past an hour, five minutes either way doesn't matter.
+  const m5 = Math.round(mins / 5) * 5;
+  const h = Math.floor(m5 / 60);
+  const r = m5 % 60;
   return `in ${h}h${r ? ` ${r} min` : ''}`;
 }
 
