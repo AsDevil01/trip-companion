@@ -119,6 +119,21 @@ export default function Home() {
 
   return (
     <Screen nav>
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 360,
+          ...({
+            backgroundImage: dark
+              ? 'radial-gradient(90% 70% at 100% 0%, rgba(61, 111, 220, 0.22) 0%, rgba(61, 111, 220, 0) 70%), radial-gradient(70% 60% at 0% 10%, rgba(227, 176, 98, 0.10) 0%, rgba(227, 176, 98, 0) 70%)'
+              : 'radial-gradient(90% 70% at 100% 0%, rgba(36, 87, 197, 0.10) 0%, rgba(36, 87, 197, 0) 70%), radial-gradient(70% 60% at 0% 10%, rgba(227, 168, 87, 0.14) 0%, rgba(227, 168, 87, 0) 70%)',
+          } as object),
+        }}
+      />
       <Row between style={{ marginTop: 4 }}>
         <Col gap={2} style={{ flex: 1 }}>
           <Eyebrow>{first ? `${greet}, ${first}` : greet}</Eyebrow>
@@ -174,7 +189,7 @@ export default function Home() {
             accessibilityLabel="Plan it"
             disabled={!text.trim()}
             onPress={submit}
-            style={({ pressed }) => [{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: text.trim() ? c.action : c.sunken }, Platform.OS === 'web' && text.trim() ? ({ cursor: 'pointer' } as object) : null, pressed && { opacity: 0.85 }]}>
+            style={({ pressed }) => [{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: text.trim() ? c.action : c.segTrack }, Platform.OS === 'web' && text.trim() ? ({ cursor: 'pointer' } as object) : null, pressed && { opacity: 0.85 }]}>
             <Icon name="arrow-up" size={22} color={text.trim() ? '#FFFFFF' : c.mute} strokeWidth={2.4} />
           </Pressable>
         </Row>

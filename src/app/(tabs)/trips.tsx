@@ -104,7 +104,7 @@ export default function MyTrips() {
                     </T>
                   </Row>
                   {p && p.total ? (
-                    <View style={{ height: 6, borderRadius: 3, backgroundColor: c.sunken, overflow: 'hidden' }}>
+                    <View style={{ height: 6, borderRadius: 3, backgroundColor: c.segTrack, overflow: 'hidden' }}>
                       <View style={{ width: `${Math.round(pct * 100)}%`, height: 6, backgroundColor: pct >= 1 ? c.booked : c.sun, borderRadius: 3 }} />
                     </View>
                   ) : null}

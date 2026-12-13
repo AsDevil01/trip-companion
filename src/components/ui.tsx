@@ -311,7 +311,7 @@ export function Radio({ on }: { on: boolean }) {
 export function Seg<V extends string>({ items, value, onChange }: { items: { value: V; label: string }[]; value: V; onChange: (v: V) => void }) {
   const { c } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', backgroundColor: c.sunken, borderRadius: 14, padding: 3 }}>
+    <View style={{ flexDirection: 'row', backgroundColor: c.segTrack, borderRadius: 16, padding: 4, gap: 2 }}>
       {items.map((it) => {
         const on = it.value === value;
         return (
@@ -320,8 +320,12 @@ export function Seg<V extends string>({ items, value, onChange }: { items: { val
             accessibilityRole="tab"
             aria-selected={on}
             onPress={() => onChange(it.value)}
-            style={[{ flex: 1, paddingVertical: 8, borderRadius: 11, alignItems: 'center', backgroundColor: on ? c.card : 'transparent' }, pointer]}>
-            <T v={on ? 'label' : 'caption'} c={on ? 'text' : 'textSecondary'}>
+            style={[
+              { flex: 1, paddingVertical: 9, borderRadius: 12, alignItems: 'center', backgroundColor: on ? c.segActive : 'transparent' },
+              on && ({ boxShadow: '0 1px 2px rgba(15, 27, 46, 0.08), 0 4px 10px rgba(15, 27, 46, 0.06)' } as ViewStyle),
+              pointer,
+            ]}>
+            <T v="label" c={on ? 'text' : 'textSecondary'} style={{ fontSize: 13, fontFamily: on ? 'Manrope_700Bold' : 'Manrope_600SemiBold' }}>
               {it.label}
             </T>
           </Pressable>

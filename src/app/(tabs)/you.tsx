@@ -46,8 +46,8 @@ export default function You() {
         <Eyebrow>Profile and settings</Eyebrow>
         <T v="hero">You</T>
       </Col>
-      <Row gap={12}>
-        <Avatar name={profile?.name ?? (isGuest ? 'G' : user?.email)} size={52} />
+      <Row gap={14} style={{ backgroundColor: c.card, borderRadius: 20, padding: 16, borderWidth: 1, borderColor: c.border, ...({ boxShadow: c.cardShadow } as object) }}>
+        <Avatar name={profile?.name ?? (isGuest ? 'G' : user?.email)} size={56} />
         <View style={{ flex: 1, gap: 1 }}>
           <T v="bodyStrong">{profile?.name || (isGuest ? 'Guest' : user?.email)}</T>
           <T v="caption" c="textSecondary">
@@ -69,7 +69,8 @@ export default function You() {
         </Card>
       ) : null}
 
-      <Card gap={0} style={{ paddingVertical: 2 }}>
+      <Eyebrow>Settings</Eyebrow>
+      <Card gap={0} style={{ paddingVertical: 2, marginTop: -6 }}>
         <ListRow icon="palette" title="Appearance" right={mode === 'system' ? 'Match phone' : mode === 'dark' ? 'Dark' : 'Light'} onPress={() => router.push('/appearance')} />
         <ListRow icon="bell" title="Reminders" right={push === 'on' ? 'On' : push === 'blocked' ? 'Blocked' : push === 'unsupported' ? 'Not on this browser' : 'Off'} onPress={() => router.push('/reminders')} />
         <ListRow
