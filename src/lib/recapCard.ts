@@ -6,6 +6,10 @@ import { inr, nightsBetween, range } from './format';
 import { findPhoto, sightPlace } from './photos';
 import type { Expense, Trip } from './types';
 
+/** The address people see on shared pictures and texts: wherever this copy of the app runs. */
+const appHost = () => (typeof window !== 'undefined' && window.location?.host && !/^(localhost|127\.)/.test(window.location.host) ? window.location.host : 'trip-companion.expo.app');
+
+
 const CAT_LABEL: Record<Expense['category'], string> = { travel: 'travel', stay: 'stays', food: 'food', activity: 'activities', other: 'other things' };
 
 export type RecapFacts = { days: number; places: number; people: number; total: number; each: number; top: string | null; highlights: { title: string; place: string }[] };
@@ -242,7 +246,7 @@ export async function drawRecap(trip: Trip, f: RecapFacts, o: { money: boolean; 
   ctx.fillText('Planned together on Trip Companion', 72, fy);
   ctx.fillStyle = C.mute;
   ctx.font = `24px ${SANS}`;
-  ctx.fillText('trip-companion.expo.app', 72, fy + 40);
+  ctx.fillText(appHost(), 72, fy + 40);
   if (credit) {
     ctx.textAlign = 'right';
     ctx.fillText('Place photos: Wikipedia', W - 72, fy + 40);
@@ -259,7 +263,7 @@ export function recapText(trip: Trip, f: RecapFacts, money: boolean): string {
     `${f.days} ${f.days === 1 ? 'day' : 'days'}, ${f.places} ${f.places === 1 ? 'place' : 'places'}, ${f.people === 1 ? 'just me' : `${f.people} of us`}`,
     f.highlights.length ? `Best bits: ${f.highlights.map((h) => h.title).join(', ')}` : '',
     money && f.total ? `${inr(f.total)} spent together, about ${inr(f.each)} each` : '',
-    'Planned on Trip Companion: trip-companion.expo.app',
+    `Planned on Trip Companion: ${appHost()}`,
   ]
     .filter(Boolean)
     .join('\n');

@@ -4,6 +4,10 @@ import { day, inr, range } from './format';
 import { findPhoto } from './photos';
 import type { Trip } from './types';
 
+/** The address people see on shared pictures and texts: wherever this copy of the app runs. */
+const appHost = () => (typeof window !== 'undefined' && window.location?.host && !/^(localhost|127\.)/.test(window.location.host) ? window.location.host : 'trip-companion.expo.app');
+
+
 export const W = 1080;
 export const H = 1350;
 export const C = { ink: '#0F1B2E', page: '#F7F4EE', card: '#FFFFFF', line: '#E7E1D6', sub: '#4A5566', mute: '#5F6979', sun: '#E3A857', sunText: '#8A5A12', ocean: '#2457C5' };
@@ -195,7 +199,7 @@ export async function drawPlanCard(trip: Trip, o: { cost: boolean; people: numbe
   ctx.fillText('Trip Companion', W - 72, fy);
   ctx.fillStyle = C.mute;
   ctx.font = `24px ${SANS}`;
-  ctx.fillText('trip-companion.expo.app', W - 72, fy + 40);
+  ctx.fillText(appHost(), W - 72, fy + 40);
   ctx.textAlign = 'left';
   if (photoOk && photo) {
     ctx.fillStyle = 'rgba(255,255,255,0.75)';
