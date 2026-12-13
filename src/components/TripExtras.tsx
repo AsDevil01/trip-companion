@@ -110,7 +110,8 @@ export function WeatherCard({ trip, geo }: { trip: Trip; geo: TripGeo | null }) 
 export function TripTools({ trip, link, canPost }: { trip: Trip; link: string; canPost: boolean }) {
   const { c } = useTheme();
   const toast = useToast();
-  const tools: { icon: 'checklist' | 'calendar' | 'poll'; label: string; sub: string; onPress: () => void; hide?: boolean }[] = [
+  const tools: { icon: 'checklist' | 'calendar' | 'poll' | 'share'; label: string; sub: string; onPress: () => void; hide?: boolean }[] = [
+    { icon: 'share', label: 'Share', sub: 'Plan picture', hide: !trip.plan, onPress: () => router.push(`/trip/${trip.id}/card`) },
     { icon: 'checklist', label: 'Packing', sub: 'Shared list', onPress: () => router.push(`/trip/${trip.id}/packing`) },
     {
       icon: 'calendar',
