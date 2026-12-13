@@ -1,7 +1,7 @@
 // Overview pieces: the trip map, the weather for the trip dates, and the packing / calendar / poll shortcuts.
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, ScrollView, View } from 'react-native';
+import { Linking, Platform, Pressable, ScrollView, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { DAY_COLOURS, TripMap } from '@/components/TripMap';
@@ -53,9 +53,21 @@ export function MapCard({ trip, geo }: { trip: Trip; geo: TripGeo | null }) {
           </Row>
         ))}
         <T v="label" c="textSecondary" style={{ marginLeft: 'auto' }}>
-          {exact === geo.points.length ? 'Spots from OpenStreetMap' : exact ? `${exact} of ${geo.points.length} spots from OpenStreetMap` : 'Spots are approximate'}
+          {exact === geo.points.length ? 'Exact spots' : exact ? `${exact} of ${geo.points.length} spots exact, the rest approximate` : 'Spots are approximate'}
         </T>
       </Row>
+      {exact ? (
+        <Row gap={4}>
+          <T v="label" c="mute">
+            Spots from OpenStreetMap data ·
+          </T>
+          <Pressable accessibilityRole="link" onPress={() => Linking.openURL('https://www.geoapify.com/')}>
+            <T v="label" c="link">
+              Powered by Geoapify
+            </T>
+          </Pressable>
+        </Row>
+      ) : null}
     </>
   );
 }
