@@ -150,7 +150,7 @@ export function downloadCalendar(trip: Trip, link: string): boolean {
 }
 
 // ---------- packing ----------
-export type PackingItem = { id: string; trip_id: string; title: string; category: string; shared: boolean; created_by: string | null; created_at: string };
+export type PackingItem = { id: string; trip_id: string; title: string; category: string; shared: boolean; created_by: string | null; created_at: string; bring_by?: string | null; source?: string | null };
 export type PackingCheck = { item_id: string; user_id: string };
 
 export async function packingList(tripId: string) {
@@ -161,8 +161,16 @@ export async function packingList(tripId: string) {
   if (items.error) throw new Error(items.error.message);
   return { items: (items.data ?? []) as PackingItem[], checks: (checks.data ?? []) as PackingCheck[] };
 }
-export async function addPacking(tripId: string, me: string, rows: { title: string; category?: string; shared?: boolean }[]) {
-  const { error } = await supabase.from('packing_items').insert(rows.map((r) => ({ trip_id: tripId, created_by: me, title: r.title.trim().slice(0, 80), category: r.category ?? 'other', shared: !!r.shared })));
+export async function addPacking(tripId: string, me: string, rows: { title: string; category?: string; shared?: boolean; source?: string | null; bring_by?: string | null }[]) {
+  if (!rows.length) return;
+  const { error } = await supabase
+    .from('packing_items')
+    .insert(rows.map((r) => ({ trip_id: tripId, created_by: me, title: r.title.trim().slice(0, 80), category: r.category ?? 'other', shared: !!r.shared, source: r.source ?? null, bring_by: r.shared ? (r.bring_by ?? null) : null })));
+  if (error) throw new Error(error.code === '23505' ? 'Already on the list' : error.message);
+}
+/** Who brings a group item; null = nobody yet. */
+export async function claimPacking(itemId: string, user: string | null) {
+  const { error } = await supabase.rpc('claim_packing', { p_item: itemId, p_user: user });
   if (error) throw new Error(error.message);
 }
 export async function removePacking(id: string) {

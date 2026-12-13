@@ -9,6 +9,7 @@ import { getItem, setItem } from './storage';
 const TRIP = 'tc.saved.trip.';
 const LIST = 'tc.saved.trips';
 const RECENT = 'tc.saved.recent';
+const PACK = 'tc.saved.packing.';
 /** How many trips to keep on the device: the ones opened most recently. */
 const KEEP = 5;
 
@@ -29,11 +30,15 @@ export async function saveTrip<T extends Bundle>(id: string, b: T): Promise<void
   await setItem<Saved<T>>(TRIP + id, { data: slim as T, at: new Date().toISOString() });
   const recent = (await getItem<string[]>(RECENT, [])).filter((x) => x !== id);
   recent.unshift(id);
-  for (const old of recent.slice(KEEP)) await AsyncStorage.removeItem(TRIP + old).catch(() => {});
+  for (const old of recent.slice(KEEP)) await Promise.all([AsyncStorage.removeItem(TRIP + old), AsyncStorage.removeItem(PACK + old)]).catch(() => {});
   await setItem(RECENT, recent.slice(0, KEEP));
 }
 
 export const savedTrip = <T,>(id: string) => getItem<Saved<T> | null>(TRIP + id, null);
+
+/** The trip's packing list, kept with the trip so it opens without signal. */
+export const savePacking = <T,>(id: string, data: T) => setItem<Saved<T>>(PACK + id, { data, at: new Date().toISOString() });
+export const savedPacking = <T,>(id: string) => getItem<Saved<T> | null>(PACK + id, null);
 
 export const saveTrips = <T,>(list: T[]) => setItem<Saved<T[]>>(LIST, { data: list, at: new Date().toISOString() });
 export const savedTrips = <T,>() => getItem<Saved<T[]> | null>(LIST, null);
@@ -41,7 +46,7 @@ export const savedTrips = <T,>() => getItem<Saved<T[]> | null>(LIST, null);
 /** Removes every saved trip from this device (on sign-out). */
 export async function clearSaved(): Promise<void> {
   const recent = await getItem<string[]>(RECENT, []);
-  await Promise.all([...recent.map((id) => AsyncStorage.removeItem(TRIP + id)), AsyncStorage.removeItem(LIST), AsyncStorage.removeItem(RECENT)].map((p) => p.catch(() => {})));
+  await Promise.all([...recent.map((id) => AsyncStorage.removeItem(TRIP + id)), ...recent.map((id) => AsyncStorage.removeItem(PACK + id)), AsyncStorage.removeItem(LIST), AsyncStorage.removeItem(RECENT)].map((p) => p.catch(() => {})));
 }
 
 /** "7:05 AM today", "yesterday, 9:10 PM", "12 Dec, 9:10 PM" */

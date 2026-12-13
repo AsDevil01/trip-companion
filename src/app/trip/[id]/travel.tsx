@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
+import { PackingCard } from '@/components/PackingCard';
 import { useTripGeo } from '@/components/TripExtras';
 import { Back, Button, Card, Chip, Col, Empty, Eyebrow, Row, Screen, Sheet, T, useToast } from '@/components/ui';
 import { askTrip, sendMessage, updatePlan } from '@/lib/api';
@@ -20,7 +21,7 @@ import { useTheme } from '@/theme';
 const LATE = [15, 30, 60];
 
 export default function Today() {
-  const { trip, bookings, expenses, me, canEdit, canPost, showPlan } = useTrip();
+  const { trip, bookings, expenses, me, members, canEdit, canPost, showPlan } = useTrip();
   const { c } = useTheme();
   const toast = useToast();
   const geo = useTripGeo(trip?.id, trip?.updated_at);
@@ -269,6 +270,8 @@ export default function Today() {
           </Row>
         </View>
       ) : null}
+
+      {isToday && idx === 0 ? <PackingCard trip={trip} me={me} solo={members.length <= 1} always /> : null}
 
       {later.length ? (
         <Card gap={0} style={{ paddingVertical: 4 }}>
