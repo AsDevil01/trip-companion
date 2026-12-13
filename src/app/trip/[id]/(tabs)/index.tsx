@@ -292,21 +292,21 @@ function Glance({ total, parts, days, people, spent, away }: { total: number; pa
             <View key={k} style={{ flex: v / sum, backgroundColor: col }} />
           ))}
       </View>
-      <Row gap={14} wrap>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 6 }}>
         {parts
           .filter((p) => p[1] > 0)
           .map(([k, v, col]) => (
-            <Row key={k} gap={6}>
+            <Row key={k} gap={6} style={{ width: '50%' }}>
               <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: col }} />
               <T v="caption" c="textSecondary">
                 {k}
               </T>
-              <T v="caption" style={{ fontFamily: 'Manrope_600SemiBold' }}>
+              <T v="caption" style={{ fontFamily: 'Manrope_600SemiBold', marginLeft: 'auto', paddingRight: 14 }}>
                 {inr(v)}
               </T>
             </Row>
           ))}
-      </Row>
+      </View>
       {away || spent > 0 ? <View style={{ height: 1, backgroundColor: c.border }} /> : null}
       {away ? (
         <Row gap={8}>
