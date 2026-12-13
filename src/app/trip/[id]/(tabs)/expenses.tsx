@@ -83,7 +83,7 @@ export default function Expenses() {
                 </T>
               </Col>
             </Row>
-            <View style={{ height: 1, backgroundColor: c.border }} />
+            <View style={{ height: 1, backgroundColor: c.hairline }} />
             {(
               [
                 ['plus', 'Add a spend', 'Food, autos, tickets, in a few taps'],
@@ -109,7 +109,7 @@ export default function Expenses() {
           </Card>
         ) : null}
         {expenses.length ? (
-        <View style={{ backgroundColor: c.hero, borderRadius: 22, padding: 20, gap: 8, overflow: 'hidden', ...({ boxShadow: c.heroShadow, backgroundImage: 'radial-gradient(120% 90% at 100% 0%, rgba(227, 168, 87, 0.16) 0%, rgba(227, 168, 87, 0) 55%), radial-gradient(90% 80% at 0% 100%, rgba(36, 87, 197, 0.28) 0%, rgba(36, 87, 197, 0) 60%)' } as object) }}>
+        <View style={{ backgroundColor: c.hero, borderRadius: 22, padding: 20, gap: 8, overflow: 'hidden', ...({ boxShadow: c.heroShadow, backgroundImage: 'radial-gradient(120% 90% at 100% 0%, rgba(227, 168, 87, 0.10) 0%, rgba(227, 168, 87, 0) 55%), radial-gradient(90% 80% at 0% 100%, rgba(36, 87, 197, 0.18) 0%, rgba(36, 87, 197, 0) 60%)' } as object) }}>
           <Eyebrow c="sun">{!expenses.length ? 'Money' : mine > 0.004 ? 'You get back' : mine < -0.004 ? 'You owe' : 'All square'}</Eyebrow>
           {expenses.length ? (
             <T v="hero" c="heroText" style={{ fontSize: 44, lineHeight: 50 }}>
@@ -221,7 +221,7 @@ export default function Expenses() {
                   </Col>
                   <T v="bodyStrong">{inr(e.amount)}</T>
                 </Pressable>
-                {i < expenses.length - 1 ? <View style={{ height: 1, backgroundColor: c.border, marginLeft: 52 }} /> : null}
+                {i < expenses.length - 1 ? <View style={{ height: 1, backgroundColor: c.hairline, marginLeft: 52 }} /> : null}
               </View>
             ))}
           </Card>
@@ -229,7 +229,7 @@ export default function Expenses() {
       </Screen>
       {canPost ? (
         <View style={{ position: 'absolute', right: 20, bottom: 18 }}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Add a spend" onPress={() => router.push(`${base}/add-expense`)} style={({ pressed }) => [{ height: 54, paddingHorizontal: 22, borderRadius: 27, backgroundColor: c.action, flexDirection: 'row', alignItems: 'center', gap: 8, ...({ boxShadow: '0 10px 28px rgba(36, 87, 197, 0.35)', cursor: 'pointer' } as object) }, pressed && { opacity: 0.85 }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Add a spend" onPress={() => router.push(`${base}/add-expense`)} style={({ pressed }) => [{ height: 54, paddingHorizontal: 22, borderRadius: 27, backgroundColor: c.action, flexDirection: 'row', alignItems: 'center', gap: 8, ...({ boxShadow: '0 6px 18px rgba(36, 87, 197, 0.28)', cursor: 'pointer' } as object) }, pressed && { opacity: 0.85 }]}>
             <Icon name="plus" size={18} color={c.onAction} />
             <T v="bodyStrong" c="onAction">
               Add a spend

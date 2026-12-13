@@ -129,8 +129,8 @@ export default function Home() {
           height: 360,
           ...({
             backgroundImage: dark
-              ? 'radial-gradient(90% 70% at 100% 0%, rgba(61, 111, 220, 0.22) 0%, rgba(61, 111, 220, 0) 70%), radial-gradient(70% 60% at 0% 10%, rgba(227, 176, 98, 0.10) 0%, rgba(227, 176, 98, 0) 70%)'
-              : 'radial-gradient(90% 70% at 100% 0%, rgba(36, 87, 197, 0.10) 0%, rgba(36, 87, 197, 0) 70%), radial-gradient(70% 60% at 0% 10%, rgba(227, 168, 87, 0.14) 0%, rgba(227, 168, 87, 0) 70%)',
+              ? 'radial-gradient(90% 70% at 100% 0%, rgba(61, 111, 220, 0.14) 0%, rgba(61, 111, 220, 0) 70%), radial-gradient(70% 60% at 0% 10%, rgba(227, 176, 98, 0.06) 0%, rgba(227, 176, 98, 0) 70%)'
+              : 'radial-gradient(90% 70% at 100% 0%, rgba(36, 87, 197, 0.06) 0%, rgba(36, 87, 197, 0) 70%), radial-gradient(70% 60% at 0% 10%, rgba(227, 168, 87, 0.09) 0%, rgba(227, 168, 87, 0) 70%)',
           } as object),
         }}
       />
@@ -143,14 +143,14 @@ export default function Home() {
           accessibilityRole="button"
           accessibilityLabel={`Starting from ${city}. Change city`}
           onPress={() => setPickCity(true)}
-          style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: c.card, borderWidth: 1, borderColor: c.border, borderRadius: 999, paddingVertical: 7, paddingHorizontal: 11 }, Platform.OS === 'web' ? ({ cursor: 'pointer' } as object) : null, pressed && { opacity: 0.8 }]}>
+          style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: c.card, borderWidth: 0.5, borderColor: c.hairline, borderRadius: 999, paddingVertical: 7, paddingHorizontal: 11 }, Platform.OS === 'web' ? ({ cursor: 'pointer' } as object) : null, pressed && { opacity: 0.8 }]}>
           <Icon name="map-pin" size={14} color={c.action} />
           <T v="label">{city}</T>
           <Icon name="chevron-down" size={13} color={c.mute} />
         </Pressable>
       </Row>
 
-      <Card gap={12} style={[{ padding: 16, borderWidth: focus ? 1.5 : 1, borderColor: focus ? c.accentBorder : c.border }, shadow(dark ? 0.4 : 0.1)]}>
+      <Card gap={12} style={[{ padding: 16, borderWidth: focus ? 1.5 : 0, borderColor: c.accentBorder }, shadow(dark ? 0.4 : 0.1)]}>
         <Row between>
           <Eyebrow c="sunText">Describe the trip</Eyebrow>
           {voice.listening ? (
@@ -244,7 +244,7 @@ export default function Home() {
       {next ? (
         <>
           <SectionTitle right={<Pressable accessibilityRole="link" onPress={() => router.push('/trips')}><T v="label" c="link">All trips</T></Pressable>}>{onTrip ? 'Your trip now' : 'Your next trip'}</SectionTitle>
-          <PressScale label={`Open ${next.title}`} onPress={() => router.push(onTrip ? `/trip/${next.id}/travel` : `/trip/${next.id}`)} style={[{ borderRadius: 24, backgroundColor: c.card, overflow: 'hidden', borderWidth: 1, borderColor: c.border }, dark ? null : shadow(0.1)]}>
+          <PressScale label={`Open ${next.title}`} onPress={() => router.push(onTrip ? `/trip/${next.id}/travel` : `/trip/${next.id}`)} style={[{ borderRadius: 24, backgroundColor: c.card, overflow: 'hidden', borderWidth: 0.5, borderColor: c.hairline }, dark ? null : shadow(0.1)]}>
             <Photo place={next.destination ?? next.title} theme={next.theme} shade="bottom" style={{ height: 190 }}>
               <View style={{ position: 'absolute', top: 12, left: 12, flexDirection: 'row', gap: 6 }}>
                 <Glass label={daysAway === null ? 'Dates to pick' : onTrip && tripDayNo >= 0 ? `Day ${tripDayNo + 1} of ${tripDays.length}` : daysAway <= 0 ? 'Happening now' : daysAway === 1 ? 'Tomorrow' : `In ${daysAway} days`} icon="calendar" />
@@ -299,7 +299,7 @@ export default function Home() {
                     track('long_weekend_tapped', { label: w.label });
                     plan({ start: w.start, end: w.end, label: `${w.label} long weekend`, ...(text.trim() ? { text: text.trim() } : {}) });
                   }}
-                  style={[{ width: 168, backgroundColor: c.card, borderRadius: 20, padding: 14, gap: 4, borderWidth: 1, borderColor: c.border }, dark ? null : shadow(0.06)]}>
+                  style={[{ width: 168, backgroundColor: c.card, borderRadius: 20, padding: 14, gap: 4, borderWidth: 0.5, borderColor: c.hairline }, dark ? null : shadow(0.06)]}>
                   <Row gap={6}>
                     <View style={{ backgroundColor: c.sunSoft, borderRadius: 999, paddingVertical: 3, paddingHorizontal: 8 }}>
                       <T v="label" c="sunText">

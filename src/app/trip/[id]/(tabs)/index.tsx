@@ -184,7 +184,7 @@ export default function Overview() {
 
       <Row gap={6} wrap>
         {members.map((m) => (
-          <View key={m.user_id} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.card, borderRadius: 999, paddingVertical: 6, paddingHorizontal: 12, borderWidth: 1, borderColor: c.border }}>
+          <View key={m.user_id} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.card, borderRadius: 999, paddingVertical: 6, paddingHorizontal: 12, borderWidth: 0.5, borderColor: c.hairline }}>
             <T v="caption">{m.user_id === me ? 'You' : m.name}</T>
             <T v="label" c="textSecondary">
               {m.role}
@@ -274,7 +274,7 @@ function Glance({ total, parts, days, people, spent, away }: { total: number; pa
               {days === 1 ? 'day' : 'days'}
             </T>
           </Col>
-          <View style={{ width: 1, alignSelf: 'stretch', backgroundColor: c.border }} />
+          <View style={{ width: 1, alignSelf: 'stretch', backgroundColor: c.hairline }} />
           <Col gap={0} style={{ alignItems: 'flex-end' }}>
             <T v="title" style={{ fontSize: 22, lineHeight: 28 }}>
               {String(people)}
@@ -307,7 +307,7 @@ function Glance({ total, parts, days, people, spent, away }: { total: number; pa
             </Row>
           ))}
       </View>
-      {away || spent > 0 ? <View style={{ height: 1, backgroundColor: c.border }} /> : null}
+      {away || spent > 0 ? <View style={{ height: 1, backgroundColor: c.hairline }} /> : null}
       {away ? (
         <Row gap={8}>
           <Icon name="clock" size={14} color={c.textSecondary} />

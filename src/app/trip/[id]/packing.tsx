@@ -197,7 +197,7 @@ export default function Packing() {
           : '';
     const canPick = !solo && it.shared && canPost && (canEdit || !it.bring_by || it.bring_by === me);
     return (
-      <View key={it.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderBottomWidth: n < arr.length - 1 ? 1 : 0, borderBottomColor: c.border }}>
+      <View key={it.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderBottomWidth: n < arr.length - 1 ? 1 : 0, borderBottomColor: c.hairline }}>
         <Pressable
           accessibilityRole="checkbox"
           accessibilityState={{ checked: packed, disabled: theirs }}
@@ -362,7 +362,7 @@ export default function Packing() {
                     const done = own.filter((i) => isPacked(i, ck, m.user_id)).length;
                     const f = own.length ? done / own.length : 0;
                     return (
-                      <View key={m.user_id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderBottomWidth: n < members.length - 1 ? 1 : 0, borderBottomColor: c.border }}>
+                      <View key={m.user_id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderBottomWidth: n < members.length - 1 ? 1 : 0, borderBottomColor: c.hairline }}>
                         <Avatar name={m.name} size={32} />
                         <View style={{ flex: 1, gap: 5 }}>
                           <Row between>

@@ -342,7 +342,7 @@ export default function Chat() {
       </ScrollView>
 
       {canPost ? (
-        <View style={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: 12, gap: 8, backgroundColor: c.page, borderTopWidth: 1, borderTopColor: c.border }}>
+        <View style={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: 12, gap: 8, backgroundColor: c.page, borderTopWidth: 1, borderTopColor: c.hairline }}>
           {ai && !text.trim() && !thinking && !replanning && !sending && !lastHasChoices ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }} accessibilityLabel="Quick questions for Trip AI">
               {quick.map((q) => (
@@ -588,7 +588,7 @@ function DatePollCard({ m, me, trip, members, who, nameOf, canVote, canEdit, can
     }
   };
   return (
-    <View style={{ backgroundColor: c.card, borderRadius: 16, padding: 12, gap: 8, maxWidth: '92%', borderWidth: 1, borderColor: c.border }}>
+    <View style={{ backgroundColor: c.card, borderRadius: 16, padding: 12, gap: 8, maxWidth: '92%', borderWidth: 0.5, borderColor: c.hairline }}>
       <Row gap={6}>
         <Icon name="calendar" size={14} color={c.link} />
         <T v="caption" c="textSecondary">{`${m.user_id === me ? 'You' : who} asked${p.closed ? ' · closed' : ''}`}</T>
@@ -696,7 +696,7 @@ function PollCard({ m, me, who, nameOf, canVote, canClose, onDecide }: { m: Mess
     }
   };
   return (
-    <View style={{ backgroundColor: c.card, borderRadius: 16, padding: 12, gap: 8, maxWidth: '92%', borderWidth: 1, borderColor: c.border }}>
+    <View style={{ backgroundColor: c.card, borderRadius: 16, padding: 12, gap: 8, maxWidth: '92%', borderWidth: 0.5, borderColor: c.hairline }}>
       <Row gap={6}>
         <Icon name="poll" size={14} color={c.link} />
         <T v="caption" c="textSecondary">{`${m.user_id === me ? 'You' : who} asked${(p as { type?: string }).type === 'booking' ? ' the group to vote' : ''}${p.closed ? ' · closed' : ''}`}</T>

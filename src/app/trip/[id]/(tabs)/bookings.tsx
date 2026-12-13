@@ -87,7 +87,7 @@ export default function Bookings() {
                   {b.assignee ? <Avatar name={realName(b.assignee)} size={26} /> : null}
                   <Icon name="chevron-right" size={18} color={c.textSecondary} />
                 </Pressable>
-                {i < bookings.length - 1 ? <View style={{ height: 1, backgroundColor: c.border, marginLeft: 52 }} /> : null}
+                {i < bookings.length - 1 ? <View style={{ height: 1, backgroundColor: c.hairline, marginLeft: 52 }} /> : null}
               </View>
             );
           })}

@@ -80,7 +80,7 @@ export default function MyTrips() {
             const p = progress?.[t.id];
             const pct = p && p.total ? p.done / p.total : 0;
             return (
-              <PressScale key={t.id} label={t.title} onPress={() => router.push(`/trip/${t.id}`)} style={[{ backgroundColor: c.card, borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: c.border }, dark ? null : shadow(0.1)]}>
+              <PressScale key={t.id} label={t.title} onPress={() => router.push(`/trip/${t.id}`)} style={[{ backgroundColor: c.card, borderRadius: 24, overflow: 'hidden', borderWidth: 0.5, borderColor: c.hairline }, dark ? null : shadow(0.1)]}>
                 <Photo place={t.destination ?? t.title} theme={t.theme} shade="bottom" style={{ height: 168 }}>
                   <View style={{ position: 'absolute', top: 10, left: 10 }}>
                     <Glass label={countdown(t.start_date, t.end_date, today)} icon="calendar" />

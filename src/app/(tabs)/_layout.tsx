@@ -55,7 +55,7 @@ function NavBar({ children, style: _style, ...rest }: TabListProps) {
             paddingHorizontal: 8,
             borderWidth: 1,
             borderColor: c.glassBorder,
-            boxShadow: dark ? '0 12px 32px rgba(0,0,0,0.45)' : '0 12px 32px rgba(15,27,46,0.14)',
+            boxShadow: dark ? '0 10px 30px rgba(0,0,0,0.4)' : '0 8px 28px rgba(15,27,46,0.10)',
           } as ViewStyle,
           web ? ({ backdropFilter: 'blur(18px) saturate(1.4)', WebkitBackdropFilter: 'blur(18px) saturate(1.4)' } as object) : null,
         ]}>
@@ -73,7 +73,7 @@ function StartButton() {
       accessibilityLabel="Plan a new trip"
       onPress={() => router.push('/plan')}
       style={({ pressed }) => [
-        { width: 52, height: 52, borderRadius: 26, backgroundColor: c.action, alignItems: 'center', justifyContent: 'center', marginHorizontal: 4, boxShadow: '0 8px 20px rgba(36, 87, 197, 0.35)' } as ViewStyle,
+        { width: 52, height: 52, borderRadius: 26, backgroundColor: c.action, alignItems: 'center', justifyContent: 'center', marginHorizontal: 4, boxShadow: '0 4px 14px rgba(36, 87, 197, 0.28)' } as ViewStyle,
         web ? ({ cursor: 'pointer' } as object) : null,
         pressed && { transform: [{ scale: 0.95 }] },
       ]}>

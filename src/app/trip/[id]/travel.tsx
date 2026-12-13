@@ -279,7 +279,7 @@ export default function Today() {
             {isToday ? 'Later today' : 'Then'}
           </T>
           {later.slice(0, 5).map((it, i) => (
-            <Row key={i} gap={12} style={{ paddingVertical: 10, borderTopWidth: 1, borderTopColor: c.border }}>
+            <Row key={i} gap={12} style={{ paddingVertical: 10, borderTopWidth: 1, borderTopColor: c.hairline }}>
               <T v="label" c="textSecondary" style={{ width: 64 }}>
                 {it.time || ''}
               </T>
@@ -290,7 +290,7 @@ export default function Today() {
             </Row>
           ))}
           {later.length > 5 ? (
-            <Pressable accessibilityRole="button" onPress={() => router.push(`/trip/${trip.id}/timeline`)} style={{ paddingVertical: 10, borderTopWidth: 1, borderTopColor: c.border }}>
+            <Pressable accessibilityRole="button" onPress={() => router.push(`/trip/${trip.id}/timeline`)} style={{ paddingVertical: 10, borderTopWidth: 1, borderTopColor: c.hairline }}>
               <T v="label" c="link">{`See all ${items.length} for the day`}</T>
             </Pressable>
           ) : null}

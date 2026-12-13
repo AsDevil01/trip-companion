@@ -82,7 +82,7 @@ export default function Chats() {
           <Card pad={false} gap={0}>
             {rows.map((r, i) => (
               <PressScale key={r.trip.id} label={`Open the ${r.trip.title} chat`} onPress={() => router.push(`/trip/${r.trip.id}/chat`)}>
-                <Row gap={12} style={{ paddingVertical: 13, paddingHorizontal: 14, borderTopWidth: i ? 1 : 0, borderTopColor: c.border }}>
+                <Row gap={12} style={{ paddingVertical: 13, paddingHorizontal: 14, borderTopWidth: i ? 1 : 0, borderTopColor: c.hairline }}>
                   <Photo place={r.trip.destination ?? r.trip.title} theme={r.trip.theme} round={16} style={{ width: 52, height: 52 }} />
                   <View style={{ flex: 1, gap: 2 }}>
                     <Row between>

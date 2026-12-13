@@ -654,7 +654,7 @@ const dateLabel = (s: string) => MONTHS.find((m) => m.slice(0, 3).toLowerCase() 
 function Line({ icon, label, value, sub, onPress, loading, flag, muted, last }: { icon: IconName; label: string; value: string; sub?: string; onPress: () => void; loading?: boolean; flag?: boolean; muted?: boolean; last?: boolean }) {
   const { c } = useTheme();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${value}. Change`} onPress={onPress} disabled={loading} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: c.border }, pressed && { opacity: 0.6 }]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${value}. Change`} onPress={onPress} disabled={loading} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: c.hairline }, pressed && { opacity: 0.6 }]}>
       <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: flag ? c.ai : c.tag, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name={icon} size={17} color={flag ? c.aiIcon : c.tagText} />
       </View>

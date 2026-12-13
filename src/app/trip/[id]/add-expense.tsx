@@ -161,7 +161,7 @@ export default function AddExpense() {
             const n = shares[m.id] ?? 1;
             const step = (d: number) => setShares((s) => ({ ...s, [m.id]: Math.max(0, Math.min(9, n + d)) }));
             return (
-              <View key={m.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: c.border }}>
+              <View key={m.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: c.hairline }}>
                 <Avatar name={m.name} size={26} />
                 {who}
                 <T v={n ? 'bodyStrong' : 'caption'} c={n ? 'text' : 'textSecondary'} style={{ minWidth: 64, textAlign: 'right' }}>
@@ -183,7 +183,7 @@ export default function AddExpense() {
           }
           if (kind === 'exact')
             return (
-              <View key={m.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: c.border }}>
+              <View key={m.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: c.hairline }}>
                 <Avatar name={m.name} size={26} />
                 {who}
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, borderWidth: 1, borderColor: c.borderStrong, borderRadius: 10, paddingHorizontal: 10, height: 40, width: 112 }}>
@@ -204,7 +204,7 @@ export default function AddExpense() {
             );
           const on = people.includes(m.id);
           return (
-            <Pressable key={m.id} onPress={() => setLeft((l) => (on ? [...l, m.id] : l.filter((x) => x !== m.id)))} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: c.border }}>
+            <Pressable key={m.id} onPress={() => setLeft((l) => (on ? [...l, m.id] : l.filter((x) => x !== m.id)))} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: c.hairline }}>
               <Checkbox on={on} />
               <Avatar name={m.name} size={26} />
               <View style={{ flex: 1 }}>

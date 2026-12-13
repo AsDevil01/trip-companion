@@ -237,7 +237,7 @@ export default function BookingScreen() {
       ) : null}
 
       {b.kind === 'stay' && b.status === 'to_book' && hotelsOn ? (
-        <PressScale label="See hotels with photos" onPress={() => { track('stays_opened', { from: 'booking' }); router.push({ pathname: '/trip/[id]/stays', params: { id: trip.id, bid: b.id } } as never); }} style={[{ borderRadius: 20, overflow: 'hidden', backgroundColor: c.card }, dark ? { borderWidth: 1, borderColor: c.border } : shadow(0.12)]}>
+        <PressScale label="See hotels with photos" onPress={() => { track('stays_opened', { from: 'booking' }); router.push({ pathname: '/trip/[id]/stays', params: { id: trip.id, bid: b.id } } as never); }} style={[{ borderRadius: 20, overflow: 'hidden', backgroundColor: c.card }, dark ? { borderWidth: 0.5, borderColor: c.hairline } : shadow(0.12)]}>
           <Photo place={trip.destination} theme={trip.theme} shade="bottom" style={{ height: 150 }}>
             <View style={{ position: 'absolute', top: 10, left: 10 }}>
               <Glass label="Real hotels · live prices" icon="bed" />

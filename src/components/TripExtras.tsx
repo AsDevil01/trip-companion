@@ -163,9 +163,8 @@ export function TripTools({ trip, link, canPost, over = false }: { trip: Trip; l
             paddingHorizontal: 12,
             borderRadius: 16,
             backgroundColor: c.card,
-            borderWidth: 1,
-            borderColor: c.border,
-            opacity: pressed ? 0.85 : 1,
+            opacity: pressed ? 0.94 : 1,
+            transform: [{ scale: pressed ? 0.97 : 1 }],
             ...({ boxShadow: c.cardShadow } as object),
           })}>
           <View style={{ width: 36, height: 36, borderRadius: 11, backgroundColor: c.tag, alignItems: 'center', justifyContent: 'center' }}>

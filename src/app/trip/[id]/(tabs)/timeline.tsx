@@ -67,7 +67,7 @@ export default function Timeline() {
                     aria-pressed={on}
                     onPress={() => setSel(i)}
                     style={({ pressed }) => [
-                      { flexGrow: 1, flexBasis: days.length <= 5 ? 0 : 58, minWidth: 58, maxWidth: days.length <= 5 ? undefined : 110, paddingVertical: 9, borderRadius: 16, alignItems: 'center', gap: 0, backgroundColor: on ? c.hero : c.card, borderWidth: 1, borderColor: on ? c.hero : c.border },
+                      { flexGrow: 1, flexBasis: days.length <= 5 ? 0 : 58, minWidth: 58, maxWidth: days.length <= 5 ? undefined : 110, paddingVertical: 9, borderRadius: 16, alignItems: 'center', gap: 0, backgroundColor: on ? c.hero : c.card },
                       on ? ({ boxShadow: c.heroShadow } as object) : ({ boxShadow: c.cardShadow } as object),
                       Platform.OS === 'web' ? ({ cursor: 'pointer' } as object) : null,
                       pressed && { opacity: 0.85 },
@@ -125,10 +125,10 @@ export default function Timeline() {
                     </T>
                   </View>
                   <View style={{ alignItems: 'center' }}>
-                    <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.border }}>
+                    <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center', borderWidth: 0.5, borderColor: c.hairline }}>
                       <Icon name={itemIcon[it.kind] ?? 'map-pin'} size={14} color={c.text} />
                     </View>
-                    {i < (d?.items.length ?? 0) - 1 ? <View style={{ width: 1, flex: 1, backgroundColor: c.border, marginTop: 4 }} /> : null}
+                    {i < (d?.items.length ?? 0) - 1 ? <View style={{ width: 1, flex: 1, backgroundColor: c.hairline, marginTop: 4 }} /> : null}
                   </View>
                   <View style={{ flex: 1, gap: 2, paddingBottom: 6 }}>
                     {justChanged(it.title) ? (
@@ -214,7 +214,7 @@ export default function Timeline() {
 function AwayNote({ icon, text, sub }: { icon: 'arrow-right' | 'home'; text: string; sub?: string }) {
   const { c } = useTheme();
   return (
-    <Row gap={10} style={{ backgroundColor: c.card, borderRadius: 14, borderWidth: 1, borderColor: c.border, paddingVertical: 10, paddingHorizontal: 12 }}>
+    <Row gap={10} style={{ backgroundColor: c.card, borderRadius: 14, borderWidth: 0.5, borderColor: c.hairline, paddingVertical: 10, paddingHorizontal: 12 }}>
       <Icon name={icon} size={16} color={c.text} />
       <View style={{ flex: 1, gap: 1 }}>
         <T v="label">{text}</T>

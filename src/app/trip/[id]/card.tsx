@@ -75,7 +75,7 @@ export default function PlanCard() {
           A picture of the plan for your group chat. The message with it has the link to join.
         </T>
       </Col>
-      <View style={{ width: '100%', aspectRatio: 1080 / 1350, borderRadius: 20, overflow: 'hidden', backgroundColor: c.sunken, borderWidth: 1, borderColor: c.border }}>
+      <View style={{ width: '100%', aspectRatio: 1080 / 1350, borderRadius: 20, overflow: 'hidden', backgroundColor: c.sunken, borderWidth: 0.5, borderColor: c.hairline }}>
         {pic ? (
           <Image source={{ uri: pic.url }} accessibilityLabel={`Plan picture for ${trip.title}`} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
         ) : failed ? (

@@ -60,7 +60,7 @@ export default function Settle() {
             const waiting = isNotJoined(t.from) ? t.from : isNotJoined(t.to) ? t.to : null;
             const canMark = canPost && (t.from === me || t.to === me) && !waiting;
             return (
-            <View key={`${t.from}-${t.to}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, borderBottomWidth: i < plan.length - 1 || settlements.length ? 1 : 0, borderBottomColor: c.border }}>
+            <View key={`${t.from}-${t.to}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, borderBottomWidth: i < plan.length - 1 || settlements.length ? 1 : 0, borderBottomColor: c.hairline }}>
               <Avatar name={realName(t.from)} />
               <View style={{ flex: 1, gap: 2 }}>
                 <T v="bodyStrong">{`${nameOf(t.from)} ${t.from === me ? 'pay' : 'pays'} ${t.to === me ? 'you' : nameOf(t.to)}`}</T>
@@ -101,7 +101,7 @@ export default function Settle() {
             );
           })}
           {settlements.map((s, i) => (
-            <View key={s.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: i < settlements.length - 1 ? 1 : 0, borderBottomColor: c.border }}>
+            <View key={s.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: i < settlements.length - 1 ? 1 : 0, borderBottomColor: c.hairline }}>
               <Icon name="check" size={16} color={c.success} />
               <T v="caption" style={{ flex: 1 }}>{`${nameOf(s.from_user)} paid ${nameOf(s.to_user)} ${inr(s.amount)}`}</T>
               {s.marked_by === me ? (

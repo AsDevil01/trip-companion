@@ -34,7 +34,7 @@ export function PackingCard({ trip, me, solo, always }: { trip: Trip; me: string
       accessibilityRole="button"
       accessibilityLabel={`Packing: ${title}`}
       onPress={() => router.push(`/trip/${trip.id}/packing`)}
-      style={({ pressed }) => ({ flexDirection: 'row', gap: 12, alignItems: 'center', padding: 16, borderRadius: 20, backgroundColor: c.card, boxShadow: c.cardShadow, borderWidth: 1, borderColor: st.groupOpen || (toGo != null && toGo <= 1 && pct < 1) ? c.toBook : c.border, opacity: pressed ? 0.88 : 1 })}>
+      style={({ pressed }) => ({ flexDirection: 'row', gap: 12, alignItems: 'center', padding: 16, borderRadius: 20, backgroundColor: c.card, boxShadow: c.cardShadow, ...(st.groupOpen || (toGo != null && toGo <= 1 && pct < 1) ? { borderWidth: 1.5, borderColor: c.toBook } : {}), opacity: pressed ? 0.88 : 1 })}>
       <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: pct === 1 ? c.successSoft : c.sunSoft, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name={pct === 1 ? 'check' : 'luggage'} size={20} color={pct === 1 ? c.success : c.sunText} />
       </View>
