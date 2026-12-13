@@ -117,7 +117,7 @@ export default function Recap() {
       <Card>
         <Row between>
           <Col gap={1} style={{ flex: 1 }}>
-            <T v="bodyStrong">{mine.length ? `${mine.length} of your photos on top` : 'Your own photos'}</T>
+            <T v="bodyStrong">{mine.length === 1 ? 'Your photo on top' : mine.length ? `Your ${mine.length} photos on top` : 'Your own photos'}</T>
             <T v="caption" c="textSecondary">
               {mine.length ? 'They stay on this phone and aren’t uploaded.' : 'Pick up to 3. They stay on this phone.'}
             </T>
