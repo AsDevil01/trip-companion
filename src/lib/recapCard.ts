@@ -62,6 +62,32 @@ function cover(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: number, 
   ctx.restore();
 }
 
+/** A soft hills-and-sun tile for a place with no photo. */
+function blank(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
+  ctx.save();
+  roundRect(ctx, x, y, w, h, 24);
+  ctx.clip();
+  const g = ctx.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, '#E6ECF7');
+  g.addColorStop(1, '#F3E6CF');
+  ctx.fillStyle = g;
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = 'rgba(227,168,87,0.55)';
+  ctx.beginPath();
+  ctx.arc(x + w * 0.7, y + h * 0.38, h * 0.13, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(36,87,197,0.22)';
+  ctx.beginPath();
+  ctx.moveTo(x, y + h);
+  ctx.lineTo(x, y + h * 0.72);
+  ctx.quadraticCurveTo(x + w * 0.3, y + h * 0.45, x + w * 0.55, y + h * 0.7);
+  ctx.quadraticCurveTo(x + w * 0.8, y + h * 0.55, x + w, y + h * 0.66);
+  ctx.lineTo(x + w, y + h);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
 /** True when the canvas can still be saved (a photo from a site that doesn't allow it would block that). */
 function clean(ctx: CanvasRenderingContext2D) {
   try {
@@ -87,7 +113,7 @@ export async function drawRecap(trip: Trip, f: RecapFacts, o: { money: boolean; 
   const place = trip.destination ?? trip.plan?.destination ?? trip.title;
 
   // Top: your photos as a collage, or the place's photo.
-  const TOP = 640;
+  const TOP = 600;
   ctx.fillStyle = C.ink;
   ctx.fillRect(0, 0, W, TOP);
   const mine = (await Promise.all(o.mine.slice(0, 3).map((u) => loadImage(u)))).filter(Boolean) as HTMLImageElement[];
@@ -121,7 +147,7 @@ export async function drawRecap(trip: Trip, f: RecapFacts, o: { money: boolean; 
 
   ctx.font = `76px ${SERIF}`;
   const title = wrap(ctx, trip.title, W - 144, 2);
-  const titleTop = 540 - (title.length - 1) * 84;
+  const titleTop = TOP - 120 - (title.length - 1) * 84;
   ctx.fillStyle = C.sun;
   ctx.font = `30px ${SANS_B}`;
   ctx.fillText("THAT'S A WRAP", 72, titleTop - 92);
@@ -130,7 +156,7 @@ export async function drawRecap(trip: Trip, f: RecapFacts, o: { money: boolean; 
   title.forEach((l, i) => ctx.fillText(l, 72, titleTop + i * 84));
   ctx.font = `32px ${SANS}`;
   ctx.fillStyle = 'rgba(255,255,255,0.88)';
-  ctx.fillText(fit(ctx, [range(trip.start_date, trip.end_date), f.people === 1 ? 'just me' : `${f.people} of us`].join(' · '), W - 144), 72, 598);
+  ctx.fillText(fit(ctx, [range(trip.start_date, trip.end_date), f.people === 1 ? 'just me' : `${f.people} of us`].join(' · '), W - 144), 72, TOP - 62);
 
   // Body.
   ctx.fillStyle = C.page;
@@ -162,8 +188,17 @@ export async function drawRecap(trip: Trip, f: RecapFacts, o: { money: boolean; 
     ctx.fillText(l, x + 28, y + 124);
   });
 
+  // What the group spent, if they want it on the picture.
+  let y = TOP + 220;
+  if (o.money && f.total) {
+    ctx.fillStyle = C.ink;
+    ctx.font = `30px ${SANS_B}`;
+    const line = `${inr(f.total)} spent together` + (f.top ? ` · most of it on ${f.top}` : '');
+    ctx.fillText(fit(ctx, line, W - 144), 72, y + 10);
+    y += 46;
+  }
+
   // The best bits, with their photos where Wikipedia has one.
-  let y = TOP + 230;
   if (f.highlights.length) {
     ctx.fillStyle = C.sunText;
     ctx.font = `26px ${SANS_B}`;
@@ -172,21 +207,17 @@ export async function drawRecap(trip: Trip, f: RecapFacts, o: { money: boolean; 
     const n = f.highlights.length;
     const gap = 20;
     const tw = (W - 144 - gap * (n - 1)) / n;
-    const th = 200;
+    const th = 180;
     const thumbs = await Promise.all(f.highlights.map((h) => findPhoto(h.place, place).then((p) => (p ? loadImage(p.url) : null)).catch(() => null)));
     for (let i = 0; i < n; i++) {
       const x = 72 + i * (tw + gap);
       const img = thumbs[i];
-      ctx.fillStyle = '#DCE4F2';
-      roundRect(ctx, x, y, tw, th, 24);
-      ctx.fill();
+      blank(ctx, x, y, tw, th);
       if (img) {
         cover(ctx, img, x, y, tw, th, 24);
         if (!clean(ctx)) {
           // Not allowed to keep it: paint the box again.
-          ctx.fillStyle = '#DCE4F2';
-          roundRect(ctx, x, y, tw, th, 24);
-          ctx.fill();
+          blank(ctx, x, y, tw, th);
         } else credit = true;
       }
       ctx.fillStyle = C.ink;
@@ -194,21 +225,9 @@ export async function drawRecap(trip: Trip, f: RecapFacts, o: { money: boolean; 
       const name = wrap(ctx, f.highlights[i].title, tw, 2);
       name.forEach((l, j) => ctx.fillText(l, x, y + th + 40 + j * 34));
     }
-    y += th + 40 + 2 * 34;
   }
 
-  // What the group spent, if they want it on the picture.
   const footer = 140;
-  if (o.money && f.total && y + 90 < H - footer) {
-    ctx.fillStyle = C.ink;
-    ctx.font = `40px ${SERIF}`;
-    ctx.fillText(fit(ctx, `${inr(f.total)} spent together`, W - 144), 72, y + 54);
-    if (f.top) {
-      ctx.fillStyle = C.mute;
-      ctx.font = `26px ${SANS}`;
-      ctx.fillText(`Most of it on ${f.top}`, 72, y + 92);
-    }
-  }
 
   // Footer.
   ctx.strokeStyle = C.line;

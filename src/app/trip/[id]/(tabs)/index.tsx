@@ -132,7 +132,7 @@ export default function Overview() {
         </Row>
       ) : null}
 
-      {trip.travellers > 1 || members.length > 1 ? <GroupCard trip={trip} members={members} me={me} canEdit={canEdit} version={`${messages.length}:${messages.filter((m) => (m.payload as { type?: string } | null)?.type === "prefs").map((m) => m.body).join("|")}`} /> : null}
+      {!over && (trip.travellers > 1 || members.length > 1) ? <GroupCard trip={trip} members={members} me={me} canEdit={canEdit} version={`${messages.length}:${messages.filter((m) => (m.payload as { type?: string } | null)?.type === "prefs").map((m) => m.body).join("|")}`} /> : null}
 
       {sights.length ? (
         <>
@@ -170,7 +170,7 @@ export default function Overview() {
 
       {!live && !over ? <PackingCard trip={trip} me={me} solo={members.length <= 1} /> : null}
 
-      <TripTools trip={trip} link={link} canPost={canPost} />
+      <TripTools trip={trip} link={link} canPost={canPost} over={over} />
 
       <WeatherCard trip={trip} geo={geo} />
 

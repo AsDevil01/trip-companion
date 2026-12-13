@@ -119,17 +119,19 @@ export function WeatherCard({ trip, geo }: { trip: Trip; geo: TripGeo | null }) 
 }
 
 /** Packing list, add to calendar and a group poll, side by side. */
-export function TripTools({ trip, link, canPost }: { trip: Trip; link: string; canPost: boolean }) {
+export function TripTools({ trip, link, canPost, over = false }: { trip: Trip; link: string; canPost: boolean; over?: boolean }) {
   const { c } = useTheme();
   const toast = useToast();
   const tools: { icon: 'checklist' | 'calendar' | 'poll' | 'share'; label: string; sub: string; onPress: () => void; hide?: boolean }[] = [
-    { icon: 'share', label: 'Share', sub: 'Plan picture', hide: !trip.plan, onPress: () => router.push(`/trip/${trip.id}/card`) },
-    { icon: 'checklist', label: 'Packing', sub: 'Shared list', onPress: () => router.push(`/trip/${trip.id}/packing`) },
+    over
+      ? { icon: 'share', label: 'Recap', sub: 'Trip picture', hide: !trip.plan, onPress: () => router.push(`/trip/${trip.id}/recap`) }
+      : { icon: 'share', label: 'Share', sub: 'Plan picture', hide: !trip.plan, onPress: () => router.push(`/trip/${trip.id}/card`) },
+    { icon: 'checklist', label: 'Packing', sub: 'Shared list', hide: over, onPress: () => router.push(`/trip/${trip.id}/packing`) },
     {
       icon: 'calendar',
       label: 'Calendar',
       sub: 'Google, Apple',
-      hide: Platform.OS !== 'web' || !trip.start_date,
+      hide: over || Platform.OS !== 'web' || !trip.start_date,
       onPress: () => {
         if (downloadCalendar(trip, link)) {
           track('calendar_exported');
