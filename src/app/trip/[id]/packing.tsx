@@ -2,7 +2,7 @@
 // group things (a first-aid kit, a speaker) need one person, who says "I'll bring it" or is picked by the planner.
 // Tickets and photo ID come from the bookings, so nobody reaches the station without them.
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
@@ -11,9 +11,10 @@ import { Avatar, Back, Button, Card, Chip, Col, Eyebrow, Field, Loading, Notice,
 import { sendMessage } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { claimPacking, type PackingItem, packingList, removePacking, suggestPacking, tickPacking, tripWeather } from '@/lib/extras';
-import { awayTimes, day, firstName } from '@/lib/format';
+import { awayTimes, day, firstName, placeName } from '@/lib/format';
 import { savedAt } from '@/lib/offline';
 import { addRows, CATS, checkedMap, daysToGo, docsFor, isMine, isPacked, packStats, starterFor, usePacking } from '@/lib/packing';
+import { getItem, setItem } from '@/lib/storage';
 import { useTrip } from '@/lib/trip';
 import { useTheme } from '@/theme';
 
@@ -34,6 +35,17 @@ export default function Packing() {
   const [pick, setPick] = useState<PackingItem | null>(null);
   const [asking, setAsking] = useState(false);
   const ck = useMemo(() => checkedMap(checks), [checks]);
+  // Tickets or ID someone took off the list on purpose: don't offer them again on this phone.
+  const [skipped, setSkipped] = useState<string[]>([]);
+  const tid = trip?.id;
+  useEffect(() => {
+    if (!tid) return;
+    let live = true;
+    getItem<string[]>(`tc.packing.skip.${tid}`, []).then((x) => live && setSkipped(x));
+    return () => {
+      live = false;
+    };
+  }, [tid]);
 
   if (!trip) return null;
   const list = items ?? [];
@@ -41,9 +53,11 @@ export default function Packing() {
   const st = packStats(list, checks, me, solo);
   const away = awayTimes(trip.plan, trip.start_date, trip.end_date);
   const toGo = daysToGo(trip, away.leave?.date);
-  const newDocs = docsFor(bookings, trip).filter((r) => !list.some((i) => i.source === r.source));
+  const newDocs = docsFor(bookings, trip).filter((r) => !list.some((i) => i.source === r.source) && !skipped.includes(r.source ?? ''));
   const group = list.filter((i) => i.shared);
   const open = group.filter((i) => !i.bring_by);
+  const fullName = (u?: string | null) => members.find((m) => m.user_id === u)?.name ?? nameOf(u);
+  const place = placeName(trip.destination) || 'this trip';
   const real = (u?: string | null) => (u === me ? 'You' : firstName(nameOf(u)) || 'Someone');
   const fail = (e: unknown) => toast(offlineAt ? 'No signal. Try again when you are back online.' : (e as Error).message);
   const reload = () => load().catch(() => {});
@@ -83,7 +97,7 @@ export default function Packing() {
       if (geo?.centre && trip.start_date && trip.end_date) weather = (await tripWeather(geo.centre.lat, geo.centre.lon, trip.start_date, trip.end_date).catch(() => null))?.days ?? null;
       const n = await addRows(trip.id, me, starterFor(trip, bookings, weather), list);
       track('packing_starter', { added: n, weather: !!weather });
-      toast(n ? `Added ${n} things for ${trip.destination ?? 'this trip'}` : 'Everything is already on the list');
+      toast(n ? `Added ${n} things for ${place}` : 'Everything is already on the list');
     } catch (e) {
       fail(e);
     } finally {
@@ -141,6 +155,11 @@ export default function Packing() {
   const remove = async (it: PackingItem) => {
     try {
       await removePacking(it.id);
+      if (it.source) {
+        const next = [...skipped.filter((x) => x !== it.source), it.source];
+        setSkipped(next);
+        setItem(`tc.packing.skip.${trip.id}`, next);
+      }
     } catch (e) {
       fail(e);
     }
@@ -206,7 +225,7 @@ export default function Packing() {
           </Pressable>
         ) : showWho && !solo && it.bring_by ? (
           <Pressable accessibilityRole="button" accessibilityLabel={`Who brings ${it.title}`} onPress={() => setPick(it)} disabled={!canPick}>
-            <Avatar name={nameOf(it.bring_by)} size={28} />
+            <Avatar name={fullName(it.bring_by)} size={28} />
           </Pressable>
         ) : null}
         {!showWho && (it.created_by === me || canEdit) ? (
@@ -239,7 +258,7 @@ export default function Packing() {
         <View style={{ backgroundColor: c.hero, borderRadius: 24, padding: 20, gap: 10 }}>
           <Eyebrow c="sun">{leaving ?? 'Packing'}</Eyebrow>
           <T v="title" c="heroText">
-            {`Start a list for ${trip.destination ?? 'this trip'}`}
+            {`Start a list for ${place}`}
           </T>
           <T v="caption" c="heroSub">
             Made from your plan: tickets and ID from your bookings, clothes for the days and the weather, and what your plans need, like trek shoes or a warm layer.
@@ -286,7 +305,7 @@ export default function Packing() {
                   {newDocs.length === 1 ? `${newDocs[0].title.replace(/^Ticket: /, 'The ticket for ')} isn't on the list` : `${newDocs.length} tickets and documents from your bookings aren't on the list`}
                 </T>
               </Row>
-              <Button label={busy === 'docs' ? 'Adding…' : 'Add them'} kind="secondary" grow={false} loading={busy === 'docs'} onPress={addDocs} />
+              <Button label={busy === 'docs' ? 'Adding…' : newDocs.length === 1 ? 'Add it' : 'Add them'} kind="secondary" grow={false} loading={busy === 'docs'} onPress={addDocs} />
             </Card>
           ) : null}
 

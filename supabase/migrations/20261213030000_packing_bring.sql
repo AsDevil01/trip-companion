@@ -48,3 +48,25 @@ begin
 end $$;
 create trigger packing_items_bring_guard before insert on public.packing_items
   for each row when (auth.uid() is not null) execute function private.packing_bring_guard();
+
+-- Clearer messages (applied as packing_claim_messages).
+create or replace function public.claim_packing(p_item uuid, p_user uuid)
+returns void language plpgsql security definer set search_path = '' as $$
+declare it public.packing_items;
+begin
+  select * into it from public.packing_items where id = p_item;
+  if it.id is null or not private.can_post(it.trip_id) then raise exception 'not allowed'; end if;
+  if not it.shared then raise exception 'Only group things need someone to bring them'; end if;
+  if not private.can_edit(it.trip_id) then
+    if p_user is not null and p_user <> auth.uid() then raise exception 'Only the planner can hand things to someone else'; end if;
+    if p_user is not null and it.bring_by is not null and it.bring_by <> auth.uid() then raise exception 'Someone else is already bringing this'; end if;
+    if p_user is null and it.bring_by is distinct from auth.uid() then raise exception 'Only the person bringing it or the planner can change this'; end if;
+  end if;
+  if p_user is not null and not exists (select 1 from public.trip_members m where m.trip_id = it.trip_id and m.user_id = p_user) then
+    raise exception 'They are not in this trip';
+  end if;
+  update public.packing_items set bring_by = p_user where id = p_item;
+  if p_user is distinct from it.bring_by then
+    delete from public.packing_checks where item_id = p_item and user_id is distinct from p_user;
+  end if;
+end $$;
