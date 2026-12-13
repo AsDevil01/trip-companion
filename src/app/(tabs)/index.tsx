@@ -228,7 +228,7 @@ export default function Home() {
 
       {next ? (
         <>
-          <SectionTitle right={<Pressable accessibilityRole="link" onPress={() => router.push('/trips')}><T v="label" c="link">All trips</T></Pressable>}>Your next trip</SectionTitle>
+          <SectionTitle right={<Pressable accessibilityRole="link" onPress={() => router.push('/trips')}><T v="label" c="link">All trips</T></Pressable>}>{onTrip ? 'Your trip now' : 'Your next trip'}</SectionTitle>
           <PressScale label={`Open ${next.title}`} onPress={() => router.push(onTrip ? `/trip/${next.id}/travel` : `/trip/${next.id}`)} style={[{ borderRadius: 24, backgroundColor: c.card, overflow: 'hidden', borderWidth: 1, borderColor: c.border }, dark ? null : shadow(0.1)]}>
             <Photo place={next.destination ?? next.title} theme={next.theme} shade="bottom" style={{ height: 190 }}>
               <View style={{ position: 'absolute', top: 12, left: 12, flexDirection: 'row', gap: 6 }}>
