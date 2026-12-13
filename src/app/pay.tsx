@@ -1,7 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Linking, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Button, Card, Col, Eyebrow, Row, Screen, T, useToast } from '@/components/ui';
@@ -15,7 +15,15 @@ import { useTheme } from '@/theme';
 export default function Pay() {
   const params = useLocalSearchParams<{ pa?: string; pn?: string; am?: string; tn?: string }>();
   // Links put the details after the # so they stay out of server logs; older ones used ?.
-  const [hash] = useState(() => (typeof window !== 'undefined' ? new URLSearchParams(window.location.hash.replace(/^#/, '')) : null));
+  const read = () => (typeof window !== 'undefined' ? new URLSearchParams(window.location.hash.replace(/^#/, '')) : null);
+  const [hash, setHash] = useState(read);
+  // Another pay link opened in the same tab only changes the part after the #.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const on = () => setHash(read());
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
   const q = { pa: hash?.get('pa') ?? params.pa, pn: hash?.get('pn') ?? params.pn, am: hash?.get('am') ?? params.am, tn: hash?.get('tn') ?? params.tn };
   useEffect(() => {
     pauseRecording();
@@ -64,16 +72,18 @@ export default function Pay() {
               />
             </View>
           </Row>
-          <Button
-            label="Copy UPI ID"
-            kind="ghost"
-            icon="copy"
-            grow={false}
+          <Pressable
+            accessibilityRole="button"
             onPress={async () => {
               await Clipboard.setStringAsync(vpa);
               toast('UPI ID copied');
             }}
-          />
+            style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10 }, pressed && { opacity: 0.7 }]}>
+            <Icon name="copy" size={16} color={c.heroText} />
+            <T v="bodyStrong" c="heroText">
+              Copy UPI ID
+            </T>
+          </Pressable>
         </View>
         <Card gap={6}>
           <Row gap={8} center={false}>
