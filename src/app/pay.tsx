@@ -1,10 +1,11 @@
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Linking, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Button, Card, Col, Eyebrow, Row, Screen, T, useToast } from '@/components/ui';
-import { track } from '@/lib/analytics';
+import { pauseRecording, track } from '@/lib/analytics';
 import { inr } from '@/lib/format';
 import { upiLink, validUpi } from '@/lib/upi';
 import { useTheme } from '@/theme';
@@ -12,7 +13,13 @@ import { useTheme } from '@/theme';
 // The page a friend opens from a "pay me" message. Everything on it comes from the link itself: nothing is
 // looked up or stored, and the app never touches the money. The UPI app shows the real account name before paying.
 export default function Pay() {
-  const q = useLocalSearchParams<{ pa?: string; pn?: string; am?: string; tn?: string }>();
+  const params = useLocalSearchParams<{ pa?: string; pn?: string; am?: string; tn?: string }>();
+  // Links put the details after the # so they stay out of server logs; older ones used ?.
+  const [hash] = useState(() => (typeof window !== 'undefined' ? new URLSearchParams(window.location.hash.replace(/^#/, '')) : null));
+  const q = { pa: hash?.get('pa') ?? params.pa, pn: hash?.get('pn') ?? params.pn, am: hash?.get('am') ?? params.am, tn: hash?.get('tn') ?? params.tn };
+  useEffect(() => {
+    pauseRecording();
+  }, []);
   const { c } = useTheme();
   const toast = useToast();
   const vpa = String(q.pa ?? '').trim();

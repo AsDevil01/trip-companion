@@ -21,7 +21,8 @@ export function upiLink(vpa: string, name: string, amount: number, note: string)
 /** A web page that opens the UPI payment: chat apps don't make upi:// links tappable, but they do make web links tappable. */
 export function payPage(origin: string, vpa: string, name: string, amount: number, trip: string): string {
   const q = new URLSearchParams({ pa: vpa.trim(), pn: name.slice(0, 40), am: amount.toFixed(2), tn: trip.slice(0, 50) });
-  return `${origin}/pay?${q.toString()}`;
+  // After the #, so the details stay in the link and never reach a server's logs.
+  return `${origin}/pay#${q.toString()}`;
 }
 
 /** The WhatsApp text asking one friend to pay. */

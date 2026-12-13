@@ -79,7 +79,7 @@ export function AskSheet({ visible, onClose, rows, trip, myName }: { visible: bo
       ) : (
         <Col gap={10}>
           <Row between>
-            <T v="caption" c="textSecondary">{`Pay to ${vpa}`}</T>
+            <T v="caption" c="textSecondary" mask>{`Pay to ${vpa}`}</T>
             <Pressable accessibilityRole="button" onPress={() => setEditing(true)}>
               <T v="label" c="link">
                 Change
