@@ -33,7 +33,7 @@ export function RemindersCard() {
         track('reminders_nudge_tapped');
         router.push('/reminders');
       }}
-      style={({ pressed }) => ({ flexDirection: 'row', gap: 12, alignItems: 'center', padding: 14, borderRadius: 18, backgroundColor: c.card, borderWidth: 1, borderColor: c.border, opacity: pressed ? 0.88 : 1 })}>
+      style={({ pressed }) => ({ flexDirection: 'row', gap: 12, alignItems: 'center', padding: 16, borderRadius: 20, backgroundColor: c.card, boxShadow: c.cardShadow, borderWidth: 1, borderColor: c.border, opacity: pressed ? 0.88 : 1 })}>
       <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: c.tag, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name="bell" size={20} color={c.tagText} />
       </View>

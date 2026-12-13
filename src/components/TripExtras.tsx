@@ -35,13 +35,13 @@ export function useTripGeo(tripId?: string, planKey?: string) {
   return geo;
 }
 
-export function MapCard({ trip, geo }: { trip: Trip; geo: TripGeo | null }) {
+export function MapCard({ trip, geo, bare }: { trip: Trip; geo: TripGeo | null; bare?: boolean }) {
   if (Platform.OS !== 'web' || !geo?.centre || geo.points.length === 0) return null;
   const days = Array.from(new Set(geo.points.map((p) => p.day))).sort((a, b) => a - b);
   const exact = geo.points.filter((p) => p.exact).length;
   return (
     <>
-      <SectionTitle>Map</SectionTitle>
+      {bare ? null : <SectionTitle>Map</SectionTitle>}
       <TripMap points={geo.points} centre={geo.centre} height={230} onPick={() => router.push(`/trip/${trip.id}/timeline`)} />
       <Row gap={10} wrap>
         {days.map((d) => (
@@ -86,17 +86,20 @@ export function WeatherCard({ trip, geo }: { trip: Trip; geo: TripGeo | null }) 
   return (
     <Card gap={8}>
       <Row between>
-        <T v="bodyStrong">Weather</T>
+        <Row gap={8}>
+          <Icon name="cloud" size={16} color={c.textSecondary} />
+          <T v="bodyStrong">Weather</T>
+        </Row>
         <T v="label" c="textSecondary">
           {w.kind === 'forecast' ? 'Forecast' : 'Same dates last year'}
         </T>
       </Row>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, flexGrow: 1 }}>
         {w.days.map((d) => {
           const l = weatherLabel(d.code);
           const icon = l.icon === 'sun' ? 'sun' : l.icon === 'rain' || l.icon === 'storm' ? 'rain' : 'cloud';
           return (
-            <View key={d.date} accessibilityLabel={`${shortDay(d.date)}: ${l.label}, ${d.max}° high, ${d.min}° low${d.rain ? `, ${d.rain} mm rain` : ''}`} style={{ alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 12, backgroundColor: c.sunken, minWidth: 74 }}>
+            <View key={d.date} accessibilityLabel={`${shortDay(d.date)}: ${l.label}, ${d.max}° high, ${d.min}° low${d.rain ? `, ${d.rain} mm rain` : ''}`} style={{ flexGrow: 1, alignItems: 'center', gap: 4, paddingVertical: 10, paddingHorizontal: 10, borderRadius: 14, backgroundColor: c.tint, minWidth: 74 }}>
               <T v="label" c="textSecondary">
                 {shortDay(d.date)}
               </T>
@@ -141,27 +144,43 @@ export function TripTools({ trip, link, canPost, over = false }: { trip: Trip; l
     },
     { icon: 'poll', label: 'Vote', sub: 'Ask the group', hide: !canPost, onPress: () => router.push(`/trip/${trip.id}/chat?poll=1` as never) },
   ];
+  const shown = tools.filter((t) => !t.hide);
   return (
-    <Row gap={8} center={false}>
-      {tools
-        .filter((t) => !t.hide)
-        .map((t) => (
-          <Pressable
-            key={t.label}
-            accessibilityRole="button"
-            onPress={t.onPress}
-            style={({ pressed }) => ({ flex: 1, minWidth: 0, gap: 6, padding: 12, borderRadius: 18, backgroundColor: c.card, borderWidth: 1, borderColor: c.border, opacity: pressed ? 0.85 : 1 })}>
-            <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: c.tag, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name={t.icon} size={18} color={c.tagText} />
-            </View>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+      {shown.map((t) => (
+        <Pressable
+          key={t.label}
+          accessibilityRole="button"
+          accessibilityLabel={`${t.label}: ${t.sub}`}
+          onPress={t.onPress}
+          style={({ pressed }) => ({
+            flexBasis: shown.length === 1 ? '100%' : '46%',
+            flexGrow: 1,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 10,
+            paddingVertical: 12,
+            paddingHorizontal: 12,
+            borderRadius: 16,
+            backgroundColor: c.card,
+            borderWidth: 1,
+            borderColor: c.border,
+            opacity: pressed ? 0.85 : 1,
+            ...({ boxShadow: c.cardShadow } as object),
+          })}>
+          <View style={{ width: 36, height: 36, borderRadius: 11, backgroundColor: c.tag, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name={t.icon} size={18} color={c.tagText} />
+          </View>
+          <View style={{ flex: 1, minWidth: 0 }}>
             <T v="bodyStrong" lines={1}>
               {t.label}
             </T>
             <T v="label" c="textSecondary" lines={1}>
               {t.sub}
             </T>
-          </Pressable>
-        ))}
-    </Row>
+          </View>
+        </Pressable>
+      ))}
+    </View>
   );
 }

@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams, usePathname } from 'expo-router';
 import { TabList, TabListProps, TabSlot, Tabs, TabTrigger, TabTriggerSlotProps } from 'expo-router/ui';
-import { Platform, Pressable, ScrollView, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Glass, GlassIcon, Photo } from '@/components/photo';
@@ -34,7 +34,7 @@ export default function TripTabs() {
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.page }}>
       <View style={{ flex: 1, width: '100%', maxWidth: MAX_W, alignSelf: 'center' }}>
         <Tabs style={{ flex: 1 }}>
-          <Photo place={trip.destination ?? trip.title} theme={trip.theme} shade="both" credit="top" style={{ height: inChat ? 150 : 206 }}>
+          <Photo place={trip.destination ?? trip.title} theme={trip.theme} shade="both" credit="top" style={{ height: inChat ? 172 : 214 }}>
             <View style={{ position: 'absolute', top: 10, left: 14, right: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <GlassIcon
                 icon="arrow-left"
@@ -47,7 +47,7 @@ export default function TripTabs() {
               <Glass label="Invite" icon="user-plus" strong onPress={() => router.push(`${base}/invite`)} />
             </View>
             <View style={{ position: 'absolute', left: 20, right: 20, bottom: 36, gap: 4 }}>
-              <T v="display" c="#FFFFFF" lines={1} style={{ fontSize: 30, lineHeight: 35, textShadowColor: 'rgba(0,0,0,0.3)', textShadowRadius: 8 }}>
+              <T v="display" c="#FFFFFF" lines={1} style={{ fontSize: inChat ? 25 : 31, lineHeight: inChat ? 30 : 36, textShadowColor: 'rgba(0,0,0,0.3)', textShadowRadius: 8 }}>
                 {trip.title}
               </T>
               <Row gap={8}>
@@ -95,10 +95,8 @@ export default function TripTabs() {
 function TopBar({ children, style: _style, ...rest }: TabListProps) {
   const { c } = useTheme();
   return (
-    <View {...rest} style={{ marginTop: -24, backgroundColor: c.page, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 12, paddingBottom: 6 }}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 6 }}>
-        {children}
-      </ScrollView>
+    <View {...rest} style={{ marginTop: -24, backgroundColor: c.page, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 14, paddingBottom: 8, paddingHorizontal: 16 }}>
+      <View style={{ flexDirection: 'row', backgroundColor: c.segTrack, borderRadius: 16, padding: 4, gap: 2 }}>{children}</View>
     </View>
   );
 }
@@ -111,11 +109,12 @@ function TopTab({ label, isFocused, ref: _ref, ...props }: TabTriggerSlotProps &
       accessibilityRole="tab"
       aria-selected={!!isFocused}
       style={({ pressed }) => [
-        { paddingVertical: 8, paddingHorizontal: 16, borderRadius: 999, backgroundColor: isFocused ? c.selected : c.card, borderWidth: 1, borderColor: isFocused ? c.selected : c.border },
+        { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 12, backgroundColor: isFocused ? c.segActive : 'transparent' },
+        isFocused && ({ boxShadow: '0 1px 2px rgba(15, 27, 46, 0.08), 0 4px 10px rgba(15, 27, 46, 0.06)' } as object),
         pointer,
-        pressed && { opacity: 0.85 },
+        pressed && !isFocused && { opacity: 0.7 },
       ]}>
-      <T v="label" c={isFocused ? 'onSelected' : 'textSecondary'} style={{ fontSize: 13 }}>
+      <T v="label" c={isFocused ? 'text' : 'textSecondary'} style={{ fontSize: 13, fontFamily: isFocused ? 'Manrope_700Bold' : 'Manrope_600SemiBold' }}>
         {label}
       </T>
     </Pressable>

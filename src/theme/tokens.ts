@@ -23,8 +23,8 @@ export const palette = {
     successSoft: '#E3F2EA',
     danger: '#B23A2B',
     action: '#2457C5',
-    border: '#E7E1D6',
-    borderStrong: '#D9D2C5',
+    border: '#ECE6DB',
+    borderStrong: '#DCD4C6',
     accentBorder: '#2457C5',
     aiIcon: '#8A5A12',
     booked: '#1E7A4C',
@@ -42,7 +42,11 @@ export const palette = {
     heroBtnText: '#0F1B2E',
     glass: 'rgba(255, 255, 255, 0.88)',
     glassBorder: 'rgba(15, 27, 46, 0.08)',
-    cardShadow: '0 10px 30px rgba(15, 27, 46, 0.08)',
+    cardShadow: '0 1px 2px rgba(15, 27, 46, 0.04), 0 8px 24px rgba(15, 27, 46, 0.06)',
+    segTrack: '#EDE7DC',
+    segActive: '#FFFFFF',
+    heroShadow: '0 18px 40px rgba(15, 27, 46, 0.24)',
+    tint: '#F2EEE6',
   },
   dark: {
     page: '#0B1220',
@@ -85,7 +89,11 @@ export const palette = {
     heroBtnText: '#0B1220',
     glass: 'rgba(20, 29, 46, 0.9)',
     glassBorder: 'rgba(255, 255, 255, 0.08)',
-    cardShadow: '0 10px 30px rgba(0, 0, 0, 0.35)',
+    cardShadow: '0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px rgba(0, 0, 0, 0.28)',
+    segTrack: '#141D2E',
+    segActive: '#2A3956',
+    heroShadow: '0 18px 40px rgba(0, 0, 0, 0.45)',
+    tint: '#18223A',
   },
 } as const;
 
@@ -140,4 +148,4 @@ export const type = {
 
 export type TypeName = keyof typeof type;
 
-export const radius = { card: 22, button: 14, chip: 999, sheet: 28 } as const;
+export const radius = { card: 20, button: 14, chip: 999, sheet: 28, tile: 14 } as const;

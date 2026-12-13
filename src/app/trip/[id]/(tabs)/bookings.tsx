@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { Avatar, Button, Card, Chip, Col, Empty, Field, Row, Screen, Sheet, Status, T, useToast } from '@/components/ui';
+import { Avatar, Button, Card, Chip, Col, Empty, Eyebrow, Field, Row, Screen, Sheet, Status, T, useToast } from '@/components/ui';
 import { addBooking } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { bookingStatus, kindIcon } from '@/lib/bookingMeta';
@@ -36,43 +36,61 @@ export default function Bookings() {
 
   return (
     <Screen edges={[]}>
-      <Row between center={false} style={{ alignItems: 'baseline' }}>
-        <T v="title">{`${done} of ${bookings.length} done`}</T>
+      <Row between center={false} style={{ alignItems: 'flex-end' }}>
+        <Col gap={2}>
+          <Eyebrow>Bookings</Eyebrow>
+          <T v="display" style={{ fontSize: 26, lineHeight: 31 }}>
+            {bookings.length && done === bookings.length ? 'All booked' : `${done} of ${bookings.length} booked`}
+          </T>
+        </Col>
         {trip.plan ? (
           <T v="caption" c="textSecondary">
-            {`${inr(trip.plan.per_person.total)} each`}
+            {`About ${inr(trip.plan.per_person.total)} each`}
           </T>
         ) : null}
       </Row>
-      <View style={{ height: 6, borderRadius: 3, backgroundColor: c.sunken, overflow: 'hidden' }}>
-        <View style={{ width: `${Math.round(pct * 100)}%`, height: 6, backgroundColor: c.booked }} />
+      <View style={{ height: 6, borderRadius: 3, backgroundColor: c.segTrack, overflow: 'hidden' }}>
+        <View style={{ width: `${Math.round(pct * 100)}%`, height: 6, borderRadius: 3, backgroundColor: c.booked }} />
       </View>
 
       {bookings.length === 0 ? (
         <Empty icon="ticket" title="Nothing to book yet" sub="Add things like the bus, stay or a jeep ride, and track who books what." />
       ) : (
-        <Card gap={0} style={{ paddingVertical: 2 }}>
-          {bookings.map((b, i) => (
-            <View key={b.id}>
-              <Row gap={12} style={{ paddingVertical: 11 }}>
-                <Icon name={kindIcon[b.kind]} size={18} color={c.text} />
-                <Col gap={2} style={{ flex: 1 }}>
-                  <T v="bodyStrong" lines={2}>
-                    {b.title}
-                  </T>
-                  <Status {...bookingStatus(b, nameOf)} />
-                  {b.amount ? (
-                    <T v="caption" c="textSecondary">
-                      {`${inr(b.amount)}${b.paid_by ? ` · paid by ${b.paid_by === me ? 'you' : nameOf(b.paid_by)}` : ''}`}
+        <Card gap={0} style={{ paddingVertical: 0 }}>
+          {bookings.map((b, i) => {
+            const cut = b.title.indexOf(' · ');
+            const group = cut > 0 ? b.title.slice(0, cut) : null;
+            const name = cut > 0 ? b.title.slice(cut + 3) : b.title;
+            const booked = b.status !== 'to_book';
+            return (
+              <View key={b.id}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${b.title}: ${bookingStatus(b, nameOf).label}`}
+                  onPress={() => router.push(`${base}/booking/${b.id}`)}
+                  style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 }, pressed && { opacity: 0.7 }]}>
+                  <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: booked ? c.successSoft : c.tint, alignItems: 'center', justifyContent: 'center' }}>
+                    <Icon name={booked ? 'check' : kindIcon[b.kind]} size={19} color={booked ? c.success : c.text} />
+                  </View>
+                  <Col gap={2} style={{ flex: 1 }}>
+                    {group ? <Eyebrow>{group}</Eyebrow> : null}
+                    <T v="bodyStrong" lines={2}>
+                      {name}
                     </T>
-                  ) : null}
-                </Col>
-                {b.assignee ? <Avatar name={realName(b.assignee)} size={26} /> : null}
-                <Button label={b.status === 'booked' ? 'View' : 'Open'} kind="secondary" small grow={false} onPress={() => router.push(`${base}/booking/${b.id}`)} />
-              </Row>
-              {i < bookings.length - 1 ? <View style={{ height: 1, backgroundColor: c.border }} /> : null}
-            </View>
-          ))}
+                    <Status {...bookingStatus(b, nameOf)} />
+                    {b.amount ? (
+                      <T v="caption" c="textSecondary">
+                        {`${inr(b.amount)}${b.paid_by ? ` · paid by ${b.paid_by === me ? 'you' : nameOf(b.paid_by)}` : ''}`}
+                      </T>
+                    ) : null}
+                  </Col>
+                  {b.assignee ? <Avatar name={realName(b.assignee)} size={26} /> : null}
+                  <Icon name="chevron-right" size={18} color={c.textSecondary} />
+                </Pressable>
+                {i < bookings.length - 1 ? <View style={{ height: 1, backgroundColor: c.border, marginLeft: 52 }} /> : null}
+              </View>
+            );
+          })}
         </Card>
       )}
 

@@ -130,15 +130,15 @@ export function Screen({
 
 // ---------- surfaces ----------
 export function Card({ children, onPress, accent, style, gap = 4, pad = true, flat }: { children: ReactNode; onPress?: () => void; accent?: boolean; style?: StyleProp<ViewStyle>; gap?: number; pad?: boolean; flat?: boolean }) {
-  const { c, dark } = useTheme();
+  const { c } = useTheme();
   const base: ViewStyle = {
     backgroundColor: c.card,
     borderRadius: radius.card,
     gap,
-    ...(pad ? { paddingVertical: 14, paddingHorizontal: 16 } : {}),
+    ...(pad ? { paddingVertical: 16, paddingHorizontal: 16 } : {}),
     borderWidth: accent ? 1.5 : 1,
     borderColor: accent ? c.accentBorder : c.border,
-    ...(!flat && !dark ? ({ boxShadow: c.cardShadow } as ViewStyle) : {}),
+    ...(!flat ? ({ boxShadow: c.cardShadow } as ViewStyle) : {}),
   };
   if (!onPress) return <View style={[base, style]}>{children}</View>;
   return (
@@ -175,7 +175,7 @@ export function Button({
   grow?: boolean;
   testID?: string;
 }) {
-  const { c } = useTheme();
+  const { c, dark } = useTheme();
   const bg = kind === 'primary' ? c.action : kind === 'secondary' ? c.card : 'transparent';
   const fg = kind === 'primary' ? c.onAction : kind === 'danger' ? c.danger : kind === 'ghost' ? c.link : c.text;
   return (
@@ -195,11 +195,12 @@ export function Button({
           alignItems: 'center',
           justifyContent: 'center',
           gap: 6,
-          minHeight: small ? 36 : 48,
+          minHeight: small ? 36 : 50,
           opacity: disabled ? 0.45 : pressed ? 0.8 : 1,
         },
         grow && { flexGrow: 1, flexBasis: 0 },
         kind === 'secondary' && { borderWidth: 1, borderColor: c.borderStrong },
+        kind === 'primary' && !disabled && ({ boxShadow: dark ? 'none' : '0 6px 16px rgba(36, 87, 197, 0.28)' } as ViewStyle),
         pointer,
       ]}>
       {loading ? <ActivityIndicator color={fg} size="small" /> : icon ? <Icon name={icon} size={16} color={fg} /> : null}
@@ -594,14 +595,21 @@ export function Pill({ label, icon, onPress, dark }: { label: string; icon?: Ico
   );
 }
 
-export function SectionTitle({ children, right }: { children: string; right?: ReactNode }) {
+export function SectionTitle({ children, right, sub }: { children: string; right?: ReactNode; sub?: string }) {
   return (
-    <Row between style={{ marginTop: 8 }}>
-      <T v="title" lines={1} style={{ fontSize: 19, lineHeight: 24, flexShrink: 1 }}>
-        {children}
-      </T>
-      {right}
-    </Row>
+    <View style={{ marginTop: 14, gap: 2 }}>
+      <Row between>
+        <T v="title" lines={1} style={{ fontSize: 20, lineHeight: 25, flexShrink: 1 }}>
+          {children}
+        </T>
+        {right}
+      </Row>
+      {sub ? (
+        <T v="caption" c="textSecondary">
+          {sub}
+        </T>
+      ) : null}
+    </View>
   );
 }
 
@@ -640,7 +648,7 @@ export function HeroCard({
 }) {
   const { c } = useTheme();
   return (
-    <View style={{ backgroundColor: c.hero, borderRadius: radius.card, padding: 18, gap: 10, ...({ boxShadow: '0 14px 34px rgba(15, 27, 46, 0.22)' } as ViewStyle) }}>
+    <View style={{ backgroundColor: c.hero, borderRadius: radius.card + 2, padding: 20, gap: 10, overflow: 'hidden', ...({ boxShadow: c.heroShadow, backgroundImage: 'radial-gradient(120% 90% at 100% 0%, rgba(227, 168, 87, 0.16) 0%, rgba(227, 168, 87, 0) 55%), radial-gradient(90% 80% at 0% 100%, rgba(36, 87, 197, 0.28) 0%, rgba(36, 87, 197, 0) 60%)' } as ViewStyle) }}>
       <Row between>
         <Row gap={6}>
           {icon ? <Icon name={icon} size={14} color={c.sun} /> : null}

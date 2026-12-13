@@ -67,7 +67,8 @@ export default function Timeline() {
                     aria-pressed={on}
                     onPress={() => setSel(i)}
                     style={({ pressed }) => [
-                      { width: 58, paddingVertical: 8, borderRadius: 16, alignItems: 'center', gap: 0, backgroundColor: on ? c.hero : c.card, borderWidth: 1, borderColor: on ? c.hero : c.border },
+                      { flexGrow: 1, flexBasis: days.length <= 5 ? 0 : 58, minWidth: 58, maxWidth: 110, paddingVertical: 9, borderRadius: 16, alignItems: 'center', gap: 0, backgroundColor: on ? c.hero : c.card, borderWidth: 1, borderColor: on ? c.hero : c.border },
+                      on ? ({ boxShadow: c.heroShadow } as object) : ({ boxShadow: c.cardShadow } as object),
                       Platform.OS === 'web' ? ({ cursor: 'pointer' } as object) : null,
                       pressed && { opacity: 0.85 },
                     ]}>

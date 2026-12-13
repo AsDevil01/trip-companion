@@ -83,80 +83,51 @@ export default function Overview() {
       ) : null}
 
       {plan ? (
-        <Row gap={10} center={false}>
-          <Card gap={2} style={{ flex: 1.5 }}>
-            <Eyebrow>All-in cost</Eyebrow>
-            <Row gap={6} center={false} style={{ alignItems: 'baseline', marginTop: 2 }}>
-              <T v="amount" style={{ fontSize: 30, lineHeight: 36 }}>
-                {inr(plan.per_person.total)}
-              </T>
-              <T v="caption" c="textSecondary">
-                each
-              </T>
-            </Row>
-            <T v="label" c="mute">
-              AI estimate · check when you book
-            </T>
-            {spent > 0 ? (
-              <T v="caption" c="success" style={{ marginTop: 2 }}>
-                {`Your share so far: ${inr(spent)}`}
-              </T>
-            ) : null}
-          </Card>
-          <Card gap={2} style={{ flex: 1 }}>
-            <Eyebrow>Trip</Eyebrow>
-            <T v="amount" style={{ fontSize: 30, lineHeight: 36, marginTop: 2 }}>
-              {String(Math.max(1, nightsBetween(trip.start_date, trip.end_date) + 1))}
-            </T>
-            <T v="label" c="mute">
-              {`days · ${trip.travellers} ${trip.travellers === 1 ? 'person' : 'people'}`}
-            </T>
-          </Card>
-        </Row>
+        <Glance
+          total={plan.per_person.total}
+          parts={[
+            ['Travel', plan.per_person.travel, c.action],
+            ['Stay', plan.per_person.stay, c.sun],
+            ['Food', plan.per_person.food, c.success],
+            ['Local', plan.per_person.local, c.neutral],
+          ]}
+          days={Math.max(1, nightsBetween(trip.start_date, trip.end_date) + 1)}
+          people={trip.travellers}
+          spent={spent}
+          away={!over && (away.leave || away.home) ? [away.leave ? `Leave ${day(away.leave.date)}, ${away.leave.time}` : null, away.home ? `Back ${day(away.home.date)}, ${away.home.time}` : null].filter(Boolean).join(' · ') : null}
+        />
       ) : null}
-      {plan ? (
-        <T v="caption" c="textSecondary" style={{ marginTop: -6 }}>
-          {`Travel ${inr(plan.per_person.travel)} · stay ${inr(plan.per_person.stay)} · food ${inr(plan.per_person.food)} · local ${inr(plan.per_person.local)}`}
+
+      {plan?.summary || sights.length ? <SectionTitle>The plan</SectionTitle> : null}
+      {plan?.summary ? (
+        <T v="body" c="textSecondary" style={{ marginTop: -4 }}>
+          {plan.summary}
         </T>
       ) : null}
-
-      {plan?.summary ? <T v="body">{plan.summary}</T> : null}
-      {!over && (away.leave || away.home) ? (
-        <Row gap={8} style={{ marginTop: -4 }}>
-          <Icon name="clock" size={14} color={c.textSecondary} />
-          <T v="caption" c="textSecondary" style={{ flex: 1 }}>
-            {[away.leave ? `Leave ${day(away.leave.date)}, ${away.leave.time}` : null, away.home ? `back ${day(away.home.date)}, ${away.home.time}` : null]
-              .filter(Boolean)
-              .join(' · ')
-              .replace(/^back/, 'Back')}
-          </T>
-        </Row>
-      ) : null}
-
-      {!over && (trip.travellers > 1 || members.length > 1) ? <GroupCard trip={trip} members={members} me={me} canEdit={canEdit} version={`${messages.length}:${messages.filter((m) => (m.payload as { type?: string } | null)?.type === "prefs").map((m) => m.body).join("|")}`} /> : null}
-
       {sights.length ? (
-        <>
-          <SectionTitle>Places on the plan</SectionTitle>
-          <Carousel itemWidth={156} gap={10}>
-            {sights.map((s) => (
-              <PlaceCard key={s} place={s} near={trip.destination} theme={trip.theme} title={s.charAt(0).toUpperCase() + s.slice(1)} width={156} height={118} onPress={() => router.push(`${base}/timeline`)} />
-            ))}
-          </Carousel>
-        </>
+        <Carousel itemWidth={156} gap={10}>
+          {sights.map((s) => (
+            <PlaceCard key={s} place={s} near={trip.destination} theme={trip.theme} title={s.charAt(0).toUpperCase() + s.slice(1)} width={156} height={118} onPress={() => router.push(`${base}/timeline`)} />
+          ))}
+        </Carousel>
       ) : null}
+      <MapCard trip={trip} geo={geo} bare />
 
+      {!over ? <SectionTitle>Your group</SectionTitle> : null}
+      {!over && (trip.travellers > 1 || members.length > 1) ? <GroupCard trip={trip} members={members} me={me} canEdit={canEdit} version={`${messages.length}:${messages.filter((m) => (m.payload as { type?: string } | null)?.type === "prefs").map((m) => m.body).join("|")}`} /> : null}
       {canEdit && !live && !over && trip.travellers > 1 && !bookings.some((b) => b.status === 'booked') && !messages.some((m) => m.kind === 'poll' && (m.payload as { type?: string } | null)?.type === 'dates') ? (
         <Card gap={8}>
-          <Row gap={8}>
-            <Icon name="calendar" size={18} color={c.link} />
-            <T v="bodyStrong" style={{ flex: 1 }}>
-              Not sure everyone&apos;s free?
-            </T>
+          <Row gap={10}>
+            <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: c.tag, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="calendar" size={17} color={c.tagText} />
+            </View>
+            <Col gap={1} style={{ flex: 1 }}>
+              <T v="bodyStrong">Not sure everyone&apos;s free?</T>
+              <T v="caption" c="textSecondary">
+                Everyone ticks the weekends they can make, and you move the trip in one tap.
+              </T>
+            </Col>
           </Row>
-          <T v="caption" c="textSecondary">
-            Ask the group which dates work. Everyone ticks the weekends they can make, and you move the trip in one tap.
-          </T>
           <Button
             label="Ask which dates work"
             kind="secondary"
@@ -168,45 +139,39 @@ export default function Overview() {
           />
         </Card>
       ) : null}
+      {!over ? (
+        <Row gap={8}>
+          <Button label="Invite friends" icon="whatsapp" kind="secondary" onPress={invite} />
+          <Button label="Ask Trip AI" icon="sparkles" kind="secondary" onPress={() => router.push(`${base}/chat?ai=1` as never)} />
+        </Row>
+      ) : null}
 
+      <SectionTitle>{over ? 'Keep the memories' : 'Get ready'}</SectionTitle>
       {!live && !over ? <PackingCard trip={trip} me={me} solo={members.length <= 1} /> : null}
       {!over && (live || (trip.start_date != null && trip.start_date <= addDays(today, 14))) ? <RemindersCard /> : null}
-
+      {!over ? <WeatherCard trip={trip} geo={geo} /> : null}
       <TripTools trip={trip} link={link} canPost={canPost} over={over} />
 
-      <WeatherCard trip={trip} geo={geo} />
-
-      <MapCard trip={trip} geo={geo} />
-
-      <Row gap={8}>
-        <Button label="Invite friends" icon="whatsapp" kind="secondary" onPress={invite} />
-        <Button label="Ask Trip AI" icon="sparkles" kind="secondary" onPress={() => router.push(`${base}/chat?ai=1` as never)} />
-      </Row>
-
-      {plan?.watch?.length ? (
+      {plan?.watch?.length || plan?.tips?.length ? (
         <>
-          <SectionTitle>Watch out for</SectionTitle>
-          <Card gap={8}>
-            {plan.watch.map((w, i) => (
-              <Row key={i} gap={10} center={false}>
-                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.toBook, marginTop: 6 }} />
-                <T v="caption" style={{ flex: 1 }}>
+          <SectionTitle>Good to know</SectionTitle>
+          <Card gap={12}>
+            {(plan?.watch ?? []).map((w, i) => (
+              <Row key={`w${i}`} gap={10} center={false}>
+                <View style={{ width: 22, height: 22, borderRadius: 7, backgroundColor: c.sunSoft, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
+                  <Icon name="alert" size={13} color={c.sunText} />
+                </View>
+                <T v="caption" style={{ flex: 1, color: c.text }}>
                   {w}
                 </T>
               </Row>
             ))}
-          </Card>
-        </>
-      ) : null}
-
-      {plan?.tips?.length ? (
-        <>
-          <SectionTitle>Good to know</SectionTitle>
-          <Card gap={8}>
-            {plan.tips.map((w, i) => (
-              <Row key={i} gap={10} center={false}>
-                <Icon name="sparkles" size={14} color={c.aiIcon} />
-                <T v="caption" style={{ flex: 1 }}>
+            {(plan?.tips ?? []).map((w, i) => (
+              <Row key={`t${i}`} gap={10} center={false}>
+                <View style={{ width: 22, height: 22, borderRadius: 7, backgroundColor: c.tag, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
+                  <Icon name="sparkles" size={13} color={c.tagText} />
+                </View>
+                <T v="caption" style={{ flex: 1, color: c.text }}>
                   {w}
                 </T>
               </Row>
@@ -284,5 +249,84 @@ export default function Overview() {
         </Col>
       </Sheet>
     </Screen>
+  );
+}
+
+/** The trip at a glance: the cost each, where it goes, and how long. */
+function Glance({ total, parts, days, people, spent, away }: { total: number; parts: [string, number, string][]; days: number; people: number; spent: number; away: string | null }) {
+  const { c } = useTheme();
+  const sum = parts.reduce((s, p) => s + p[1], 0) || 1;
+  return (
+    <Card gap={12}>
+      <Row between center={false}>
+        <Col gap={2}>
+          <Eyebrow>All-in, each</Eyebrow>
+          <T v="amount" style={{ fontSize: 34, lineHeight: 40 }}>
+            {inr(total)}
+          </T>
+        </Col>
+        <Row gap={14} center={false}>
+          <Col gap={0} style={{ alignItems: 'flex-end' }}>
+            <T v="title" style={{ fontSize: 22, lineHeight: 28 }}>
+              {String(days)}
+            </T>
+            <T v="label" c="mute">
+              {days === 1 ? 'day' : 'days'}
+            </T>
+          </Col>
+          <View style={{ width: 1, alignSelf: 'stretch', backgroundColor: c.border }} />
+          <Col gap={0} style={{ alignItems: 'flex-end' }}>
+            <T v="title" style={{ fontSize: 22, lineHeight: 28 }}>
+              {String(people)}
+            </T>
+            <T v="label" c="mute">
+              {people === 1 ? 'person' : 'people'}
+            </T>
+          </Col>
+        </Row>
+      </Row>
+      <View style={{ flexDirection: 'row', height: 8, borderRadius: 4, overflow: 'hidden', gap: 2 }}>
+        {parts
+          .filter((p) => p[1] > 0)
+          .map(([k, v, col]) => (
+            <View key={k} style={{ flex: v / sum, backgroundColor: col }} />
+          ))}
+      </View>
+      <Row gap={14} wrap>
+        {parts
+          .filter((p) => p[1] > 0)
+          .map(([k, v, col]) => (
+            <Row key={k} gap={6}>
+              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: col }} />
+              <T v="caption" c="textSecondary">
+                {k}
+              </T>
+              <T v="caption" style={{ fontFamily: 'Manrope_600SemiBold' }}>
+                {inr(v)}
+              </T>
+            </Row>
+          ))}
+      </Row>
+      {away || spent > 0 ? <View style={{ height: 1, backgroundColor: c.border }} /> : null}
+      {away ? (
+        <Row gap={8}>
+          <Icon name="clock" size={14} color={c.textSecondary} />
+          <T v="caption" c="textSecondary" style={{ flex: 1 }}>
+            {away}
+          </T>
+        </Row>
+      ) : null}
+      {spent > 0 ? (
+        <Row gap={8}>
+          <Icon name="wallet" size={14} color={c.success} />
+          <T v="caption" c="success" style={{ flex: 1 }}>
+            {`Your share so far: ${inr(spent)}`}
+          </T>
+        </Row>
+      ) : null}
+      <T v="label" c="mute">
+        AI estimate · check prices when you book
+      </T>
+    </Card>
   );
 }
