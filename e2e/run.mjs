@@ -228,8 +228,15 @@ async function tripIdFrom(page) {
   return m ? m[1] : null;
 }
 
+// The trip tabs were renamed (Plan, Days, Map, Book, Money); the chat opens from the Chat button in the header.
+const TAB = { Overview: 'Plan', Timeline: 'Days', Bookings: 'Book', Expenses: 'Money' };
 async function openTab(page, name) {
-  await page.getByRole('tab', { name, exact: true }).first().click();
+  if (name === 'Chat') {
+    await page.getByRole('button', { name: /^Chat( ·.*)?$/ }).first().click();
+    await sleep(1500);
+    return;
+  }
+  await page.getByRole('tab', { name: TAB[name] ?? name, exact: true }).first().click();
   await sleep(1500);
 }
 
@@ -275,7 +282,7 @@ if (want('plan')) {
     const t0 = Date.now();
     await p.goto(BASE, { waitUntil: 'domcontentloaded' });
     await acceptConsent(p).catch(async () => note('no consent sheet'));
-    await p.getByText(/Where next/).first().waitFor({ timeout: 30000 });
+    await p.getByText(/Where (to )?next/).first().waitFor({ timeout: 30000 });
     check('home loads within 15s', Date.now() - t0 < 15000, `${Date.now() - t0} ms`);
     await sleep(2500);
     const img = await images(p, 'discover');
@@ -284,7 +291,7 @@ if (want('plan')) {
   });
 
   await step('type-trip', p, async () => {
-    const box = p.getByPlaceholder('3 of us, Coorg, Christmas long weekend, veg food, bus is fine');
+    const box = p.getByLabel('Describe your trip');
     await box.click();
     await box.pressSequentially('Coorg on the Christmas long weekend, 3 of us, veg food, bus is fine', { delay: 15 });
     await shot(p, 'discover-typed');
@@ -343,7 +350,7 @@ if (want('plan')) {
     check('plan ready within 90s', secs <= 90, `${secs}s`);
     tripId = await tripIdFrom(p);
     note(`trip ${tripId} planned in ${secs}s`);
-    await p.getByRole('tab', { name: 'Overview' }).waitFor({ timeout: 20000 });
+    await p.getByRole('tab', { name: 'Plan', exact: true }).waitFor({ timeout: 20000 });
     await sleep(3000);
     await images(p, 'overview');
     await scrollShots(p, 'overview', 5);
@@ -1025,7 +1032,7 @@ if (tripId && want('friend')) {
       await images(b, 'B-overview');
       await scrollShots(b, 'B-overview', 3);
       // Bookings the host made read from the friend's point of view.
-      await b.getByRole('tab', { name: 'Bookings' }).click();
+      await openTab(b, 'Bookings');
       await sleep(2500);
       await shot(b, 'B-bookings');
       const bt = await text(b);
@@ -1035,7 +1042,7 @@ if (tripId && want('friend')) {
       // The host keeps the chat open; the friend's message should appear without a reload.
       await p.goto(`${BASE}/trip/${tripId}/chat`);
       await sleep(3000);
-      await b.getByRole('tab', { name: 'Chat' }).click();
+      await openTab(b, 'Chat');
       await sleep(2500);
       await shot(b, 'B-chat');
       check('friend sees the chat history', /Anything we should carry/.test(await text(b)));
@@ -1199,7 +1206,7 @@ if (tripId && want('privacy')) {
     await btn(d, 'Join the trip').click();
     await d.waitForURL(/\/trip\/[0-9a-f-]{36}/, { timeout: 30000 });
     await sleep(2500);
-    await d.getByRole('tab', { name: 'Chat' }).click();
+    await openTab(d, 'Chat');
     await sleep(2000);
     await d.getByPlaceholder('Message, or start with @trip').fill('Hi from Dee, delete me later');
     await d.getByRole('button', { name: 'Send' }).click();
@@ -1283,7 +1290,7 @@ if (want('more')) {
   });
   await step('long-weekend-card', p, async () => {
     await p.goto(BASE);
-    await p.getByText(/Where next/).first().waitFor({ timeout: 30000 });
+    await p.getByText(/Where (to )?next/).first().waitFor({ timeout: 30000 });
     await sleep(2500);
     const lw = p.getByRole('button', { name: /long weekend$/ }).first();
     await lw.scrollIntoViewIfNeeded();
@@ -1295,7 +1302,7 @@ if (want('more')) {
   await step('place-choices', p, async () => {
     await p.goto(BASE);
     await sleep(2500);
-    const box = p.getByPlaceholder('3 of us, Coorg, Christmas long weekend, veg food, bus is fine');
+    const box = p.getByLabel('Describe your trip');
     await box.fill('Ooty or Kodaikanal, me and 2 friends, sometime in feb');
     await btn(p, 'Plan it').click();
     await p.getByRole('button', { name: 'Plan my trip' }).waitFor({ timeout: 30000 });
@@ -1315,7 +1322,7 @@ if (want('more')) {
   });
   await step('pick-options', p, async () => {
     await p.goto(BASE);
-    await p.getByText(/Where next/).first().waitFor({ timeout: 30000 });
+    await p.getByText(/Where (to )?next/).first().waitFor({ timeout: 30000 });
     await btn(p, 'Pick options').click();
     await sleep(2500);
     await scrollShots(p, 'pick-options', 2);
@@ -1327,7 +1334,7 @@ if (want('more')) {
   await step('cities', p, async () => {
     for (const city of ['Mumbai', 'Delhi', 'Hyderabad', 'Chennai', 'Pune', 'Kolkata', 'Bengaluru']) {
       await p.goto(BASE);
-      await p.getByText(/Where next/).first().waitFor({ timeout: 30000 });
+      await p.getByText(/Where (to )?next/).first().waitFor({ timeout: 30000 });
       await sleep(1000);
       await p.locator('[role="button"][aria-label]').filter({ hasText: /^(Bengaluru|Mumbai|Delhi|Hyderabad|Chennai|Pune|Kolkata|Ahmedabad|Kochi|Jaipur)$/ }).first().click();
       await sleep(700);
@@ -1344,7 +1351,7 @@ if (want('more')) {
   await step('no-destination-plan', p, async () => {
     await p.goto(BASE);
     await sleep(2000);
-    const box = p.getByPlaceholder('3 of us, Coorg, Christmas long weekend, veg food, bus is fine');
+    const box = p.getByLabel('Describe your trip');
     await box.fill('beach weekend with 4 friends next weekend, under 8k each, we love seafood');
     await btn(p, 'Plan it').click();
     await p.getByRole('button', { name: 'Plan my trip' }).waitFor({ timeout: 30000 });
