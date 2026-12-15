@@ -165,20 +165,26 @@ const byText = (page, t) => page.getByText(t, { exact: true }).first();
 const scrollMainToBottom = (page) => page.evaluate(() => document.querySelectorAll('div').forEach((d) => { const s = getComputedStyle(d); if (s.overflowY === 'auto' || s.overflowY === 'scroll') d.scrollTop = d.scrollHeight; }));
 
 /** Opens a booking from the Bookings tab: its Open or View button sits on the same row as the title. */
+/** Joins from an invite: I'm in, then skips the optional questions until the trip opens. */
+async function joinTrip(page) {
+  const open = page.getByRole('button', { name: /^You're in this trip/ });
+  if (await open.count()) await open.first().click();
+  else await btn(page, "I'm in").click();
+  const deadline = Date.now() + 30000;
+  while (Date.now() < deadline && !/\/trip\/[0-9a-f-]{36}/.test(page.url())) {
+    const skip = page.getByRole('button', { name: 'Skip for now' });
+    if (await skip.count()) await skip.first().click().catch(() => {});
+    await sleep(800);
+  }
+}
+
 async function openBooking(page, re) {
-  await page.getByText(re).first().waitFor({ timeout: 20000 });
-  const pt = await page.evaluate((src) => {
-    const rx = new RegExp(src);
-    const label = [...document.querySelectorAll('div')].find((d) => d.children.length === 0 && rx.test(d.innerText.trim()));
-    if (!label) return null;
-    const ly = label.getBoundingClientRect().top;
-    const btns = [...document.querySelectorAll('[role="button"]')].filter((b) => /^(Open|View)$/.test(b.innerText.trim()));
-    btns.sort((a, b) => Math.abs(a.getBoundingClientRect().top - ly) - Math.abs(b.getBoundingClientRect().top - ly));
-    const r = btns[0]?.getBoundingClientRect();
-    return r ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null;
-  }, re.source);
-  if (!pt) throw new Error(`booking row not found: ${re}`);
-  await page.mouse.click(pt.x, pt.y);
+  // Each booking row is one button labelled "<Group> · <name>: <status>".
+  const row = page.getByRole('button', { name: re }).first();
+  await row.waitFor({ timeout: 20000 }).catch(() => {
+    throw new Error(`booking row not found: ${re}`);
+  });
+  await row.click();
   await sleep(2500);
 }
 
@@ -232,6 +238,7 @@ async function tripIdFrom(page) {
 const TAB = { Overview: 'Plan', Timeline: 'Days', Bookings: 'Book', Expenses: 'Money' };
 async function openTab(page, name) {
   if (name === 'Chat') {
+    if (/\/chat(\?|$)/.test(page.url())) return;
     await page.getByRole('button', { name: /^Chat( ·.*)?$/ }).first().click();
     await sleep(1500);
     return;
@@ -365,7 +372,7 @@ if (tripId && want('look')) {
     note(`day 1 opens with a morning arrival: ${day1Arrives}`);
     await images(p, 'timeline');
     await scrollShots(p, 'timeline-day1', 3);
-    const chips = p.getByRole('button', { name: /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+/ });
+    const chips = p.getByRole('button', { name: /^Day \d+, / });
     const n = await chips.count();
     check('timeline has a chip per day', n >= 2, n);
     if (n >= 2) {
@@ -714,7 +721,7 @@ if (tripId && want('money')) {
     await p.goto(`${BASE}/trip/${tripId}/expenses`);
     await sleep(2000);
     await shot(p, 'expenses');
-    await btn(p, 'Add expense').click();
+    await btn(p, 'Add a spend').click();
     await sleep(800);
     await p.getByPlaceholder('0').first().fill('1250');
     await p.getByPlaceholder('What was it for? Lunch, jeep, tickets…').fill('Dinner at the homestay');
@@ -724,6 +731,23 @@ if (tripId && want('money')) {
     await sleep(2500);
     await shot(p, 'expenses-after');
     check('expense saved', /Dinner at the homestay/.test(await text(p)));
+  });
+  await step('scan-a-bill', p, async () => {
+    await p.goto(`${BASE}/trip/${tripId}/add-expense`);
+    await sleep(2500);
+    const [chooser] = await Promise.all([p.waitForEvent('filechooser', { timeout: 10000 }), btn(p, 'Scan a bill or UPI screenshot').click()]);
+    await chooser.setFiles(path.resolve('e2e/fixtures/bill.jpg'));
+    const t0 = Date.now();
+    const read = await p.getByText(/Read from the bill|Couldn’t see a total/).first().waitFor({ timeout: 60000 }).then(() => true).catch(() => false);
+    check('bill read within 30s', read && Date.now() - t0 < 30000, `${Date.now() - t0} ms`);
+    const vals = await p.locator('input, textarea').evaluateAll((els) => els.map((e) => e.value).filter(Boolean));
+    check('bill total filled in (1249.5)', vals.some((v) => /^1249\.50?$/.test(v)), vals.join(' | '));
+    check('bill shop or meal filled in', vals.some((v) => /vinayaka|dinner|lunch|meal|food/i.test(v)), vals.join(' | '));
+    check('bill set as Food', (await p.getByRole('button', { name: 'Food', pressed: true }).count()) > 0);
+    await shot(p, 'scan-a-bill');
+    await btn(p, 'Save expense').click();
+    await sleep(2500);
+    check('scanned bill saved', /1,249\.50/.test(await text(p)), (await text(p)).slice(0, 300));
   });
   await step('settle', p, async () => {
     await btn(p, 'Settle up').click();
@@ -935,8 +959,32 @@ if (tripId && want('chat')) {
     }
     await scrollShots(p, 'overview-map-weather', 4);
   });
+  await step('map-tab', p, async () => {
+    await openTab(p, 'Map');
+    await sleep(2000);
+    check('Map tab has a day picker', (await p.getByRole('button', { name: 'All days' }).count()) > 0);
+    const cards = p.getByRole('button', { name: /, day \d/ });
+    await cards.first().waitFor({ timeout: 30000 }).catch(() => {});
+    const n = await cards.count();
+    check('Map tab lists the places as cards', n >= 3, `${n}`);
+    await sleep(4000);
+    const pins = await p.locator('.maplibregl-marker').count();
+    check('Map tab shows the pins', pins >= 2, `${pins}`);
+    await shot(p, 'map-tab');
+    if (n) {
+      await cards.first().click();
+      await sleep(1500);
+      check('tapping a card opens its label on the map', (await p.locator('.maplibregl-popup').count()) > 0);
+      await shot(p, 'map-tab-picked');
+    }
+    await p.getByRole('button', { name: 'Day 2', exact: true }).click().catch(() => {});
+    await sleep(1500);
+    const labels = await p.getByRole('button', { name: /, day \d/ }).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') || ''));
+    check('picking a day shows only its stops', labels.length > 0 && labels.every((l) => /, day 2\b/.test(l)), labels.join(' | ').slice(0, 300));
+    await scrollShots(p, 'map-tab-day2', 2);
+  });
   await step('packing', p, async () => {
-    await p.getByRole('button', { name: /^Packing list/ }).first().click();
+    await p.getByRole('button', { name: /^Packing:/ }).first().click();
     await sleep(2000);
     await p.getByRole('button', { name: /Make a list with AI|Suggest more with AI/ }).click();
     const got = await p.getByRole('checkbox').first().waitFor({ timeout: 90000 }).then(() => true).catch(() => false);
@@ -956,7 +1004,7 @@ if (tripId && want('chat')) {
   await step('calendar', p, async () => {
     await p.goto(`${BASE}/trip/${tripId}`);
     await sleep(2500);
-    const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 10000 }).catch(() => null), p.getByRole('button', { name: /^Add to calendar/ }).first().click()]);
+    const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 10000 }).catch(() => null), p.getByRole('button', { name: /^Calendar:/ }).first().click()]);
     if (dl) {
       const path = await dl.path();
       const ics = path ? (await import('node:fs')).readFileSync(path, 'utf8') : '';
@@ -998,7 +1046,26 @@ if (tripId && want('chat')) {
     await shot(p, 'chat-private-answer');
     check('private answer is marked only you', /only you/.test(await text(p)));
     await tapLowest(p, 'Only me');
+  });  await step('ask-bar', p, async () => {
+    // Every trip tab has an ask bar; sending opens the chat and Trip AI answers there.
+    await p.goto(`${BASE}/trip/${tripId}/bookings`);
+    await sleep(2500);
+    const bar = p.getByLabel('Ask Trip AI or change the plan');
+    check('Book tab has the ask bar', (await bar.count()) > 0);
+    const had = await answers(p).catch(() => 0);
+    await bar.fill('What time should we leave home on day 1?');
+    await shot(p, 'ask-bar-typed');
+    await bar.press('Enter');
+    await p.waitForURL(/\/chat/, { timeout: 15000 });
+    check('the chat has no second ask bar', (await p.getByLabel('Ask Trip AI or change the plan').count()) === 0);
+    const asked = await p.getByText('What time should we leave home on day 1?').first().waitFor({ timeout: 15000 }).then(() => true).catch(() => false);
+    check('the question is sent to Trip AI', asked);
+    const r = await waitForAI(p, 'ask-bar', () => p.waitForFunction((n) => document.body.innerText.split('Wrong?').length - 1 > n, had, { timeout: 150000 }));
+    check('Trip AI answers a question from the ask bar', r.what === 'done', r.what);
+    await scrollMainToBottom(p);
+    await shot(p, 'ask-bar-answer');
   });
+
 }
 
 let B = null;
@@ -1026,7 +1093,7 @@ if (tripId && want('friend')) {
       await shot(b, 'B-join');
       const n = b.getByPlaceholder('What friends call you');
       if (await n.count()) await n.fill('QA Ben');
-      await btn(b, 'Join the trip').click();
+      await joinTrip(b);
       await b.waitForURL(/\/trip\/[0-9a-f-]{36}/, { timeout: 30000 });
       await sleep(3000);
       await images(b, 'B-overview');
@@ -1037,6 +1104,14 @@ if (tripId && want('friend')) {
       await shot(b, 'B-bookings');
       const bt = await text(b);
       check('friend sees who booked, by name', /Booked by QA Asha/.test(bt) && !/from your ticket|added by you|Booked by you/.test(bt), bt.slice(0, 400));
+    });
+    await step('who-is-here', p, async () => {
+      // The host opens the plan while the friend has the trip open: the header says so.
+      await p.goto(`${BASE}/trip/${tripId}`);
+      const here = await p.getByText(/QA here now|Ben here now|1 people here now|here now/).first().waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
+      check('host sees the friend is here now', here, (await text(p)).slice(0, 200));
+      check('a green dot marks who is here', (await p.getByLabel(/is here now$/).count()) > 0);
+      await shot(p, 'A-here-now');
     });
     await step('live-chat', b, async () => {
       // The host keeps the chat open; the friend's message should appear without a reload.
@@ -1056,6 +1131,23 @@ if (tripId && want('friend')) {
       check('host sees the friend’s message live (no reload)', seen, `${Date.now() - t0} ms`);
       await scrollMainToBottom(p);
       await shot(p, 'A-sees-B-live');
+    });
+    await step('chat-button-count', p, async () => {
+      // Away from the chat, a new message from the friend shows on the Chat button.
+      await p.goto(`${BASE}/trip/${tripId}/timeline`);
+      await sleep(2500);
+      await b.getByPlaceholder('Message, or start with @trip').fill('See you at the bus stand');
+      await b.getByRole('button', { name: 'Send' }).click();
+      const got = await p.getByRole('button', { name: /^Chat · \d+ new$/ }).first().waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
+      check('Chat button counts new messages', got);
+      await shot(p, 'A-chat-count');
+      await openTab(p, 'Chat');
+      await sleep(1500);
+      await p.goto(`${BASE}/trip/${tripId}/timeline`);
+      await sleep(2500);
+      check('the count clears after reading the chat', (await p.getByRole('button', { name: /^Chat · \d+ new$/ }).count()) === 0);
+      await p.goto(`${BASE}/trip/${tripId}/chat`);
+      await sleep(2000);
     });
     await step('friend-votes', b, async () => {
       await scrollMainToBottom(b);
@@ -1112,7 +1204,7 @@ if (tripId && want('friend')) {
       await sleep(3000);
       await images(p, 'story');
       await scrollShots(p, 'story', 2);
-      const [popup] = await Promise.all([p.context().waitForEvent('page', { timeout: 8000 }).catch(() => null), btn(p, 'Share trip story').click()]);
+      const [popup] = await Promise.all([p.context().waitForEvent('page', { timeout: 8000 }).catch(() => null), btn(p, 'Send the story as text').click()]);
       const u = popup ? decodeURIComponent(popup.url()) : '';
       check('story share opens WhatsApp with the trip', /wa\.me|whatsapp/.test(u) && /of us/.test(u), u.slice(0, 300));
       if (popup) await popup.close();
@@ -1139,7 +1231,7 @@ if (tripId && want('friend')) {
     await step('friend-rejoins-and-is-removed', b, async () => {
       await b.goto(`${BASE}/join/${token}`);
       await sleep(3000);
-      await btn(b, 'Join the trip').click();
+      await joinTrip(b);
       await b.waitForURL(/\/trip\/[0-9a-f-]{36}/, { timeout: 30000 });
       await sleep(2500);
       await p.goto(`${BASE}/trip/${tripId}/invite`);
@@ -1203,7 +1295,7 @@ if (tripId && want('privacy')) {
     await sleep(3000);
     const n = d.getByPlaceholder('What friends call you');
     if (await n.count()) await n.fill('QA Dee');
-    await btn(d, 'Join the trip').click();
+    await joinTrip(d);
     await d.waitForURL(/\/trip\/[0-9a-f-]{36}/, { timeout: 30000 });
     await sleep(2500);
     await openTab(d, 'Chat');
@@ -1323,7 +1415,7 @@ if (want('more')) {
   await step('pick-options', p, async () => {
     await p.goto(BASE);
     await p.getByText(/Where (to )?next/).first().waitFor({ timeout: 30000 });
-    await btn(p, 'Pick options').click();
+    await p.getByText('Or pick it step by step').click();
     await sleep(2500);
     await scrollShots(p, 'pick-options', 2);
     await p.getByRole('button', { name: /^Who:/ }).click();
@@ -1395,6 +1487,34 @@ if (want('more')) {
 if (want('desktop')) {
   const D = await newUser(chromium, null, 'D', { viewport: { width: 1366, height: 800 } });
   const d = D.page;
+  await step('ai-memory', p, async () => {
+    await p.goto(`${BASE}/you`);
+    await sleep(2500);
+    await p.getByRole('button', { name: /What Trip AI remembers/ }).click();
+    await sleep(1500);
+    await byText(p, 'Vegetarian').click();
+    await byText(p, 'Train').click();
+    await p.getByPlaceholder(/No early starts/).fill('No early starts please');
+    await shot(p, 'ai-memory');
+    await btn(p, 'Save').click();
+    await sleep(2000);
+    check('You shows what Trip AI remembers', /Vegetarian/.test(await text(p)), (await text(p)).slice(0, 300));
+    await p.goto(`${BASE}/plan?text=${encodeURIComponent('Gokarna next weekend, 2 of us')}`);
+    await p.getByRole('button', { name: 'Plan my trip' }).waitFor({ timeout: 30000 });
+    await p.waitForFunction(() => !document.body.innerText.includes('Reading your trip'), null, { timeout: 30000 }).catch(() => {});
+    await sleep(1000);
+    const t = await text(p);
+    check('a new plan starts from memory: vegetarian and train', /Vegetarian/.test(t) && /Train/.test(t), t.slice(0, 500));
+    check('the plan form says it used the memory', /Started from what Trip AI remembers/.test(t));
+    await shot(p, 'plan-from-memory');
+    await p.goto(`${BASE}/memory`);
+    await sleep(2000);
+    await btn(p, 'Forget all of this').click();
+    await sleep(2000);
+    await p.goto(`${BASE}/you`);
+    await sleep(2500);
+    check('forgetting clears it', /Nothing yet/.test(await text(p)), (await text(p)).slice(0, 300));
+  });
   await step('desktop', d, async () => {
     await d.goto(BASE);
     await acceptConsent(d).catch(() => {});
