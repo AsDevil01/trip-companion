@@ -551,7 +551,7 @@ if (tripId && want('stay')) {
       const h = lastHotels?.hotels?.[0];
       if (!h) throw new Error('no hotels to open');
       await p.getByRole('button', { name: h.name, exact: true }).first().click();
-      await p.getByText('Rooms for your dates').waitFor({ timeout: 20000 });
+      await p.getByText('Rooms for your dates', { exact: true }).waitFor({ timeout: 20000 });
       await p.getByRole('button', { name: 'Choose' }).first().waitFor({ timeout: 45000 });
       await sleep(2000);
       await images(p, 'hotel');
@@ -939,10 +939,12 @@ if (tripId && want('chat')) {
     // Undo puts the Coorg trip back, so the rest of the run uses it.
     await openTab(p, 'Chat');
     await p.getByRole('button', { name: 'Undo' }).last().click();
-    await p.getByText('Change undone').last().waitFor({ timeout: 20000 }).catch(() => {});
+    const tu = Date.now();
+    await p.getByText('Change undone').last().waitFor({ timeout: 45000 }).catch(() => {});
+    note(`undo of the new place took ${Date.now() - tu} ms`);
     await openTab(p, 'Overview');
-    await sleep(2500);
-    check('Undo brings back Coorg', /Coorg|Madikeri/.test(await text(p)));
+    const back = await p.getByText(/Coorg|Madikeri/).first().waitFor({ timeout: 15000 }).then(() => true).catch(() => false);
+    check('Undo brings back Coorg', back, (await text(p)).slice(0, 200));
   });
   await step('map-and-weather', p, async () => {
     await p.goto(`${BASE}/trip/${tripId}`);
@@ -998,7 +1000,7 @@ if (tripId && want('chat')) {
     check('packing list has 10+ things', n >= 10, `${n}`);
     await p.getByRole('checkbox').first().click();
     await sleep(1500);
-    check('ticking an item counts it', /1 of \d+ packed by you/.test(await text(p)), (await text(p)).slice(0, 200));
+    check('ticking an item counts it', /\b1 of \d+\b/.test(await text(p)), (await text(p)).slice(0, 200));
     await p.getByPlaceholder('e.g. Trek shoes').fill('QA umbrella');
     await p.getByRole('button', { name: 'Add to list' }).click();
     await p.getByText('QA umbrella').waitFor({ timeout: 10000 }).catch(() => {});

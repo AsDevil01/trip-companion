@@ -51,6 +51,8 @@ jobs:
             for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:8081/ && break; sleep 1; done
             export BASE=http://localhost:8081
           fi
+          # Or a full address, e.g. https://trip-companion-five.vercel.app
+          if grep -qE '^https://' e2e/target.txt 2>/dev/null; then export BASE="$(head -1 e2e/target.txt | tr -d '[:space:]')"; fi
           node e2e/run.mjs 2>&1 | tee results/log.txt
 
       - name: Publish results to the qa-results branch
