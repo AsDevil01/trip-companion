@@ -92,7 +92,7 @@ export default function AddExpense() {
       if (!img) return;
       setScan('reading');
       const r = await readReceipt(trip.id, img.data, img.mime);
-      if (r.amount) setAmount(String(r.amount));
+      if (r.amount) setAmount(Number.isInteger(r.amount) ? String(r.amount) : r.amount.toFixed(2));
       if (r.title) setTitle(r.title);
       if (r.category) setCat(r.category);
       haptic.success();
