@@ -8,6 +8,7 @@ import { Platform, Pressable, Text, useColorScheme, View } from 'react-native';
 import { Button, Col, Loading, Notice, Sheet, T, ToastProvider } from '@/components/ui';
 import { initAnalytics, screen, setConsent, track } from '@/lib/analytics';
 import { AuthProvider, useAuth } from '@/lib/auth';
+import { startOfflineWorker } from '@/lib/offline';
 import { getItem, setItem } from '@/lib/storage';
 import { ThemeProvider, useTheme } from '@/theme';
 
@@ -34,7 +35,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
           if (Platform.OS === 'web' && typeof window !== 'undefined') window.location.reload();
           else retry();
         }}
-        style={{ backgroundColor: '#285FCB', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 14 }}>
+        style={{ backgroundColor: '#2457C5', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 14 }}>
         <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '600' }}>Reload</Text>
       </Pressable>
     </View>
@@ -44,13 +45,17 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
 export default function RootLayout() {
   const [loaded, fontError] = useFonts({
     Fraunces_400Regular: require('@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.ttf'),
+    Fraunces_500Medium: require('@expo-google-fonts/fraunces/500Medium/Fraunces_500Medium.ttf'),
     Manrope_400Regular: require('@expo-google-fonts/manrope/400Regular/Manrope_400Regular.ttf'),
     Manrope_500Medium: require('@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ttf'),
     Manrope_600SemiBold: require('@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.ttf'),
+    Manrope_700Bold: require('@expo-google-fonts/manrope/700Bold/Manrope_700Bold.ttf'),
   });
 
   useEffect(() => {
     initAnalytics();
+    // Keep the app's files on the device so it opens without signal.
+    startOfflineWorker();
   }, []);
 
   // If a font is slow or fails (bad network, a busy server), show the app anyway with the system font.

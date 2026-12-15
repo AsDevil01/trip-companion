@@ -1,6 +1,7 @@
 import { track } from './analytics';
 import { niceError, supabase } from './supabase';
-import type { Booking, Expense, HotelBooking, HotelDetails, HotelSearch, Member, Message, ParsedTrip, PlanRequest, Prebook, Settlement, TicketFields, Trip, TripPlan } from './types';
+import { isOffline, savedTrips, saveTrips } from './offline';
+import type { Booking, Expense, HotelBooking, HotelDetails, HotelSearch, Member, Message, ParsedTrip, PlanRequest, Prebook, Settlement, TicketFields, Trip, TripPerson, TripPlan } from './types';
 
 const APP_VERSION = '2026.12.08';
 
@@ -27,14 +28,21 @@ async function fn<T>(name: string, body: Record<string, unknown>): Promise<T> {
 // ---------- trips ----------
 export async function myTrips(): Promise<Trip[]> {
   const { data, error } = await supabase.from('trips').select('*').order('start_date', { ascending: true, nullsFirst: false });
-  if (error) throw new Error(niceError(error));
+  if (error) {
+    // No signal: the list saved on this device last time.
+    const saved = isOffline(error) ? await savedTrips<Trip>() : null;
+    if (saved) return saved.data;
+    throw new Error(niceError(error));
+  }
+  saveTrips(data ?? []).catch(() => {});
   return (data ?? []) as Trip[];
 }
 
 /** Reads a typed trip request ("3 of us, Coorg, long weekend, veg, bus") into fields the plan screen can fill. */
-export async function parseTrip(text: string, homeCity: string, today: string): Promise<ParsedTrip> {
+/** Reads a typed trip request, a pasted link (blog, reel, video) in it, or a screenshot of a travel post. */
+export async function parseTrip(text: string, homeCity: string, today: string, shot?: { data: string; mime: string } | null): Promise<ParsedTrip> {
   const t0 = Date.now();
-  const out = await fn<ParsedTrip>('parse-trip', { text, home_city: homeCity, today });
+  const out = await fn<ParsedTrip>('parse-trip', { text, home_city: homeCity, today, ...(shot ? { image: shot.data, mime: shot.mime } : {}) });
   track('trip_text_parsed', {
     ms: Date.now() - t0,
     got_place: !!out.destination,
@@ -42,6 +50,8 @@ export async function parseTrip(text: string, homeCity: string, today: string): 
     got_people: !!out.travellers,
     got_budget: !!out.budget_per_person,
     got_modes: out.modes?.length ?? 0,
+    source: out.source?.kind ?? 'typed',
+    source_read: out.source ? out.source.ok : null,
   });
   return out;
 }
@@ -69,7 +79,7 @@ export async function deleteTrip(tripId: string) {
 }
 
 export async function loadTripBundle(tripId: string) {
-  const [trip, members, bookings, expenses, settlements, messages, people] = await Promise.all([
+  const [trip, members, bookings, expenses, settlements, messages, people, waiting] = await Promise.all([
     supabase.from('trips').select('*').eq('id', tripId).maybeSingle(),
     supabase.from('trip_members').select('trip_id,user_id,role,joined_at').eq('trip_id', tripId),
     supabase.from('bookings').select('*').eq('trip_id', tripId).order('sort').order('created_at'),
@@ -78,6 +88,8 @@ export async function loadTripBundle(tripId: string) {
     supabase.from('messages').select('*').eq('trip_id', tripId).order('created_at', { ascending: false }).limit(150),
     // Names of members and of anyone who has left but still shows in expenses or chat.
     supabase.rpc('trip_names', { p_trip: tripId }),
+    // People added to split costs with before they joined (fails quietly if the table isn't there yet).
+    supabase.from('trip_people').select('*').eq('trip_id', tripId).order('created_at'),
   ]);
   if (trip.error) throw new Error(niceError(trip.error));
   const ids = (members.data ?? []).map((m) => m.user_id);
@@ -95,7 +107,28 @@ export async function loadTripBundle(tripId: string) {
     expenses: (expenses.data ?? []) as Expense[],
     settlements: (settlements.data ?? []) as Settlement[],
     messages: ((messages.data ?? []) as Message[]).reverse(),
+    people: (waiting.data ?? []) as TripPerson[],
   };
+}
+
+// ---------- people who haven't joined yet ----------
+export async function addTripPerson(tripId: string, name: string): Promise<TripPerson> {
+  const { data, error } = await supabase.from('trip_people').insert({ trip_id: tripId, name: name.trim().slice(0, 40) }).select('*').single();
+  if (error) throw new Error(niceError(error));
+  track('person_added');
+  return data as TripPerson;
+}
+
+export async function removeTripPerson(id: string) {
+  const { error } = await supabase.from('trip_people').delete().eq('id', id);
+  if (error) throw new Error(niceError(error));
+}
+
+/** "That's me": the costs split with this person move to the signed-in member. */
+export async function claimTripPerson(id: string) {
+  const { error } = await supabase.rpc('claim_trip_person', { p_person: id });
+  if (error) throw new Error(niceError(error));
+  track('person_claimed');
 }
 
 export async function setRole(tripId: string, userId: string, role: Member['role']) {
@@ -147,6 +180,14 @@ export type Replan = { destination?: string; start_city?: string };
 export async function replanTrip(tripId: string, replan: Replan, messageId?: string) {
   track('trip_replanned', { from_suggestion: !!messageId });
   return fn<{ trip_id: string; op_id?: string }>('plan-trip', { replan_trip_id: tripId, ...replan, message_id: messageId });
+}
+
+/** Moves the trip to new dates (planners only, nothing booked yet); the plan's days and travel move with it, with Undo in the chat. */
+export async function setTripDates(tripId: string, start: string, end: string, pollId?: string) {
+  track('trip_dates_set', { from_poll: !!pollId });
+  const { data, error } = await supabase.rpc('move_trip_dates', { p_trip: tripId, p_start: start, p_end: end, p_poll: pollId ?? null });
+  if (error) throw new Error(niceError(error));
+  return data as { ok: boolean; changes?: string[] };
 }
 
 /** Applies a change Trip AI suggested (planners only). */

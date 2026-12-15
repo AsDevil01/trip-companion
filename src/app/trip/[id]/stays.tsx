@@ -77,6 +77,9 @@ export default function Stays() {
     };
   }, [where, rooms, checkin, checkout, people, attempt]);
 
+  // What the plan set aside for the stay, per night for the whole group.
+  const planNights = Math.max(1, nightsBetween(trip?.start_date, trip?.end_date));
+  const budgetNight = ((trip?.plan?.per_person?.stay ?? 0) * people) / planNights;
   const list = useMemo(() => {
     let h = (res?.hotels ?? []).slice();
     if (freeCancel) h = h.filter((x) => x.refundable);
@@ -84,8 +87,13 @@ export default function Stays() {
     if (maxPrice) h = h.filter((x) => x.perNight <= maxPrice);
     if (sort === 'price') h.sort((a, b) => a.perNight - b.perNight);
     if (sort === 'rating') h.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
+    if (sort === 'top' && budgetNight) {
+      // Top picks: well-rated places that fit the plan's stay budget first, then the rest by price.
+      const fits = (x: HotelResult) => x.perNight <= budgetNight * 1.25;
+      h.sort((a, b) => Number(fits(b)) - Number(fits(a)) || (fits(a) ? (b.rating ?? 0) - (a.rating ?? 0) : a.perNight - b.perNight));
+    }
     return h;
-  }, [res, sort, freeCancel, breakfast, maxPrice]);
+  }, [res, sort, freeCancel, breakfast, maxPrice, budgetNight]);
 
   if (!trip) return null;
   const nights = nightsBetween(checkin, checkout);
@@ -265,7 +273,7 @@ function HotelCard({ h, nights, rooms, theme, onPress, dark }: { h: HotelResult;
   const { c } = useTheme();
   const board = cleanBoard(h.board);
   return (
-    <PressScale label={h.name} onPress={onPress} style={[{ backgroundColor: c.card, borderRadius: 20, overflow: 'hidden' }, dark ? { borderWidth: 1, borderColor: c.border } : shadow(0.1)]}>
+    <PressScale label={h.name} onPress={onPress} style={[{ backgroundColor: c.card, borderRadius: 20, overflow: 'hidden' }, dark ? { borderWidth: 0.5, borderColor: c.hairline } : shadow(0.1)]}>
       <PhotoPager photos={h.photos} height={196} theme={theme} onPress={onPress}>
         <View pointerEvents="none" style={{ position: 'absolute', top: 10, left: 10, right: 10, flexDirection: 'row', justifyContent: 'space-between' }}>
           {h.refundable ? <Glass label="Free cancellation" icon="undo" strong /> : <View />}
@@ -319,7 +327,7 @@ function HotelCard({ h, nights, rooms, theme, onPress, dark }: { h: HotelResult;
                 /night
               </T>
             </Row>
-            <T v="caption" c="textSecondary">{`${inr(h.total)} for ${nights} night${nights === 1 ? '' : 's'}${rooms > 1 ? `, ${rooms} rooms` : ''}`}</T>
+            <T v="caption" c="textSecondary">{`${inr(Math.round(h.total))} for ${nights} night${nights === 1 ? '' : 's'}${rooms > 1 ? `, ${rooms} rooms` : ''}`}</T>
           </Col>
         </Row>
       </View>

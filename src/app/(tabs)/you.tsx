@@ -1,12 +1,14 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { Avatar, Button, Card, Chip, Col, Field, ListRow, Notice, Row, Screen, Sheet, T, useToast } from '@/components/ui';
+import { Avatar, Button, Card, Chip, Col, Eyebrow, Field, ListRow, Notice, Row, Screen, Sheet, T, useToast } from '@/components/ui';
 import { track } from '@/lib/analytics';
 import { type FeedbackCategory, sendFeedback } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { offlineFiles } from '@/lib/offline';
+import { PushState, pushState } from '@/lib/push';
 import { useTheme } from '@/theme';
 
 export default function You() {
@@ -19,6 +21,19 @@ export default function You() {
   const [fbKind, setFbKind] = useState<FeedbackCategory | null>(null);
   const [stars, setStars] = useState(0);
   const [sendingFb, setSendingFb] = useState(false);
+  // Whether the app's files are kept on this device for use without signal.
+  const [saved, setSaved] = useState<number | null>(null);
+  const [push, setPush] = useState<PushState | null>(null);
+  useEffect(() => {
+    let on = true;
+    offlineFiles().then((n) => on && setSaved(n));
+    pushState()
+      .then((p) => on && setPush(p))
+      .catch(() => {});
+    return () => {
+      on = false;
+    };
+  }, []);
 
   const google = async () => {
     const err = await signInWithGoogle('/you');
@@ -26,10 +41,13 @@ export default function You() {
   };
 
   return (
-    <Screen>
-      <T v="display">You</T>
-      <Row gap={12}>
-        <Avatar name={profile?.name ?? (isGuest ? 'G' : user?.email)} size={52} />
+    <Screen nav>
+      <Col gap={2}>
+        <Eyebrow>Profile and settings</Eyebrow>
+        <T v="hero">You</T>
+      </Col>
+      <Row gap={14} style={{ backgroundColor: c.card, borderRadius: 20, padding: 16, ...({ boxShadow: c.cardShadow } as object) }}>
+        <Avatar name={profile?.name ?? (isGuest ? 'G' : user?.email)} size={56} />
         <View style={{ flex: 1, gap: 1 }}>
           <T v="bodyStrong">{profile?.name || (isGuest ? 'Guest' : user?.email)}</T>
           <T v="caption" c="textSecondary">
@@ -51,8 +69,16 @@ export default function You() {
         </Card>
       ) : null}
 
-      <Card gap={0} style={{ paddingVertical: 2 }}>
+      <Eyebrow>Settings</Eyebrow>
+      <Card gap={0} style={{ paddingVertical: 2, marginTop: -6 }}>
         <ListRow icon="palette" title="Appearance" right={mode === 'system' ? 'Match phone' : mode === 'dark' ? 'Dark' : 'Light'} onPress={() => router.push('/appearance')} />
+        <ListRow icon="bell" title="Reminders" right={push === 'on' ? 'On' : push === 'blocked' ? 'Blocked' : push === 'unsupported' ? 'Not on this browser' : 'Off'} onPress={() => router.push('/reminders')} />
+        <ListRow
+          icon="wifi"
+          title="Works without signal"
+          sub={saved ? 'The app and the last 5 trips you opened stay on this phone' : 'Ready after your next visit with signal'}
+          right={saved ? 'On' : undefined}
+        />
         <ListRow icon="shield" title="Privacy and data" onPress={() => router.push('/privacy')} />
         <ListRow icon="help" title="How this test works" onPress={() => router.push('/about')} last />
       </Card>

@@ -3,7 +3,8 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, 
 import { loadTripBundle } from './api';
 import { useAuth } from './auth';
 import { niceError, supabase } from './supabase';
-import type { Booking, Expense, Member, Message, Settlement, Trip } from './types';
+import { isOffline, onConnection, savedTrip, saveTrip } from './offline';
+import type { Booking, Expense, Member, Message, Settlement, Trip, TripPlan } from './types';
 
 type Bundle = Awaited<ReturnType<typeof loadTripBundle>>;
 
@@ -11,12 +12,18 @@ type TripCtx = Bundle & {
   loading: boolean;
   error: string | null;
   refresh: () => Promise<void>;
+  /** When there's no signal: when the copy on this device was saved. */
+  offlineAt: string | null;
+  /** Shows a plan this person just saved at once, and keeps a late live update from an earlier save from undoing it. */
+  showPlan: (plan: TripPlan) => void;
   me: string;
   myRole: Member['role'] | null;
   canEdit: boolean;
   canPost: boolean;
   nameOf: (userId?: string | null) => string;
   realName: (userId?: string | null) => string;
+  notJoined: Bundle['people'];
+  isNotJoined: (userId: string) => boolean;
 };
 
 const Ctx = createContext<TripCtx | null>(null);
@@ -35,17 +42,38 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
   const [data, setData] = useState<Bundle | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [offlineAt, setOfflineAt] = useState<string | null>(null);
   const alive = useRef(true);
+  // The plan this person saved last, for a few seconds: live updates that arrive out of order can't replace it.
+  const mine = useRef<{ json: string; until: number } | null>(null);
+  const showPlan = useCallback((plan: TripPlan) => {
+    mine.current = { json: JSON.stringify(plan), until: Date.now() + 5000 };
+    setData((d) => (d?.trip ? { ...d, trip: { ...d.trip, plan } } : d));
+  }, []);
+  const keepMine = (t: Trip | null): Trip | null => {
+    const m = mine.current;
+    if (!t || !m || Date.now() > m.until || JSON.stringify(t.plan) === m.json) return t;
+    return { ...t, plan: JSON.parse(m.json) as TripPlan };
+  };
 
   const refresh = useCallback(async () => {
     try {
       const b = await loadTripBundle(id);
+      if (b.trip) saveTrip(id, b).catch(() => {});
       if (alive.current) {
-        setData(b);
+        setOfflineAt(null);
+        setData({ ...b, trip: keepMine(b.trip) });
         setError(b.trip ? null : 'You’re not in this trip any more, or it was deleted. Ask a friend in it for the invite link to join again.');
       }
     } catch (e) {
-      if (alive.current) setError(niceError(e));
+      // No signal: show the copy saved on this device, if there is one.
+      const saved = isOffline(e) ? await savedTrip<Bundle>(id) : null;
+      if (!alive.current) return;
+      if (saved) {
+        setData(saved.data);
+        setOfflineAt(saved.at);
+        setError(null);
+      } else setError(niceError(e));
     } finally {
       if (alive.current) setLoading(false);
     }
@@ -60,6 +88,9 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
       alive.current = false;
     };
   }, [refresh]);
+
+  // Back online: fetch the latest.
+  useEffect(() => onConnection((on) => on && refresh()), [refresh]);
 
   // Live updates for chat, bookings, money and members.
   useEffect(() => {
@@ -96,8 +127,9 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
         });
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'trip_members', filter }, () => refresh())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'trip_people', filter }, () => refresh())
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'trips', filter: `id=eq.${id}` }, (p) => {
-        setData((d) => (d ? { ...d, trip: { ...(d.trip as Trip), ...(p.new as Trip) } } : d));
+        setData((d) => (d ? { ...d, trip: keepMine({ ...(d.trip as Trip), ...(p.new as Trip) }) } : d));
       })
       .subscribe();
     return () => {
@@ -106,24 +138,31 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
   }, [id, user, refresh]);
 
   const value = useMemo<TripCtx>(() => {
-    const b: Bundle = data ?? { trip: null, members: [], bookings: [], expenses: [], settlements: [], messages: [], former: {} };
+    const b: Bundle = data ?? { trip: null, members: [], bookings: [], expenses: [], settlements: [], messages: [], former: {}, people: [] };
     const me = user?.id ?? '';
     const myRole = b.members.find((m) => m.user_id === me)?.role ?? null;
     const names = new Map(b.members.map((m) => [m.user_id, m.name]));
+    // Someone added before joining shows by the name they were added with.
+    const waiting = new Map(b.people.map((p) => [p.id, p.name]));
     const gone = (uid: string) => (b.former[uid] ? b.former[uid] : '');
     return {
       ...b,
       loading,
       error,
       refresh,
+      offlineAt,
+      showPlan,
       me,
       myRole,
       canEdit: myRole === 'owner' || myRole === 'planner',
       canPost: !!myRole && myRole !== 'viewer',
-      nameOf: (uid) => (!uid ? 'Trip AI' : uid === me ? 'You' : names.get(uid) || (gone(uid) ? `${gone(uid)} (left)` : names.has(uid) ? 'Guest' : 'Someone who left')),
-      realName: (uid) => (uid ? names.get(uid) || gone(uid) || (names.has(uid) ? 'Guest' : 'Someone who left') : 'Trip AI'),
+      nameOf: (uid) => (!uid ? 'Trip AI' : uid === me ? 'You' : names.get(uid) || waiting.get(uid) || (gone(uid) ? `${gone(uid)} (left)` : names.has(uid) ? 'Guest' : 'Someone who left')),
+      realName: (uid) => (uid ? names.get(uid) || waiting.get(uid) || gone(uid) || (names.has(uid) ? 'Guest' : 'Someone who left') : 'Trip AI'),
+      /** People added before they joined and not yet claimed: they can be in splits but can't pay or mark paid. */
+      notJoined: b.people.filter((p) => !p.claimed_by),
+      isNotJoined: (uid: string) => b.people.some((p) => p.id === uid && !p.claimed_by),
     };
-  }, [data, loading, error, refresh, user]);
+  }, [data, loading, error, refresh, offlineAt, showPlan, user]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

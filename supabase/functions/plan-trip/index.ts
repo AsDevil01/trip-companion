@@ -15,7 +15,7 @@ const travel = {
     arrive: { type: 'string', description: 'Typical arrival time like "4:50 AM"' },
     duration: { type: 'string', description: 'Like "6h 5m"' },
     price_per_person: { type: 'integer', description: 'Typical fare in rupees per person' },
-    depart_date: { type: 'string', description: 'YYYY-MM-DD the journey leaves. An overnight bus that arrives on the first morning leaves the day before start_date.' },
+    depart_date: { type: 'string', description: 'YYYY-MM-DD the journey leaves: start_date for a weekend that leaves after work on Friday; otherwise an overnight bus that arrives on the first morning leaves the day before start_date.' },
     note: { type: 'string' },
     best: { type: 'boolean' },
   },
@@ -105,7 +105,7 @@ Plan door to door from the start city. Offer 6–8 realistic ways to get there a
 Use real operators, trains or airlines only when they run that route today; never list airlines that have stopped flying (Go First, Jet Airways, Kingfisher). Don't make up flight or train numbers: write "IndiGo morning flight" unless you are sure of the number. When the place has no airport or railway station, name the nearest one in the title and include the last leg (e.g. "IndiGo to Goa (Dabolim) + 2.5h cab"), with its time and cost in the duration and price. Otherwise describe the option ("Overnight sleeper bus").
 Give 5 stay options near the plan across price levels (budget, mid-range, a nicer pick) and types (hotel, homestay, resort or hostel as fits), priced per room per night with the number of rooms needed for the group, and mark the best fit.
 Make one day entry per calendar day from start_date to end_date. Each day has 3–6 items with clock times like "9:30 AM", realistic travel time between places, and meals.
-An overnight bus or train may leave the evening before start_date so the first day starts with the arrival, and the way back may leave on the last evening; give every travel option its real depart_date.
+When leave_after_work_friday is true, the trip is a normal Friday-to-Sunday weekend and people work that Friday: every way there leaves on the Friday evening (start_date) or overnight from it, so that Friday's day plan is only the evening departure, sightseeing starts on Saturday, and the way back leaves on the Sunday evening. Otherwise an overnight bus or train may leave the evening before start_date so the first day starts with the arrival, and the way back may leave on the last evening. Give every travel option its real depart_date.
 Respect food preferences (vegetarian means suggest vegetarian food) and pace (relaxed means fewer items and free time).
 Keep the total per person close to the budget when one is given, and say in watch if it does not fit.
 checklist lists only what should be booked ahead: getting there, the stay, getting back, and activities that need tickets or a jeep. Not meals or free sights.
@@ -113,6 +113,18 @@ watch has 1–3 practical cautions for that month (weather, roads, closures, cro
 Pick the theme that fits the place. If no destination is given, choose the best one for the request from the start city.
 If the destination lists choices ("Ooty or Kodaikanal"), pick the one that fits the dates, budget and start city best and plan only that one; end the summary with a few words on why (e.g. "picked over Kodaikanal: easier to reach").
 The details fields were checked by the person after they typed; where request_in_their_words disagrees with them, follow the fields. Use also_wanted for the feel of the trip.`;
+
+/** Fixed-date national holidays and Good Friday: a Friday off, so an overnight journey can leave on Thursday. */
+function holidayFriday(d: string): boolean {
+  if (['01-01', '01-26', '05-01', '08-15', '10-02', '12-25'].includes(d.slice(5))) return true;
+  const y = Number(d.slice(0, 4));
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, dd = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - dd - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  const easter = Date.UTC(y, month - 1, day);
+  return new Date(easter - 2 * 86_400_000).toISOString().slice(0, 10) === d;
+}
 
 type Req = {
   text?: string;
@@ -296,8 +308,13 @@ Deno.serve(async (req) => {
   }
   const travellers = int(r.travellers ?? 2, 1, 30);
 
+  // A plain Friday-to-Sunday weekend (not a holiday Friday): people work on Friday, so they leave that evening.
+  const sd = isoOk(r.start_date) ? (r.start_date as string) : '';
+  const ed = isoOk(r.end_date) ? (r.end_date as string) : '';
+  const workFriday = !!sd && !!ed && new Date(`${sd}T00:00:00Z`).getUTCDay() === 5 && Math.round((Date.parse(ed) - Date.parse(sd)) / 86_400_000) === 2 && !holidayFriday(sd);
   const ask = {
     today,
+    leave_after_work_friday: workFriday || undefined,
     request_in_their_words: str(r.text, 600) || undefined,
     also_wanted: str(r.wishes, 200) || undefined,
     destination: str(r.destination, 80) || undefined,

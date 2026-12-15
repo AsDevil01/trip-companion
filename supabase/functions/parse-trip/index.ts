@@ -1,5 +1,7 @@
 // Reads what someone typed ("3 of us, Coorg, next long weekend, veg, bus") and returns trip details
-// the app can fill in, so they don't have to pick them again.
+// the app can fill in, so they don't have to pick them again. They can also paste a link (a blog, a reel, a video)
+// or share a screenshot of a travel post: the place it is about becomes the destination and the spots it shows go
+// into "also" for the planner. Dates and people come only from what they typed.
 import { askAI, caller, cors, fail, json, logCall, underQuota } from './shared.ts';
 
 type Parsed = {
@@ -176,6 +178,90 @@ const PLACES = [
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
+// ---------- links ----------
+const URL_RE = /https?:\/\/[^\s<>"']+/i;
+
+/** Only public web addresses: no local names or bare IP addresses. */
+function publicUrl(raw: string): URL | null {
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+    const h = u.hostname.toLowerCase();
+    if (!h.includes('.') || h.includes(':') || /^[\d.]+$/.test(h) || /(^|\.)(localhost|local|internal|lan|home|arpa)$/.test(h)) return null;
+    if (u.username || u.password) return null;
+    return u;
+  } catch {
+    return null;
+  }
+}
+
+const decode = (s: string) =>
+  s
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)));
+
+/** The title, description and readable text of a public page (following up to 3 redirects to public pages). */
+async function readPage(raw: string): Promise<{ title: string; text: string } | null> {
+  let u = publicUrl(raw);
+  for (let hop = 0; u && hop < 4; hop++) {
+    const r = await fetch(u, {
+      redirect: 'manual',
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; TripCompanion/1.0; +https://trip-companion.expo.app)', Accept: 'text/html,application/xhtml+xml', 'Accept-Language': 'en-IN,en;q=0.8' },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (r.status >= 300 && r.status < 400 && r.headers.get('location')) {
+      u = publicUrl(new URL(r.headers.get('location')!, u).toString());
+      continue;
+    }
+    if (!r.ok || !/html|text/i.test(r.headers.get('content-type') ?? '')) return null;
+    // Read at most about 1.5 MB.
+    const reader = r.body?.getReader();
+    if (!reader) return null;
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    while (size < 1_500_000) {
+      const { done, value } = await reader.read();
+      if (done || !value) break;
+      chunks.push(value);
+      size += value.length;
+    }
+    reader.cancel().catch(() => {});
+    const all = new Uint8Array(size);
+    let at = 0;
+    for (const c of chunks) {
+      all.set(c, at);
+      at += c.length;
+    }
+    const html = new TextDecoder().decode(all);
+    const meta = (name: string) => {
+      const m = new RegExp(`<meta[^>]+(?:property|name)=["']${name}["'][^>]*>`, 'i').exec(html)?.[0];
+      return m ? decode(/content=["']([^"']*)["']/i.exec(m)?.[1] ?? '').trim() : '';
+    };
+    const title = meta('og:title') || decode(/<title[^>]*>([^<]*)<\/title>/i.exec(html)?.[1] ?? '').trim();
+    const desc = meta('og:description') || meta('description') || meta('twitter:description');
+    const body = decode(
+      html
+        .replace(/<(header|head|script|style|noscript|svg|nav|footer|form)[\s\S]*?<\/\1>/gi, ' ')
+        .replace(/<br\s*\/?>|<\/(p|li|h\d|div)>/gi, '\n')
+        .replace(/<[^>]+>/g, ' '),
+    )
+      .replace(/[ \t]+/g, ' ')
+      .replace(/\n\s*\n+/g, '\n')
+      .trim();
+    const text = [desc, body].filter(Boolean).join('\n').slice(0, 5000);
+    return title || text ? { title: title.slice(0, 200), text } : null;
+  }
+  return null;
+}
+
+const SHARED_RULES = `They shared a travel post, page, video or screenshot. The destination is the main place it is about (a town or area in India, as people call it, e.g. "Hampi" or "Gokarna"); if it covers several, use them joined with "and" in the order shown. In wishes, write "From the post: " and up to 6 specific places, stays, food or activities it shows, comma separated, under 180 characters. Take dates, people, budget, food and pace only from what they typed, never from the post. If it is not about travel, leave everything empty.`;
+
 const SYSTEM = (today: string, from: string) => {
   const w = nextWeekend(today);
   const lw = longWeekends(today);
@@ -196,23 +282,53 @@ Deno.serve(async (req) => {
   const who = await caller(req);
   if (!who) return fail('Please reload the app and try again.', 401);
 
-  let body: { text?: string; home_city?: string; today?: string };
+  let body: { text?: string; home_city?: string; today?: string; image?: string; mime?: string };
   try {
     body = await req.json();
   } catch {
     return fail('Bad request');
   }
-  const text = String(body.text ?? '').trim().slice(0, 600);
-  if (!text) return fail('Type a few words about the trip first.');
+  const raw = String(body.text ?? '').trim().slice(0, 600);
+  const image = typeof body.image === 'string' && body.image.length > 100 ? body.image : '';
+  const mime = /^image\/(jpeg|png|webp|heic|heif)$/.test(String(body.mime)) ? String(body.mime) : 'image/jpeg';
+  if (image.length > 3_000_000) return fail('That picture is too big. Try a smaller screenshot.');
+  if (!raw && !image) return fail('Type a few words about the trip first.');
+  // A link: read the page so the place and spots in it can be used. Their own words are what's left.
+  const link = URL_RE.exec(raw)?.[0] ?? '';
+  const text = link ? raw.replace(link, ' ').replace(/\s+/g, ' ').trim() : raw;
+  let page: { title: string; text: string } | null = null;
+  if (link) {
+    try {
+      page = await readPage(link);
+    } catch (e) {
+      console.error(`parse-trip link: ${String(e).slice(0, 200)}`);
+    }
+  }
   const today = /^\d{4}-\d{2}-\d{2}$/.test(body.today ?? '') ? body.today! : iso(new Date(Date.now() + 5.5 * 3600 * 1000));
   const from = String(body.home_city ?? 'Bengaluru').slice(0, 60);
-  const quick = quickRead(text, today);
+  // The quick reading uses their words, plus the page's title for the place when there is one.
+  const quick = quickRead(page ? `${text} ${page.title}` : text, today);
+  const shared = !!image || !!page;
+  const parts = shared
+    ? [
+        { text: `What they typed: ${text || '(nothing)'}${page ? `\n\nThe page they shared (${new URL(link).hostname}):\nTitle: ${page.title}\n${page.text}` : ''}` },
+        ...(image ? [{ inlineData: { mimeType: mime, data: image } }] : []),
+      ]
+    : [{ text }];
 
   let ai: Partial<Parsed> = {};
   let aiOk = false;
-  if (await underQuota(who.user.id)) {
+  if ((text || shared) && (await underQuota(who.user.id))) {
     try {
-      const r = await askAI<Parsed>({ task: 'parse', system: SYSTEM(today, from), parts: [{ text }], schema, maxTokens: 1200, temperature: 0, deadlineMs: 10_000 });
+      const r = await askAI<Parsed>({
+        task: image ? 'ticket' : shared ? 'chat' : 'parse',
+        system: shared ? `${SYSTEM(today, from)}\n${SHARED_RULES}` : SYSTEM(today, from),
+        parts,
+        schema,
+        maxTokens: 1200,
+        temperature: 0,
+        deadlineMs: shared ? 30_000 : 10_000,
+      });
       ai = r.data;
       aiOk = true;
       await logCall(who.user.id, 'parse-trip', true, { model: r.model, ms: r.ms });
@@ -251,6 +367,8 @@ Deno.serve(async (req) => {
     pace: pick('pace') || null,
     modes: ((pick('modes') as string[] | undefined) ?? []).filter((m) => ['bus', 'train', 'flight', 'drive'].includes(m)),
     wishes: String(pick('wishes') ?? '').slice(0, 200),
+    // What they shared, and whether it could be read (a link that wouldn't open, or a picture the AI couldn't read).
+    source: link || image ? { kind: image ? 'image' : 'link', title: page?.title ?? '', ok: image ? aiOk : !!page } : null,
     long_weekends: longWeekends(today),
     next_weekend: nextWeekend(today),
   });

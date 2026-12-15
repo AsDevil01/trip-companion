@@ -1,7 +1,7 @@
 // Overview pieces: the trip map, the weather for the trip dates, and the packing / calendar / poll shortcuts.
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, ScrollView, View } from 'react-native';
+import { Linking, Platform, Pressable, ScrollView, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { DAY_COLOURS, TripMap } from '@/components/TripMap';
@@ -35,12 +35,13 @@ export function useTripGeo(tripId?: string, planKey?: string) {
   return geo;
 }
 
-export function MapCard({ trip, geo }: { trip: Trip; geo: TripGeo | null }) {
+export function MapCard({ trip, geo, bare }: { trip: Trip; geo: TripGeo | null; bare?: boolean }) {
   if (Platform.OS !== 'web' || !geo?.centre || geo.points.length === 0) return null;
   const days = Array.from(new Set(geo.points.map((p) => p.day))).sort((a, b) => a - b);
+  const exact = geo.points.filter((p) => p.exact).length;
   return (
     <>
-      <SectionTitle>Map</SectionTitle>
+      {bare ? null : <SectionTitle>Map</SectionTitle>}
       <TripMap points={geo.points} centre={geo.centre} height={230} onPick={() => router.push(`/trip/${trip.id}/timeline`)} />
       <Row gap={10} wrap>
         {days.map((d) => (
@@ -52,9 +53,21 @@ export function MapCard({ trip, geo }: { trip: Trip; geo: TripGeo | null }) {
           </Row>
         ))}
         <T v="label" c="textSecondary" style={{ marginLeft: 'auto' }}>
-          Spots are approximate
+          {exact === geo.points.length ? 'Exact spots' : exact ? `${exact} of ${geo.points.length} spots exact, the rest approximate` : 'Spots are approximate'}
         </T>
       </Row>
+      {exact ? (
+        <Row gap={4}>
+          <T v="label" c="mute">
+            Spots from OpenStreetMap data ·
+          </T>
+          <Pressable accessibilityRole="link" onPress={() => Linking.openURL('https://www.geoapify.com/')}>
+            <T v="label" c="link">
+              Powered by Geoapify
+            </T>
+          </Pressable>
+        </Row>
+      ) : null}
     </>
   );
 }
@@ -73,17 +86,20 @@ export function WeatherCard({ trip, geo }: { trip: Trip; geo: TripGeo | null }) 
   return (
     <Card gap={8}>
       <Row between>
-        <T v="bodyStrong">Weather</T>
+        <Row gap={8}>
+          <Icon name="cloud" size={16} color={c.textSecondary} />
+          <T v="bodyStrong">Weather</T>
+        </Row>
         <T v="label" c="textSecondary">
           {w.kind === 'forecast' ? 'Forecast' : 'Same dates last year'}
         </T>
       </Row>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, flexGrow: 1 }}>
         {w.days.map((d) => {
           const l = weatherLabel(d.code);
           const icon = l.icon === 'sun' ? 'sun' : l.icon === 'rain' || l.icon === 'storm' ? 'rain' : 'cloud';
           return (
-            <View key={d.date} accessibilityLabel={`${shortDay(d.date)}: ${l.label}, ${d.max}° high, ${d.min}° low${d.rain ? `, ${d.rain} mm rain` : ''}`} style={{ alignItems: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 12, backgroundColor: c.sunken, minWidth: 74 }}>
+            <View key={d.date} accessibilityLabel={`${shortDay(d.date)}: ${l.label}, ${d.max}° high, ${d.min}° low${d.rain ? `, ${d.rain} mm rain` : ''}`} style={{ flexGrow: 1, alignItems: 'center', gap: 4, paddingVertical: 10, paddingHorizontal: 10, borderRadius: 14, backgroundColor: c.tint, minWidth: 74 }}>
               <T v="label" c="textSecondary">
                 {shortDay(d.date)}
               </T>
@@ -106,16 +122,19 @@ export function WeatherCard({ trip, geo }: { trip: Trip; geo: TripGeo | null }) 
 }
 
 /** Packing list, add to calendar and a group poll, side by side. */
-export function TripTools({ trip, link, canPost }: { trip: Trip; link: string; canPost: boolean }) {
+export function TripTools({ trip, link, canPost, over = false }: { trip: Trip; link: string; canPost: boolean; over?: boolean }) {
   const { c } = useTheme();
   const toast = useToast();
-  const tools: { icon: 'checklist' | 'calendar' | 'poll'; label: string; sub: string; onPress: () => void; hide?: boolean }[] = [
-    { icon: 'checklist', label: 'Packing list', sub: 'Shared checklist', onPress: () => router.push(`/trip/${trip.id}/packing`) },
+  const tools: { icon: 'checklist' | 'calendar' | 'poll' | 'share'; label: string; sub: string; onPress: () => void; hide?: boolean }[] = [
+    over
+      ? { icon: 'share', label: 'Recap', sub: 'Trip picture', hide: !trip.plan, onPress: () => router.push(`/trip/${trip.id}/recap`) }
+      : { icon: 'share', label: 'Share', sub: 'Plan picture', hide: !trip.plan, onPress: () => router.push(`/trip/${trip.id}/card`) },
+    { icon: 'checklist', label: 'Packing', sub: 'Shared list', hide: over, onPress: () => router.push(`/trip/${trip.id}/packing`) },
     {
       icon: 'calendar',
-      label: 'Add to calendar',
-      sub: 'Google, Apple, Outlook',
-      hide: Platform.OS !== 'web' || !trip.start_date,
+      label: 'Calendar',
+      sub: 'Google, Apple',
+      hide: over || Platform.OS !== 'web' || !trip.start_date,
       onPress: () => {
         if (downloadCalendar(trip, link)) {
           track('calendar_exported');
@@ -123,29 +142,44 @@ export function TripTools({ trip, link, canPost }: { trip: Trip; link: string; c
         }
       },
     },
-    { icon: 'poll', label: 'Start a poll', sub: 'Let the group vote', hide: !canPost, onPress: () => router.push(`/trip/${trip.id}/chat?poll=1` as never) },
+    { icon: 'poll', label: 'Vote', sub: 'Ask the group', hide: !canPost, onPress: () => router.push(`/trip/${trip.id}/chat?poll=1` as never) },
   ];
+  const shown = tools.filter((t) => !t.hide);
   return (
-    <Row gap={8} center={false}>
-      {tools
-        .filter((t) => !t.hide)
-        .map((t) => (
-          <Pressable
-            key={t.label}
-            accessibilityRole="button"
-            onPress={t.onPress}
-            style={({ pressed }) => ({ flex: 1, minWidth: 0, gap: 6, padding: 12, borderRadius: 16, backgroundColor: c.card, borderWidth: 1, borderColor: c.border, opacity: pressed ? 0.85 : 1 })}>
-            <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: c.tag, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name={t.icon} size={18} color={c.tagText} />
-            </View>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+      {shown.map((t) => (
+        <Pressable
+          key={t.label}
+          accessibilityRole="button"
+          accessibilityLabel={`${t.label}: ${t.sub}`}
+          onPress={t.onPress}
+          style={({ pressed }) => ({
+            flexBasis: shown.length === 1 ? '100%' : '46%',
+            flexGrow: 1,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 10,
+            paddingVertical: 12,
+            paddingHorizontal: 12,
+            borderRadius: 16,
+            backgroundColor: c.card,
+            opacity: pressed ? 0.94 : 1,
+            transform: [{ scale: pressed ? 0.97 : 1 }],
+            ...({ boxShadow: c.cardShadow } as object),
+          })}>
+          <View style={{ width: 36, height: 36, borderRadius: 11, backgroundColor: c.tag, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name={t.icon} size={18} color={c.tagText} />
+          </View>
+          <View style={{ flex: 1, minWidth: 0 }}>
             <T v="bodyStrong" lines={1}>
               {t.label}
             </T>
             <T v="label" c="textSecondary" lines={1}>
               {t.sub}
             </T>
-          </Pressable>
-        ))}
-    </Row>
+          </View>
+        </Pressable>
+      ))}
+    </View>
   );
 }

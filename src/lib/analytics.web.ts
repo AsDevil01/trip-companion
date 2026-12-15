@@ -21,6 +21,15 @@ export function initAnalytics(): void {
       maskTextSelector: '[data-ph-mask]',
     },
     persistence: 'localStorage+cookie',
+    // Links can carry things that aren't ours to send (a pay link's UPI ID, an invite code): keep only the page path.
+    before_send: (e) => {
+      if (!e?.properties) return e;
+      for (const k of Object.keys(e.properties)) {
+        const v = e.properties[k];
+        if (typeof v === 'string' && /url|referrer/i.test(k) && /^https?:\/\//.test(v)) e.properties[k] = v.replace(/[?#].*$/, '');
+      }
+      return e;
+    },
   });
 }
 
@@ -43,6 +52,12 @@ export function identify(id: string, props?: Record<string, unknown>): void {
 export function screen(path: string, params?: Record<string, unknown>): void {
   if (!started) return;
   posthog.capture('$pageview', { $current_url: window.location.href, screen: path, ...params });
+}
+
+/** No screen recording on pages that show someone else's payment details. */
+export function pauseRecording(): void {
+  if (!started) return;
+  posthog.stopSessionRecording();
 }
 
 export function resetAnalytics(): void {

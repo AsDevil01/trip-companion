@@ -23,7 +23,8 @@ async function invoke<T>(name: string, body: Record<string, unknown>): Promise<T
 }
 
 // ---------- map ----------
-export type MapPoint = { name: string; day: number; lat: number; lon: number };
+/** exact: the spot is from OpenStreetMap; otherwise it is the AI's estimate. */
+export type MapPoint = { name: string; day: number; lat: number; lon: number; exact?: boolean };
 export type TripGeo = { centre: { name: string; lat: number; lon: number } | null; points: MapPoint[]; pending: number };
 
 const geoCache = new Map<string, TripGeo>();
@@ -149,7 +150,7 @@ export function downloadCalendar(trip: Trip, link: string): boolean {
 }
 
 // ---------- packing ----------
-export type PackingItem = { id: string; trip_id: string; title: string; category: string; shared: boolean; created_by: string | null; created_at: string };
+export type PackingItem = { id: string; trip_id: string; title: string; category: string; shared: boolean; created_by: string | null; created_at: string; bring_by?: string | null; source?: string | null };
 export type PackingCheck = { item_id: string; user_id: string };
 
 export async function packingList(tripId: string) {
@@ -160,8 +161,16 @@ export async function packingList(tripId: string) {
   if (items.error) throw new Error(items.error.message);
   return { items: (items.data ?? []) as PackingItem[], checks: (checks.data ?? []) as PackingCheck[] };
 }
-export async function addPacking(tripId: string, me: string, rows: { title: string; category?: string; shared?: boolean }[]) {
-  const { error } = await supabase.from('packing_items').insert(rows.map((r) => ({ trip_id: tripId, created_by: me, title: r.title.trim().slice(0, 80), category: r.category ?? 'other', shared: !!r.shared })));
+export async function addPacking(tripId: string, me: string, rows: { title: string; category?: string; shared?: boolean; source?: string | null; bring_by?: string | null }[]) {
+  if (!rows.length) return;
+  const { error } = await supabase
+    .from('packing_items')
+    .insert(rows.map((r) => ({ trip_id: tripId, created_by: me, title: r.title.trim().slice(0, 80), category: r.category ?? 'other', shared: !!r.shared, source: r.source ?? null, bring_by: r.shared ? (r.bring_by ?? null) : null })));
+  if (error) throw new Error(error.code === '23505' ? 'Already on the list' : error.message);
+}
+/** Who brings a group item; null = nobody yet. */
+export async function claimPacking(itemId: string, user: string | null) {
+  const { error } = await supabase.rpc('claim_packing', { p_item: itemId, p_user: user });
   if (error) throw new Error(error.message);
 }
 export async function removePacking(id: string) {
@@ -183,6 +192,17 @@ export type Poll = { question: string; options: string[]; votes: Record<string, 
 
 export async function createPoll(tripId: string, question: string, options: string[]) {
   const { error } = await supabase.rpc('create_poll', { p_trip: tripId, p_question: question, p_options: options });
+  if (error) throw new Error(error.message);
+}
+/** A date poll: everyone ticks every range that works for them. */
+export type DatePoll = Omit<Poll, 'votes'> & { type: 'dates'; ranges: { start: string; end: string }[]; votes: Record<string, number[]>; chosen?: number | null };
+
+export async function createDatePoll(tripId: string, ranges: { start: string; end: string; label: string }[]) {
+  const { error } = await supabase.rpc('create_date_poll', { p_trip: tripId, p_ranges: ranges });
+  if (error) throw new Error(error.message);
+}
+export async function voteDates(messageId: string, options: number[]) {
+  const { error } = await supabase.rpc('vote_dates', { p_message: messageId, p_options: options });
   if (error) throw new Error(error.message);
 }
 export async function votePoll(messageId: string, option: number | null) {

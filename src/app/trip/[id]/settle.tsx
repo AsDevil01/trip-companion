@@ -1,7 +1,9 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Linking, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
+import { AskSheet } from '@/components/Money';
 import { Avatar, Back, Button, Card, Empty, Row, Screen, T, useToast } from '@/components/ui';
 import { markPaid, undoPaid } from '@/lib/api';
 import { track } from '@/lib/analytics';
@@ -12,9 +14,10 @@ import { useTrip } from '@/lib/trip';
 import { useTheme } from '@/theme';
 
 export default function Settle() {
-  const { trip, expenses, settlements, me, nameOf, realName, canPost, refresh } = useTrip();
+  const { trip, expenses, settlements, me, nameOf, realName, canPost, refresh, isNotJoined } = useTrip();
   const { c } = useTheme();
   const toast = useToast();
+  const [asking, setAsking] = useState(false);
   if (!trip) return null;
   const total = expenses.reduce((s, e) => s + Number(e.amount), 0);
   const bal = balances(expenses, settlements);
@@ -31,7 +34,7 @@ export default function Settle() {
 
   return (
     <Screen>
-      <Back label="Expenses" href={`/trip/${trip.id}/expenses`} />
+      <Back label="Money" href={`/trip/${trip.id}/expenses`} />
       <T v="display">Settle up</T>
       <T v="caption" c="textSecondary">
         {`${trip.title} · ${inr(total)} spent by ${people} ${people === 1 ? 'person' : 'people'}`}
@@ -52,12 +55,20 @@ export default function Settle() {
         <Empty icon="wallet" title="All square" sub="Add expenses as you go and this works out who pays whom." />
       ) : (
         <Card gap={0} style={{ paddingVertical: 2 }}>
-          {plan.map((t, i) => (
-            <View key={`${t.from}-${t.to}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, borderBottomWidth: i < plan.length - 1 || settlements.length ? 1 : 0, borderBottomColor: c.border }}>
+          {plan.map((t, i) => {
+            // Someone who hasn't joined can't mark a payment yet: it waits until they join and say who they are.
+            const waiting = isNotJoined(t.from) ? t.from : isNotJoined(t.to) ? t.to : null;
+            const canMark = canPost && (t.from === me || t.to === me) && !waiting;
+            return (
+            <View key={`${t.from}-${t.to}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, borderBottomWidth: i < plan.length - 1 || settlements.length ? 1 : 0, borderBottomColor: c.hairline }}>
               <Avatar name={realName(t.from)} />
               <View style={{ flex: 1, gap: 2 }}>
                 <T v="bodyStrong">{`${nameOf(t.from)} ${t.from === me ? 'pay' : 'pays'} ${t.to === me ? 'you' : nameOf(t.to)}`}</T>
-                {canPost && (t.from === me || t.to === me) ? (
+                {waiting ? (
+                  <T v="caption" c="textSecondary" style={{ alignSelf: 'flex-start' }}>
+                    {`${realName(waiting)} hasn't joined yet. Send them the invite to settle up here.`}
+                  </T>
+                ) : canMark ? (
                   <T
                     v="caption"
                     c="link"
@@ -68,7 +79,7 @@ export default function Settle() {
               </View>
               <View style={{ alignItems: 'flex-end', gap: 4 }}>
                 <T v="bodyStrong">{inr(t.amount)}</T>
-                {canPost && (t.from === me || t.to === me) ? (
+                {canMark ? (
                   <Button
                     label="Mark paid"
                     small
@@ -87,9 +98,10 @@ export default function Settle() {
                 ) : null}
               </View>
             </View>
-          ))}
+            );
+          })}
           {settlements.map((s, i) => (
-            <View key={s.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: i < settlements.length - 1 ? 1 : 0, borderBottomColor: c.border }}>
+            <View key={s.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: i < settlements.length - 1 ? 1 : 0, borderBottomColor: c.hairline }}>
               <Icon name="check" size={16} color={c.success} />
               <T v="caption" style={{ flex: 1 }}>{`${nameOf(s.from_user)} paid ${nameOf(s.to_user)} ${inr(s.amount)}`}</T>
               {s.marked_by === me ? (
@@ -106,8 +118,10 @@ export default function Settle() {
           Pay each other on any UPI app. We never hold or move money.
         </T>
       </Row>
-      {plan.length ? <Button label="Remind everyone on WhatsApp" icon="whatsapp" grow={false} onPress={remindAll} /> : null}
+      {plan.some((t) => t.to === me) ? <Button label="Ask for my money with a UPI link" icon="rupee" grow={false} onPress={() => setAsking(true)} /> : null}
+      {plan.length ? <Button label="Remind everyone on WhatsApp" icon="whatsapp" kind={plan.some((t) => t.to === me) ? 'secondary' : 'primary'} grow={false} onPress={remindAll} /> : null}
       <Button label="See trip story" kind="secondary" grow={false} onPress={() => router.push(`/trip/${trip.id}/story`)} />
+      <AskSheet visible={asking} onClose={() => setAsking(false)} rows={plan.filter((t) => t.to === me).map((t) => ({ id: t.from, name: realName(t.from), amount: t.amount }))} trip={trip.title} myName={realName(me)} />
     </Screen>
   );
 }

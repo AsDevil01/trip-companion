@@ -9,12 +9,13 @@ import { Back, Button, Card, Checkbox, Chip, Col, Empty, Field, Notice, Row, Scr
 import { addExpense, appConfig, moreOptions, postSystem, readTicket, updateBooking } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { bookingStatus, kindIcon, TRAVEL_KINDS } from '@/lib/bookingMeta';
-import { ago, day, inr, placeName } from '@/lib/format';
+import { ago, day, duration, inr, placeName } from '@/lib/format';
 import { cleanBoard, useHotelsAvailable } from '@/lib/hotels';
 import { pickTicketImage } from '@/lib/image';
 import { partnerLinks, whatsappTo } from '@/lib/partners';
 import { equalSplit } from '@/lib/settle';
 import { departDay } from '@/lib/travelDates';
+import { createBookingPoll, pickPatch } from '@/lib/group';
 import { useTrip } from '@/lib/trip';
 import type { Booking, StayOption, TicketFields, TravelOption } from '@/lib/types';
 import { useTheme } from '@/theme';
@@ -34,7 +35,8 @@ const FIELDS: [keyof TicketFields, string][] = [
 
 export default function BookingScreen() {
   const { bid } = useLocalSearchParams<{ bid: string }>();
-  const { trip, bookings, members, me, nameOf, realName, canPost, refresh } = useTrip();
+  const { trip, bookings, members, me, nameOf, realName, canPost, refresh, messages } = useTrip();
+  const [asking, setAsking] = useState(false);
   const { c, dark } = useTheme();
   // Live hotel search only shows when the hotel partner accepts our key; otherwise the AI picks and partner sites cover stays.
   const hotelsOn = useHotelsAvailable();
@@ -103,6 +105,7 @@ export default function BookingScreen() {
   const modeFilter = modePick === undefined ? askedMode : modePick;
   const options = modeFilter ? allOptions.filter((o) => 'mode' in o && o.mode === modeFilter) : allOptions;
   const chosen = (b.details.option as TravelOption | StayOption | undefined) ?? allOptions.find((o) => o.best) ?? allOptions[0];
+  const openVote = messages.find((m) => m.kind === 'poll' && (m.payload as { type?: string; booking_id?: string; closed?: boolean } | null)?.booking_id === b.id && !(m.payload as { closed?: boolean }).closed);
   const from = isBack ? trip.destination : trip.start_city;
   const to = isBack ? trip.start_city : trip.destination;
   const travelOpt = isTravel && chosen && 'depart' in chosen ? (chosen as TravelOption) : null;
@@ -234,7 +237,7 @@ export default function BookingScreen() {
       ) : null}
 
       {b.kind === 'stay' && b.status === 'to_book' && hotelsOn ? (
-        <PressScale label="See hotels with photos" onPress={() => { track('stays_opened', { from: 'booking' }); router.push({ pathname: '/trip/[id]/stays', params: { id: trip.id, bid: b.id } } as never); }} style={[{ borderRadius: 20, overflow: 'hidden', backgroundColor: c.card }, dark ? { borderWidth: 1, borderColor: c.border } : shadow(0.12)]}>
+        <PressScale label="See hotels with photos" onPress={() => { track('stays_opened', { from: 'booking' }); router.push({ pathname: '/trip/[id]/stays', params: { id: trip.id, bid: b.id } } as never); }} style={[{ borderRadius: 20, overflow: 'hidden', backgroundColor: c.card }, dark ? { borderWidth: 0.5, borderColor: c.hairline } : shadow(0.12)]}>
           <Photo place={trip.destination} theme={trip.theme} shade="bottom" style={{ height: 150 }}>
             <View style={{ position: 'absolute', top: 10, left: 10 }}>
               <Glass label="Real hotels · live prices" icon="bed" />
@@ -327,13 +330,10 @@ export default function BookingScreen() {
             const sel = chosen === o || JSON.stringify(chosen) === JSON.stringify(o);
             const pick = canPost
               ? () => {
-                  // Picking a train for "Getting there · <bus>" makes it a train booking.
+                  // Picking a train for "Getting there · <bus>" makes it a train booking; a stay's title follows the pick.
                   const t = 'mode' in o ? (o as TravelOption) : null;
                   const switchMode = mainLeg && t && t.mode !== b.kind && TRAVEL_KINDS.includes(t.mode as never);
-                  save({
-                    details: { ...b.details, option: o },
-                    ...(switchMode ? { kind: t!.mode as Booking['kind'], title: `${isBack ? 'Getting back' : 'Getting there'} · ${t!.title}`.slice(0, 160) } : {}),
-                  });
+                  save(pickPatch(b, o));
                   track('option_chosen', { kind: b.kind, best: !!o.best, switched: !!switchMode });
                 }
               : undefined;
@@ -350,7 +350,7 @@ export default function BookingScreen() {
                         {t.title}
                       </T>
                       <T v="caption" c="textSecondary">
-                        {t.duration}
+                        {duration(t.duration)}
                       </T>
                     </View>
                     <View style={{ alignItems: 'flex-end' }}>
@@ -431,6 +431,54 @@ export default function BookingScreen() {
                 }
               }}
             />
+          ) : null}
+          {canPost && trip.travellers > 1 && options.length >= 2 ? (
+            openVote ? (
+              <Card gap={6} onPress={() => router.push(`/trip/${trip.id}/chat` as never)}>
+                <Row gap={8}>
+                  <Icon name="poll" size={16} color={c.link} />
+                  <T v="bodyStrong" style={{ flex: 1 }}>
+                    The group is voting on this
+                  </T>
+                  <Icon name="chevron-right" size={16} color={c.mute} />
+                </Row>
+                <T v="caption" c="textSecondary">
+                  {(() => {
+                    const n = Object.keys((openVote.payload as { votes?: Record<string, number> }).votes ?? {}).length;
+                    return `${n} of ${trip.travellers} voted so far. A planner picks the winner in the chat.`;
+                  })()}
+                </T>
+              </Card>
+            ) : (
+              <Button
+                label="Ask the group to vote"
+                icon="poll"
+                kind="secondary"
+                grow={false}
+                loading={asking}
+                onPress={async () => {
+                  setAsking(true);
+                  try {
+                    // The current pick first, then the first of each other way to go (a train beside the buses), then the rest, up to four.
+                    const sorted = [...options].sort((x, y) => Number(y === chosen) - Number(x === chosen) || Number(!!y.best) - Number(!!x.best));
+                    const modeOf = (o: (typeof options)[number]) => ('mode' in o ? (o as TravelOption).mode : 'stay');
+                    const firsts = sorted.filter((o, i) => sorted.findIndex((x) => modeOf(x) === modeOf(o)) === i);
+                    const ranked = [...firsts, ...sorted.filter((o) => !firsts.includes(o))].slice(0, 4);
+                    const labels = ranked.map((o) =>
+                      'depart' in o ? `${(o as TravelOption).title} · ${(o as TravelOption).depart} · ${inr((o as TravelOption).price_per_person)}` : `${(o as StayOption).name} · ${inr((o as StayOption).price_per_night)} a night`,
+                    );
+                    const q = b.kind === 'stay' ? 'Which stay should we book?' : isBack ? 'How should we get back?' : 'How should we get there?';
+                    await createBookingPoll(b.id, q, labels, ranked);
+                    track('booking_poll_created', { kind: b.kind, options: ranked.length });
+                    router.push(`/trip/${trip.id}/chat` as never);
+                  } catch (e) {
+                    toast((e as Error).message);
+                  } finally {
+                    setAsking(false);
+                  }
+                }}
+              />
+            )
           ) : null}
         </>
       ) : null}

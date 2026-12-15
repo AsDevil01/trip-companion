@@ -53,3 +53,39 @@ export function daysIn(start: string, end: string) {
   if (!a || !b) return 0;
   return Math.round((b.getTime() - a.getTime()) / 86_400_000) + 1;
 }
+
+export type DateChoice = { start: string; end: string; label: string; note?: string };
+
+/**
+ * Date ranges to offer in a date poll: the trip's own dates, the same days of the week for the next weeks,
+ * and long weekends coming up. Soonest first, no repeats.
+ */
+export function dateChoices(start: string | null, end: string | null, today = isoDay(new Date()), weeks = 8): DateChoice[] {
+  const len = start && end ? Math.max(1, daysIn(start, end)) : 3;
+  // Keep the trip's start day of the week (a Fri–Sun trip gets Fri–Sun options); no dates yet means weekends.
+  const startDay = start ? weekday(start) : 5;
+  let first = addDays(today, 1);
+  while (weekday(first) !== startDay) first = addDays(first, 1);
+  const out: DateChoice[] = [];
+  const add = (s: string, e: string, note?: string) => {
+    if (s <= today && s !== start) return;
+    if (out.some((x) => x.start === s && x.end === e)) return;
+    out.push({ start: s, end: e, label: rangeLabel(s, e), note });
+  };
+  if (start && end) add(start, end, 'Current dates');
+  for (const w of longWeekends(today, 6)) add(w.start, w.end, `${w.label} long weekend`);
+  for (let i = 0; i < weeks; i++) add(addDays(first, i * 7), addDays(first, i * 7 + len - 1));
+  return out.sort((a, b) => a.start.localeCompare(b.start));
+}
+
+const D = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** "Fri 18 – Sun 20 Dec", or "Wed 30 Dec – Fri 1 Jan" across months. */
+export function rangeLabel(s: string, e: string) {
+  const a = parseDay(s);
+  const b = parseDay(e);
+  if (!a || !b) return `${s} – ${e}`;
+  if (s === e) return `${D[a.getDay()]} ${a.getDate()} ${M[a.getMonth()]}`;
+  if (a.getMonth() === b.getMonth()) return `${D[a.getDay()]} ${a.getDate()} – ${D[b.getDay()]} ${b.getDate()} ${M[b.getMonth()]}`;
+  return `${D[a.getDay()]} ${a.getDate()} ${M[a.getMonth()]} – ${D[b.getDay()]} ${b.getDate()} ${M[b.getMonth()]}`;
+}

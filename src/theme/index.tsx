@@ -30,6 +30,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const dark = mode === 'dark' || (mode === 'system' && system === 'dark');
+  // Lets the browser draw its own scrollbars and form controls to match.
+  useEffect(() => {
+    if (typeof document !== 'undefined') document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+  }, [dark]);
 
   const value = useMemo<ThemeCtx>(() => {
     const c = (dark ? palette.dark : palette.light) as Colors;

@@ -87,6 +87,8 @@ export type ParsedTrip = {
   pace: 'relaxed' | 'packed' | null;
   modes: TravelMode[];
   wishes: string;
+  /** A link or screenshot they shared: whether it could be read, and the page's title. */
+  source?: { kind: 'link' | 'image'; title: string; ok: boolean } | null;
 };
 
 // ---------- hotels (liteAPI) ----------
@@ -185,6 +187,8 @@ export type Change = {
   applied_by?: string;
   undone_by?: string;
   big?: boolean;
+  /** A person changed this by hand (e.g. moved the dates), not Trip AI. */
+  manual?: boolean;
 };
 
 export type Message = {
@@ -247,8 +251,13 @@ export type Expense = {
   amount: number;
   paid_by: string;
   split: { user_id: string; share: number }[];
+  /** How it was split; older expenses are equal splits. */
+  split_kind?: 'equal' | 'shares' | 'exact';
   created_by: string;
   created_at: string;
 };
+
+/** Someone in the trip who hasn't joined the app yet; their id stands in for a user id in expense splits. */
+export type TripPerson = { id: string; trip_id: string; name: string; created_by: string; claimed_by: string | null; created_at: string };
 
 export type Settlement = { id: string; trip_id: string; from_user: string; to_user: string; amount: number; marked_by: string; created_at: string };

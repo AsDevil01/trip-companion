@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, TextInput, View } from 'react-native';
 
 import { Icon, IconName } from '@/components/Icon';
 import { GlassIcon, Hero, shadow } from '@/components/photo';
@@ -12,7 +12,8 @@ import { useDictation } from '@/lib/voice';
 import { longWeekends } from '@/lib/dates';
 import { addDays, day, inr, isoDay, nextWeekend, nightsBetween, parseDay, range } from '@/lib/format';
 import { CITIES, ideasFrom, themeForPlace } from '@/lib/ideas';
-import { setPendingPlan } from '@/lib/pending';
+import { setPendingPlan, takePendingShot } from '@/lib/pending';
+import { pickTicketImage } from '@/lib/image';
 import type { ParsedTrip, PlanRequest, TravelMode } from '@/lib/types';
 import { useTheme } from '@/theme';
 
@@ -35,6 +36,7 @@ type Draft = {
 };
 type EditKey = 'where' | 'when' | 'who' | 'budget' | 'modes' | 'style' | 'wishes' | 'words';
 
+const LINK = /https?:\/\/[^\s<>"']+/i;
 const MODE_LABEL: Record<string, [string, IconName]> = { bus: ['Bus', 'bus'], train: ['Train', 'train'], flight: ['Flight', 'plane'], drive: ['Own car', 'car'], cab: ['Cab', 'car'] };
 const BUDGETS: [number, string][] = [
   [5000, '₹5k'],
@@ -49,7 +51,7 @@ const peopleLine = (d: Draft) =>
 
 export default function Plan() {
   const { c, dark } = useTheme();
-  const params = useLocalSearchParams<{ text?: string; destination?: string; length?: PlanRequest['length']; start?: string; end?: string; label?: string }>();
+  const params = useLocalSearchParams<{ text?: string; destination?: string; length?: PlanRequest['length']; start?: string; end?: string; label?: string; shot?: string }>();
   const { profile, setName } = useAuth();
   const home = profile?.home_city || 'Bengaluru';
   const [wkStart, wkEnd] = nextWeekend();
@@ -79,7 +81,10 @@ export default function Plan() {
 
   const [d, setD] = useState<Draft>(initial);
   const [words, setWords] = useState(params.text ?? '');
-  const [reading, setReading] = useState(!!params.text);
+  // A screenshot of a travel post picked on Discover, and what came of reading a shared link or picture.
+  const [shot, setShot] = useState(() => (params.shot === '1' ? takePendingShot() : null));
+  const [source, setSource] = useState<ParsedTrip['source']>(null);
+  const [reading, setReading] = useState(!!params.text || !!shot);
   const [readFailed, setReadFailed] = useState(false);
   const [edited, setEdited] = useState(false);
   const [editing, setEditing] = useState<EditKey | null>(null);
@@ -102,13 +107,14 @@ export default function Plan() {
   };
 
   // Read what they typed and fill in everything it says.
-  const read = (text: string) => {
+  const read = (text: string, picture = shot) => {
     const id = ++readId.current;
     setReading(true);
     setReadFailed(false);
-    parseTrip(text, home, today)
+    parseTrip(text, home, today, picture)
       .then((p: ParsedTrip) => {
         if (id !== readId.current) return;
+        setSource(p.source ?? null);
         setD((x) => {
           const fromParams = !!params.start;
           const start = fromParams ? x.start : p.start_date ?? x.start;
@@ -229,7 +235,7 @@ export default function Plan() {
   useEffect(() => {
     // Only on arrival; later reads happen when they change their words. The read itself is a network call.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (params.text) read(params.text);
+    if (params.text || shot) read(params.text ?? '');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -243,7 +249,7 @@ export default function Plan() {
     if (name.trim() && name.trim() !== profile?.name) await setName(name);
     const req: PlanRequest = {
       // Their words add colour; the planner follows the details below where the two differ.
-      text: words.trim() || undefined,
+      text: words.replace(LINK, ' ').replace(/\s+/g, ' ').trim() || undefined,
       destination: d.destination.trim() || undefined,
       start_city: d.from.trim() || home,
       length,
@@ -310,6 +316,60 @@ export default function Plan() {
             </Row>
           </Card>
         </Pressable>
+      ) : null}
+
+      {shot ? (
+        <Card gap={8} style={!words.trim() ? { marginTop: -36, ...shadow(dark ? 0.4 : 0.12) } : undefined}>
+          <Row gap={10}>
+            <Image source={{ uri: `data:${shot.mime};base64,${shot.data}` }} style={{ width: 56, height: 56, borderRadius: 10 }} accessibilityLabel="Your screenshot" />
+            <Col gap={2} style={{ flex: 1 }}>
+              <T v="bodyStrong">Your screenshot</T>
+              <T v="caption" c="textSecondary">
+                {reading ? 'Reading the place and spots in it…' : source?.ok === false ? 'I couldn’t read much from it. Fill in the place below.' : 'I used the place and spots in it. Dates and people come from you.'}
+              </T>
+            </Col>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Remove the screenshot"
+              onPress={() => {
+                setShot(null);
+                setSource(null);
+              }}
+              hitSlop={10}>
+              <Icon name="x" size={16} color={c.textSecondary} />
+            </Pressable>
+          </Row>
+        </Card>
+      ) : null}
+
+      {!shot && LINK.test(words) && !reading && source?.kind === 'link' ? (
+        source.ok ? (
+          <Row gap={6}>
+            <Icon name="external-link" size={13} color={c.textSecondary} />
+            <T v="caption" c="textSecondary" style={{ flex: 1 }} lines={2}>
+              {`Read from the link${source.title ? `: ${source.title}` : ''}. Dates and people come from you.`}
+            </T>
+          </Row>
+        ) : (
+          <Notice icon="info">
+            I couldn&apos;t open that link. Instagram and some sites keep posts behind a sign-in. A screenshot of the post works instead.
+          </Notice>
+        )
+      ) : null}
+      {!shot && LINK.test(words) && !reading && source?.kind === 'link' && !source.ok ? (
+        <Button
+          label="Use a screenshot"
+          icon="photo"
+          kind="secondary"
+          grow={false}
+          onPress={async () => {
+            const pic = await pickTicketImage().catch(() => null);
+            if (!pic) return;
+            track('plan_screenshot_added', { from: 'link_failed' });
+            setShot(pic);
+            read(words, pic);
+          }}
+        />
       ) : null}
 
       {readFailed ? <Notice icon="info">I couldn&apos;t read all of that just now. Check the details below; I&apos;ll still use your words.</Notice> : null}
@@ -594,7 +654,7 @@ const dateLabel = (s: string) => MONTHS.find((m) => m.slice(0, 3).toLowerCase() 
 function Line({ icon, label, value, sub, onPress, loading, flag, muted, last }: { icon: IconName; label: string; value: string; sub?: string; onPress: () => void; loading?: boolean; flag?: boolean; muted?: boolean; last?: boolean }) {
   const { c } = useTheme();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${value}. Change`} onPress={onPress} disabled={loading} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: c.border }, pressed && { opacity: 0.6 }]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${value}. Change`} onPress={onPress} disabled={loading} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: c.hairline }, pressed && { opacity: 0.6 }]}>
       <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: flag ? c.ai : c.tag, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name={icon} size={17} color={flag ? c.aiIcon : c.tagText} />
       </View>

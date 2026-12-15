@@ -9,6 +9,7 @@ import {
   Pressable,
   ScrollView,
   StyleProp,
+  StyleSheet,
   Text,
   TextInput,
   TextInputProps,
@@ -25,6 +26,8 @@ import { Icon, IconName } from './Icon';
 
 const web = Platform.OS === 'web';
 const pointer: ViewStyle = web ? ({ cursor: 'pointer' } as ViewStyle) : {};
+/** A short, soft ease for presses on the web (native presses are instant). */
+const motion: ViewStyle = web ? ({ transitionProperty: 'transform, opacity, background-color', transitionDuration: '160ms', transitionTimingFunction: 'cubic-bezier(0.2, 0, 0, 1)' } as ViewStyle) : {};
 export const MAX_W = 480;
 
 // ---------- text ----------
@@ -85,6 +88,7 @@ export function Screen({
   edges = ['top'],
   contentStyle,
   keyboard,
+  nav,
 }: {
   children: ReactNode;
   scroll?: boolean;
@@ -95,15 +99,17 @@ export function Screen({
   edges?: ('top' | 'bottom')[];
   contentStyle?: StyleProp<ViewStyle>;
   keyboard?: boolean;
+  /** Leaves room at the bottom for the floating tab bar. */
+  nav?: boolean;
 }) {
   const { c } = useTheme();
-  const pad: ViewStyle = padded ? { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 28 } : {};
+  const pad: ViewStyle = padded ? { paddingHorizontal: 20, paddingTop: 16, paddingBottom: nav ? 124 : 28 } : nav ? { paddingBottom: 124 } : {};
   const body = scroll ? (
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={[{ gap: 12 }, pad, contentStyle]} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={[{ gap: 16 }, pad, contentStyle]} keyboardShouldPersistTaps="handled">
       {children}
     </ScrollView>
   ) : (
-    <View style={[{ flex: 1, gap: 12 }, pad, contentStyle]}>{children}</View>
+    <View style={[{ flex: 1, gap: 16 }, pad, contentStyle]}>{children}</View>
   );
   const inner = (
     <View style={{ flex: 1, width: '100%', maxWidth: MAX_W, alignSelf: 'center' }}>
@@ -127,18 +133,18 @@ export function Screen({
 
 // ---------- surfaces ----------
 export function Card({ children, onPress, accent, style, gap = 4, pad = true, flat }: { children: ReactNode; onPress?: () => void; accent?: boolean; style?: StyleProp<ViewStyle>; gap?: number; pad?: boolean; flat?: boolean }) {
-  const { c, dark } = useTheme();
+  const { c } = useTheme();
   const base: ViewStyle = {
     backgroundColor: c.card,
     borderRadius: radius.card,
     gap,
-    ...(pad ? { paddingVertical: 12, paddingHorizontal: 14 } : {}),
-    ...(accent ? { borderWidth: 1.5, borderColor: c.accentBorder } : {}),
-    ...(!flat && !dark ? ({ boxShadow: '0 1px 2px rgba(22, 36, 59, 0.05), 0 6px 18px rgba(22, 36, 59, 0.06)' } as ViewStyle) : {}),
+    ...(pad ? { paddingVertical: 16, paddingHorizontal: 16 } : {}),
+    ...(accent ? { borderWidth: 1.5, borderColor: c.accentBorder } : flat ? { borderWidth: StyleSheet.hairlineWidth, borderColor: c.hairline } : {}),
+    ...(!flat ? ({ boxShadow: c.cardShadow } as ViewStyle) : {}),
   };
   if (!onPress) return <View style={[base, style]}>{children}</View>;
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [base, pointer, pressed && { opacity: 0.75 }, style]}>
+    <Pressable onPress={onPress} style={({ pressed }) => [base, pointer, motion, pressed && { transform: [{ scale: 0.985 }], opacity: 0.94 }, style]}>
       {children}
     </Pressable>
   );
@@ -146,7 +152,7 @@ export function Card({ children, onPress, accent, style, gap = 4, pad = true, fl
 
 export function Divider({ inset = 0 }: { inset?: number }) {
   const { c } = useTheme();
-  return <View style={{ height: 1, backgroundColor: c.border, marginLeft: inset }} />;
+  return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: c.hairline, marginLeft: inset }} />;
 }
 
 // ---------- controls ----------
@@ -171,8 +177,8 @@ export function Button({
   grow?: boolean;
   testID?: string;
 }) {
-  const { c } = useTheme();
-  const bg = kind === 'primary' ? c.action : kind === 'secondary' ? c.card : 'transparent';
+  const { c, dark } = useTheme();
+  const bg = kind === 'primary' ? c.action : kind === 'secondary' ? (dark ? c.sunken : c.card) : 'transparent';
   const fg = kind === 'primary' ? c.onAction : kind === 'danger' ? c.danger : kind === 'ghost' ? c.link : c.text;
   return (
     <Pressable
@@ -191,12 +197,14 @@ export function Button({
           alignItems: 'center',
           justifyContent: 'center',
           gap: 6,
-          minHeight: small ? 36 : 46,
-          opacity: disabled ? 0.45 : pressed ? 0.8 : 1,
+          minHeight: small ? 36 : 50,
+          opacity: disabled ? 0.4 : pressed ? 0.88 : 1,
+          transform: [{ scale: pressed && !disabled ? 0.97 : 1 }],
         },
         grow && { flexGrow: 1, flexBasis: 0 },
-        kind === 'secondary' && { borderWidth: 1, borderColor: c.borderStrong },
+        kind === 'secondary' && !dark && ({ boxShadow: c.cardShadow } as ViewStyle),
         pointer,
+        motion,
       ]}>
       {loading ? <ActivityIndicator color={fg} size="small" /> : icon ? <Icon name={icon} size={16} color={fg} /> : null}
       <T v="bodyStrong" c={fg}>
@@ -213,7 +221,7 @@ export function Chip({ label, selected, tag, onPress, icon }: { label: string; s
   const content = (
     <>
       {icon ? <Icon name={icon} size={14} color={fg} /> : null}
-      <T v="caption" c={fg}>
+      <T v="caption" c={fg} style={{ fontFamily: 'Manrope_600SemiBold' }}>
         {label}
       </T>
     </>
@@ -224,9 +232,9 @@ export function Chip({ label, selected, tag, onPress, icon }: { label: string; s
     gap: 4,
     backgroundColor: bg,
     borderRadius: radius.chip,
-    paddingVertical: 6,
-    paddingHorizontal: 11,
-    ...(selected || tag ? {} : { borderWidth: 1, borderColor: c.borderStrong }),
+    paddingVertical: 7,
+    paddingHorizontal: 12,
+    ...(selected || tag ? {} : { borderWidth: 1, borderColor: c.hairline }),
   };
   if (!onPress) return <View style={[style, { alignSelf: 'flex-start' }]}>{content}</View>;
   return (
@@ -306,7 +314,7 @@ export function Radio({ on }: { on: boolean }) {
 export function Seg<V extends string>({ items, value, onChange }: { items: { value: V; label: string }[]; value: V; onChange: (v: V) => void }) {
   const { c } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', backgroundColor: c.sunken, borderRadius: 14, padding: 3 }}>
+    <View style={{ flexDirection: 'row', backgroundColor: c.segTrack, borderRadius: 16, padding: 4, gap: 2 }}>
       {items.map((it) => {
         const on = it.value === value;
         return (
@@ -315,8 +323,12 @@ export function Seg<V extends string>({ items, value, onChange }: { items: { val
             accessibilityRole="tab"
             aria-selected={on}
             onPress={() => onChange(it.value)}
-            style={[{ flex: 1, paddingVertical: 8, borderRadius: 11, alignItems: 'center', backgroundColor: on ? c.card : 'transparent' }, pointer]}>
-            <T v={on ? 'label' : 'caption'} c={on ? 'text' : 'textSecondary'}>
+            style={[
+              { flex: 1, paddingVertical: 9, borderRadius: 12, alignItems: 'center', backgroundColor: on ? c.segActive : 'transparent' },
+              on && ({ boxShadow: '0 1px 2px rgba(15, 27, 46, 0.08), 0 4px 10px rgba(15, 27, 46, 0.06)' } as ViewStyle),
+              pointer,
+            ]}>
+            <T v="label" c={on ? 'text' : 'textSecondary'} style={{ fontSize: 13, fontFamily: on ? 'Manrope_700Bold' : 'Manrope_600SemiBold' }}>
               {it.label}
             </T>
           </Pressable>
@@ -367,7 +379,8 @@ export function ListRow({
 }) {
   const { c } = useTheme();
   const inner = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderBottomWidth: last ? 0 : 1, borderBottomColor: c.border }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, minHeight: 48 }}>
+      {last ? null : <View style={{ position: 'absolute', left: icon || left ? 30 : 0, right: 0, bottom: 0, height: StyleSheet.hairlineWidth, backgroundColor: c.hairline }} />}
       {left}
       {icon ? <Icon name={icon} size={18} color={iconColor ?? (danger ? c.danger : c.text)} /> : null}
       <View style={{ flex: 1, gap: 1 }}>
@@ -387,12 +400,12 @@ export function ListRow({
       ) : (
         right
       )}
-      {chevron ? <Icon name="chevron-right" size={16} color={c.textSecondary} /> : null}
+      {chevron ? <Icon name="chevron-right" size={15} color={c.neutral} /> : null}
     </View>
   );
   if (!onPress) return inner;
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [pointer, pressed && { opacity: 0.6 }]}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [pointer, { borderRadius: 10, marginHorizontal: -6, paddingHorizontal: 6 }, pressed && { backgroundColor: c.press }]}>
       {inner}
     </Pressable>
   );
@@ -551,7 +564,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastCtx.Provider value={show}>
       {children}
       {msg ? (
-        <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 88, alignItems: 'center', paddingHorizontal: 16 }}>
+        <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 112, alignItems: 'center', paddingHorizontal: 16 }}>
           <View style={{ width: '100%', maxWidth: MAX_W - 32, backgroundColor: c.selected, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <T v="caption" c="onSelected" style={{ flex: 1 }}>
               {msg.text}
@@ -581,7 +594,7 @@ export function Pill({ label, icon, onPress, dark }: { label: string; icon?: Ico
   const bg = dark ? c.selected : c.card;
   const fg = dark ? c.onSelected : c.text;
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: bg, borderRadius: 999, paddingVertical: 9, paddingHorizontal: 14, alignSelf: 'flex-start' }, !dark && { borderWidth: 1, borderColor: c.border }, pointer, pressed && { opacity: 0.8 }]}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: bg, borderRadius: 999, paddingVertical: 9, paddingHorizontal: 14, alignSelf: 'flex-start' }, !dark && { borderWidth: 0.5, borderColor: c.hairline }, pointer, pressed && { opacity: 0.8 }]}>
       {icon ? <Icon name={icon} size={15} color={dark ? fg : c.aiIcon} /> : null}
       <T v="label" c={fg}>
         {label}
@@ -590,13 +603,106 @@ export function Pill({ label, icon, onPress, dark }: { label: string; icon?: Ico
   );
 }
 
-export function SectionTitle({ children, right }: { children: string; right?: ReactNode }) {
+export function SectionTitle({ children, right, sub }: { children: string; right?: ReactNode; sub?: string }) {
   return (
-    <Row between style={{ marginTop: 4 }}>
-      <T v="caption" c="textSecondary">
-        {children}
+    <View style={{ marginTop: 14, gap: 2 }}>
+      <Row between>
+        <T v="title" lines={1} style={{ fontSize: 20, lineHeight: 25, flexShrink: 1 }}>
+          {children}
+        </T>
+        {right}
+      </Row>
+      {sub ? (
+        <T v="caption" c="textSecondary">
+          {sub}
+        </T>
+      ) : null}
+    </View>
+  );
+}
+
+/** Small uppercase label above a heading. */
+export function Eyebrow({ children, c: color = 'mute' }: { children: string; c?: ColorKey | (string & {}) }) {
+  return (
+    <T v="eyebrow" c={color}>
+      {children}
+    </T>
+  );
+}
+
+/** The one dark card on a screen: the next thing to do, with progress. */
+export function HeroCard({
+  eyebrow,
+  title,
+  sub,
+  done,
+  total,
+  action,
+  onAction,
+  secondary,
+  onSecondary,
+  icon,
+}: {
+  eyebrow: string;
+  title: string;
+  sub?: string;
+  done?: number;
+  total?: number;
+  action?: string;
+  onAction?: () => void;
+  secondary?: string;
+  onSecondary?: () => void;
+  icon?: IconName;
+}) {
+  const { c } = useTheme();
+  return (
+    <View style={{ backgroundColor: c.hero, borderRadius: radius.card + 2, padding: 20, gap: 10, overflow: 'hidden', ...({ boxShadow: c.heroShadow, backgroundImage: 'radial-gradient(120% 90% at 100% 0%, rgba(227, 168, 87, 0.10) 0%, rgba(227, 168, 87, 0) 55%), radial-gradient(90% 80% at 0% 100%, rgba(36, 87, 197, 0.18) 0%, rgba(36, 87, 197, 0) 60%)' } as ViewStyle) }}>
+      <Row between>
+        <Row gap={6}>
+          {icon ? <Icon name={icon} size={14} color={c.sun} /> : null}
+          <T v="eyebrow" c="sun">
+            {eyebrow}
+          </T>
+        </Row>
+        {total ? (
+          <T v="label" c="heroSub">
+            {`${done ?? 0} of ${total} done`}
+          </T>
+        ) : null}
+      </Row>
+      {total ? (
+        <View style={{ flexDirection: 'row', gap: 4 }}>
+          {Array.from({ length: Math.min(total, 12) }).map((_, i) => (
+            <View key={i} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i < (done ?? 0) ? c.sun : 'rgba(255,255,255,0.18)' }} />
+          ))}
+        </View>
+      ) : null}
+      <T v="title" c="heroText">
+        {title}
       </T>
-      {right}
-    </Row>
+      {sub ? (
+        <T v="caption" c="heroSub">
+          {sub}
+        </T>
+      ) : null}
+      {action || secondary ? (
+        <Row gap={10} style={{ marginTop: 4 }}>
+          {action ? (
+            <Pressable accessibilityRole="button" accessibilityLabel={action} onPress={onAction} style={({ pressed }) => [{ backgroundColor: c.heroBtn, borderRadius: radius.button, paddingVertical: 11, paddingHorizontal: 16, flexGrow: 1, alignItems: 'center' }, pointer, pressed && { opacity: 0.9, transform: [{ scale: 0.97 }] }]}>
+              <T v="bodyStrong" c="heroBtnText">
+                {action}
+              </T>
+            </Pressable>
+          ) : null}
+          {secondary ? (
+            <Pressable accessibilityRole="button" accessibilityLabel={secondary} onPress={onSecondary} style={({ pressed }) => [{ borderRadius: radius.button, paddingVertical: 11, paddingHorizontal: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', alignItems: 'center' }, pointer, pressed && { opacity: 0.85 }]}>
+              <T v="bodyStrong" c="heroText">
+                {secondary}
+              </T>
+            </Pressable>
+          ) : null}
+        </Row>
+      ) : null}
+    </View>
   );
 }
