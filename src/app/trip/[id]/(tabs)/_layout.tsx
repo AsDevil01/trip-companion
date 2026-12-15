@@ -61,7 +61,7 @@ export default function TripTabs() {
               </Row>
             </View>
             <View style={{ position: 'absolute', left: 20, right: 20, bottom: 36, gap: 4 }}>
-              <T v="display" c="#FFFFFF" lines={1} style={{ fontSize: inChat ? 25 : 31, lineHeight: inChat ? 30 : 36, textShadowColor: 'rgba(0,0,0,0.3)', textShadowRadius: 8 }}>
+              <T v="display" c="#FFFFFF" lines={inChat ? 1 : 2} style={{ fontSize: inChat ? 25 : trip.title.length > 22 ? 26 : 31, lineHeight: inChat ? 30 : trip.title.length > 22 ? 30 : 36, textShadowColor: 'rgba(0,0,0,0.3)', textShadowRadius: 8 }}>
                 {trip.title}
               </T>
               <Row gap={8}>
@@ -99,8 +99,10 @@ export default function TripTabs() {
               <TabTrigger name="expenses" href={`${base}/expenses` as never} asChild>
                 <TopTab label="Money" />
               </TabTrigger>
-              {/* The chat opens from the Chat button, the faces and the ask bar, so it has no segment of its own. */}
-              <TabTrigger name="chat" href={`${base}/chat` as never} style={{ display: 'none' }} />
+              {/* The chat opens from the Chat button, the faces and the ask bar; its segment shows only while you're in it. */}
+              <TabTrigger name="chat" href={`${base}/chat` as never} asChild>
+                <TopTab label="Chat" hide={!inChat} />
+              </TabTrigger>
             </TopBar>
           </TabList>
           {offlineAt ? <OfflineBar at={offlineAt} /> : null}
@@ -129,7 +131,7 @@ function TopBar({ children, style: _style, ...rest }: TabListProps) {
   );
 }
 
-function TopTab({ label, isFocused, ref: _ref, ...props }: TabTriggerSlotProps & { label: string }) {
+function TopTab({ label, hide, isFocused, ref: _ref, ...props }: TabTriggerSlotProps & { label: string; hide?: boolean }) {
   const { c } = useTheme();
   return (
     <Pressable
@@ -138,6 +140,7 @@ function TopTab({ label, isFocused, ref: _ref, ...props }: TabTriggerSlotProps &
       aria-selected={!!isFocused}
       style={({ pressed }) => [
         { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 12, backgroundColor: isFocused ? c.segActive : 'transparent' },
+        hide && { display: 'none' },
         isFocused && ({ boxShadow: '0 1px 2px rgba(15, 27, 46, 0.08), 0 4px 10px rgba(15, 27, 46, 0.06)' } as object),
         pointer,
         pressed && !isFocused && { opacity: 0.7 },

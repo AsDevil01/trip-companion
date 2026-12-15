@@ -142,7 +142,7 @@ export default function Overview() {
       {!over ? (
         <Row gap={8}>
           <Button label="Invite friends" icon="whatsapp" kind="secondary" onPress={invite} />
-          <Button label="Ask Trip AI" icon="sparkles" kind="secondary" onPress={() => router.push(`${base}/chat?ai=1` as never)} />
+          <Button label="Group chat" icon="message" kind="secondary" onPress={() => router.push(`${base}/chat` as never)} />
         </Row>
       ) : null}
 
