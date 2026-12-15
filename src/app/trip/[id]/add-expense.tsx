@@ -4,7 +4,9 @@ import { Platform, Pressable, TextInput, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Avatar, Button, Card, Checkbox, Chip, Col, Field, Row, Screen, Seg, T, useToast } from '@/components/ui';
-import { addExpense, addTripPerson } from '@/lib/api';
+import { addExpense, addTripPerson, readReceipt } from '@/lib/api';
+import { haptic } from '@/lib/haptics';
+import { pickTicketImage } from '@/lib/image';
 import { inr } from '@/lib/format';
 import { equalSplit, sharesSplit } from '@/lib/settle';
 import { useTrip } from '@/lib/trip';
@@ -49,6 +51,9 @@ export default function AddExpense() {
   const [saving, setSaving] = useState(false);
   const [adding, setAdding] = useState<string | null>(null);
   const [addBusy, setAddBusy] = useState(false);
+  // A bill photo fills in the amount, what it was for and the kind of spend; everything stays editable.
+  const [scan, setScan] = useState<'idle' | 'reading' | 'done'>('idle');
+  const [scanNote, setScanNote] = useState('');
 
   const [kind, setKind] = useState<SplitKind>('equal');
   // By shares: everyone starts at 1; 2 for a couple or someone who had more; 0 leaves them out.
@@ -79,6 +84,23 @@ export default function AddExpense() {
       toast((e as Error).message);
     } finally {
       setAddBusy(false);
+    }
+  };
+  const scanBill = async () => {
+    try {
+      const img = await pickTicketImage();
+      if (!img) return;
+      setScan('reading');
+      const r = await readReceipt(trip.id, img.data, img.mime);
+      if (r.amount) setAmount(String(r.amount));
+      if (r.title) setTitle(r.title);
+      if (r.category) setCat(r.category);
+      haptic.success();
+      setScanNote(r.amount ? `Read from the bill${r.merchant ? ` at ${r.merchant}` : ''}. Check the amount before saving.` : 'Couldn’t see a total on that bill. Type the amount.');
+      setScan('done');
+    } catch (e) {
+      setScan('idle');
+      toast((e as Error).message);
     }
   };
   const close = () => (router.canGoBack() ? router.back() : router.replace(`/trip/${trip.id}/expenses`));
@@ -121,6 +143,21 @@ export default function AddExpense() {
           />
         </Row>
       </View>
+      <Button
+        label={scan === 'reading' ? 'Reading the bill…' : scan === 'done' ? 'Scan another bill' : 'Scan a bill or UPI screenshot'}
+        icon="scan"
+        kind="secondary"
+        loading={scan === 'reading'}
+        onPress={scanBill}
+      />
+      {scan === 'done' && scanNote ? (
+        <Row gap={6}>
+          <Icon name="sparkles" size={13} color={c.aiIcon} />
+          <T v="caption" c="textSecondary" style={{ flex: 1 }}>
+            {scanNote}
+          </T>
+        </Row>
+      ) : null}
       <Field value={title} onChangeText={setTitle} placeholder="What was it for? Lunch, jeep, tickets…" maxLength={120} />
       <Row gap={6} wrap>
         {CATS.map(([k, l]) => (

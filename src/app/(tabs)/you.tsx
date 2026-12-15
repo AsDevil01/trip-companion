@@ -6,7 +6,8 @@ import { Icon } from '@/components/Icon';
 import { Avatar, Button, Card, Chip, Col, Eyebrow, Field, ListRow, Notice, Row, Screen, Sheet, T, useToast } from '@/components/ui';
 import { track } from '@/lib/analytics';
 import { type FeedbackCategory, sendFeedback } from '@/lib/api';
-import { useAuth } from '@/lib/auth';
+import { type Taste, useAuth } from '@/lib/auth';
+import { inr } from '@/lib/format';
 import { offlineFiles } from '@/lib/offline';
 import { PushState, pushState } from '@/lib/push';
 import { useTheme } from '@/theme';
@@ -68,6 +69,11 @@ export default function You() {
           <Button label="Continue with Google" icon="google" kind="secondary" grow={false} onPress={google} />
         </Card>
       ) : null}
+
+      <Eyebrow>Trip AI</Eyebrow>
+      <Card gap={0} style={{ paddingVertical: 2, marginTop: -6 }}>
+        <ListRow icon="sparkles" title="What Trip AI remembers" sub={tasteLine(profile?.taste)} onPress={() => router.push('/memory' as never)} last />
+      </Card>
 
       <Eyebrow>Settings</Eyebrow>
       <Card gap={0} style={{ paddingVertical: 2, marginTop: -6 }}>
@@ -146,6 +152,12 @@ export default function You() {
       </Sheet>
     </Screen>
   );
+}
+
+/** A short line of what Trip AI remembers, for the You tab. */
+function tasteLine(t?: Taste | null): string {
+  const bits = [t?.food === 'veg' ? 'Vegetarian' : null, t?.pace === 'packed' ? 'Packed days' : t?.pace === 'relaxed' ? 'Relaxed days' : null, t?.modes?.length ? t.modes.map((m) => (m === 'drive' ? 'own car' : m)).join(' or ') : null, t?.budget ? `about ${inr(t.budget)} each` : null, t?.notes ? 'and a note' : null].filter(Boolean) as string[];
+  return bits.length ? bits.join(' · ') : 'Nothing yet. Tell it how you like to travel';
 }
 
 const FB_KINDS: { value: FeedbackCategory; label: string }[] = [

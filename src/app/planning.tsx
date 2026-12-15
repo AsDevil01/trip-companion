@@ -6,6 +6,7 @@ import { Icon } from '@/components/Icon';
 import { Hero, shadow } from '@/components/photo';
 import { Button, Card, Col, Row, Screen, Skeleton, T } from '@/components/ui';
 import { planTrip } from '@/lib/api';
+import { haptic } from '@/lib/haptics';
 import { track } from '@/lib/analytics';
 import { range } from '@/lib/format';
 import { themeForPlace } from '@/lib/ideas';
@@ -43,6 +44,7 @@ export default function Planning() {
     planTrip(req)
       .then(({ trip_id }) => {
         track('plan_ready', { seconds: Math.round((Date.now() - t0) / 1000) });
+        haptic.success();
         router.replace(`/trip/${trip_id}`);
       })
       .catch((e) => {

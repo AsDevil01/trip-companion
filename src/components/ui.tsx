@@ -19,6 +19,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { haptic } from '@/lib/haptics';
+import { useReduceMotion } from '@/lib/motion';
 import { useTheme } from '@/theme';
 import { Colors, radius, type, TypeName } from '@/theme/tokens';
 
@@ -53,16 +55,25 @@ export function T({
 }) {
   const { c } = useTheme();
   const col = (c as Record<string, string>)[color] ?? color;
+  // Money lines up in columns: ₹ figures and big amounts use same-width digits.
+  const tab = v === 'amount' || hasRupee(children);
   return (
     <Text
       numberOfLines={lines}
       selectable={selectable}
       // PostHog hides text marked this way in session recordings
       {...(mask && web ? ({ dataSet: { phMask: '1' } } as object) : {})}
-      style={[type[v], { color: col }, center && { textAlign: 'center' }, style]}>
+      style={[type[v], { color: col }, tab && TABULAR, center && { textAlign: 'center' }, style]}>
       {children}
     </Text>
   );
+}
+
+const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
+function hasRupee(n: ReactNode): boolean {
+  if (typeof n === 'string') return n.includes('₹');
+  if (Array.isArray(n)) return n.some(hasRupee);
+  return false;
 }
 
 // ---------- layout ----------
@@ -238,7 +249,15 @@ export function Chip({ label, selected, tag, onPress, icon }: { label: string; s
   };
   if (!onPress) return <View style={[style, { alignSelf: 'flex-start' }]}>{content}</View>;
   return (
-    <Pressable accessibilityRole="button" aria-pressed={selected === undefined ? undefined : !!selected} onPress={onPress} style={({ pressed }) => [style, pointer, pressed && { opacity: 0.7 }]}>
+    <Pressable
+      accessibilityRole="button"
+      aria-pressed={selected === undefined ? undefined : !!selected}
+      onPress={() => {
+        if (selected !== undefined) haptic.select();
+        onPress();
+      }}
+      hitSlop={6}
+      style={({ pressed }) => [style, pointer, pressed && { opacity: 0.7 }]}>
       {content}
     </Pressable>
   );
@@ -275,8 +294,12 @@ export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boo
     <Pressable
       accessibilityRole="switch"
       accessibilityLabel={label}
+      hitSlop={10}
       aria-checked={on}
-      onPress={() => onChange(!on)}
+      onPress={() => {
+        haptic.select();
+        onChange(!on);
+      }}
       style={[{ width: 40, height: 24, borderRadius: 12, padding: 3, backgroundColor: on ? c.action : c.neutral, alignItems: on ? 'flex-end' : 'flex-start' }, pointer]}>
       <View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: '#FFFFFF' }} />
     </Pressable>
@@ -289,9 +312,13 @@ export function Checkbox({ on, onChange, label }: { on: boolean; onChange?: (v: 
     <Pressable
       accessibilityRole="checkbox"
       accessibilityLabel={label}
+      hitSlop={12}
       aria-checked={on}
       disabled={!onChange}
-      onPress={() => onChange?.(!on)}
+      onPress={() => {
+        haptic.select();
+        onChange?.(!on);
+      }}
       style={[
         { width: 20, height: 20, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
         on ? { backgroundColor: c.action } : { borderWidth: 1.5, borderColor: c.textSecondary },
@@ -322,7 +349,10 @@ export function Seg<V extends string>({ items, value, onChange }: { items: { val
             key={it.value}
             accessibilityRole="tab"
             aria-selected={on}
-            onPress={() => onChange(it.value)}
+            onPress={() => {
+              if (!on) haptic.select();
+              onChange(it.value);
+            }}
             style={[
               { flex: 1, paddingVertical: 9, borderRadius: 12, alignItems: 'center', backgroundColor: on ? c.segActive : 'transparent' },
               on && ({ boxShadow: '0 1px 2px rgba(15, 27, 46, 0.08), 0 4px 10px rgba(15, 27, 46, 0.06)' } as ViewStyle),
@@ -456,7 +486,9 @@ export function Field({ label, style, ...props }: TextInputProps & { label?: str
 export function Skeleton({ w = '60%', h = 12 }: { w?: number | `${number}%`; h?: number }) {
   const { c } = useTheme();
   const [anim] = useState(() => new Animated.Value(0.5));
+  const still = useReduceMotion();
   useEffect(() => {
+    if (still) return;
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(anim, { toValue: 1, duration: 700, useNativeDriver: !web }),
@@ -465,7 +497,7 @@ export function Skeleton({ w = '60%', h = 12 }: { w?: number | `${number}%`; h?:
     );
     loop.start();
     return () => loop.stop();
-  }, [anim]);
+  }, [anim, still]);
   return <Animated.View style={{ width: w, height: h, borderRadius: 6, backgroundColor: c.sunken, opacity: anim }} />;
 }
 

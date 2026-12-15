@@ -3,6 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { ReactNode, useState } from 'react';
 import { Animated, Linking, Platform, Pressable, ScrollView, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
+import { useReduceMotion } from '@/lib/motion';
 import { usePhoto } from '@/lib/photos';
 import { useTheme } from '@/theme';
 import { radius as R } from '@/theme/tokens';
@@ -121,7 +122,8 @@ export function PhotoPager({ photos, height, round = 0, theme, children, onPress
 /** Pressable that gives a little squeeze when pressed. */
 export function PressScale({ onPress, children, style, label, disabled }: { onPress?: () => void; children: ReactNode; style?: StyleProp<ViewStyle>; label?: string; disabled?: boolean }) {
   const [scale] = useState(() => new Animated.Value(1));
-  const to = (v: number) => Animated.spring(scale, { toValue: v, useNativeDriver: !web, speed: 40, bounciness: 4 }).start();
+  const still = useReduceMotion();
+  const to = (v: number) => !still && Animated.spring(scale, { toValue: v, useNativeDriver: !web, speed: 40, bounciness: 4 }).start();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled || !onPress} onPress={onPress} onPressIn={() => to(0.97)} onPressOut={() => to(1)} style={onPress ? pointer : undefined}>
       <Animated.View style={[style, { transform: [{ scale }] }]}>{children}</Animated.View>

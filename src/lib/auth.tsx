@@ -7,7 +7,9 @@ import { identify, resetAnalytics, track } from './analytics';
 import { clearSaved } from './offline';
 import { niceError, supabase, SUPABASE_KEY, SUPABASE_URL } from './supabase';
 
-export type Profile = { id: string; name: string | null; home_city: string | null; taste: Record<string, unknown> };
+export type Profile = { id: string; name: string | null; home_city: string | null; taste: Taste };
+/** How you like to travel; every field optional. Trip AI starts new plans from this. */
+export type Taste = { food?: 'veg' | 'any' | null; pace?: 'relaxed' | 'packed' | null; modes?: ('bus' | 'train' | 'flight' | 'drive' | 'cab')[]; budget?: number | null; notes?: string | null };
 
 type AuthCtx = {
   ready: boolean;
@@ -20,6 +22,8 @@ type AuthCtx = {
   googleEnabled: boolean;
   setName: (name: string) => Promise<void>;
   setHomeCity: (city: string) => Promise<void>;
+  /** What Trip AI remembers about how you like to travel (shown and edited in You). */
+  setTaste: (taste: Taste) => Promise<void>;
   signInWithGoogle: (returnTo?: string) => Promise<string | null>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
@@ -145,6 +149,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!user) return;
         await supabase.from('profiles').update({ home_city: city }).eq('id', user.id);
         setProfile((p) => (p ? { ...p, home_city: city } : p));
+      },
+      setTaste: async (taste) => {
+        if (!user) return;
+        const { error } = await supabase.from('profiles').update({ taste }).eq('id', user.id);
+        if (error) throw new Error(niceError(error));
+        setProfile((p) => (p ? { ...p, taste } : p));
+        track('ai_memory_saved', { keys: Object.keys(taste).filter((k) => taste[k as keyof Taste] != null && taste[k as keyof Taste] !== '').length });
       },
       signInWithGoogle: async (returnTo) => {
         track('google_sign_in_started', { guest: !!user?.is_anonymous });
