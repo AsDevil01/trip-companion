@@ -42,7 +42,7 @@ export function MapCard({ trip, geo, bare }: { trip: Trip; geo: TripGeo | null; 
   return (
     <>
       {bare ? null : <SectionTitle>Map</SectionTitle>}
-      <TripMap points={geo.points} centre={geo.centre} height={230} onPick={() => router.push(`/trip/${trip.id}/timeline`)} />
+      <TripMap points={geo.points} centre={geo.centre} height={230} onPick={() => router.push(`/trip/${trip.id}/map` as never)} />
       <Row gap={10} wrap>
         {days.map((d) => (
           <Row key={d} gap={5}>

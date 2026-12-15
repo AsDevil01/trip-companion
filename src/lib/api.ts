@@ -170,7 +170,7 @@ export async function postSystem(tripId: string, userId: string, body: string) {
 
 export async function askTrip(tripId: string, text: string, isPrivate: boolean) {
   track('ai_asked', { private: isPrivate, length: text.length });
-  return fn<{ ok: boolean; landing?: string | null; replan?: Replan | null }>('trip-ai', { trip_id: tripId, text, private: isPrivate });
+  return fn<{ ok: boolean; landing?: 'applied' | 'suggested' | 'conflict' | null; replan?: Replan | null }>('trip-ai', { trip_id: tripId, text, private: isPrivate });
 }
 
 /** A new place or starting city asked for in Trip AI. */
@@ -230,6 +230,15 @@ export async function readTicket(tripId: string, image: string, mime: string): P
   const out = await fn<{ fields: TicketFields }>('read-ticket', { trip_id: tripId, image, mime });
   track('ticket_read_done', { kind: out.fields?.kind });
   return out.fields;
+}
+
+/** What a bill photo says: total, shop and the kind of spend. */
+export type ReceiptFields = { amount?: number; merchant?: string; title?: string; category?: Expense['category']; date?: string };
+export async function readReceipt(tripId: string, image: string, mime: string): Promise<ReceiptFields> {
+  track('receipt_read_started');
+  const out = await fn<{ receipt: ReceiptFields }>('read-ticket', { trip_id: tripId, image, mime, mode: 'receipt' });
+  track('receipt_read_done', { found: !!out.receipt?.amount, category: out.receipt?.category });
+  return out.receipt;
 }
 
 // ---------- money ----------

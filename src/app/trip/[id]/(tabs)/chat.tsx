@@ -4,6 +4,7 @@ import { ActivityIndicator, Platform, Pressable, ScrollView, TextInput, View } f
 
 import { Icon } from '@/components/Icon';
 import { Button, Chip, Col, Field, Row, Sheet, T, useToast } from '@/components/ui';
+import { haptic } from '@/lib/haptics';
 import { applySuggestion, askTrip, postSystem, setTripDates, type Replan, replanTrip, sendFeedback, sendMessage, undoChange, updateBooking, updatePlan, updateProposal } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
@@ -23,12 +24,19 @@ const pointer = Platform.OS === 'web' ? ({ cursor: 'pointer' } as object) : null
 const LOOKS_LIKE_CHANGE = /\b(change|make it|instead|switch|move|shift|add|remove|cancel|go by|by (bus|train|flight|car)|fly|people|of us|budget|cheaper|dates?|extend|another day|veg)\b/i;
 
 export default function Chat() {
-  const params = useLocalSearchParams<{ ai?: string; q?: string; poll?: string }>();
-  const { trip, members, messages, bookings, me, nameOf, canPost, canEdit, refresh } = useTrip();
+  const { trip } = useTrip();
+  // The trip layout only shows this tab once the trip has loaded.
+  return trip ? <ChatScreen /> : null;
+}
+
+function ChatScreen() {
+  const params = useLocalSearchParams<{ ai?: string; q?: string; poll?: string; go?: string }>();
+  const { trip: loaded, members, messages, bookings, me, nameOf, canPost, canEdit, refresh } = useTrip();
+  const trip = loaded!;
   const { profile } = useAuth();
   const { c, trip: themeOf } = useTheme();
   const toast = useToast();
-  const [text, setText] = useState(params.q ?? '');
+  const [text, setText] = useState(params.go ? '' : (params.q ?? ''));
   // Trip AI starts on when nobody else is in the trip yet: there's no one else to message.
   const [aiPick, setAi] = useState<boolean | null>(params.ai === '1' || !!params.q ? true : null);
   const ai = aiPick ?? members.length <= 1;
@@ -60,9 +68,12 @@ export default function Chat() {
   const [seenParams, setSeenParams] = useState(`${params.q ?? ''}|${params.ai ?? ''}`);
   if (`${params.q ?? ''}|${params.ai ?? ''}` !== seenParams) {
     setSeenParams(`${params.q ?? ''}|${params.ai ?? ''}`);
-    if (params.q) setText(params.q);
+    if (params.q && !params.go) setText(params.q);
     if (params.ai === '1' || params.q) setAi(true);
   }
+  // Sent from the ask bar on another tab: ask Trip AI straight away, once per send.
+  const asked = useRef<string | null>(null);
+
 
   // Stop the thinking indicator when the AI's reply lands.
   const [seenCount, setSeenCount] = useState(messages.length);
@@ -84,7 +95,6 @@ export default function Chat() {
     return () => clearTimeout(t);
   }, [thinking]);
 
-  if (!trip) return null;
   const theme = themeOf(trip.theme);
 
   const replan = (r: Replan, mid?: string) => {
@@ -93,6 +103,7 @@ export default function Chat() {
     replanTrip(trip.id, r, mid)
       .then(() => {
         refresh();
+        haptic.success();
         toast(`New plan for ${r.destination ?? 'the trip'} is ready`);
       })
       .catch((e) => setFailed({ q: '', priv: false, msg: (e as Error).message, replan: { r, mid } }))
@@ -108,6 +119,8 @@ export default function Chat() {
       .then((out) => {
         refresh();
         setThinking(false);
+        if (out.landing === 'applied') haptic.applied();
+        else if (out.landing === 'suggested' || out.landing === 'conflict') haptic.warning();
         if (out.replan) replan(out.replan);
       })
       .catch((e) => {
@@ -149,7 +162,14 @@ export default function Chat() {
     } finally {
       setSending(false);
     }
-  };
+  };  useEffect(() => {
+    if (!params.go || !params.q || asked.current === params.go) return;
+    asked.current = params.go;
+    send(params.q);
+    // send reads the latest state; this runs once per ask-bar send
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.go, params.q]);
+
 
   const applyProposal = async (m: Message) => {
     const p = m.payload as Proposal;
@@ -190,6 +210,7 @@ export default function Chat() {
         return;
       }
       await refresh();
+      haptic.applied();
       toast('Plan updated');
     } catch (e) {
       toast((e as Error).message);
@@ -203,6 +224,7 @@ export default function Chat() {
     try {
       await undoChange(m.payload.op_id);
       await refresh();
+      haptic.select();
       toast('Change undone');
     } catch (e) {
       toast((e as Error).message);

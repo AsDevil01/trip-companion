@@ -6,7 +6,7 @@ import { Icon } from '@/components/Icon';
 import { SightPhoto } from '@/components/photo';
 import { useTripGeo } from '@/components/TripExtras';
 import { TripMap } from '@/components/TripMap';
-import { Button, Col, Empty, Pill, Row, Screen, Sheet, T } from '@/components/ui';
+import { Button, Col, Empty, Row, Screen, Sheet, T } from '@/components/ui';
 import { track } from '@/lib/analytics';
 import { itemIcon } from '@/lib/bookingMeta';
 import { awayTimes, day, duration, inr, isoDay, shortDay } from '@/lib/format';
@@ -165,9 +165,6 @@ export default function Timeline() {
           </>
         )}
       </Screen>
-      <View style={{ position: 'absolute', right: 20, bottom: 18 }}>
-        <Pill label="Ask about this trip" icon="sparkles" dark onPress={() => router.push(`/trip/${trip.id}/chat?ai=1` as never)} />
-      </View>
 
       <Sheet visible={!!item} onClose={() => setItem(null)} title={item?.title}>
         {item ? (

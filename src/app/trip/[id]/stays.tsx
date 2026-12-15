@@ -29,6 +29,13 @@ export default function Stays() {
   const [state, setState] = useState<'loading' | 'ready' | 'off' | 'error'>('loading');
   const [error, setError] = useState('');
   const [res, setRes] = useState<HotelSearch | null>(null);
+  // When these prices were fetched, so the list can say how fresh they are.
+  const [gotAt, setGotAt] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(t);
+  }, []);
   // Filters asked for in Trip AI ("hotels under 3k with breakfast") are the starting point; taps here override them.
   const asked = ((trip?.request ?? {}) as { stay_filters?: { sort?: Sort; free_cancel?: boolean; breakfast?: boolean; max_price?: number } }).stay_filters ?? {};
   const [picks, setPicks] = useState<{ sort?: Sort; freeCancel?: boolean; breakfast?: boolean; noCap?: boolean }>({});
@@ -65,6 +72,8 @@ export default function Stays() {
       .then((r) => {
         if (!live) return;
         setRes(r);
+        setGotAt(Date.now());
+        setNow(Date.now());
         setState('ready');
       })
       .catch((e: Error) => {
@@ -171,9 +180,20 @@ export default function Stays() {
 
       {state === 'ready' ? (
         <>
-          <T v="caption" c="textSecondary">
-            {list.length ? `${list.length} places with rooms for your dates` : 'No rooms match these filters.'}
-          </T>
+          <Row between>
+            <T v="caption" c="textSecondary" style={{ flex: 1 }}>
+              {list.length ? `${list.length} places with rooms for your dates` : 'No rooms match these filters.'}
+            </T>
+            <Pressable accessibilityRole="button" accessibilityLabel="Check prices again" hitSlop={8} onPress={() => setAttempt((a) => a + 1)}>
+              <Row gap={4}>
+                <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: now - gotAt > 15 * 60_000 ? c.toBook : c.success }} />
+                <T v="label" c="textSecondary">
+                  {`Live prices · ${ago(now - gotAt)}`}
+                </T>
+                <Icon name="refresh" size={12} color={c.textSecondary} />
+              </Row>
+            </Pressable>
+          </Row>
           {!list.length && (res?.hotels.length ?? 0) > 0 ? (
             <Button
               label={`Show all ${res?.hotels.length} places`}
@@ -342,4 +362,12 @@ function Round({ icon, label, onPress, disabled }: { icon: 'plus' | 'minus'; lab
       <Icon name={icon} size={16} color={c.text} />
     </Pressable>
   );
+}
+
+/** "just now", "4 min ago", "1 hr ago" for how old a price is. */
+function ago(ms: number): string {
+  const m = Math.floor(ms / 60_000);
+  if (m < 1) return 'checked just now';
+  if (m < 60) return `checked ${m} min ago`;
+  return `checked ${Math.floor(m / 60)} hr ago`;
 }

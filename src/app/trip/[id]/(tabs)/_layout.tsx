@@ -1,12 +1,15 @@
 import { router, useLocalSearchParams, usePathname } from 'expo-router';
 import { TabList, TabListProps, TabSlot, Tabs, TabTrigger, TabTriggerSlotProps } from 'expo-router/ui';
+import { useEffect } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AskBar } from '@/components/AskBar';
 import { Glass, GlassIcon, Photo } from '@/components/photo';
 import { Back, Empty, Loading, MAX_W, Row, Screen, T } from '@/components/ui';
 import { range } from '@/lib/format';
 import { savedAt } from '@/lib/offline';
+import { useChatSeen } from '@/lib/seen';
 import { Icon } from '@/components/Icon';
 import { useTrip } from '@/lib/trip';
 import { useTheme } from '@/theme';
@@ -15,10 +18,18 @@ const pointer = Platform.OS === 'web' ? ({ cursor: 'pointer' } as object) : null
 
 export default function TripTabs() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { trip, loading, error, members, offlineAt } = useTrip();
+  const { trip, loading, error, members, messages, me, offlineAt, here } = useTrip();
   const { c } = useTheme();
-  // The chat needs the room, so the photo is shorter there.
-  const inChat = usePathname().endsWith('/chat');
+  const path = usePathname();
+  // The chat needs the room, so the photo is shorter there and the ask bar steps aside for the chat's own box.
+  const inChat = path.endsWith('/chat');
+  // New messages since you last opened the chat (not your own, not private notes to someone else).
+  const { seen, mark } = useChatSeen(trip?.id);
+  const newest = messages[messages.length - 1]?.created_at ?? '';
+  useEffect(() => {
+    if (inChat && newest) mark(newest);
+  }, [inChat, newest, mark]);
+  const fresh = seen === null || inChat ? 0 : messages.filter((m) => m.created_at > seen && m.user_id !== me && m.kind !== 'system').length;
 
   if (loading) return <Loading label="Opening your trip…" />;
   if (error || !trip)
@@ -44,16 +55,22 @@ export default function TripTabs() {
                   else router.replace('/trips');
                 }}
               />
-              <Glass label="Invite" icon="user-plus" strong onPress={() => router.push(`${base}/invite`)} />
+              <Row gap={8}>
+                {inChat ? null : <Glass label={fresh ? `Chat · ${fresh > 9 ? '9+' : fresh} new` : 'Chat'} icon="message" strong={!!fresh} onPress={() => router.push(`${base}/chat` as never)} />}
+                <Glass label="Invite" icon="user-plus" strong onPress={() => router.push(`${base}/invite`)} />
+              </Row>
             </View>
             <View style={{ position: 'absolute', left: 20, right: 20, bottom: 36, gap: 4 }}>
               <T v="display" c="#FFFFFF" lines={1} style={{ fontSize: inChat ? 25 : 31, lineHeight: inChat ? 30 : 36, textShadowColor: 'rgba(0,0,0,0.3)', textShadowRadius: 8 }}>
                 {trip.title}
               </T>
               <Row gap={8}>
-                <Faces names={members.map((m) => m.name)} />
+                <Pressable accessibilityRole="button" accessibilityLabel="Open the group chat" hitSlop={8} onPress={() => router.push(`${base}/chat` as never)} style={pointer}>
+                  <Faces people={[...members].sort((a, b) => Number(here.includes(b.user_id)) - Number(here.includes(a.user_id)))} here={here} />
+                </Pressable>
                 <T v="caption" c="rgba(255,255,255,0.92)" lines={1} style={{ flex: 1 }}>
                   {[
+                    here.length ? `${here.length === 1 ? (members.find((m) => m.user_id === here[0])?.name?.split(' ')[0] ?? 'Someone') : `${here.length} people`} here now` : null,
                     range(trip.start_date, trip.end_date),
                     trip.travellers > members.length
                       ? `${trip.travellers} going · ${members.length} joined`
@@ -73,24 +90,35 @@ export default function TripTabs() {
               <TabTrigger name="timeline" href={`${base}/timeline` as never} asChild>
                 <TopTab label="Days" />
               </TabTrigger>
+              <TabTrigger name="map" href={`${base}/map` as never} asChild>
+                <TopTab label="Map" />
+              </TabTrigger>
               <TabTrigger name="bookings" href={`${base}/bookings` as never} asChild>
                 <TopTab label="Book" />
               </TabTrigger>
               <TabTrigger name="expenses" href={`${base}/expenses` as never} asChild>
                 <TopTab label="Money" />
               </TabTrigger>
-              <TabTrigger name="chat" href={`${base}/chat` as never} asChild>
-                <TopTab label="Chat" />
-              </TabTrigger>
+              {/* The chat opens from the Chat button, the faces and the ask bar, so it has no segment of its own. */}
+              <TabTrigger name="chat" href={`${base}/chat` as never} style={{ display: 'none' }} />
             </TopBar>
           </TabList>
           {offlineAt ? <OfflineBar at={offlineAt} /> : null}
           <TabSlot style={{ flex: 1 }} />
+          {inChat || offlineAt ? null : <AskBar tripId={trip.id} hint={HINTS[path.split('/').pop() ?? ''] } />}
         </Tabs>
       </View>
     </SafeAreaView>
   );
 }
+
+// What the ask bar suggests on each tab.
+const HINTS: Record<string, string> = {
+  timeline: 'Change a day: “add a sunset spot on day 2”',
+  map: 'Ask about a place: “what’s near our stay?”',
+  bookings: 'Ask or change: “find a cheaper stay”',
+  expenses: 'Ask: “who still owes for the stay?”',
+};
 
 function TopBar({ children, style: _style, ...rest }: TabListProps) {
   const { c } = useTheme();
@@ -121,19 +149,20 @@ function TopTab({ label, isFocused, ref: _ref, ...props }: TabTriggerSlotProps &
   );
 }
 
-/** Up to four overlapping initials of the people in the trip. */
-function Faces({ names }: { names: string[] }) {
+/** Up to four overlapping initials of the people in the trip; a green dot on anyone who has it open now. */
+function Faces({ people, here }: { people: { user_id: string; name: string }[]; here: string[] }) {
   const { c } = useTheme();
-  if (!names.length) return null;
-  const shown = names.slice(0, 4);
-  const more = names.length - shown.length;
+  if (!people.length) return null;
+  const shown = people.slice(0, 4);
+  const more = people.length - shown.length;
   return (
     <View style={{ flexDirection: 'row' }}>
-      {shown.map((n, i) => (
-        <View key={i} style={{ width: 24, height: 24, borderRadius: 12, marginLeft: i ? -7 : 0, backgroundColor: c.tag, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.9)', alignItems: 'center', justifyContent: 'center' }}>
+      {shown.map((p, i) => (
+        <View key={p.user_id} style={{ width: 24, height: 24, borderRadius: 12, marginLeft: i ? -7 : 0, backgroundColor: c.tag, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.9)', alignItems: 'center', justifyContent: 'center' }}>
           <T v="label" c="tagText" style={{ fontSize: 10.5, lineHeight: 12 }}>
-            {(n || '?').trim().charAt(0).toUpperCase() || '?'}
+            {(p.name || '?').trim().charAt(0).toUpperCase() || '?'}
           </T>
+          {here.includes(p.user_id) ? <View accessibilityLabel={`${p.name} is here now`} style={{ position: 'absolute', right: -2, bottom: -2, width: 9, height: 9, borderRadius: 5, backgroundColor: '#3CCB7F', borderWidth: 1.5, borderColor: '#FFFFFF' }} /> : null}
         </View>
       ))}
       {more > 0 ? (

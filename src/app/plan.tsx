@@ -54,6 +54,8 @@ export default function Plan() {
   const params = useLocalSearchParams<{ text?: string; destination?: string; length?: PlanRequest['length']; start?: string; end?: string; label?: string; shot?: string }>();
   const { profile, setName } = useAuth();
   const home = profile?.home_city || 'Bengaluru';
+  const taste = profile?.taste ?? {};
+  const remembered = !!(taste.food || taste.pace || taste.modes?.length || taste.budget || taste.notes);
   const [wkStart, wkEnd] = nextWeekend();
   const today = isoDay(new Date());
 
@@ -71,11 +73,12 @@ export default function Plan() {
       travellers: 4,
       who: 'friends',
       peopleAssumed: true,
-      budget: null,
-      food: 'any',
-      pace: 'relaxed',
-      modes: [],
-      wishes: '',
+      // Start from what Trip AI remembers about them (You → What Trip AI remembers); anything typed wins.
+      budget: taste.budget ?? null,
+      food: taste.food ?? 'any',
+      pace: taste.pace ?? 'relaxed',
+      modes: (taste.modes ?? []) as TravelMode[],
+      wishes: taste.notes ?? '',
     };
   };
 
@@ -410,6 +413,14 @@ export default function Plan() {
         <Line icon="leaf" label="Food and pace" loading={reading} value={`${d.food === 'veg' ? 'Vegetarian' : 'Any food'} · ${d.pace === 'packed' ? 'Packed days' : 'Relaxed'}`} onPress={() => setEditing('style')} />
         <Line icon="heart" label="Also" loading={reading} value={d.wishes ? cap(d.wishes) : 'Anything else? (optional)'} muted={!d.wishes} onPress={() => setEditing('wishes')} last />
       </Card>
+      {remembered ? (
+        <Pressable accessibilityRole="link" onPress={() => router.push('/memory' as never)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: -6 }}>
+          <Icon name="sparkles" size={13} color={c.aiIcon} />
+          <T v="caption" c="textSecondary" style={{ flex: 1 }}>
+            Started from what Trip AI remembers about you. Change it in You.
+          </T>
+        </Pressable>
+      ) : null}
 
       <Card gap={8}>
         <Row gap={8}>
@@ -654,14 +665,23 @@ const dateLabel = (s: string) => MONTHS.find((m) => m.slice(0, 3).toLowerCase() 
 function Line({ icon, label, value, sub, onPress, loading, flag, muted, last }: { icon: IconName; label: string; value: string; sub?: string; onPress: () => void; loading?: boolean; flag?: boolean; muted?: boolean; last?: boolean }) {
   const { c } = useTheme();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${value}. Change`} onPress={onPress} disabled={loading} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: c.hairline }, pressed && { opacity: 0.6 }]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${value}${flag ? ', assumed' : ''}. Change`} onPress={onPress} disabled={loading} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: c.hairline }, pressed && { opacity: 0.6 }]}>
       <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: flag ? c.ai : c.tag, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name={icon} size={17} color={flag ? c.aiIcon : c.tagText} />
       </View>
       <View style={{ flex: 1, gap: 2 }}>
-        <T v="label" c="textSecondary">
-          {label}
-        </T>
+        <Row gap={6}>
+          <T v="label" c="textSecondary">
+            {label}
+          </T>
+          {flag && !loading ? (
+            <View style={{ backgroundColor: c.ai, borderRadius: 999, paddingHorizontal: 7, paddingVertical: 1 }}>
+              <T v="label" c="aiIcon" style={{ fontSize: 10.5, letterSpacing: 0.3 }}>
+                ASSUMED
+              </T>
+            </View>
+          ) : null}
+        </Row>
         {loading ? (
           <Skeleton w="70%" h={14} />
         ) : (

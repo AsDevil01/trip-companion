@@ -49,9 +49,11 @@ type Props = {
   /** Connect each day's places in order. */
   route?: boolean;
   onPick?: (p: MapPoint) => void;
+  /** Centre on this place and show its name (a card picked below the map). */
+  focus?: { lat: number; lon: number } | null;
 };
 
-export function TripMap({ points, centre, height = 220, day = null, route = true, onPick }: Props) {
+export function TripMap({ points, centre, height = 220, day = null, route = true, onPick, focus = null }: Props) {
   const { c, dark } = useTheme();
   const box = useRef<ML>(null);
   const map = useRef<ML>(null);
@@ -148,6 +150,20 @@ export function TripMap({ points, centre, height = 220, day = null, route = true
     else m.once('load', draw);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, route, ready]);
+
+  // A picked place: fly to it and open its label; the rest close.
+  useEffect(() => {
+    const m = map.current;
+    if (!ready || !m || !focus) return;
+    m.easeTo({ center: [focus.lon, focus.lat], zoom: Math.max(m.getZoom?.() ?? 12, 13.5), duration: 450 });
+    markers.current.forEach((mk) => {
+      const at = mk.getLngLat();
+      const hit = Math.abs(at.lat - focus.lat) < 1e-6 && Math.abs(at.lng - focus.lon) < 1e-6;
+      const pop = mk.getPopup();
+      if (hit && !pop.isOpen()) mk.togglePopup();
+      if (!hit && pop.isOpen()) mk.togglePopup();
+    });
+  }, [focus, ready, key]);
 
   if (Platform.OS !== 'web') return null;
   if (failed)

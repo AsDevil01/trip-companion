@@ -24,6 +24,8 @@ type TripCtx = Bundle & {
   realName: (userId?: string | null) => string;
   notJoined: Bundle['people'];
   isNotJoined: (userId: string) => boolean;
+  /** Other people who have this trip open right now. */
+  here: string[];
 };
 
 const Ctx = createContext<TripCtx | null>(null);
@@ -137,6 +139,23 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
     };
   }, [id, user, refresh]);
 
+  // Who else has the trip open right now (Supabase presence; nothing is stored).
+  const [here, setHere] = useState<string[]>([]);
+  useEffect(() => {
+    if (!user) return;
+    const ch = supabase.channel(`here-${id}`, { config: { presence: { key: user.id } } });
+    ch.on('presence', { event: 'sync' }, () => {
+      const ids = Object.keys(ch.presenceState()).filter((k) => k !== user.id);
+      setHere((old) => (old.join() === ids.sort().join() ? old : ids.sort()));
+    }).subscribe((status) => {
+      if (status === 'SUBSCRIBED') ch.track({ at: Date.now() }).catch(() => {});
+    });
+    return () => {
+      supabase.removeChannel(ch);
+      setHere([]);
+    };
+  }, [id, user]);
+
   const value = useMemo<TripCtx>(() => {
     const b: Bundle = data ?? { trip: null, members: [], bookings: [], expenses: [], settlements: [], messages: [], former: {}, people: [] };
     const me = user?.id ?? '';
@@ -161,8 +180,9 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
       /** People added before they joined and not yet claimed: they can be in splits but can't pay or mark paid. */
       notJoined: b.people.filter((p) => !p.claimed_by),
       isNotJoined: (uid: string) => b.people.some((p) => p.id === uid && !p.claimed_by),
+      here: here.filter((uid) => names.has(uid)),
     };
-  }, [data, loading, error, refresh, offlineAt, showPlan, user]);
+  }, [data, loading, error, refresh, offlineAt, showPlan, user, here]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
