@@ -998,8 +998,9 @@ if (tripId && want('chat')) {
     const n = await p.getByRole('checkbox').count();
     note(`packing items: ${n}`);
     check('packing list has 10+ things', n >= 10, `${n}`);
+    await sleep(2500); // let the new list settle before ticking
     await p.getByRole('checkbox').first().click();
-    await sleep(1500);
+    await p.getByText(/\b1 of \d+\b/).first().waitFor({ timeout: 8000 }).catch(() => {});
     check('ticking an item counts it', /\b1 of \d+\b/.test(await text(p)), (await text(p)).slice(0, 200));
     await p.getByPlaceholder('e.g. Trek shoes').fill('QA umbrella');
     await p.getByRole('button', { name: 'Add to list' }).click();
