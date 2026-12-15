@@ -156,13 +156,16 @@ export function TripMap({ points, centre, height = 220, day = null, route = true
     const m = map.current;
     if (!ready || !m || !focus) return;
     m.easeTo({ center: [focus.lon, focus.lat], zoom: Math.max(m.getZoom?.() ?? 12, 13.5), duration: 450 });
-    markers.current.forEach((mk) => {
-      const at = mk.getLngLat();
-      const hit = Math.abs(at.lat - focus.lat) < 1e-6 && Math.abs(at.lng - focus.lon) < 1e-6;
-      const pop = mk.getPopup();
-      if (hit && !pop.isOpen()) mk.togglePopup();
-      if (!hit && pop.isOpen()) mk.togglePopup();
-    });
+    // After the tap has finished: a tap on a pin also toggles its label, and would close it again.
+    const t = setTimeout(() => {
+      markers.current.forEach((mk) => {
+        const at = mk.getLngLat();
+        const hit = Math.abs(at.lat - focus.lat) < 1e-6 && Math.abs(at.lng - focus.lon) < 1e-6;
+        const pop = mk.getPopup();
+        if (hit !== pop.isOpen()) mk.togglePopup();
+      });
+    }, 80);
+    return () => clearTimeout(t);
   }, [focus, ready, key]);
 
   if (Platform.OS !== 'web') return null;
