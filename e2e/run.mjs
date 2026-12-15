@@ -395,7 +395,7 @@ if (tripId && want('look')) {
     await openTab(p, 'Bookings');
     await shot(p, 'bookings');
     const t = await text(p);
-    check('bookings include getting there, stay and getting back', /Getting there/.test(t) && /Stay ·/.test(t) && /Getting back/.test(t), t.slice(0, 500));
+    check('bookings include getting there, stay and getting back', /Getting there/i.test(t) && /\bStay\b/i.test(t) && /Getting back/i.test(t), t.slice(0, 500));
   });
 }
 
@@ -750,7 +750,8 @@ if (tripId && want('money')) {
     check('scanned bill saved', /1,249\.50/.test(await text(p)), (await text(p)).slice(0, 300));
   });
   await step('settle', p, async () => {
-    await btn(p, 'Settle up').click();
+    // "Settle up" when someone owes, "See payments" when everyone is square.
+    await p.getByRole('button', { name: /^(Settle up|See payments)$/ }).first().click();
     await sleep(2000);
     await shot(p, 'settle');
   });
@@ -884,8 +885,8 @@ if (tripId && want('chat')) {
     await sleep(1500);
     const b = await text(p);
     await shot(p, 'bookings-after-train');
-    check('bookings: the way back is a train now', /Getting back · [^\n]*(Express|Exp|Train|train|Mail|Shatabdi|Intercity|Vande)/.test(b), b.slice(0, 600));
-    check('header: 5 travellers', /5 travellers/.test(b), b.slice(0, 200));
+    check('bookings: the way back is a train now', /Getting back\s*\n\s*[^\n]*(Express|Exp|Train|train|Mail|Shatabdi|Intercity|Vande)/i.test(b), b.slice(0, 600));
+    check('header: 5 going', /5 (travellers|going)/.test(b), b.slice(0, 200));
   });
   await step('ai-stay-filters', p, async () => {
     await openTab(p, 'Chat');
@@ -934,7 +935,7 @@ if (tripId && want('chat')) {
     const o = await text(p);
     await shot(p, 'overview-gokarna');
     check('overview shows Gokarna', /Gokarna/.test(o), o.slice(0, 300));
-    check('people kept at 5 after the new plan', /5 travellers/.test(o), o.slice(0, 200));
+    check('people kept at 5 after the new plan', /5 (travellers|going)/.test(o), o.slice(0, 200));
     // Undo puts the Coorg trip back, so the rest of the run uses it.
     await openTab(p, 'Chat');
     await p.getByRole('button', { name: 'Undo' }).last().click();
@@ -963,7 +964,8 @@ if (tripId && want('chat')) {
     await openTab(p, 'Map');
     await sleep(2000);
     check('Map tab has a day picker', (await p.getByRole('button', { name: 'All days' }).count()) > 0);
-    const cards = p.getByRole('button', { name: /, day \d/ });
+    // Place cards (not the map's own pins, which share the label).
+    const cards = p.locator('div[role="button"][aria-label*=", day "]');
     await cards.first().waitFor({ timeout: 30000 }).catch(() => {});
     const n = await cards.count();
     check('Map tab lists the places as cards', n >= 3, `${n}`);
@@ -972,18 +974,20 @@ if (tripId && want('chat')) {
     check('Map tab shows the pins', pins >= 2, `${pins}`);
     await shot(p, 'map-tab');
     if (n) {
-      await cards.first().click();
+      await p.locator('div[role="button"][aria-label$=", show on map"]').first().click();
       await sleep(1500);
       check('tapping a card opens its label on the map', (await p.locator('.maplibregl-popup').count()) > 0);
       await shot(p, 'map-tab-picked');
     }
     await p.getByRole('button', { name: 'Day 2', exact: true }).click().catch(() => {});
     await sleep(1500);
-    const labels = await p.getByRole('button', { name: /, day \d/ }).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') || ''));
+    const labels = await p.locator('div[role="button"][aria-label*=", day "]').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') || ''));
     check('picking a day shows only its stops', labels.length > 0 && labels.every((l) => /, day 2\b/.test(l)), labels.join(' | ').slice(0, 300));
     await scrollShots(p, 'map-tab-day2', 2);
   });
   await step('packing', p, async () => {
+    await p.goto(`${BASE}/trip/${tripId}`);
+    await sleep(2500);
     await p.getByRole('button', { name: /^Packing:/ }).first().click();
     await sleep(2000);
     await p.getByRole('button', { name: /Make a list with AI|Suggest more with AI/ }).click();
