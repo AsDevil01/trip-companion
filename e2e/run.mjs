@@ -965,23 +965,23 @@ if (tripId && want('chat')) {
     await sleep(2000);
     check('Map tab has a day picker', (await p.getByRole('button', { name: 'All days' }).count()) > 0);
     // Place cards (not the map's own pins, which share the label).
-    const cards = p.locator('div[role="button"][aria-label*=", day "]');
-    await cards.first().waitFor({ timeout: 30000 }).catch(() => {});
-    const n = await cards.count();
+    const all = p.getByRole('button', { name: /, day \d/ });
+    await p.getByRole('button', { name: /, day \d+, show on map$/ }).first().waitFor({ timeout: 30000 }).catch(() => {});
+    const n = (await all.evaluateAll((els) => els.filter((e) => !e.classList.contains('maplibregl-marker')).length)) || 0;
     check('Map tab lists the places as cards', n >= 3, `${n}`);
     await sleep(4000);
     const pins = await p.locator('.maplibregl-marker').count();
     check('Map tab shows the pins', pins >= 2, `${pins}`);
     await shot(p, 'map-tab');
     if (n) {
-      await p.locator('div[role="button"][aria-label$=", show on map"]').first().click();
+      await p.getByRole('button', { name: /, show on map$/ }).first().click();
       await sleep(1500);
       check('tapping a card opens its label on the map', (await p.locator('.maplibregl-popup').count()) > 0);
       await shot(p, 'map-tab-picked');
     }
     await p.getByRole('button', { name: 'Day 2', exact: true }).click().catch(() => {});
     await sleep(1500);
-    const labels = await p.locator('div[role="button"][aria-label*=", day "]').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') || ''));
+    const labels = await p.getByRole('button', { name: /, day \d/ }).evaluateAll((els) => els.filter((e) => !e.classList.contains('maplibregl-marker')).map((e) => e.getAttribute('aria-label') || ''));
     check('picking a day shows only its stops', labels.length > 0 && labels.every((l) => /, day 2\b/.test(l)), labels.join(' | ').slice(0, 300));
     await scrollShots(p, 'map-tab-day2', 2);
   });
@@ -990,7 +990,7 @@ if (tripId && want('chat')) {
     await sleep(2500);
     await p.getByRole('button', { name: /^Packing:/ }).first().click();
     await sleep(2000);
-    await p.getByRole('button', { name: /Make a list with AI|Suggest more with AI/ }).click();
+    await p.getByRole('button', { name: /Make my list|Make a list with AI|Suggest more with AI/ }).click();
     const got = await p.getByRole('checkbox').first().waitFor({ timeout: 90000 }).then(() => true).catch(() => false);
     check('AI makes a packing list', got);
     const n = await p.getByRole('checkbox').count();
