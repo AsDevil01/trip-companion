@@ -28,6 +28,8 @@ jobs:
         working-directory: e2e
         run: |
           npm install --no-audit --no-fund
+          # A third-party apt source on the runner image sometimes breaks apt-get update; the browsers don't need it.
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft*.sources || true
           npx playwright install --with-deps chromium webkit
 
       # e2e/target.txt says "local" to test this commit's own build (served here) instead of the
