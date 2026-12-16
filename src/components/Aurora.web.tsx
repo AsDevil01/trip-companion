@@ -1,9 +1,10 @@
 // A slow, soft colour field behind the Home header, like the moving gradients on Stripe's site, but tiny:
-// one hand-written WebGL shader (no library), drawn at a quarter of the screen's pixels and 30 frames a second,
+// one hand-written WebGL shader (no library), drawn at a quarter of the screen's pixels and 20 frames a second,
 // only while visible. Without WebGL, or with less motion asked for, it is a still CSS gradient.
 import { useEffect, useRef } from 'react';
 import { View } from 'react-native';
 
+import { lowPower, whenIdle } from '@/lib/gpu';
 import { useReduceMotion } from '@/lib/motion';
 
 const VERT = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
@@ -36,9 +37,20 @@ export function Aurora({ height, dark, bg }: { height: number; dark: boolean; bg
 
   useEffect(() => {
     const el = canvas.current;
-    if (!el) return;
+    // Budget phones and data saver keep the still CSS gradient underneath.
+    if (!el || lowPower()) return;
+    let cleanup = () => {};
+    const stopIdle = whenIdle(() => {
+      cleanup = paint(el);
+    }, 1200);
+    return () => {
+      stopIdle();
+      cleanup();
+    };
+
+    function paint(el: HTMLCanvasElement): () => void {
     const gl = el.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
-    if (!gl) return;
+    if (!gl) return () => {};
     const sh = (type: number, src: string) => {
       const s = gl.createShader(type)!;
       gl.shaderSource(s, src);
@@ -49,7 +61,7 @@ export function Aurora({ height, dark, bg }: { height: number; dark: boolean; bg
     gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
     gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
     gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return () => {};
     gl.useProgram(prog);
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -88,7 +100,7 @@ export function Aurora({ height, dark, bg }: { height: number; dark: boolean; bg
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
     const loop = (now: number) => {
-      if (now - last > 33) {
+      if (now - last > 50) {
         last = now;
         draw(now);
       }
@@ -114,6 +126,7 @@ export function Aurora({ height, dark, bg }: { height: number; dark: boolean; bg
       document.removeEventListener('visibilitychange', run);
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
+    }
     // colours follow `dark`
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dark, bg, still]);
