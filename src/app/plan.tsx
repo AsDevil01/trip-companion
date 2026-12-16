@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, TextInput, View } from 'react-native';
 
+import { Icon3D, type Icon3DName } from '@/components/Icon3D';
 import { Icon, IconName } from '@/components/Icon';
 import { GlassIcon, Hero, shadow } from '@/components/photo';
 import { Button, Card, Chip, Col, Field, Notice, Row, Screen, Seg, Sheet, Skeleton, T } from '@/components/ui';
@@ -662,12 +663,23 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 /** "feb" -> "February", "next weekend" -> "Next weekend". */
 const dateLabel = (s: string) => MONTHS.find((m) => m.slice(0, 3).toLowerCase() === s.trim().toLowerCase().slice(0, 3) && s.trim().length <= m.length && m.toLowerCase().startsWith(s.trim().toLowerCase())) ?? cap(s);
 
+// The review rows use 3D pictures for each kind of detail.
+const LINE_3D: Partial<Record<IconName, Icon3DName>> = {
+  'map-pin': 'pin',
+  calendar: 'calendar',
+  users: 'people',
+  wallet: 'money',
+  route: 'bus',
+  leaf: 'food',
+  heart: 'sparkles',
+};
+
 function Line({ icon, label, value, sub, onPress, loading, flag, muted, last }: { icon: IconName; label: string; value: string; sub?: string; onPress: () => void; loading?: boolean; flag?: boolean; muted?: boolean; last?: boolean }) {
   const { c } = useTheme();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${value}${flag ? ', assumed' : ''}. Change`} onPress={onPress} disabled={loading} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: c.hairline }, pressed && { opacity: 0.6 }]}>
-      <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: flag ? c.ai : c.tag, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={icon} size={17} color={flag ? c.aiIcon : c.tagText} />
+      <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: flag ? c.ai : c.sunken, alignItems: 'center', justifyContent: 'center' }}>
+        {LINE_3D[icon] ? <Icon3D name={LINE_3D[icon]!} size={28} /> : <Icon name={icon} size={17} color={flag ? c.aiIcon : c.tagText} />}
       </View>
       <View style={{ flex: 1, gap: 2 }}>
         <Row gap={6}>

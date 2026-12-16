@@ -49,6 +49,66 @@
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
       }
+      /* ---------- Motion system ----------
+         Only transform and opacity move (the browser does those off the main thread).
+         Springs are written as linear() curves; older browsers fall back to a plain ease. */
+      :root {
+        --ease: cubic-bezier(0.2, 0, 0, 1);
+        --spring: cubic-bezier(0.2, 0, 0, 1);
+        --spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%, 1.108 26%, 1.104, 1.087 30.5%, 1.008 39.7%, 0.987 43.6%, 0.977 47.4%, 0.976 51.9%, 0.998 66.3%, 1.003 73.6%, 1 100%);
+        --bounce: linear(0, 0.004, 0.016, 0.035, 0.063, 0.098, 0.141 13.6%, 0.25, 0.391, 0.563, 0.765, 1, 0.891 40.9%, 0.848, 0.813, 0.785, 0.766, 0.754, 0.75, 0.754, 0.766, 0.785, 0.813, 0.848, 0.891 68.2%, 1 72.7%, 0.973, 0.953, 0.941, 0.938, 0.941, 0.953, 0.973, 1, 0.988, 0.984, 0.988, 1);
+      }
+      /* Screens arrive with a short rise. */
+      @keyframes tc-enter { from { opacity: 0; transform: translateY(12px); } }
+      [data-screen] { animation: tc-enter 0.5s var(--spring) both; }
+      /* 3D icons: a slow bob, a springy pop on arrival. */
+      @keyframes tc-float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-4px) rotate(-4deg); } }
+      @keyframes tc-pop { from { opacity: 0; transform: scale(0.3) rotate(-18deg); } }
+      [data-m3d~="float"] { animation: tc-float 4.6s ease-in-out infinite; }
+      [data-m3d~="pop"] { animation: tc-pop 0.8s var(--spring) both; }
+      [data-m3d="float pop"] { animation: tc-pop 0.8s var(--spring) both, tc-float 4.6s ease-in-out 0.8s infinite; }
+      /* Staggered rise for lists: children set --i. */
+      @keyframes tc-rise { from { opacity: 0; transform: translateY(16px) scale(0.98); } }
+      [data-rise] { animation: tc-rise 0.6s var(--spring) both; animation-delay: calc(var(--i, 0) * 55ms); }
+      /* Photo slowly settles in (Ken Burns). */
+      @keyframes tc-settle { from { transform: scale(1.12); } }
+      [data-settle] { animation: tc-settle 1.6s var(--ease) both; }
+      /* Ticks draw themselves. */
+      @keyframes tc-check { from { opacity: 0; transform: scale(0.2) rotate(-30deg); } }
+      [data-check] { animation: tc-check 0.6s var(--bounce) both; }
+      /* A soft breathing glow for things in progress. */
+      @keyframes tc-breathe { 0%, 100% { transform: scale(1); opacity: 0.55; } 50% { transform: scale(1.35); opacity: 0; } }
+      [data-breathe] { animation: tc-breathe 1.6s ease-out infinite; }
+      /* Shimmer for text that is still loading. */
+      @keyframes tc-shimmer { to { background-position: -200% 0; } }
+      /* Press: a quick squeeze on anything marked pressable. */
+      [data-press] { transition: transform 0.45s var(--spring); }
+      [data-press]:active { transform: scale(0.96); transition-duration: 0.12s; }
+      /* 3D tilt cards: the card leans toward the finger or pointer and a light shine follows. */
+      [data-tilt] { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.6s var(--spring); transform-style: preserve-3d; }
+      [data-tilt][data-tilting] { transition-duration: 0.12s; }
+      [data-shine] { opacity: 0; transition: opacity 0.4s var(--ease); background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 55%); mix-blend-mode: soft-light; }
+      [data-tilting] [data-shine] { opacity: 1; }
+      /* Scroll-driven: cards rise in as they come into view; carousels lean like a cover flow; photos drift. */
+      @supports (animation-timeline: view()) {
+        @keyframes tc-reveal { from { opacity: 0; transform: translateY(32px) scale(0.96); } }
+        [data-reveal] { animation: tc-reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+        @keyframes tc-cover {
+          0% { transform: perspective(900px) rotateY(16deg) scale(0.9); opacity: 0.7; }
+          30%, 70% { transform: none; opacity: 1; }
+          100% { transform: perspective(900px) rotateY(-16deg) scale(0.9); opacity: 0.7; }
+        }
+        [data-cover] { animation: tc-cover linear both; animation-timeline: view(inline); }
+        @keyframes tc-drift { from { transform: translateY(-7%) scale(1.16); } to { transform: translateY(7%) scale(1.16); } }
+        [data-drift] { animation: tc-drift linear both; animation-timeline: view(); }
+      }
+      /* Moving pill behind the selected tab. */
+      [data-pill] { transition: transform 0.55s var(--spring); }
+      /* Less motion when the phone or browser asks for it: everything above stops. */
+      @media (prefers-reduced-motion: reduce) {
+        [data-screen], [data-m3d], [data-rise], [data-settle], [data-check], [data-breathe], [data-reveal], [data-cover], [data-drift] { animation: none !important; }
+        [data-tilt] { transform: none !important; }
+      }
       /* These styles make the root element full-height */
       #root {
         display: flex;

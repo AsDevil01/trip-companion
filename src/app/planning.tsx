@@ -2,20 +2,25 @@ import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
+import { Globe } from '@/components/Globe';
 import { Icon } from '@/components/Icon';
+import { Icon3D, type Icon3DName } from '@/components/Icon3D';
 import { Hero, shadow } from '@/components/photo';
-import { Button, Card, Col, Row, Screen, Skeleton, T } from '@/components/ui';
+import { Button, Card, Col, Row, Screen, T } from '@/components/ui';
 import { planTrip } from '@/lib/api';
 import { haptic } from '@/lib/haptics';
 import { track } from '@/lib/analytics';
 import { range } from '@/lib/format';
 import { themeForPlace } from '@/lib/ideas';
+import { motionTag } from '@/lib/motion';
+import { placeAt, placeIn } from '@/lib/places';
 import { takePendingPlan } from '@/lib/pending';
 import { niceError } from '@/lib/supabase';
 import type { PlanRequest } from '@/lib/types';
 import { useTheme } from '@/theme';
 
 const STEPS = ['Reading what you asked', 'Route from your city', 'Stays near the plan', 'Day-by-day plan', 'Costs and bookings'];
+const STEP_ICON: Icon3DName[] = ['compass', 'bus', 'hotel', 'calendar', 'money'];
 // When each step starts (seconds). Plans usually take 12–35 s, so the last step waits for the real answer.
 const AT = [0, 2, 7, 13, 22];
 
@@ -57,6 +62,10 @@ export default function Planning() {
   }, [req, attempt]);
 
   if (!req) return null;
+  const from = placeAt(req.start_city);
+  const to = placeAt(req.destination) ?? placeIn(req.text);
+  const modeIcon: Icon3DName = req.modes?.[0] === 'train' ? 'train' : req.modes?.[0] === 'flight' ? 'airplane' : req.modes?.[0] === 'drive' ? 'car' : 'bus';
+  const progress = error ? 0 : Math.min(0.92, (step + 0.6) / STEPS.length);
   const title = req.destination ? `${req.destination}` : req.text ? 'Your trip' : 'A trip for you';
 
   return (
@@ -69,11 +78,24 @@ export default function Planning() {
           {title}
         </T>
       </Hero>
-      <Card gap={12} style={{ marginTop: -34, padding: 16, ...shadow(dark ? 0.4 : 0.12) }}>
-        <Row gap={8}>
-          <Icon name="sparkles" size={20} color={c.aiIcon} />
-          <T v="title">{error ? 'That didn’t work' : 'Building your plan…'}</T>
+      <Card gap={14} style={{ marginTop: -34, padding: 16, overflow: 'hidden', ...shadow(dark ? 0.4 : 0.12) }}>
+        <Row gap={10}>
+          <Icon3D name={error ? 'map' : 'sparkles'} size={30} float={error ? undefined : 0} pop />
+          <T v="title" style={{ flex: 1 }}>
+            {error ? 'That didn’t work' : 'Building your plan…'}
+          </T>
         </Row>
+        {error ? null : (
+          // How far along it is: the bar grows with each step.
+          <View style={{ height: 4, borderRadius: 2, backgroundColor: c.segTrack, overflow: 'hidden' }}>
+            <View
+              style={[
+                { height: 4, width: '100%', borderRadius: 2, backgroundColor: c.action, transformOrigin: 'left' as never, transform: [{ scaleX: progress }] },
+                { transitionProperty: 'transform', transitionDuration: '900ms', transitionTimingFunction: 'var(--spring)' } as object,
+              ]}
+            />
+          </View>
+        )}
         {error ? (
           <Col gap={10}>
             <T v="body">{error}</T>
@@ -81,37 +103,48 @@ export default function Planning() {
             <Button label="Change what I asked" kind="secondary" grow={false} onPress={() => router.back()} />
           </Col>
         ) : (
-          <Col gap={8}>
-            {STEPS.map((s, i) => (
-              <Row key={s} gap={8}>
-                {i < step ? (
-                  <Icon name="check" size={15} color={c.success} />
-                ) : (
-                  <View style={{ width: 15, height: 15, borderRadius: 8, borderWidth: 1.5, borderColor: i === step ? c.action : c.borderStrong }} />
-                )}
-                <View style={{ flex: 1 }}>
-                  <T v="caption" c={i <= step ? 'text' : 'textSecondary'}>
-                    {s}
-                  </T>
-                  {i === step ? (
-                    <T v="label" c="textSecondary">
-                      {detail(i, req)}
+          <Col gap={12}>
+            {STEPS.map((s, i) => {
+              const done = i < step;
+              const now = i === step;
+              return (
+                <Row key={s} gap={12} style={{ opacity: i > step ? 0.45 : 1 }}>
+                  <View style={{ width: 38, height: 38, alignItems: 'center', justifyContent: 'center' }}>
+                    {now ? <View {...motionTag({ breathe: '' })} style={{ position: 'absolute', width: 38, height: 38, borderRadius: 19, backgroundColor: c.ai }} /> : null}
+                    <Icon3D key={now ? 'now' : done ? 'done' : 'wait'} name={i === 1 ? modeIcon : STEP_ICON[i]} size={now ? 32 : 26} float={now ? 0 : undefined} pop={now} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <T v={now ? 'bodyStrong' : 'caption'} c={i <= step ? 'text' : 'textSecondary'}>
+                      {s}
                     </T>
+                    {now ? (
+                      <T v="label" c="textSecondary">
+                        {detail(i, req)}
+                      </T>
+                    ) : null}
+                  </View>
+                  {done ? (
+                    <View {...motionTag({ check: '' })} style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: c.success, alignItems: 'center', justifyContent: 'center' }}>
+                      <Icon name="check" size={13} color="#FFFFFF" strokeWidth={3} />
+                    </View>
                   ) : null}
-                </View>
-              </Row>
-            ))}
+                </Row>
+              );
+            })}
           </Col>
         )}
       </Card>
       {!error ? (
         <>
-          {[0.45, 0.7, 0.35].map((w, i) => (
-            <Card key={i} gap={8}>
-              <Skeleton w={`${Math.round(w * 100)}%` as `${number}%`} h={10} />
-              <Skeleton w={`${Math.round((w + 0.25) * 100)}%` as `${number}%`} h={13} />
+          {from || to ? (
+            // The route on a real globe: from your city to where you're going.
+            <Card gap={4} style={{ alignItems: 'center', paddingVertical: 12, overflow: 'hidden' }}>
+              <Globe size={250} dark={dark} home={from} places={to ? [{ at: to }] : []} focus={to ?? from} spin={!to} />
+              <T v="label" c="textSecondary" center>
+                {[req.start_city, req.destination].filter(Boolean).join('  →  ')}
+              </T>
             </Card>
-          ))}
+          ) : null}
           <T v="caption" c="textSecondary" center>
             {slow ? 'The free AI is busy right now; it keeps trying for up to two minutes.' : 'Usually under a minute. You can change anything after.'}
           </T>
