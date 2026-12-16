@@ -284,6 +284,51 @@ const p = A.page;
 let tripId = null;
 let day1Arrives = false; // the plan's first day opens with a morning arrival (overnight bus the evening before)
 
+async function speedStep(p) {
+  await step('speed-on-slow-4g', p, async () => {
+    // A fresh phone on slow 4G with a 4x slower processor, like a budget Android.
+    const S = await newUser(chromium, 'Pixel 7', 'slow4g');
+    const cdp = await S.context.newCDPSession(S.page);
+    await cdp.send('Network.enable');
+    await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: (1.6 * 1024 * 1024) / 8, uploadThroughput: (750 * 1024) / 8 });
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    let bytes = 0;
+    const urls = new Map();
+    const sizes = [];
+    cdp.on('Network.responseReceived', (e) => urls.set(e.requestId, e.response.url));
+    cdp.on('Network.loadingFinished', (e) => {
+      bytes += e.encodedDataLength || 0;
+      sizes.push([Math.round((e.encodedDataLength || 0) / 1024), (urls.get(e.requestId) || '?').replace(/^https?:\/\/[^/]+/, '').slice(0, 70)]);
+    });
+    const t0 = Date.now();
+    await S.page.goto(BASE, { waitUntil: 'domcontentloaded' });
+    await acceptConsent(S.page).catch(() => {});
+    await S.page.getByText(/Where (to )?next/).first().waitFor({ timeout: 60000 });
+    const shown = Date.now() - t0;
+    await sleep(4000);
+    const lcp = await S.page.evaluate(
+      () =>
+        new Promise((res) => {
+          let v = 0;
+          new PerformanceObserver((l) => l.getEntries().forEach((e) => (v = Math.max(v, e.startTime)))).observe({ type: 'largest-contentful-paint', buffered: true });
+          setTimeout(() => res(Math.round(v)), 300);
+        }),
+    );
+    const globe = await S.page.evaluate(() => [...document.querySelectorAll('canvas')].some((c) => c.width >= 300 && Number(getComputedStyle(c).opacity) > 0.5));
+    note(`slow 4G + 4x CPU: Home text shown in ${shown} ms, largest paint ${lcp} ms, about ${Math.round(bytes / 1024)} KB fetched (compressed sizes where reported), globe drawn: ${globe}`);
+    note(`slow 4G biggest files: ${sizes.sort((a, b) => b[0] - a[0]).slice(0, 10).map(([k, u]) => `${k} KB ${u}`).join(' | ')}`);
+    check('Home shows within 10 s on slow 4G and a slow phone', shown < 10000, `${shown} ms`);
+    await shot(S.page, 'slow-4g-home');
+    await S.browser.close();
+  });
+}
+
+if (want('speed') && !want('plan')) {
+  const sp = await newUser(chromium, 'Pixel 7', 'speed-host');
+  await speedStep(sp.page);
+  await sp.browser.close();
+}
+
 if (want('plan')) {
   await step('open-site', p, async () => {
     const t0 = Date.now();
@@ -356,38 +401,7 @@ if (want('plan')) {
     check('Home scrolls smoothly (30+ frames a second even on the test machine)', fps.fps >= 30, JSON.stringify(fps));
   });
 
-  await step('speed-on-slow-4g', p, async () => {
-    // A fresh phone on slow 4G with a 4x slower processor, like a budget Android.
-    const S = await newUser(chromium, 'Pixel 7', 'slow4g');
-    const cdp = await S.context.newCDPSession(S.page);
-    await cdp.send('Network.enable');
-    await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: (1.6 * 1024 * 1024) / 8, uploadThroughput: (750 * 1024) / 8 });
-    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-    let bytes = 0;
-    S.page.on('response', async (r) => {
-      const len = Number(r.headers()['content-length'] || 0);
-      bytes += len;
-    });
-    const t0 = Date.now();
-    await S.page.goto(BASE, { waitUntil: 'domcontentloaded' });
-    await acceptConsent(S.page).catch(() => {});
-    await S.page.getByText(/Where (to )?next/).first().waitFor({ timeout: 60000 });
-    const shown = Date.now() - t0;
-    await sleep(4000);
-    const lcp = await S.page.evaluate(
-      () =>
-        new Promise((res) => {
-          let v = 0;
-          new PerformanceObserver((l) => l.getEntries().forEach((e) => (v = Math.max(v, e.startTime)))).observe({ type: 'largest-contentful-paint', buffered: true });
-          setTimeout(() => res(Math.round(v)), 300);
-        }),
-    );
-    const globe = await S.page.evaluate(() => [...document.querySelectorAll('canvas')].some((c) => c.width >= 300 && Number(getComputedStyle(c).opacity) > 0.5));
-    note(`slow 4G + 4x CPU: Home text shown in ${shown} ms, largest paint ${lcp} ms, about ${Math.round(bytes / 1024)} KB fetched (compressed sizes where reported), globe drawn: ${globe}`);
-    check('Home shows within 10 s on slow 4G and a slow phone', shown < 10000, `${shown} ms`);
-    await shot(S.page, 'slow-4g-home');
-    await S.browser.close();
-  });
+  await speedStep(p);
 
   await step('type-trip', p, async () => {
     const box = p.getByLabel('Describe your trip');
@@ -1527,7 +1541,7 @@ if (want('more')) {
       await p.goto(BASE);
       await p.getByText(/Where (to )?next/).first().waitFor({ timeout: 30000 });
       await sleep(1000);
-      await p.locator('[role="button"][aria-label]').filter({ hasText: /^(Bengaluru|Mumbai|Delhi|Hyderabad|Chennai|Pune|Kolkata|Ahmedabad|Kochi|Jaipur)$/ }).first().click();
+      await p.locator('[role="button"][aria-label]').filter({ hasText: /^(From )?(Bengaluru|Mumbai|Delhi|Hyderabad|Chennai|Pune|Kolkata|Ahmedabad|Kochi|Jaipur)$/ }).first().click();
       await sleep(700);
       await byText(p, city).click();
       await sleep(3500);
