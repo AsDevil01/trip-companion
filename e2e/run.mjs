@@ -632,7 +632,7 @@ if (tripId && want('stay')) {
       check('stay booking has no hotel error', !/Couldn.t load hotels|switched on/i.test(bt));
       // The stays page opened directly (a shared link or a reload) also works.
       await p.goto(`${BASE}/trip/${tripId}/stays`);
-      await p.waitForFunction(() => /Compare prices and book|places with rooms/.test(document.body.innerText), null, { timeout: 30000 });
+      await p.waitForFunction(() => /Compare prices and book|places? with rooms/.test(document.body.innerText), null, { timeout: 30000 });
       await sleep(1500);
       await shot(p, 'stays-off');
       const t = await text(p);
@@ -642,12 +642,12 @@ if (tripId && want('stay')) {
     }
     await p.getByRole('button', { name: 'See hotels with photos' }).click();
     const t0 = Date.now();
-    await p.waitForFunction(() => /places with rooms|No rooms match|Couldn’t load hotels|Couldn't load hotels|isn’t switched on|isn't switched on/.test(document.body.innerText), null, { timeout: 60000 });
+    await p.waitForFunction(() => /places? with rooms|No rooms match|Couldn’t load hotels|Couldn't load hotels|isn’t switched on|isn't switched on/.test(document.body.innerText), null, { timeout: 60000 });
     check('hotels load within 20s', Date.now() - t0 < 20000, `${Date.now() - t0} ms`);
     await sleep(2500);
     const img = await images(p, 'stays');
     const t = await text(p);
-    const m = /(\d+) places with rooms/.exec(t);
+    const m = /(\d+) places? with rooms/.exec(t);
     check('at least 8 hotels', m && Number(m[1]) >= 8, m ? m[1] : t.slice(0, 300));
     check('hotel photos load', img.loaded >= 3, JSON.stringify(img).slice(0, 300));
     await scrollShots(p, 'stays', 5);
