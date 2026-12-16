@@ -20,11 +20,12 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { haptic } from '@/lib/haptics';
-import { useReduceMotion } from '@/lib/motion';
+import { motionTag, useReduceMotion } from '@/lib/motion';
 import { useTheme } from '@/theme';
 import { Colors, radius, type, TypeName } from '@/theme/tokens';
 
 import { Icon, IconName } from './Icon';
+import { Icon3D, type Icon3DName } from './Icon3D';
 
 const web = Platform.OS === 'web';
 const pointer: ViewStyle = web ? ({ cursor: 'pointer' } as ViewStyle) : {};
@@ -123,7 +124,7 @@ export function Screen({
     <View style={[{ flex: 1, gap: 16 }, pad, contentStyle]}>{children}</View>
   );
   const inner = (
-    <View style={{ flex: 1, width: '100%', maxWidth: MAX_W, alignSelf: 'center' }}>
+    <View {...motionTag({ screen: '' })} style={{ flex: 1, width: '100%', maxWidth: MAX_W, alignSelf: 'center' }}>
       {top}
       {body}
       {footer ? <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 14 }}>{footer}</View> : null}
@@ -153,7 +154,12 @@ export function Card({ children, onPress, accent, style, gap = 4, pad = true, fl
     ...(accent ? { borderWidth: 1.5, borderColor: c.accentBorder } : flat ? { borderWidth: StyleSheet.hairlineWidth, borderColor: c.hairline } : {}),
     ...(!flat ? ({ boxShadow: c.cardShadow } as ViewStyle) : {}),
   };
-  if (!onPress) return <View style={[base, style]}>{children}</View>;
+  if (!onPress)
+    return (
+      <View {...motionTag({ reveal: '' })} style={[base, style]}>
+        {children}
+      </View>
+    );
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [base, pointer, motion, pressed && { transform: [{ scale: 0.985 }], opacity: 0.94 }, style]}>
       {children}
@@ -515,13 +521,31 @@ export function Loading({ label }: { label?: string }) {
   );
 }
 
+// Empty states get a friendly 3D picture instead of a line icon.
+const EMPTY_3D: Partial<Record<IconName, Icon3DName>> = {
+  calendar: 'calendar',
+  compass: 'compass',
+  'map-pin': 'pin',
+  message: 'chat',
+  route: 'map',
+  ticket: 'ticket',
+  wallet: 'money',
+  sparkles: 'sparkles',
+  luggage: 'luggage',
+  camera: 'camera',
+};
+
 export function Empty({ icon = 'compass', title, sub, action }: { icon?: IconName; title: string; sub?: string; action?: ReactNode }) {
   const { c } = useTheme();
   return (
     <View style={{ alignItems: 'center', gap: 8, paddingVertical: 28, paddingHorizontal: 16 }}>
-      <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: c.tag, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={icon} size={22} color={c.tagText} />
-      </View>
+      {EMPTY_3D[icon] ? (
+        <Icon3D name={EMPTY_3D[icon]!} size={72} float pop style={{ marginBottom: 4 }} />
+      ) : (
+        <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: c.tag, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name={icon} size={22} color={c.tagText} />
+        </View>
+      )}
       <T v="bodyStrong" center>
         {title}
       </T>

@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams, usePathname } from 'expo-router';
 import { TabList, TabListProps, TabSlot, Tabs, TabTrigger, TabTriggerSlotProps } from 'expo-router/ui';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -9,6 +9,7 @@ import { Glass, GlassIcon, Photo } from '@/components/photo';
 import { Back, Empty, Loading, MAX_W, Row, Screen, T } from '@/components/ui';
 import { range } from '@/lib/format';
 import { savedAt } from '@/lib/offline';
+import { motionTag } from '@/lib/motion';
 import { useChatSeen } from '@/lib/seen';
 import { Icon } from '@/components/Icon';
 import { useTrip } from '@/lib/trip';
@@ -45,7 +46,7 @@ export default function TripTabs() {
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.page }}>
       <View style={{ flex: 1, width: '100%', maxWidth: MAX_W, alignSelf: 'center' }}>
         <Tabs style={{ flex: 1 }}>
-          <Photo place={trip.destination ?? trip.title} theme={trip.theme} shade="both" credit="top" style={{ height: inChat ? 172 : 214 }}>
+          <Photo place={trip.destination ?? trip.title} theme={trip.theme} shade="both" credit="top" motion="settle" style={{ height: inChat ? 172 : 214 }}>
             <View style={{ position: 'absolute', top: 10, left: 14, right: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <GlassIcon
                 icon="arrow-left"
@@ -83,7 +84,7 @@ export default function TripTabs() {
             </View>
           </Photo>
           <TabList asChild>
-            <TopBar>
+            <TopBar active={Math.max(0, TAB_ORDER.indexOf(path.split('/').pop() ?? ''))} count={inChat ? 6 : 5}>
               <TabTrigger name="overview" href={base as never} asChild>
                 <TopTab label="Plan" />
               </TabTrigger>
@@ -122,26 +123,42 @@ const HINTS: Record<string, string> = {
   expenses: 'Ask: “who still owes for the stay?”',
 };
 
-function TopBar({ children, style: _style, ...rest }: TabListProps) {
+// Tab order, by the last part of the address ("" or the trip id is Plan).
+const TAB_ORDER = ['', 'timeline', 'map', 'bookings', 'expenses', 'chat'];
+
+function TopBar({ children, style: _style, active = 0, count = 5, ...rest }: TabListProps & { active?: number; count?: number }) {
   const { c } = useTheme();
+  const [w, setW] = useState(0);
+  // One white pill slides under the selected tab (springs on the web).
+  const seg = w ? (w - 8 - 2 * (count - 1)) / count : 0;
   return (
     <View {...rest} style={{ marginTop: -24, backgroundColor: c.page, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 14, paddingBottom: 8, paddingHorizontal: 16 }}>
-      <View style={{ flexDirection: 'row', backgroundColor: c.segTrack, borderRadius: 16, padding: 4, gap: 2 }}>{children}</View>
+      <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', backgroundColor: c.segTrack, borderRadius: 16, padding: 4, gap: 2 }}>
+        {seg ? (
+          <View
+            pointerEvents="none"
+            {...motionTag({ pill: '' })}
+            style={[
+              { position: 'absolute', top: 4, bottom: 4, left: 4, width: seg, borderRadius: 12, backgroundColor: c.segActive, transform: [{ translateX: active * (seg + 2) }] },
+              { boxShadow: '0 1px 2px rgba(15, 27, 46, 0.08), 0 4px 10px rgba(15, 27, 46, 0.06)' } as object,
+            ]}
+          />
+        ) : null}
+        {children}
+      </View>
     </View>
   );
 }
 
 function TopTab({ label, hide, isFocused, ref: _ref, ...props }: TabTriggerSlotProps & { label: string; hide?: boolean }) {
-  const { c } = useTheme();
   return (
     <Pressable
       {...props}
       accessibilityRole="tab"
       aria-selected={!!isFocused}
       style={({ pressed }) => [
-        { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 12, backgroundColor: isFocused ? c.segActive : 'transparent' },
+        { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 12 },
         hide && { display: 'none' },
-        isFocused && ({ boxShadow: '0 1px 2px rgba(15, 27, 46, 0.08), 0 4px 10px rgba(15, 27, 46, 0.06)' } as object),
         pointer,
         pressed && !isFocused && { opacity: 0.7 },
       ]}>

@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, View } from 'react-native';
 
+import { Icon3D, type Icon3DName } from '@/components/Icon3D';
 import { Icon } from '@/components/Icon';
 import { DAY_COLOURS, TripMap } from '@/components/TripMap';
 import { Card, Row, SectionTitle, T, useToast } from '@/components/ui';
@@ -125,13 +126,14 @@ export function WeatherCard({ trip, geo }: { trip: Trip; geo: TripGeo | null }) 
 export function TripTools({ trip, link, canPost, over = false }: { trip: Trip; link: string; canPost: boolean; over?: boolean }) {
   const { c } = useTheme();
   const toast = useToast();
-  const tools: { icon: 'checklist' | 'calendar' | 'poll' | 'share'; label: string; sub: string; onPress: () => void; hide?: boolean }[] = [
+  const tools: { icon: 'checklist' | 'calendar' | 'poll' | 'share'; label: string; pic?: Icon3DName; sub: string; onPress: () => void; hide?: boolean }[] = [
     over
-      ? { icon: 'share', label: 'Recap', sub: 'Trip picture', hide: !trip.plan, onPress: () => router.push(`/trip/${trip.id}/recap`) }
-      : { icon: 'share', label: 'Share', sub: 'Plan picture', hide: !trip.plan, onPress: () => router.push(`/trip/${trip.id}/card`) },
-    { icon: 'checklist', label: 'Packing', sub: 'Shared list', hide: over, onPress: () => router.push(`/trip/${trip.id}/packing`) },
+      ? { icon: 'share', pic: 'camera', label: 'Recap', sub: 'Trip picture', hide: !trip.plan, onPress: () => router.push(`/trip/${trip.id}/recap`) }
+      : { icon: 'share', pic: 'camera', label: 'Share', sub: 'Plan picture', hide: !trip.plan, onPress: () => router.push(`/trip/${trip.id}/card`) },
+    { icon: 'checklist', pic: 'luggage', label: 'Packing', sub: 'Shared list', hide: over, onPress: () => router.push(`/trip/${trip.id}/packing`) },
     {
       icon: 'calendar',
+      pic: 'calendar',
       label: 'Calendar',
       sub: 'Google, Apple',
       hide: over || Platform.OS !== 'web' || !trip.start_date,
@@ -142,7 +144,7 @@ export function TripTools({ trip, link, canPost, over = false }: { trip: Trip; l
         }
       },
     },
-    { icon: 'poll', label: 'Vote', sub: 'Ask the group', hide: !canPost, onPress: () => router.push(`/trip/${trip.id}/chat?poll=1` as never) },
+    { icon: 'poll', pic: 'chat', label: 'Vote', sub: 'Ask the group', hide: !canPost, onPress: () => router.push(`/trip/${trip.id}/chat?poll=1` as never) },
   ];
   const shown = tools.filter((t) => !t.hide);
   return (
@@ -167,8 +169,8 @@ export function TripTools({ trip, link, canPost, over = false }: { trip: Trip; l
             transform: [{ scale: pressed ? 0.97 : 1 }],
             ...({ boxShadow: c.cardShadow } as object),
           })}>
-          <View style={{ width: 36, height: 36, borderRadius: 11, backgroundColor: c.tag, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name={t.icon} size={18} color={c.tagText} />
+          <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: c.sunken, alignItems: 'center', justifyContent: 'center' }}>
+            {t.pic ? <Icon3D name={t.pic} size={30} /> : <Icon name={t.icon} size={18} color={c.tagText} />}
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
             <T v="bodyStrong" lines={1}>

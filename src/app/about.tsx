@@ -32,6 +32,9 @@ export default function About() {
       <T v="caption" c="textSecondary">
         {`Place photos come from Wikipedia and Wikimedia Commons, under their free licences.${hotelsOn ? ' Hotel photos and prices come from our hotel partner, Nuitée (liteAPI).' : ''}`}
       </T>
+      <T v="caption" c="textSecondary">
+        3D pictures: Fluent Emoji by Microsoft (MIT licence). Globe: COBE by Shu Ding (MIT licence).
+      </T>
     </Screen>
   );
 }

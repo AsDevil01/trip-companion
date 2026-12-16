@@ -1,10 +1,11 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ReactNode, useState } from 'react';
+import { Children, ReactNode, useRef, useState } from 'react';
 import { Animated, Linking, Platform, Pressable, ScrollView, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
-import { useReduceMotion } from '@/lib/motion';
+import { motionTag, useReduceMotion } from '@/lib/motion';
 import { usePhoto } from '@/lib/photos';
+import { useTilt } from '@/lib/tilt';
 import { useTheme } from '@/theme';
 import { radius as R } from '@/theme/tokens';
 
@@ -36,8 +37,11 @@ export function Photo({
   round = 0,
   shade = 'none',
   credit,
+  motion,
   children,
 }: {
+  /** drift: the picture glides a little as you scroll past; settle: a slow zoom-out when it first shows. Web only. */
+  motion?: 'drift' | 'settle';
   place?: string | null;
   near?: string | null;
   uri?: string | null;
@@ -54,10 +58,12 @@ export function Photo({
   const show = src && failed !== src;
   return (
     <View style={[{ overflow: 'hidden', borderRadius: round }, style]}>
-      <View style={StyleSheet.absoluteFill}>
-        <HeaderArt theme={theme} height="100%" />
+      <View style={StyleSheet.absoluteFill} {...(motion ? motionTag({ [motion]: '' }) : {})}>
+        <View style={StyleSheet.absoluteFill}>
+          <HeaderArt theme={theme} height="100%" />
+        </View>
+        {show ? <Image source={{ uri: src }} style={StyleSheet.absoluteFill} contentFit="cover" transition={280} cachePolicy="memory-disk" onError={() => setFailed(src)} accessible={false} /> : null}
       </View>
-      {show ? <Image source={{ uri: src }} style={StyleSheet.absoluteFill} contentFit="cover" transition={280} cachePolicy="memory-disk" onError={() => setFailed(src)} accessible={false} /> : null}
       {shade !== 'none' ? <LinearGradient pointerEvents="none" colors={SHADES[shade].colors} locations={SHADES[shade].locations} style={StyleSheet.absoluteFill} /> : null}
       {children}
       {credit && show && found?.page ? (
@@ -120,13 +126,39 @@ export function PhotoPager({ photos, height, round = 0, theme, children, onPress
 }
 
 /** Pressable that gives a little squeeze when pressed. */
-export function PressScale({ onPress, children, style, label, disabled }: { onPress?: () => void; children: ReactNode; style?: StyleProp<ViewStyle>; label?: string; disabled?: boolean }) {
+export function PressScale({
+  onPress,
+  children,
+  style,
+  label,
+  disabled,
+  tilt,
+}: {
+  onPress?: () => void;
+  children: ReactNode;
+  style?: StyleProp<ViewStyle>;
+  label?: string;
+  disabled?: boolean;
+  /** Lean in 3D toward the finger or pointer, with a shine (web). Give the card's corner radius. */
+  tilt?: number;
+}) {
   const [scale] = useState(() => new Animated.Value(1));
   const still = useReduceMotion();
+  const tiltRef = useRef<HTMLElement | null>(null);
+  useTilt(tiltRef, tilt !== undefined);
   const to = (v: number) => !still && Animated.spring(scale, { toValue: v, useNativeDriver: !web, speed: 40, bounciness: 4 }).start();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled || !onPress} onPress={onPress} onPressIn={() => to(0.97)} onPressOut={() => to(1)} style={onPress ? pointer : undefined}>
-      <Animated.View style={[style, { transform: [{ scale }] }]}>{children}</Animated.View>
+      <Animated.View style={[style, { transform: [{ scale }] }]}>
+        {tilt !== undefined && web ? (
+          <View ref={tiltRef as never} {...motionTag({ tilt: '' })} style={{ flex: 1, borderRadius: tilt }}>
+            {children}
+            <View pointerEvents="none" {...motionTag({ shine: '' })} style={[StyleSheet.absoluteFill, { borderRadius: tilt }]} />
+          </View>
+        ) : (
+          children
+        )}
+      </Animated.View>
     </Pressable>
   );
 }
@@ -141,7 +173,15 @@ export function Carousel({ children, itemWidth, gap = 12, bleed = 20 }: { childr
       decelerationRate="fast"
       style={{ marginHorizontal: -bleed, flexGrow: 0 }}
       contentContainerStyle={{ paddingHorizontal: bleed, gap }}>
-      {children}
+      {web
+        ? Children.map(children, (child) =>
+            child ? (
+              <View {...motionTag({ cover: '' })} style={{ flexShrink: 0 }}>
+                {child}
+              </View>
+            ) : null,
+          )
+        : children}
     </ScrollView>
   );
 }
@@ -178,8 +218,8 @@ export function PlaceCard({
   onPress?: () => void;
 }) {
   return (
-    <PressScale onPress={onPress} label={title} style={[{ width, height, borderRadius: R.card + 4 }, shadow(0.16)]}>
-      <Photo place={photo ?? place} near={near} uri={uri} theme={theme} round={R.card + 4} shade="bottom" style={{ flex: 1 }}>
+    <PressScale onPress={onPress} label={title} tilt={R.card + 4} style={[{ width, height, borderRadius: R.card + 4 }, shadow(0.16)]}>
+      <Photo place={photo ?? place} near={near} uri={uri} theme={theme} round={R.card + 4} shade="bottom" motion="drift" style={{ flex: 1 }}>
         {badge ? (
           <View style={{ position: 'absolute', top: 10, left: 10 }}>
             <Glass label={badge} icon={badgeIcon} />
@@ -249,7 +289,7 @@ export function shadow(strength = 0.1): ViewStyle {
 /** Full-width photo header that runs to the screen edges. Children sit at the bottom, over the shade. */
 export function Hero({ place, near, uri, theme, height = 300, top, children, bleed = true }: { place?: string | null; near?: string | null; uri?: string | null; theme?: string | null; height?: number; top?: ReactNode; children?: ReactNode; bleed?: boolean }) {
   return (
-    <Photo place={place} near={near} uri={uri} theme={theme} shade="both" credit="top" style={[{ height }, bleed && { marginHorizontal: -20, marginTop: -16 }]}>
+    <Photo place={place} near={near} uri={uri} theme={theme} shade="both" credit="top" motion="settle" style={[{ height }, bleed && { marginHorizontal: -20, marginTop: -16 }]}>
       {top ? <View style={{ position: 'absolute', top: 14, left: 16, right: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>{top}</View> : null}
       <View style={{ position: 'absolute', left: 20, right: 20, bottom: 18, gap: 4 }}>{children}</View>
     </Photo>
