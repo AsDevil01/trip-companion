@@ -143,6 +143,14 @@ async function images(page, where) {
   return s;
 }
 
+/** Waits for a trip page to finish "Opening your trip…" after a full page load, and notes how long it took. */
+async function opened(p, label) {
+  const t0 = Date.now();
+  await p.waitForFunction(() => !document.body.innerText.includes('Opening your trip'), null, { timeout: 25000 }).catch(() => {});
+  await sleep(600);
+  note(`${label}: trip opened ${Date.now() - t0} ms after the page loaded`);
+}
+
 async function step(name, page, fn) {
   const t0 = Date.now();
   try {
@@ -867,8 +875,9 @@ if (tripId && want('money')) {
     await p.getByPlaceholder('0').first().fill('99');
     await p.getByPlaceholder('What was it for? Lunch, jeep, tickets…').fill('Wrong entry');
     await btn(p, 'Save expense').click();
-    await sleep(2500);
-    check('throwaway expense saved', /Wrong entry/.test(await text(p)));
+    const saved = await p.getByText('Wrong entry').first().waitFor({ timeout: 15000 }).then(() => true).catch(() => false);
+    await sleep(800);
+    check('throwaway expense saved', saved && /Wrong entry/.test(await text(p)));
     await p.getByText('Wrong entry').first().click();
     await sleep(900);
     await btn(p, 'Delete expense').click();
@@ -881,7 +890,8 @@ if (tripId && want('money')) {
     await btn(p, 'Delete expense').click();
     await sleep(500);
     await btn(p, 'Yes, delete it').click();
-    await sleep(2500);
+    await p.waitForFunction(() => !document.body.innerText.includes('Wrong entry'), null, { timeout: 15000 }).catch(() => {});
+    await sleep(800);
     await shot(p, 'expenses-after-delete');
     check('expense deleted', !/Wrong entry/.test(await text(p)));
   });
@@ -889,8 +899,8 @@ if (tripId && want('money')) {
 
 if (tripId && want('chat')) {
   await step('chat-and-ai', p, async () => {
-    await p.goto(`${BASE}/trip/${tripId}/chat`);
-    await sleep(2500);
+    await p.goto(`${BASE}/trip/${tripId}/chat`, { waitUntil: 'load' });
+    await opened(p, 'chat');
     // Alone in the trip, there's no one else to message, so Trip AI starts on.
     check('Trip AI is on when you are alone in the trip', (await p.getByPlaceholder('Ask, or tell it what to change').count()) > 0);
     await tapLowest(p, 'Trip AI');
@@ -1229,9 +1239,10 @@ if (tripId && want('friend')) {
     await step('live-chat', b, async () => {
       // The host keeps the chat open; the friend's message should appear without a reload.
       await p.goto(`${BASE}/trip/${tripId}/chat`);
-      await sleep(3000);
+      await opened(p, 'host chat');
       await openTab(b, 'Chat');
-      await sleep(2500);
+      await b.getByText(/Anything we should carry/).first().waitFor({ timeout: 15000 }).catch(() => {});
+      await sleep(800);
       await shot(b, 'B-chat');
       check('friend sees the chat history', /Anything we should carry/.test(await text(b)));
       check('friend does not see a private AI question', !/Private: is 2000 rupees/.test(await text(b)));
