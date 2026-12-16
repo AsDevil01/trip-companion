@@ -297,6 +297,98 @@ if (want('plan')) {
     await scrollShots(p, 'discover', 5);
   });
 
+  await step('design-and-motion', p, async () => {
+    await p.goto(BASE, { waitUntil: 'domcontentloaded' });
+    await p.getByText(/Where (to )?next/).first().waitFor({ timeout: 30000 });
+    await sleep(3500);
+    const d = await p.evaluate(() => {
+      const canvases = [...document.querySelectorAll('canvas')].map((c) => ({ w: c.width, h: c.height, op: getComputedStyle(c).opacity }));
+      const icons = document.querySelectorAll('[data-m3d], img[src*="/3d/"], [style*="/3d/"]').length;
+      return {
+        canvases,
+        icons,
+        tilt: document.querySelectorAll('[data-tilt]').length,
+        cover: document.querySelectorAll('[data-cover]').length,
+        reveal: document.querySelectorAll('[data-reveal]').length,
+        screen: document.querySelectorAll('[data-screen]').length,
+        sda: CSS.supports('animation-timeline: view()'),
+      };
+    });
+    note(`design: ${JSON.stringify(d)}`);
+    check('Home draws the 3D globe (WebGL canvas shown)', d.canvases.some((c) => c.w >= 300 && Number(c.op) > 0.5), JSON.stringify(d.canvases));
+    check('Home has the 3D icons', d.icons >= 4, `${d.icons}`);
+    check('photo cards tilt in 3D', d.tilt >= 3, `${d.tilt}`);
+    check('carousels lean like a cover flow', d.cover >= 4, `${d.cover}`);
+    // Lean a card with the pointer and photograph it mid-tilt.
+    const card = p.locator('[data-tilt]').first();
+    await card.scrollIntoViewIfNeeded();
+    const box = await card.boundingBox();
+    if (box) {
+      await p.mouse.move(box.x + box.width * 0.85, box.y + box.height * 0.2);
+      await p.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.15, { steps: 4 });
+      await sleep(300);
+      const tilt = await card.evaluate((el) => [el.style.getPropertyValue('--rx'), el.style.getPropertyValue('--ry')]);
+      check('the card leans toward the pointer', tilt.some((v) => v && v !== '0deg'), JSON.stringify(tilt));
+      await shot(p, 'card-tilted');
+      await p.mouse.move(2, 2);
+    }
+    // Smoothness while scrolling Home: count frames for 2 s.
+    const fps = await p.evaluate(async () => {
+      const sc = [...document.querySelectorAll('div')].find((e) => e.scrollHeight > e.clientHeight + 400 && getComputedStyle(e).overflowY !== 'hidden');
+      let frames = 0;
+      let worst = 0;
+      let last = performance.now();
+      const t0 = last;
+      await new Promise((res) => {
+        const tick = (now) => {
+          frames += 1;
+          worst = Math.max(worst, now - last);
+          last = now;
+          if (sc) sc.scrollTop += 9;
+          if (now - t0 < 2000) requestAnimationFrame(tick);
+          else res();
+        };
+        requestAnimationFrame(tick);
+      });
+      return { fps: Math.round(frames / 2), worst: Math.round(worst) };
+    });
+    note(`scroll smoothness on Home (test runner, no GPU): ${JSON.stringify(fps)}`);
+    check('Home scrolls smoothly (30+ frames a second even on the test machine)', fps.fps >= 30, JSON.stringify(fps));
+  });
+
+  await step('speed-on-slow-4g', p, async () => {
+    // A fresh phone on slow 4G with a 4x slower processor, like a budget Android.
+    const S = await newUser(chromium, 'Pixel 7', 'slow4g');
+    const cdp = await S.context.newCDPSession(S.page);
+    await cdp.send('Network.enable');
+    await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: (1.6 * 1024 * 1024) / 8, uploadThroughput: (750 * 1024) / 8 });
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    let bytes = 0;
+    S.page.on('response', async (r) => {
+      const len = Number(r.headers()['content-length'] || 0);
+      bytes += len;
+    });
+    const t0 = Date.now();
+    await S.page.goto(BASE, { waitUntil: 'domcontentloaded' });
+    await acceptConsent(S.page).catch(() => {});
+    await S.page.getByText(/Where (to )?next/).first().waitFor({ timeout: 60000 });
+    const shown = Date.now() - t0;
+    await sleep(4000);
+    const lcp = await S.page.evaluate(
+      () =>
+        new Promise((res) => {
+          let v = 0;
+          new PerformanceObserver((l) => l.getEntries().forEach((e) => (v = Math.max(v, e.startTime)))).observe({ type: 'largest-contentful-paint', buffered: true });
+          setTimeout(() => res(Math.round(v)), 300);
+        }),
+    );
+    const globe = await S.page.evaluate(() => [...document.querySelectorAll('canvas')].some((c) => c.width >= 300 && Number(getComputedStyle(c).opacity) > 0.5));
+    note(`slow 4G + 4x CPU: Home text shown in ${shown} ms, largest paint ${lcp} ms, about ${Math.round(bytes / 1024)} KB fetched (compressed sizes where reported), globe drawn: ${globe}`);
+    check('Home shows within 10 s on slow 4G and a slow phone', shown < 10000, `${shown} ms`);
+    await shot(S.page, 'slow-4g-home');
+    await S.browser.close();
+  });
+
   await step('type-trip', p, async () => {
     const box = p.getByLabel('Describe your trip');
     await box.click();
