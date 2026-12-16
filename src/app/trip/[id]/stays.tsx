@@ -182,7 +182,7 @@ export default function Stays() {
         <>
           <Row between>
             <T v="caption" c="textSecondary" style={{ flex: 1 }}>
-              {list.length ? `${list.length} places with rooms for your dates` : 'No rooms match these filters.'}
+              {list.length ? `${list.length} ${list.length === 1 ? 'place' : 'places'} with rooms for your dates` : 'No rooms match these filters.'}
             </T>
             <Pressable accessibilityRole="button" accessibilityLabel="Check prices again" hitSlop={8} onPress={() => setAttempt((a) => a + 1)}>
               <Row gap={4}>

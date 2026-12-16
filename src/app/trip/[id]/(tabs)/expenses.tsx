@@ -55,7 +55,10 @@ export default function Expenses() {
     const n = e.split.length;
     const left = members.filter((m) => !e.split.some((s) => s.user_id === m.user_id) && (!m.joined_at || m.joined_at <= e.created_at)).map((m) => nameOf(m.user_id));
     const how = e.split_kind === 'shares' ? `by shares, ${n} people` : e.split_kind === 'exact' ? `exact amounts, ${n} people` : `${n} ways`;
-    return `Paid by ${e.paid_by === me ? 'you' : nameOf(e.paid_by)} · split ${how}${left.length && left.length <= 2 ? `, ${left.join(' and ')} skipped` : ''}`;
+    const who = `Paid by ${e.paid_by === me ? 'you' : nameOf(e.paid_by)}`;
+    // One person in the split: nothing to split, so say whose it is instead of "split 1 ways".
+    if (n === 1) return e.split[0].user_id === e.paid_by ? `${who} · just ${e.paid_by === me ? 'you' : nameOf(e.paid_by)}` : `${who} · for ${e.split[0].user_id === me ? 'you' : nameOf(e.split[0].user_id)}`;
+    return `${who} · split ${how}${left.length && left.length <= 2 ? `, ${left.join(' and ')} skipped` : ''}`;
   };
   // Who owes me, or whom I owe, in one line: "Riya owes you ₹950 · Kabir owes you ₹500".
   const line = (list: { from: string; to: string; amount: number }[], owed: boolean) => {
