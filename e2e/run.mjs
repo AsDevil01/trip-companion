@@ -143,12 +143,15 @@ async function images(page, where) {
   return s;
 }
 
-/** Waits for a trip page to finish "Opening your trip…" after a full page load, and notes how long it took. */
-async function opened(p, label) {
+/** Opens a trip page with a full page load, waits until the trip has opened, and notes how long it took. */
+async function openTrip(p, url, label) {
   const t0 = Date.now();
-  await p.waitForFunction(() => !document.body.innerText.includes('Opening your trip'), null, { timeout: 25000 }).catch(() => {});
-  await sleep(600);
-  note(`${label}: trip opened ${Date.now() - t0} ms after the page loaded`);
+  await p.goto(url);
+  await p
+    .waitForFunction(() => { const t = document.body.innerText; return t.length > 80 && !t.includes('Opening your trip'); }, null, { timeout: 30000 })
+    .catch(() => {});
+  note(`${label}: trip opened ${Date.now() - t0} ms after starting the page load`);
+  await sleep(800);
 }
 
 async function step(name, page, fn) {
@@ -899,8 +902,7 @@ if (tripId && want('money')) {
 
 if (tripId && want('chat')) {
   await step('chat-and-ai', p, async () => {
-    await p.goto(`${BASE}/trip/${tripId}/chat`, { waitUntil: 'load' });
-    await opened(p, 'chat');
+    await openTrip(p, `${BASE}/trip/${tripId}/chat`, 'chat');
     // Alone in the trip, there's no one else to message, so Trip AI starts on.
     check('Trip AI is on when you are alone in the trip', (await p.getByPlaceholder('Ask, or tell it what to change').count()) > 0);
     await tapLowest(p, 'Trip AI');
@@ -1238,8 +1240,7 @@ if (tripId && want('friend')) {
     });
     await step('live-chat', b, async () => {
       // The host keeps the chat open; the friend's message should appear without a reload.
-      await p.goto(`${BASE}/trip/${tripId}/chat`);
-      await opened(p, 'host chat');
+      await openTrip(p, `${BASE}/trip/${tripId}/chat`, 'host chat');
       await openTab(b, 'Chat');
       await b.getByText(/Anything we should carry/).first().waitFor({ timeout: 15000 }).catch(() => {});
       await sleep(800);
