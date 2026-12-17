@@ -150,7 +150,7 @@ async function openTrip(p, url, label) {
   await p
     .waitForFunction(() => { const t = document.body.innerText; return t.length > 80 && !t.includes('Opening your trip'); }, null, { timeout: 30000 })
     .catch(() => {});
-  note(`${label}: trip opened ${Date.now() - t0} ms after starting the page load`);
+  if (label) note(`${label}: trip opened ${Date.now() - t0} ms after starting the page load`);
   await sleep(800);
 }
 
@@ -572,7 +572,7 @@ if (tripId && want('look')) {
 
 if (tripId && want('travel')) {
   await step('book-bus-there', p, async () => {
-    await p.goto(`${BASE}/trip/${tripId}/bookings`);
+    await openTrip(p, `${BASE}/trip/${tripId}/bookings`, null);
     await openBooking(p, /^Getting there/);
     await scrollShots(p, 'booking-there', 5);
     const bt = await text(p);
@@ -643,7 +643,7 @@ if (tripId && want('travel')) {
   });
 
   await step('ticket-photo-back', p, async () => {
-    await p.goto(`${BASE}/trip/${tripId}/bookings`);
+    await openTrip(p, `${BASE}/trip/${tripId}/bookings`, null);
     await openBooking(p, /^Getting back/);
     await scrollMainToBottom(p);
     await btn(p, "I've booked it").click();
@@ -666,7 +666,7 @@ if (tripId && want('travel')) {
 if (tripId && want('stay')) {
   let hotelsOn = false;
   await step('stays-search', p, async () => {
-    await p.goto(`${BASE}/trip/${tripId}/bookings`);
+    await openTrip(p, `${BASE}/trip/${tripId}/bookings`, null);
     await openBooking(p, /^Stay ·/);
     await sleep(2500); // the app asks once whether live hotel search works
     await shot(p, 'stay-booking');
@@ -685,7 +685,7 @@ if (tripId && want('stay')) {
       check('stay shows the AI picks to compare', /AI picks to compare/.test(bt), bt.slice(0, 300));
       check('stay booking has no hotel error', !/Couldn.t load hotels|switched on/i.test(bt));
       // The stays page opened directly (a shared link or a reload) also works.
-      await p.goto(`${BASE}/trip/${tripId}/stays`);
+      await openTrip(p, `${BASE}/trip/${tripId}/stays`, null);
       await p.waitForFunction(() => /Compare prices and book|places? with rooms/.test(document.body.innerText), null, { timeout: 30000 });
       await sleep(1500);
       await shot(p, 'stays-off');
@@ -889,7 +889,7 @@ if (tripId && want('stay')) {
 
 if (tripId && want('money')) {
   await step('add-expense', p, async () => {
-    await p.goto(`${BASE}/trip/${tripId}/expenses`);
+    await openTrip(p, `${BASE}/trip/${tripId}/expenses`, null);
     await sleep(2000);
     await shot(p, 'expenses');
     await btn(p, 'Add a spend').click();
@@ -904,7 +904,7 @@ if (tripId && want('money')) {
     check('expense saved', /Dinner at the homestay/.test(await text(p)));
   });
   await step('scan-a-bill', p, async () => {
-    await p.goto(`${BASE}/trip/${tripId}/add-expense`);
+    await openTrip(p, `${BASE}/trip/${tripId}/add-expense`, null);
     await sleep(2500);
     const [chooser] = await Promise.all([p.waitForEvent('filechooser', { timeout: 10000 }), btn(p, 'Scan a bill or UPI screenshot').click()]);
     await chooser.setFiles(path.resolve('e2e/fixtures/bill.jpg'));
@@ -927,7 +927,7 @@ if (tripId && want('money')) {
     await shot(p, 'settle');
   });
   await step('delete-expense', p, async () => {
-    await p.goto(`${BASE}/trip/${tripId}/add-expense`);
+    await openTrip(p, `${BASE}/trip/${tripId}/add-expense`, null);
     await sleep(2500);
     await p.getByPlaceholder('0').first().fill('99');
     await p.getByPlaceholder('What was it for? Lunch, jeep, tickets…').fill('Wrong entry');
@@ -1029,7 +1029,7 @@ if (tripId && want('chat')) {
     await scrollShots(p, 'timeline-after-change', 2);
   });
   await step('ai-people-and-travel', p, async () => {
-    await p.goto(`${BASE}/trip/${tripId}/chat`);
+    await openTrip(p, `${BASE}/trip/${tripId}/chat`, null);
     await sleep(2500);
     const ai = p.getByPlaceholder('Ask, or tell it what to change');
     if (!(await ai.count())) await tapLowest(p, 'Trip AI');
@@ -1084,7 +1084,7 @@ if (tripId && want('chat')) {
     await sleep(1500);
   });
   await step('ai-new-place', p, async () => {
-    await p.goto(`${BASE}/trip/${tripId}/chat`);
+    await openTrip(p, `${BASE}/trip/${tripId}/chat`, null);
     await sleep(2500);
     const ai = p.getByPlaceholder('Ask, or tell it what to change');
     if (!(await ai.count())) await tapLowest(p, 'Trip AI');
@@ -1119,7 +1119,7 @@ if (tripId && want('chat')) {
     check('Undo brings back Coorg', back, (await text(p)).slice(0, 200));
   });
   await step('map-and-weather', p, async () => {
-    await p.goto(`${BASE}/trip/${tripId}`);
+    await openTrip(p, `${BASE}/trip/${tripId}`, null);
     await sleep(2500);
     const weather = await p.getByText('Weather', { exact: true }).waitFor({ timeout: 25000 }).then(() => true).catch(() => false);
     check('overview shows the weather for the trip dates', weather);
@@ -1160,7 +1160,7 @@ if (tripId && want('chat')) {
     await scrollShots(p, 'map-tab-day2', 2);
   });
   await step('packing', p, async () => {
-    await p.goto(`${BASE}/trip/${tripId}`);
+    await openTrip(p, `${BASE}/trip/${tripId}`, null);
     await sleep(2500);
     await p.getByRole('button', { name: /^Packing:/ }).first().click();
     await sleep(2000);
@@ -1181,7 +1181,7 @@ if (tripId && want('chat')) {
     await scrollShots(p, 'packing', 3);
   });
   await step('calendar', p, async () => {
-    await p.goto(`${BASE}/trip/${tripId}`);
+    await openTrip(p, `${BASE}/trip/${tripId}`, null);
     await sleep(2500);
     const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 10000 }).catch(() => null), p.getByRole('button', { name: /^Calendar:/ }).first().click()]);
     if (dl) {
@@ -1227,7 +1227,7 @@ if (tripId && want('chat')) {
     await tapLowest(p, 'Only me');
   });  await step('ask-bar', p, async () => {
     // Every trip tab has an ask bar; sending opens the chat and Trip AI answers there.
-    await p.goto(`${BASE}/trip/${tripId}/bookings`);
+    await openTrip(p, `${BASE}/trip/${tripId}/bookings`, null);
     await sleep(2500);
     const bar = p.getByLabel('Ask Trip AI or change the plan');
     check('Book tab has the ask bar', (await bar.count()) > 0);
@@ -1250,7 +1250,7 @@ if (tripId && want('chat')) {
 let B = null;
 if (tripId && want('friend')) {
   await step('invite', p, async () => {
-    await p.goto(`${BASE}/trip/${tripId}/invite`);
+    await openTrip(p, `${BASE}/trip/${tripId}/invite`, null);
     await sleep(2000);
     await shot(p, 'invite');
     const [popup] = await Promise.all([p.context().waitForEvent('page', { timeout: 8000 }).catch(() => null), btn(p, 'Share on WhatsApp').click()]);
@@ -1286,7 +1286,7 @@ if (tripId && want('friend')) {
     });
     await step('who-is-here', p, async () => {
       // The host opens the plan while the friend has the trip open: the header says so.
-      await p.goto(`${BASE}/trip/${tripId}`);
+      await openTrip(p, `${BASE}/trip/${tripId}`, null);
       const here = await p.getByText(/QA here now|Ben here now|1 people here now|here now/).first().waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
       check('host sees the friend is here now', here, (await text(p)).slice(0, 200));
       check('a green dot marks who is here', (await p.getByLabel(/is here now$/).count()) > 0);
@@ -1313,7 +1313,7 @@ if (tripId && want('friend')) {
     });
     await step('chat-button-count', p, async () => {
       // Away from the chat, a new message from the friend shows on the Chat button.
-      await p.goto(`${BASE}/trip/${tripId}/timeline`);
+      await openTrip(p, `${BASE}/trip/${tripId}/timeline`, null);
       await sleep(2500);
       await b.getByPlaceholder('Message, or start with @trip').fill('See you at the bus stand');
       await b.getByRole('button', { name: 'Send' }).click();
@@ -1322,10 +1322,10 @@ if (tripId && want('friend')) {
       await shot(p, 'A-chat-count');
       await openTab(p, 'Chat');
       await sleep(1500);
-      await p.goto(`${BASE}/trip/${tripId}/timeline`);
+      await openTrip(p, `${BASE}/trip/${tripId}/timeline`, null);
       await sleep(2500);
       check('the count clears after reading the chat', (await p.getByRole('button', { name: /^Chat · \d+ new$/ }).count()) === 0);
-      await p.goto(`${BASE}/trip/${tripId}/chat`);
+      await openTrip(p, `${BASE}/trip/${tripId}/chat`, null);
       await sleep(2000);
     });
     await step('friend-votes', b, async () => {
@@ -1351,7 +1351,7 @@ if (tripId && want('friend')) {
       await btn(b, 'Save expense').click();
       await sleep(2500);
       await shot(b, 'B-expenses');
-      await p.goto(`${BASE}/trip/${tripId}/expenses`);
+      await openTrip(p, `${BASE}/trip/${tripId}/expenses`, null);
       await sleep(3000);
       await shot(p, 'A-expenses-after-B');
       check('host sees friend’s expense', /Snacks for the bus/.test(await text(p)));
@@ -1376,10 +1376,10 @@ if (tripId && want('friend')) {
       } else note('nothing to mark paid');
     });
     await step('travel-and-story', p, async () => {
-      await p.goto(`${BASE}/trip/${tripId}/travel`);
+      await openTrip(p, `${BASE}/trip/${tripId}/travel`, null);
       await sleep(3000);
       await scrollShots(p, 'travel-mode', 2);
-      await p.goto(`${BASE}/trip/${tripId}/story`);
+      await openTrip(p, `${BASE}/trip/${tripId}/story`, null);
       await sleep(3000);
       await images(p, 'story');
       await scrollShots(p, 'story', 2);
@@ -1400,7 +1400,7 @@ if (tripId && want('friend')) {
       await b.waitForURL(/\/trips/, { timeout: 15000 });
       await sleep(2500);
       await shot(b, 'B-trips-after-leaving');
-      await p.goto(`${BASE}/trip/${tripId}/expenses`);
+      await openTrip(p, `${BASE}/trip/${tripId}/expenses`, null);
       await sleep(3500);
       await shot(p, 'A-expenses-after-B-left');
       const t = await text(p);
@@ -1413,7 +1413,7 @@ if (tripId && want('friend')) {
       await joinTrip(b);
       await b.waitForURL(/\/trip\/[0-9a-f-]{36}/, { timeout: 30000 });
       await sleep(2500);
-      await p.goto(`${BASE}/trip/${tripId}/invite`);
+      await openTrip(p, `${BASE}/trip/${tripId}/invite`, null);
       await sleep(3000);
       await p.getByText('QA Ben').first().click();
       await sleep(800);
@@ -1492,11 +1492,11 @@ if (tripId && want('privacy')) {
     check('delete everything finishes', ok);
     await sleep(2000);
     await shot(d, 'D-after-delete');
-    await p.goto(`${BASE}/trip/${tripId}/chat`);
+    await openTrip(p, `${BASE}/trip/${tripId}/chat`, null);
     await sleep(3500);
     const t = await text(p);
     check('deleted person’s messages are gone for others', !/Hi from Dee/.test(t));
-    await p.goto(`${BASE}/trip/${tripId}/invite`);
+    await openTrip(p, `${BASE}/trip/${tripId}/invite`, null);
     await sleep(3000);
     check('deleted person left the trip', !/QA Dee/.test(await text(p)));
   });
@@ -1529,10 +1529,10 @@ if (want('you')) {
     await sleep(3500);
     await shot(p, 'dark-discover');
     if (tripId) {
-      await p.goto(`${BASE}/trip/${tripId}`);
+      await openTrip(p, `${BASE}/trip/${tripId}`, null);
       await sleep(3500);
       await scrollShots(p, 'dark-overview', 2);
-      await p.goto(`${BASE}/trip/${tripId}/stays`);
+      await openTrip(p, `${BASE}/trip/${tripId}/stays`, null);
       await sleep(8000);
       await shot(p, 'dark-stays');
     }
@@ -1655,7 +1655,7 @@ if (want('more')) {
   if (tripId) {
     await step('deep-links', p, async () => {
       for (const sub of ['timeline', 'bookings', 'stays', 'expenses']) {
-        await p.goto(`${BASE}/trip/${tripId}/${sub}`);
+        await openTrip(p, `${BASE}/trip/${tripId}/${sub}`, null);
         await sleep(3500);
         await shot(p, `deeplink-${sub}`);
       }
