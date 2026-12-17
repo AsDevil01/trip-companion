@@ -39,3 +39,27 @@ export function whenIdle(fn: () => void, wait = 900): () => void {
     if (idle && w.cancelIdleCallback) w.cancelIdleCallback(idle);
   };
 }
+
+/**
+ * How much 3D this browser should draw: 'high' (full detail, shadows, sharp), 'low' (budget phones: no shadows,
+ * fewer pixels, still moving), 'still' (software-drawn WebGL, e.g. test machines: one frame, moves only when touched),
+ * or 'none' (no WebGL at all). Add ?fx=full to the address to force full detail.
+ */
+export function gpuTier(): 'high' | 'low' | 'still' | 'none' {
+  if (typeof document === 'undefined') return 'none';
+  try {
+    if (typeof location !== 'undefined' && /[?&]fx=full\b/.test(location.search)) return 'high';
+  } catch {}
+  let who = '';
+  try {
+    const gl = document.createElement('canvas').getContext('webgl');
+    if (!gl) return 'none';
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    who = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+  } catch {
+    return 'none';
+  }
+  if (/swiftshader|llvmpipe|software|basic render/i.test(who)) return 'still';
+  return lowPower() ? 'low' : 'high';
+}

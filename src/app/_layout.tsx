@@ -10,8 +10,11 @@ import { Button, Col, Loading, Notice, Sheet, T, ToastProvider } from '@/compone
 import { initAnalytics, screen, setConsent, track } from '@/lib/analytics';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { startOfflineWorker } from '@/lib/offline';
+import { installTransitions } from '@/lib/transitions';
 import { getItem, setItem } from '@/lib/storage';
 import { ThemeProvider, useTheme } from '@/theme';
+
+installTransitions();
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
