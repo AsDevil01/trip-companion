@@ -11,6 +11,7 @@ import { useTheme } from '@/theme';
 import { radius as R } from '@/theme/tokens';
 
 import { HeaderArt } from './HeaderArt';
+import { VideoLayer } from './VideoLayer';
 import { Icon, IconName } from './Icon';
 import { T } from './ui';
 
@@ -73,6 +74,7 @@ export function Photo({
           <HeaderArt theme={theme} height="100%" />
         </View>
         {show ? <Image source={{ uri: src }} style={StyleSheet.absoluteFill} contentFit="cover" transition={280} cachePolicy="memory-disk" onError={() => setFailed(src)} accessible={false} /> : null}
+        {motion === 'settle' ? <VideoLayer place={place} theme={theme} /> : null}
       </View>
       {shade !== 'none' ? <LinearGradient pointerEvents="none" colors={SHADES[shade].colors} locations={SHADES[shade].locations} style={StyleSheet.absoluteFill} /> : null}
       {children}
