@@ -10,6 +10,7 @@ import { Globe } from '@/components/Globe';
 import { ICONS } from '@/components/Icon3D';
 import { gpuTier, whenIdle } from '@/lib/gpu';
 import { useReduceMotion } from '@/lib/motion';
+import { homeLand } from '@/lib/world/homes';
 import type { World as W, Zone } from '@/lib/world/scene';
 
 export type WorldProps = {
@@ -100,7 +101,7 @@ export function World(p: WorldProps) {
           (Object.keys(ICON_OF) as Zone[]).forEach((z) => (icons[z] = Asset.fromModule(ICONS[ICON_OF[z]]).uri));
           let w: W;
           try {
-            w = createWorld({ canvas: el, dark: live.current.dark, icons, quality: tier === 'high' ? 'high' : 'low', still: tier === 'still' || reduce });
+            w = createWorld({ canvas: el, dark: live.current.dark, land: homeLand(new URLSearchParams(location.search).get('home') ?? live.current.city), icons, quality: tier === 'high' ? 'high' : 'low', still: tier === 'still' || reduce });
           } catch {
             return setState('off');
           }
@@ -134,7 +135,7 @@ export function World(p: WorldProps) {
             const at = a[z];
             const half = dest.offsetWidth / 2;
             const x = Math.max(half + 8, Math.min(box.clientWidth - half - 8, at.x));
-            dest.style.transform = `translate(${Math.round(x)}px, ${Math.round(at.y)}px) translate(-50%, 14px)`;
+            dest.style.transform = `translate(${Math.round(x)}px, ${Math.round(at.y)}px) translate(-50%, -100%)`;
           });
 
           // Scrolling the page dives the camera in a little as the hero leaves.
@@ -181,9 +182,9 @@ export function World(p: WorldProps) {
       stop();
       cleanup();
     };
-    // The scene is rebuilt only when light/dark changes.
+    // The scene is rebuilt when light/dark or the home city changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [p.dark]);
+  }, [p.dark, p.city]);
 
   useEffect(() => {
     world.current?.focus(p.focus);

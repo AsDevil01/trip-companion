@@ -2,6 +2,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 
+import { forget } from '@/lib/foryou';
 import { Back, Button, Card, Chip, Col, Field, Notice, Row, Screen, T, useToast } from '@/components/ui';
 import { type Taste, useAuth } from '@/lib/auth';
 import { inr } from '@/lib/format';
@@ -81,6 +82,23 @@ export default function Memory() {
       <Card gap={8}>
         <T v="bodyStrong">Anything else Trip AI should know</T>
         <Field value={notes} onChangeText={setNotes} multiline maxLength={300} placeholder="No early starts, we love waterfalls, one of us doesn't do long walks" />
+      </Card>
+
+      <Card gap={8}>
+        <T v="bodyStrong">Recent searches</T>
+        <T v="caption" c="textSecondary">
+          The trips you type and the ideas you open are kept on this device to pick ideas for you on Home.
+        </T>
+        <Button
+          label="Clear recent searches"
+          kind="secondary"
+          icon="trash"
+          grow={false}
+          onPress={async () => {
+            await forget();
+            toast('Recent searches cleared');
+          }}
+        />
       </Card>
 
       <Notice icon="lock">Only you see this. It is used for plans you make, not shown to the group.</Notice>

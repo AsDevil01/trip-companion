@@ -131,7 +131,7 @@
          Driven by the scroll position alone (no JavaScript); without support the scenes simply stack. */
       [data-story-bar] { display: none; }
       @supports (animation-timeline: view()) {
-        [data-story] { view-timeline: --story block; height: 3600px !important; position: relative; }
+        [data-story] { view-timeline: --story block; height: 3000px !important; position: relative; }
         [data-story-pin] { position: sticky !important; top: 0; height: 100vh !important; height: 100dvh !important; display: grid !important; align-content: center; padding-bottom: 96px; box-sizing: border-box; }
         [data-story-pin] > [data-scene] { grid-area: 1 / 1; }
         [data-story-bar] { display: block; position: absolute; top: 24px; left: 24px; right: 24px; transform-origin: left; animation: st-bar linear both; animation-timeline: --story; animation-range: contain 0% contain 100%; }

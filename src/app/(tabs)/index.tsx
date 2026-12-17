@@ -40,8 +40,9 @@ import {
   parseDay,
   range,
 } from "@/lib/format";
-import { CITIES, ideasFrom } from "@/lib/ideas";
-import { motionTag } from "@/lib/motion";
+import { CITIES, ideasFrom, themeForPlace } from "@/lib/ideas";
+import { forYou, type Interest, interests, remember } from "@/lib/foryou";
+import { motionTag, scrollToTop } from "@/lib/motion";
 import { prefetchPhotos } from "@/lib/photos";
 import { placeAt, placeIn } from "@/lib/places";
 import { namesByZone, type Zone, zoneFor } from "@/lib/world/zones";
@@ -86,7 +87,7 @@ const HOLIDAY_ICON: Record<string, Icon3DName> = {
   "Gandhi Jayanti": "calendar",
 };
 // Height of the 3D hero; the trip box overlaps its lower edge.
-const HERO = 560;
+const HERO = 610;
 
 export default function Home() {
   const { c, dark } = useTheme();
@@ -97,6 +98,8 @@ export default function Home() {
   const [focus, setFocus] = useState(false);
   const [pickCity, setPickCity] = useState(false);
   const [next, setNext] = useState<Trip | null>(null);
+  const [trips, setTrips] = useState<Trip[]>([]);
+  const [seen, setSeen] = useState<Interest[]>([]);
   const [toBook, setToBook] = useState(0);
   const toast = useToast();
   const [wkStart, wkEnd] = nextWeekend();
@@ -116,8 +119,10 @@ export default function Home() {
   useFocusEffect(
     useCallback(() => {
       const today = isoDay(new Date());
+      interests().then(setSeen);
       myTrips()
         .then(async (ts) => {
+          setTrips(ts);
           const n = ts.find((t) => !t.end_date || t.end_date >= today) ?? null;
           setNext(n);
           if (!n) return setToBook(0);
@@ -148,12 +153,17 @@ export default function Home() {
   const zone = useMemo(() => zoneFor(text, all) ?? pointed, [text, all, pointed]);
   const names = useMemo(() => namesByZone(all), [all]);
 
-  const plan = (params: Record<string, string>) =>
+  // Ideas picked from your trips and searches (or a nearby / India / abroad mix when you're new).
+  const picks = useMemo(() => forYou(city, trips, seen), [city, trips, seen]);
+  const plan = (params: Record<string, string>) => {
+    if (params.destination) remember({ kind: "view", text: params.destination, theme: themeForPlace(params.destination) });
     router.push({ pathname: "/plan", params });
+  };
   const submit = () => {
     const t = text.trim();
     if (!t) return;
     track("discover_plan_tapped", { typed: true, chars: t.length });
+    remember({ kind: "search", text: t, theme: zoneFor(t, all) ?? themeForPlace(t) });
     plan({ text: t });
   };
 
@@ -167,6 +177,7 @@ export default function Home() {
           ? "Good afternoon"
           : "Good evening";
   const input = useRef<{ focus: () => void } | null>(null);
+  const endRef = useRef<unknown>(null);
   const addText = useCallback(
     (t: string) => setText((prev) => (prev.trim() ? `${prev.trim()} ${t}` : t)),
     [],
@@ -451,6 +462,36 @@ export default function Home() {
           Or pick it step by step
         </T>
       </Pressable>
+
+      {picks.picks.length ? (
+        <>
+          <View style={{ gap: 2 }}>
+            <SectionTitle>{picks.title}</SectionTitle>
+            <T v="caption" c="textSecondary" style={{ marginTop: -6 }}>
+              {picks.sub}
+            </T>
+          </View>
+          <Carousel itemWidth={236}>
+            {picks.picks.map(({ spot, reason }) => (
+              <PlaceCard
+                key={spot.place}
+                place={spot.place}
+                theme={spot.theme}
+                title={spot.place}
+                sub={spot.line}
+                badge={reason}
+                badgeIcon={spot.abroad ? "plane" : picks.personal ? "sparkles" : "map-pin"}
+                width={236}
+                height={290}
+                onPress={() => {
+                  track("foryou_tapped", { place: spot.place, reason, personal: picks.personal, abroad: !!spot.abroad });
+                  plan({ destination: spot.place, length: spot.length });
+                }}
+              />
+            ))}
+          </Carousel>
+        </>
+      ) : null}
 
       {problem ? (
         <Card gap={8}>
@@ -760,14 +801,56 @@ export default function Home() {
         }}
       />
 
-      <Pressable
-        onPress={() => router.push("/about")}
-        style={{ alignSelf: "center", paddingVertical: 8 }}
+      {/* The end of the page, said plainly, so nobody keeps scrolling for more. */}
+      <View
+        {...motionTag({ reveal: "" })}
+        style={{
+          alignItems: "center",
+          gap: 10,
+          paddingTop: 28,
+          paddingBottom: 12,
+          borderTopWidth: 0.5,
+          borderColor: c.hairline,
+        }}
       >
-        <T v="label" c="textSecondary" center>
-          Place photos from Wikipedia · Prices are estimates until you book
+        <Icon3D name="airplane" size={60} float />
+        <T v="title" center>
+          {"That's everything for now"}
         </T>
-      </Pressable>
+        <T v="caption" c="textSecondary" center style={{ maxWidth: 300 }}>
+          New ideas show up here every day. Come back tomorrow, or plan a trip now.
+        </T>
+        <Row gap={8}>
+          <Button
+            label="Back to top"
+            kind="secondary"
+            small
+            grow={false}
+            onPress={() => {
+              track("home_end_top", {});
+              if (!scrollToTop(endRef.current)) input.current?.focus();
+            }}
+          />
+          <Button
+            label="Plan a trip"
+            small
+            grow={false}
+            onPress={() => {
+              track("home_end_plan", {});
+              input.current?.focus();
+            }}
+          />
+        </Row>
+        <View ref={endRef as never} />
+        <Pressable
+          onPress={() => router.push("/about")}
+          style={{ alignSelf: "center", paddingVertical: 8 }}
+        >
+          <T v="label" c="mute" center>
+            Place photos from Wikipedia · Prices are estimates until you book · About
+          </T>
+        </Pressable>
+      </View>
 
       <Sheet
         visible={pickCity}
