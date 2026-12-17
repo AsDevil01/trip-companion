@@ -119,3 +119,33 @@ export function installTransitions(): void {
     } catch {}
   }
 }
+
+/**
+ * For tab buttons (which are links on the web): stops the browser from following the link right away,
+ * then runs the tab switch inside a transition with a copy of the press details.
+ */
+export function transitionPress(e: unknown, handler: ((e: never) => void) | undefined, kind: TransitionKind = 'fade'): void {
+  if (!handler) return;
+  const ev = e as Record<string, unknown> & { preventDefault?: () => void };
+  if (!(document as Doc).startViewTransition || busy || calm() || !ev) return handler(e as never);
+  const copy = {
+    currentTarget: ev.currentTarget,
+    target: ev.target,
+    nativeEvent: ev.nativeEvent,
+    button: typeof ev.button === 'number' ? ev.button : 0,
+    metaKey: !!ev.metaKey,
+    altKey: !!ev.altKey,
+    ctrlKey: !!ev.ctrlKey,
+    shiftKey: !!ev.shiftKey,
+    defaultPrevented: false,
+    isDefaultPrevented: () => false,
+    isPropagationStopped: () => false,
+    preventDefault: () => {},
+    stopPropagation: () => {},
+    persist: () => {},
+  };
+  // Modified clicks (open in a new tab) keep their normal behaviour.
+  if (copy.metaKey || copy.ctrlKey || copy.shiftKey || copy.altKey || copy.button !== 0) return handler(e as never);
+  ev.preventDefault?.();
+  transition(() => handler(copy as never), kind);
+}
