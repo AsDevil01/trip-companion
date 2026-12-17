@@ -254,8 +254,11 @@ async function openTab(page, name) {
     await sleep(1500);
     return;
   }
+  await page.evaluate(() => (window.__noReload = 1)).catch(() => {});
   await page.getByRole('tab', { name: TAB[name] ?? name, exact: true }).first().click();
   await sleep(1500);
+  const kept = await page.evaluate(() => window.__noReload === 1).catch(() => false);
+  if (!kept) check(`switching to ${name} keeps the page (no reload)`, false, page.url());
 }
 
 /** Fills the card form the payment provider shows (it lives in iframes). */
