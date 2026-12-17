@@ -2,8 +2,8 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Platform, Pressable, ScrollView, TextInput, View } from "react-native";
 
-import { Aurora } from "@/components/Aurora";
-import { Globe } from "@/components/Globe";
+import { Story } from "@/components/Story";
+import { World } from "@/components/World";
 import { Icon } from "@/components/Icon";
 import { Icon3D, type Icon3DName } from "@/components/Icon3D";
 import {
@@ -44,6 +44,7 @@ import { CITIES, ideasFrom } from "@/lib/ideas";
 import { motionTag } from "@/lib/motion";
 import { prefetchPhotos } from "@/lib/photos";
 import { placeAt, placeIn } from "@/lib/places";
+import { namesByZone, type Zone, zoneFor } from "@/lib/world/zones";
 import { supabase } from "@/lib/supabase";
 import { nextIndex } from "@/lib/today";
 import { useDictation } from "@/lib/voice";
@@ -84,7 +85,8 @@ const HOLIDAY_ICON: Record<string, Icon3DName> = {
   "May Day": "sun",
   "Gandhi Jayanti": "calendar",
 };
-const GLOBE = 300;
+// Height of the 3D hero; the trip box overlaps its lower edge.
+const HERO = 560;
 
 export default function Home() {
   const { c, dark } = useTheme();
@@ -141,6 +143,10 @@ export default function Home() {
     [all],
   );
   const typedAt = useMemo(() => placeIn(text), [text]);
+  // Which corner of the island to fly to: what you're typing, or the idea card you're pointing at.
+  const [pointed, setPointed] = useState<Zone | null>(null);
+  const zone = useMemo(() => zoneFor(text, all) ?? pointed, [text, all, pointed]);
+  const names = useMemo(() => namesByZone(all), [all]);
 
   const plan = (params: Record<string, string>) =>
     router.push({ pathname: "/plan", params });
@@ -230,34 +236,27 @@ export default function Home() {
 
   return (
     <Screen nav>
-      {/* Hero: a slow colour field, and a real globe with arcs from your city to the ideas below. */}
+      {/* Hero: a 3D travel island under the title. A plane flies from your city to each kind of trip,
+          or to the one you type or point at. Drag sideways to turn it. */}
       <View
         pointerEvents="box-none"
-        style={{
-          position: "absolute",
-          top: -16,
-          left: -20,
-          right: -20,
-          height: 440,
-        }}
+        style={{ position: "absolute", top: -16, left: -20, right: -20, height: HERO }}
       >
-        <Aurora height={440} dark={dark} bg={c.page} />
-        <View
-          pointerEvents="auto"
-          style={{ position: "absolute", right: -GLOBE * 0.26, top: 34 }}
-        >
-          <Globe
-            size={GLOBE}
-            dark={dark}
-            home={homeAt}
-            places={globePlaces}
-            focus={typedAt}
-          />
-        </View>
+        <World
+          height={HERO}
+          dark={dark}
+          bg={c.page}
+          city={city}
+          focus={zone}
+          names={names}
+          home={homeAt}
+          places={globePlaces}
+          focusAt={typedAt}
+        />
       </View>
       <View
         pointerEvents="box-none"
-        style={{ gap: 6, marginTop: 4, minHeight: 190, paddingRight: 96 }}
+        style={{ gap: 6, marginTop: 4, minHeight: HERO - 128 }}
       >
         <Eyebrow>{first ? `${greet}, ${first}` : greet}</Eyebrow>
         <T v="hero" style={{ fontSize: 46, lineHeight: 50, letterSpacing: -1 }}>
@@ -408,6 +407,8 @@ export default function Home() {
                 setText(e.text);
                 track("example_tapped", { example: e.label });
               }}
+              onHoverIn={() => setPointed(zoneFor(e.text, all))}
+              onHoverOut={() => setPointed(null)}
               {...motionTag({ rise: "", press: "" })}
               style={[
                 {
@@ -750,6 +751,14 @@ export default function Home() {
           {`Type a place above and I'll plan it from ${city}.`}
         </T>
       ) : null}
+
+      {/* How it works, as a short scroll-through film. */}
+      <Story
+        onStart={() => {
+          track("story_start_tapped", {});
+          input.current?.focus();
+        }}
+      />
 
       <Pressable
         onPress={() => router.push("/about")}

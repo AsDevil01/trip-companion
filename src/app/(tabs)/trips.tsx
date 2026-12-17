@@ -4,6 +4,7 @@ import { RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Glass, Photo, PressScale, shadow } from '@/components/photo';
+import { shareFrom } from '@/lib/transitions';
 import { Button, Card, Col, Empty, Eyebrow, MAX_W, Row, Seg, Skeleton, T } from '@/components/ui';
 import { myTrips } from '@/lib/api';
 import { compactRange, isoDay, parseDay } from '@/lib/format';
@@ -80,8 +81,12 @@ export default function MyTrips() {
             const p = progress?.[t.id];
             const pct = p && p.total ? p.done / p.total : 0;
             return (
-              <PressScale key={t.id} label={t.title} onPress={() => router.push(`/trip/${t.id}`)} style={[{ backgroundColor: c.card, borderRadius: 24, overflow: 'hidden', borderWidth: 0.5, borderColor: c.hairline }, dark ? null : shadow(0.1)]}>
-                <Photo place={t.destination ?? t.title} theme={t.theme} shade="bottom" style={{ height: 168 }}>
+              <PressScale key={t.id} label={t.title} onPress={() => {
+                const el = typeof document !== 'undefined' ? document.querySelector(`[data-share="${t.id}"]`) : null;
+                shareFrom(el, t.destination ?? t.title);
+                router.push(`/trip/${t.id}`);
+              }} style={[{ backgroundColor: c.card, borderRadius: 24, overflow: 'hidden', borderWidth: 0.5, borderColor: c.hairline }, dark ? null : shadow(0.1)]}>
+                <Photo shareId={t.id} place={t.destination ?? t.title} theme={t.theme} shade="bottom" style={{ height: 168 }}>
                   <View style={{ position: 'absolute', top: 10, left: 10 }}>
                     <Glass label={countdown(t.start_date, t.end_date, today)} icon="calendar" />
                   </View>

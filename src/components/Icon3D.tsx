@@ -4,7 +4,7 @@ import { Image, type ImageStyle, Platform, type StyleProp } from 'react-native';
 
 import { motionTag } from '@/lib/motion';
 
-const ICONS = {
+export const ICONS = {
   airplane: require('@/../assets/3d/airplane.webp'),
   backpack: require('@/../assets/3d/backpack.webp'),
   beach: require('@/../assets/3d/beach.webp'),

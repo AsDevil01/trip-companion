@@ -1,11 +1,12 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Children, ReactNode, useRef, useState } from 'react';
+import { Children, ReactNode, useId, useRef, useState } from 'react';
 import { Animated, Linking, Platform, Pressable, ScrollView, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
 import { motionTag, useReduceMotion } from '@/lib/motion';
 import { usePhoto } from '@/lib/photos';
 import { useTilt } from '@/lib/tilt';
+import { shareFrom, shareTo } from '@/lib/transitions';
 import { useTheme } from '@/theme';
 import { radius as R } from '@/theme/tokens';
 
@@ -38,8 +39,14 @@ export function Photo({
   shade = 'none',
   credit,
   motion,
+  shareKey,
+  shareId,
   children,
 }: {
+  /** Web: this is the top photo of a screen; if the photo just tapped showed the same place, it grows into this one. */
+  shareKey?: string | null;
+  /** Web: tags the photo so a tap can find it and grow it into the next screen. */
+  shareId?: string;
   /** drift: the picture glides a little as you scroll past; settle: a slow zoom-out when it first shows. Web only. */
   motion?: 'drift' | 'settle';
   place?: string | null;
@@ -57,7 +64,10 @@ export function Photo({
   const [failed, setFailed] = useState<string | null>(null);
   const show = src && failed !== src;
   return (
-    <View style={[{ overflow: 'hidden', borderRadius: round }, style]}>
+    <View
+      ref={shareKey ? (el: unknown) => shareTo(el, shareKey) : undefined}
+      {...(shareId ? motionTag({ share: shareId }) : {})}
+      style={[{ overflow: 'hidden', borderRadius: round }, style]}>
       <View style={StyleSheet.absoluteFill} {...(motion ? motionTag({ [motion]: '' }) : {})}>
         <View style={StyleSheet.absoluteFill}>
           <HeaderArt theme={theme} height="100%" />
@@ -217,9 +227,20 @@ export function PlaceCard({
   small?: boolean;
   onPress?: () => void;
 }) {
+  const shareId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   return (
-    <PressScale onPress={onPress} label={title} tilt={R.card + 4} style={[{ width, height, borderRadius: R.card + 4 }, shadow(0.16)]}>
-      <Photo place={photo ?? place} near={near} uri={uri} theme={theme} round={R.card + 4} shade="bottom" motion="drift" style={{ flex: 1 }}>
+    <PressScale
+      onPress={
+        onPress
+          ? () => {
+              shareFrom(typeof document !== 'undefined' ? document.querySelector(`[data-share="${shareId}"]`) : null, photo ?? place ?? title);
+              onPress();
+            }
+          : undefined
+      }
+      label={title}
+      tilt={R.card + 4} style={[{ width, height, borderRadius: R.card + 4 }, shadow(0.16)]}>
+      <Photo shareId={shareId} place={photo ?? place} near={near} uri={uri} theme={theme} round={R.card + 4} shade="bottom" motion="drift" style={{ flex: 1 }}>
         {badge ? (
           <View style={{ position: 'absolute', top: 10, left: 10 }}>
             <Glass label={badge} icon={badgeIcon} />
@@ -289,7 +310,7 @@ export function shadow(strength = 0.1): ViewStyle {
 /** Full-width photo header that runs to the screen edges. Children sit at the bottom, over the shade. */
 export function Hero({ place, near, uri, theme, height = 300, top, children, bleed = true }: { place?: string | null; near?: string | null; uri?: string | null; theme?: string | null; height?: number; top?: ReactNode; children?: ReactNode; bleed?: boolean }) {
   return (
-    <Photo place={place} near={near} uri={uri} theme={theme} shade="both" credit="top" motion="settle" style={[{ height }, bleed && { marginHorizontal: -20, marginTop: -16 }]}>
+    <Photo shareKey={place} place={place} near={near} uri={uri} theme={theme} shade="both" credit="top" motion="settle" style={[{ height }, bleed && { marginHorizontal: -20, marginTop: -16 }]}>
       {top ? <View style={{ position: 'absolute', top: 14, left: 16, right: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>{top}</View> : null}
       <View style={{ position: 'absolute', left: 20, right: 20, bottom: 18, gap: 4 }}>{children}</View>
     </Photo>

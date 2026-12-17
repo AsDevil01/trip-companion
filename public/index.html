@@ -104,10 +104,82 @@
       }
       /* Moving pill behind the selected tab. */
       [data-pill] { transition: transform 0.55s var(--spring); }
+      /* Screen-to-screen transitions (View Transitions). Deeper screens slide in with a slight 3D turn,
+         going back reverses it, tabs cross-fade with a small zoom, and a tapped photo grows into the next screen's photo. */
+      @supports (view-transition-name: none) {
+        [data-screen] { animation: none; }
+        ::view-transition { background: var(--vt-bg, transparent); }
+        ::view-transition-group(root) { animation-duration: 520ms; }
+        ::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; transform-origin: 50% 40%; }
+        @keyframes vt-out-fwd { to { transform: perspective(1400px) translateX(-14%) rotateY(9deg) scale(0.93); opacity: 0; filter: brightness(0.92); } }
+        @keyframes vt-in-fwd { from { transform: perspective(1400px) translateX(38%) rotateY(-14deg) scale(0.97); opacity: 0; } }
+        @keyframes vt-out-back { to { transform: perspective(1400px) translateX(30%) rotateY(-12deg) scale(0.96); opacity: 0; } }
+        @keyframes vt-in-back { from { transform: perspective(1400px) translateX(-16%) rotateY(9deg) scale(0.93); opacity: 0; filter: brightness(0.92); } }
+        @keyframes vt-out-fade { to { opacity: 0; transform: scale(0.985); filter: blur(3px); } }
+        @keyframes vt-in-fade { from { opacity: 0; transform: scale(1.02); filter: blur(4px); } }
+        html[data-vt="forward"]::view-transition-old(root) { animation: vt-out-fwd 420ms cubic-bezier(0.4, 0, 0.6, 1) both; }
+        html[data-vt="forward"]::view-transition-new(root) { animation: vt-in-fwd 560ms var(--spring) both; }
+        html[data-vt="back"]::view-transition-old(root) { animation: vt-out-back 420ms cubic-bezier(0.4, 0, 0.6, 1) both; }
+        html[data-vt="back"]::view-transition-new(root) { animation: vt-in-back 560ms var(--spring) both; }
+        html[data-vt="fade"]::view-transition-old(root) { animation: vt-out-fade 240ms ease both; }
+        html[data-vt="fade"]::view-transition-new(root) { animation: vt-in-fade 360ms cubic-bezier(0.2, 0, 0, 1) both; }
+        /* The shared photo morphs on top of the sliding pages. */
+        ::view-transition-group(hero-shot) { animation-duration: 620ms; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); z-index: 50; }
+        ::view-transition-old(hero-shot), ::view-transition-new(hero-shot) { height: 100%; object-fit: cover; animation-duration: 620ms; }
+      }
+      /* Scroll story on Home ("How it works"): the frame pins while you scroll and three scenes play in turn.
+         Driven by the scroll position alone (no JavaScript); without support the scenes simply stack. */
+      [data-story-bar] { display: none; }
+      @supports (animation-timeline: view()) {
+        [data-story] { view-timeline: --story block; height: 3600px !important; position: relative; }
+        [data-story-pin] { position: sticky !important; top: 0; height: 100vh !important; height: 100dvh !important; display: grid !important; align-content: center; padding-bottom: 96px; box-sizing: border-box; }
+        [data-story-pin] > [data-scene] { grid-area: 1 / 1; }
+        [data-story-bar] { display: block; position: absolute; top: 24px; left: 24px; right: 24px; transform-origin: left; animation: st-bar linear both; animation-timeline: --story; animation-range: contain 0% contain 100%; }
+        @keyframes st-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        [data-scene] { animation: st-scene linear both; animation-timeline: --story; animation-range: var(--a) var(--b); }
+        [data-scene="0"] { --a: contain 0%; --b: contain 27%; animation-name: st-first; }
+        [data-scene="1"] { --a: contain 24%; --b: contain 52%; }
+        [data-scene="2"] { --a: contain 49%; --b: contain 77%; }
+        [data-scene="3"] { --a: contain 74%; --b: contain 100%; animation-name: st-last; }
+        @keyframes st-first { 0%, 80% { opacity: 1; transform: none; filter: none; } 100% { opacity: 0; transform: translateY(-70px) scale(1.04); filter: blur(8px); } }
+        @keyframes st-scene { 0% { opacity: 0; transform: translateY(80px) scale(0.92); filter: blur(8px); } 20%, 80% { opacity: 1; transform: none; filter: none; } 100% { opacity: 0; transform: translateY(-70px) scale(1.04); filter: blur(8px); } }
+        @keyframes st-last { 0% { opacity: 0; transform: translateY(80px) scale(0.86); } 35%, 100% { opacity: 1; transform: none; } }
+        [data-scene] [data-layer], [data-scene] [data-type], [data-scene] [data-fan], [data-scene] [data-chip] { animation-timeline: --story; animation-range: var(--a) var(--b); animation-fill-mode: both; animation-timing-function: linear; }
+        [data-layer="far"] { animation-name: st-far; }
+        [data-layer="mid"] { animation-name: st-mid; }
+        [data-layer="near"] { animation-name: st-near; }
+        [data-layer="text"] { animation-name: st-text; }
+        [data-layer="num"] { animation-name: st-num; }
+        @keyframes st-num { from { transform: translateY(160px) scale(0.9); opacity: 0; } 30%, 70% { opacity: 1; } to { transform: translateY(-160px) scale(1.1); opacity: 0; } }
+        @keyframes st-far { from { transform: translateY(90px) scale(0.85) rotate(-8deg); } to { transform: translateY(-90px) scale(1.08) rotate(8deg); } }
+        @keyframes st-mid { from { transform: perspective(900px) translateY(50px) rotateX(18deg); } to { transform: perspective(900px) translateY(-40px) rotateX(-10deg); } }
+        @keyframes st-near { from { transform: translateY(180px) scale(1.25) rotate(10deg); } to { transform: translateY(-180px) scale(0.9) rotate(-10deg); } }
+        @keyframes st-text { from { transform: translateY(40px); } to { transform: translateY(-30px); } }
+        [data-type] { animation-name: st-type; }
+        @keyframes st-type { 0%, 12% { clip-path: inset(0 100% 0 0); } 55%, 100% { clip-path: inset(0 0 0 0); } }
+        [data-fan] { transform-origin: 50% 0; }
+        [data-fan="0"] { animation-name: st-fan0; }
+        [data-fan="1"] { animation-name: st-fan1; }
+        [data-fan="2"] { animation-name: st-fan2; }
+        @keyframes st-fan0 { 0%, 22% { transform: perspective(900px) rotate(-2deg); } 60%, 100% { transform: perspective(900px) translateY(0) rotate(-1.5deg); } }
+        @keyframes st-fan1 { 0%, 22% { transform: perspective(900px) translateY(8px) rotate(4deg) scale(0.96); } 60%, 100% { transform: perspective(900px) translateY(88px) rotate(1deg) rotateX(6deg); } }
+        @keyframes st-fan2 { 0%, 22% { transform: perspective(900px) translateY(16px) rotate(-5deg) scale(0.92); } 60%, 100% { transform: perspective(900px) translateY(176px) rotate(-1deg) rotateX(10deg); } }
+        [data-chip] { animation-name: st-chip; }
+        [data-scene] [data-chip="0"] { animation-range: contain 53% contain 58%; }
+        [data-scene] [data-chip="1"] { animation-range: contain 55% contain 60%; }
+        [data-scene] [data-chip="2"] { animation-range: contain 57% contain 62%; }
+        [data-scene] [data-chip="3"] { animation-range: contain 59% contain 64%; }
+        @keyframes st-chip { from { transform: scale(0) rotate(-30deg); opacity: 0; } to { transform: none; opacity: 1; } }
+      }
       /* Less motion when the phone or browser asks for it: everything above stops. */
       @media (prefers-reduced-motion: reduce) {
         [data-screen], [data-m3d], [data-rise], [data-settle], [data-check], [data-breathe], [data-reveal], [data-cover], [data-drift] { animation: none !important; }
         [data-tilt] { transform: none !important; }
+        ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+        [data-story] { height: auto !important; view-timeline: none; }
+        [data-story-pin] { position: static !important; height: auto !important; display: flex !important; gap: 48px; padding-bottom: 0; }
+        [data-story-bar] { display: none; }
+        [data-scene], [data-layer], [data-type], [data-fan], [data-chip] { animation: none !important; }
       }
       /* These styles make the root element full-height */
       #root {

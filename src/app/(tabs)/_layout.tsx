@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { transition } from '@/lib/transitions';
 import { TabList, TabListProps, TabSlot, Tabs, TabTrigger, TabTriggerSlotProps } from 'expo-router/ui';
 import { Platform, Pressable, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -88,6 +89,7 @@ function NavItem({ icon, label, isFocused, ref: _ref, ...props }: TabTriggerSlot
   return (
     <Pressable
       {...props}
+      onPress={(e) => transition(() => props.onPress?.(e), 'fade')}
       accessibilityRole="tab"
       aria-selected={!!isFocused}
       accessibilityLabel={label}
