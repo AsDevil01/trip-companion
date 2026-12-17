@@ -426,6 +426,9 @@ if (want('plan')) {
       return { top: st.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop, h: st.offsetHeight, vh: sc.clientHeight };
     });
     check('Home has the scroll story', !!story, JSON.stringify(story));
+    const homeText = await text(p);
+    check('Home suggests trips for you', /Ideas to start with|Picked for you/.test(homeText), homeText.slice(0, 200));
+    check('Home shows a clear end of the page', /That.s everything for now/.test(homeText));
     if (story) {
       const pinTops = [];
       for (const [k, f] of [['story-ask', 0.08], ['story-plan', 0.42], ['story-group', 0.62], ['story-end', 0.95]]) {
