@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams, usePathname } from 'expo-router';
-import { transition } from '@/lib/transitions';
+import { transitionPress } from '@/lib/transitions';
 import { TabList, TabListProps, TabSlot, Tabs, TabTrigger, TabTriggerSlotProps } from 'expo-router/ui';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
@@ -155,7 +155,7 @@ function TopTab({ label, hide, isFocused, ref: _ref, ...props }: TabTriggerSlotP
   return (
     <Pressable
       {...props}
-      onPress={(e) => transition(() => props.onPress?.(e), 'fade')}
+      onPress={(e) => transitionPress(e, props.onPress as never, 'fade')}
       accessibilityRole="tab"
       aria-selected={!!isFocused}
       style={({ pressed }) => [
