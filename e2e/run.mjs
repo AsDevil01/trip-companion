@@ -326,7 +326,7 @@ async function speedStep(p) {
         }),
     );
     const globe = await S.page.evaluate(() => [...document.querySelectorAll('canvas')].some((c) => c.width >= 300 && Number(getComputedStyle(c).opacity) > 0.5));
-    note(`slow 4G + 4x CPU: Home text shown in ${shown} ms, largest paint ${lcp} ms, about ${Math.round(bytes / 1024)} KB fetched (compressed sizes where reported), globe drawn: ${globe}`);
+    note(`slow 4G + 4x CPU: Home text shown in ${shown} ms, largest paint ${lcp} ms, about ${Math.round(bytes / 1024)} KB fetched (compressed sizes where reported), 3D drawn: ${globe}`);
     note(`slow 4G biggest files: ${sizes.sort((a, b) => b[0] - a[0]).slice(0, 10).map(([k, u]) => `${k} KB ${u}`).join(' | ')}`);
     check('Home shows within 10 s on slow 4G and a slow phone', shown < 10000, `${shown} ms`);
     await shot(S.page, 'slow-4g-home');
@@ -371,7 +371,10 @@ if (want('plan')) {
       };
     });
     note(`design: ${JSON.stringify(d)}`);
-    check('Home draws the 3D globe (WebGL canvas shown)', d.canvases.some((c) => c.w >= 300 && Number(c.op) > 0.5), JSON.stringify(d.canvases));
+    check('Home draws the 3D island (WebGL canvas shown)', d.canvases.some((c) => c.w >= 300 && Number(c.op) > 0.5), JSON.stringify(d.canvases));
+    const world = await p.evaluate(() => document.querySelector('[data-world]')?.getAttribute('data-world') ?? 'missing');
+    check('the 3D island loaded', world === 'on', world);
+    await shot(p, 'island');
     check('Home has the 3D icons', d.icons >= 4, `${d.icons}`);
     check('photo cards tilt in 3D', d.tilt >= 3, `${d.tilt}`);
     check('carousels lean like a cover flow', d.cover >= 4, `${d.cover}`);
@@ -410,6 +413,51 @@ if (want('plan')) {
     });
     note(`scroll smoothness on Home (test runner, no GPU): ${JSON.stringify(fps)}`);
     check('Home scrolls smoothly (30+ frames a second even on the test machine)', fps.fps >= 30, JSON.stringify(fps));
+    // The scroll story: pins and plays its scenes as you scroll.
+    const story = await p.evaluate(() => {
+      const st = document.querySelector('[data-story]');
+      if (!st) return null;
+      let sc = st.parentElement;
+      while (sc && !(/(auto|scroll)/.test(getComputedStyle(sc).overflowY) && sc.scrollHeight > sc.clientHeight)) sc = sc.parentElement;
+      window.__sc = sc;
+      return { top: st.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop, h: st.offsetHeight, vh: sc.clientHeight };
+    });
+    check('Home has the scroll story', !!story, JSON.stringify(story));
+    if (story) {
+      const pinTops = [];
+      for (const [k, f] of [['story-ask', 0.08], ['story-plan', 0.42], ['story-group', 0.62], ['story-end', 0.95]]) {
+        await p.evaluate((y) => (window.__sc.scrollTop = y), story.top + (story.h - story.vh) * f);
+        await sleep(700);
+        pinTops.push(await p.evaluate(() => Math.round(document.querySelector('[data-story-pin]').getBoundingClientRect().top)));
+        await shot(p, k);
+      }
+      check('the story frame stays pinned while scrolling', pinTops.every((t) => Math.abs(t - pinTops[0]) < 4), JSON.stringify(pinTops));
+      await p.evaluate(() => (window.__sc.scrollTop = 0));
+      await sleep(500);
+    }
+    // Tapping a photo card: the page changes inside a view transition.
+    await p.evaluate(() => {
+      window.__vt = 0;
+      if (document.startViewTransition) {
+        const o = document.startViewTransition.bind(document);
+        document.startViewTransition = (cb) => {
+          window.__vt++;
+          return o(cb);
+        };
+      }
+    });
+    const idea = p.locator('[data-tilt]').first();
+    await idea.scrollIntoViewIfNeeded();
+    await idea.click();
+    await sleep(250);
+    await shot(p, 'transition-mid');
+    await sleep(1200);
+    const vt = await p.evaluate(() => window.__vt);
+    check('opening a card animates the change of screen', vt >= 1, `${vt} transitions, now at ${p.url()}`);
+    await shot(p, 'transition-end');
+    await p.goto(BASE, { waitUntil: 'domcontentloaded' });
+    await p.getByText(/Where (to )?next/).first().waitFor({ timeout: 30000 });
+    await sleep(1500);
   });
 
   await speedStep(p);
