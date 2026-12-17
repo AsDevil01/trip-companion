@@ -697,11 +697,10 @@ export function createWorld(o: WorldOptions): World {
       kick();
     },
     scroll(v) {
+      // When still (less motion, or WebGL drawn without a graphics chip) the camera doesn't follow the scroll:
+      // redrawing on every scroll step would make scrolling stutter there.
+      if (o.still) return;
       scrollP = Math.max(0, Math.min(1, v));
-      if (o.still) {
-        placeCamera();
-        draw();
-      }
     },
     drag(dx) {
       azVel = Math.max(-3, Math.min(3, azVel - dx * 0.012));

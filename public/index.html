@@ -141,8 +141,8 @@
         [data-scene="1"] { --a: contain 24%; --b: contain 52%; }
         [data-scene="2"] { --a: contain 49%; --b: contain 77%; }
         [data-scene="3"] { --a: contain 74%; --b: contain 100%; animation-name: st-last; }
-        @keyframes st-first { 0%, 80% { opacity: 1; transform: none; filter: none; } 100% { opacity: 0; transform: translateY(-70px) scale(1.04); filter: blur(8px); } }
-        @keyframes st-scene { 0% { opacity: 0; transform: translateY(80px) scale(0.92); filter: blur(8px); } 20%, 80% { opacity: 1; transform: none; filter: none; } 100% { opacity: 0; transform: translateY(-70px) scale(1.04); filter: blur(8px); } }
+        @keyframes st-first { 0%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-70px) scale(1.04); } }
+        @keyframes st-scene { 0% { opacity: 0; transform: translateY(80px) scale(0.92); } 20%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-70px) scale(1.04); } }
         @keyframes st-last { 0% { opacity: 0; transform: translateY(80px) scale(0.86); } 35%, 100% { opacity: 1; transform: none; } }
         [data-scene] [data-layer], [data-scene] [data-type], [data-scene] [data-fan], [data-scene] [data-chip] { animation-timeline: --story; animation-range: var(--a) var(--b); animation-fill-mode: both; animation-timing-function: linear; }
         [data-layer="far"] { animation-name: st-far; }
