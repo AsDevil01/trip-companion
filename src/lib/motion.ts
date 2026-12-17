@@ -25,3 +25,17 @@ export function useReduceMotion(): boolean {
 export function motionTag(d: Record<string, string | number>): object {
   return Platform.OS === 'web' ? { dataSet: d } : {};
 }
+
+/** Web: smoothly scrolls the list that holds this element back to the top. Returns false where it can't. */
+export function scrollToTop(el: unknown): boolean {
+  if (typeof document === 'undefined' || !(el instanceof HTMLElement)) return false;
+  const calm = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (let n = el.parentElement; n; n = n.parentElement) {
+    const oy = getComputedStyle(n).overflowY;
+    if ((oy === 'auto' || oy === 'scroll') && n.scrollHeight > n.clientHeight) {
+      n.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+      return true;
+    }
+  }
+  return false;
+}
