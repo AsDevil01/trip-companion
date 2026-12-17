@@ -172,7 +172,7 @@ async function step(name, page, fn) {
 
 const text = (page) => page.evaluate(() => document.body.innerText);
 const btn = (page, name) => page.getByRole('button', { name, exact: true }).first();
-const byText = (page, t) => page.getByText(t, { exact: true }).first();
+const byText = (page, t) => page.getByText(t, { exact: true }).locator('visible=true').first();
 const scrollMainToBottom = (page) => page.evaluate(() => document.querySelectorAll('div').forEach((d) => { const s = getComputedStyle(d); if (s.overflowY === 'auto' || s.overflowY === 'scroll') d.scrollTop = d.scrollHeight; }));
 
 /** Opens a booking from the Bookings tab: its Open or View button sits on the same row as the title. */
