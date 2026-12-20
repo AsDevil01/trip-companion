@@ -3,10 +3,12 @@ import { useCallback, useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Postcards, TabHeader } from '@/components/Brand';
 import { Glass, Photo, PressScale, shadow } from '@/components/photo';
 import { shareFrom } from '@/lib/transitions';
-import { Button, Card, Col, Empty, Eyebrow, MAX_W, Row, Seg, Skeleton, T } from '@/components/ui';
+import { Button, Card, Col, Empty, MAX_W, Row, Seg, Skeleton, T } from '@/components/ui';
 import { myTrips } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
 import { compactRange, isoDay, parseDay } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 import type { Trip } from '@/lib/types';
@@ -16,6 +18,7 @@ type Progress = Record<string, { done: number; total: number }>;
 
 export default function MyTrips() {
   const { c, dark } = useTheme();
+  const { profile } = useAuth();
   const [trips, setTrips] = useState<Trip[] | null>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [tab, setTab] = useState<'upcoming' | 'past'>('upcoming');
@@ -55,10 +58,7 @@ export default function MyTrips() {
       <ScrollView
         contentContainerStyle={{ padding: 20, paddingBottom: 124, gap: 14, width: '100%', maxWidth: MAX_W, alignSelf: 'center' }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
-        <Col gap={2}>
-          <Eyebrow>{trips?.length ? `${trips.length} ${trips.length === 1 ? 'trip' : 'trips'}` : 'Your trips'}</Eyebrow>
-          <T v="hero">Trips</T>
-        </Col>
+        <TabHeader eyebrow={trips?.length ? `${trips.length} ${trips.length === 1 ? 'trip' : 'trips'}` : 'Your trips'} title="Trips" />
         <Seg items={[{ value: 'upcoming', label: 'Upcoming' }, { value: 'past', label: 'Past' }]} value={tab} onChange={setTab} />
         {trips === null ? (
           <Col gap={10}>
@@ -69,6 +69,8 @@ export default function MyTrips() {
               </Card>
             ))}
           </Col>
+        ) : list.length === 0 && tab === 'upcoming' ? (
+          <Postcards city={profile?.home_city || 'Bengaluru'} title="No trips yet" sub="Tap a postcard to plan it, or open an invite link a friend sent you." />
         ) : list.length === 0 ? (
           <Empty
             icon="luggage"
