@@ -69,7 +69,7 @@ export default function You() {
       <View style={{ marginTop: -22 }}>
         <TravelPass
           name={profile?.name || (isGuest ? 'Guest' : user?.email || 'You')}
-          line={isGuest ? 'Guest · trips stay on this browser' : user?.email ?? 'Signed in'}
+          line={isGuest ? 'Your trips stay on this browser' : user?.email ?? 'Signed in'}
           trips={mine?.trips ?? 0}
           places={mine?.places ?? 0}
           people={mine?.people ?? 0}

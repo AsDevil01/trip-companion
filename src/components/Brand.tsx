@@ -15,8 +15,9 @@ import { useTheme } from '@/theme';
 const web = Platform.OS === 'web';
 
 /** The sea at the foot of a header: three soft waves. */
-function Waves({ dark, height = 46 }: { dark: boolean; height?: number }) {
-  const [a, b, c] = dark ? ['rgba(61,111,220,0.22)', 'rgba(61,111,220,0.14)', 'rgba(142,197,194,0.10)'] : ['rgba(36,87,197,0.10)', 'rgba(36,87,197,0.07)', 'rgba(142,197,194,0.22)'];
+function Waves({ dark, page, height = 46 }: { dark: boolean; page: string; height?: number }) {
+  // The last wave is the page itself, so the sea runs straight into the screen below.
+  const [a, b, c] = dark ? ['rgba(61,111,220,0.22)', 'rgba(142,197,194,0.14)', page] : ['rgba(36,87,197,0.12)', 'rgba(142,197,194,0.28)', page];
   return (
     <Svg width="100%" height={height} viewBox="0 0 400 60" preserveAspectRatio="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
       <Path d="M0 18 C 90 0, 190 6, 260 20 S 360 34, 400 14 L400 60 L0 60 Z" fill={a} />
@@ -44,7 +45,7 @@ export function TabHeader({ eyebrow, title, sub, right, inset = 20 }: { eyebrow:
           web ? ({ boxShadow: dark ? '0 0 50px 16px rgba(244,199,123,0.25)' : '0 0 50px 16px rgba(244,199,123,0.45)' } as object) : null,
         ]}
       />
-      <Waves dark={dark} />
+      <Waves dark={dark} page={c.page} />
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 }}>
         <View style={{ flex: 1, gap: 2 }}>
           <T v="eyebrow" c="sunText">
