@@ -37,6 +37,7 @@ const FIELDS: [keyof TicketFields, string][] = [
 function priceLabel(t: TravelOption) {
   if (t.rail) {
     const when = new Date(t.rail.checked_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+    if (t.rail.ahead) return `Real train from RailCore's current timetable, ${when} · check again when bookings open`;
     return t.rail.fare_real ? `Real train and fare from RailCore, ${when} · check seats on IRCTC` : `Real train from RailCore · fare estimated · check IRCTC`;
   }
   return t.mode === 'train' ? 'AI estimate · check seats on IRCTC' : t.mode === 'drive' ? 'Fuel and tolls, estimated' : 'AI estimate · check the live fare';

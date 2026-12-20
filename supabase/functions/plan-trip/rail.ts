@@ -124,7 +124,24 @@ type Option = Record<string, any>;
 /** How many trains a leg lists: the AI's, matched to real ones, then more real trains up to this many. */
 const MAX_TRAINS = 4;
 
-async function realLeg(from: string, to: string, date: string, aiTrains: Option[]): Promise<Option[] | null> {
+/** Days ahead RailCore can answer for: Indian Railways opens bookings 60 days ahead, and asks for later dates fail. */
+const WINDOW_DAYS = 55;
+
+/**
+ * The date to look a train up on: the trip's own date, or, past the booking window, the same weekday in an earlier
+ * week inside it, since trains run on a weekly pattern. Such a train carries `ahead`, so the app can say so.
+ */
+function lookupDate(date: string): { on: string; ahead: boolean } {
+  const day = 86_400_000;
+  const today = Date.parse(new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10));
+  let t = Date.parse(`${date}T00:00:00Z`);
+  if (Number.isNaN(t) || t - today <= WINDOW_DAYS * day) return { on: date, ahead: false };
+  while (t - today > WINDOW_DAYS * day) t -= 7 * day;
+  return { on: new Date(t).toISOString().slice(0, 10), ahead: true };
+}
+
+async function realLeg(from: string, to: string, tripDate: string, aiTrains: Option[]): Promise<Option[] | null> {
+  const { on: date, ahead } = lookupDate(tripDate);
   const route = await get<{ trains: RealTrain[] }>('/routes/trains', { from, to, date, quota: 'GN', match: 'city', trains: 'all' });
   const trains = (route?.data.trains ?? []).filter((t) => (t.classes ?? []).some((c) => c !== 'GS'));
   if (!trains.length) return null;
@@ -144,8 +161,8 @@ async function realLeg(from: string, to: string, date: string, aiTrains: Option[
       arrive: twelve(pick.arrival_time),
       duration: span(pick.duration_minutes),
       price_per_person: fare ?? ai.price_per_person,
-      note: `${stations}${cls ? `. ${fare ? `${CLASS_NAME[cls] ?? cls} fare` : `Has ${CLASS_NAME[cls] ?? cls}`}` : ''}. Seats sell out early on holidays, so check on IRCTC before you book.`.slice(0, 200),
-      rail: { source: 'RailCore', train_number: pick.train_number, from: pick.from_station_code, to: pick.to_station_code, class: cls ?? null, fare_real: !!fare, checked_at: checked },
+      note: `${stations}${cls ? `. ${fare ? `${CLASS_NAME[cls] ?? cls} fare` : `Has ${CLASS_NAME[cls] ?? cls}`}` : ''}. ${ahead ? 'From the current timetable; bookings open 60 days before, so check again then.' : 'Seats sell out early on holidays, so check on IRCTC before you book.'}`.slice(0, 200),
+      rail: { source: 'RailCore', train_number: pick.train_number, from: pick.from_station_code, to: pick.to_station_code, class: cls ?? null, fare_real: !!fare, checked_at: checked, ahead },
     };
   };
   const used = new Set<string>();
@@ -165,7 +182,7 @@ async function realLeg(from: string, to: string, date: string, aiTrains: Option[
     return build(ai, pick);
   });
   // The other real trains on the route, quickest first, so people see the real choice and not only the AI's picks.
-  const base = { ...aiTrains[0], best: false, note: undefined, depart_date: date };
+  const base = { ...aiTrains[0], best: false, note: undefined, depart_date: tripDate };
   const more = trains
     .filter((t) => !used.has(t.train_number))
     .sort((a, b) => a.duration_minutes - b.duration_minutes)
