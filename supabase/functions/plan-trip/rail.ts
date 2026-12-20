@@ -102,7 +102,9 @@ export const twelve = (hhmm: string) => {
   return `${h % 12 || 12}:${String(v % 60).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
 };
 export const span = (min: number) => `${Math.floor(min / 60)}h${min % 60 ? ` ${min % 60}m` : ''}`;
-const nice = (s: string) => s.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase()).replace(/\bSf\b/g, 'SF').replace(/\bExp\b/g, 'Express');
+// Chart names come in capitals ("NAVJEEVAN SF EXP"); a catalog name ("Vasco da Gama Express") is kept as written.
+const nice = (s: string) =>
+  s !== s.toUpperCase() ? s : s.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase()).replace(/\bSf\b/g, 'SF').replace(/\bExp\b/g, 'Express');
 
 /** The class the plan prices: 3AC when the train has it, then Sleeper, then Chair Car, then whatever it has. */
 const CLASS_ORDER = ['3A', 'SL', 'CC', '3E', '2A', '2S', 'EC', '1A'];
@@ -111,26 +113,16 @@ const CLASS_NAME: Record<string, string> = { '3A': '3AC', SL: 'Sleeper', CC: 'Ch
 // deno-lint-ignore no-explicit-any
 type Option = Record<string, any>;
 
+/** How many trains a leg lists: the AI's, matched to real ones, then more real trains up to this many. */
+const MAX_TRAINS = 4;
+
 async function realLeg(from: string, to: string, date: string, aiTrains: Option[]): Promise<Option[] | null> {
   const route = await get<{ trains: RealTrain[] }>('/routes/trains', { from, to, date, quota: 'GN', match: 'city', trains: 'reserved' });
   const trains = (route?.data.trains ?? []).filter((t) => (t.classes ?? []).some((c) => c !== 'GS'));
   if (!trains.length) return null;
   const fares = await get<{ trains: Fare[] }>('/fares/search', { from, to, date, quota: 'GN' });
   const checked = (fares ?? route)!.at;
-  const used = new Set<string>();
-  return aiTrains.map((ai) => {
-    // The real train whose departure is nearest the AI's, so the day plan around it still fits.
-    const want = clock(ai.depart);
-    const pick = trains
-      .filter((t) => !used.has(t.train_number))
-      .map((t) => {
-        const d = toMin(t.departure_time) ?? 0;
-        const diff = want == null ? 0 : Math.min(Math.abs(d - want), 1440 - Math.abs(d - want));
-        return { t, score: diff + t.duration_minutes / 4 };
-      })
-      .sort((a, b) => a.score - b.score)[0]?.t;
-    if (!pick) return ai;
-    used.add(pick.train_number);
+  const build = (ai: Option, pick: RealTrain): Option => {
     const f = fares?.data.trains.find((x) => x.train_number === pick.train_number)?.fares ?? [];
     const cls = CLASS_ORDER.find((c) => f.some((x) => x.class_code === c)) ?? CLASS_ORDER.find((c) => pick.classes?.includes(c));
     const fare = f.find((x) => x.class_code === cls)?.fare;
@@ -147,7 +139,31 @@ async function realLeg(from: string, to: string, date: string, aiTrains: Option[
       note: `${stations}${cls ? `. ${fare ? `${CLASS_NAME[cls] ?? cls} fare` : `Has ${CLASS_NAME[cls] ?? cls}`}` : ''}. Seats sell out early on holidays, so check on IRCTC before you book.`.slice(0, 200),
       rail: { source: 'RailCore', train_number: pick.train_number, from: pick.from_station_code, to: pick.to_station_code, class: cls ?? null, fare_real: !!fare, checked_at: checked },
     };
+  };
+  const used = new Set<string>();
+  const matched = aiTrains.map((ai) => {
+    // The real train whose departure is nearest the AI's, so the day plan around it still fits.
+    const want = clock(ai.depart);
+    const pick = trains
+      .filter((t) => !used.has(t.train_number))
+      .map((t) => {
+        const d = toMin(t.departure_time) ?? 0;
+        const diff = want == null ? 0 : Math.min(Math.abs(d - want), 1440 - Math.abs(d - want));
+        return { t, score: diff + t.duration_minutes / 4 };
+      })
+      .sort((a, b) => a.score - b.score)[0]?.t;
+    if (!pick) return ai;
+    used.add(pick.train_number);
+    return build(ai, pick);
   });
+  // The other real trains on the route, quickest first, so people see the real choice and not only the AI's picks.
+  const base = { ...aiTrains[0], best: false, note: undefined };
+  const more = trains
+    .filter((t) => !used.has(t.train_number))
+    .sort((a, b) => a.duration_minutes - b.duration_minutes)
+    .slice(0, Math.max(0, MAX_TRAINS - matched.filter((o) => o.rail).length))
+    .map((t) => build({ ...base, title: '' }, t));
+  return [...matched, ...more];
 }
 
 /**
@@ -177,16 +193,17 @@ export async function useRealTrains(clean: Option, startCity: string, codes: { f
   let n = 0;
   const swap = (list: Option[], mine: Option[], real: Option[] | null) => {
     if (!real) return list;
-    // With the real timetable in hand, a train the AI named that has no real match is dropped.
+    // With the real timetable in hand, a train the AI named that has no real match is dropped, and the other real
+    // trains follow the last of the AI's trains.
+    const extra = real.slice(mine.length).filter((o) => o.rail);
+    n += extra.length;
+    const last = list.lastIndexOf(mine[mine.length - 1]);
     return list
-      .map((o) => {
+      .flatMap((o, j) => {
         const i = mine.indexOf(o);
-        if (i < 0) return o;
-        if (!real[i]?.rail) return null;
-        n++;
-        return real[i];
-      })
-      .filter((o): o is Option => !!o);
+        const here = i < 0 ? [o] : real[i]?.rail ? (n++, [real[i]]) : [];
+        return j === last ? [...here, ...extra] : here;
+      });
   };
   const hadBest = (list: Option[]) => list.some((o) => o.best);
   const keepBest = (before: Option[], after: Option[]) => {

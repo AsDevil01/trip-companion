@@ -425,7 +425,7 @@ export default function BookingScreen() {
               </Card>
             );
           })}
-          {canPost && (b.kind === 'stay' || mainLeg) && allOptions.length < 10 ? (
+          {canPost && (b.kind === 'stay' || mainLeg) && allOptions.length < 10 && !(modeFilter === 'train' && legs.some((o) => o.mode === 'train' && o.rail)) ? (
             <Button
               label={finding ? 'Finding more…' : b.kind === 'stay' ? 'Show more stays' : modeFilter ? `Show more ${(MODE_NAME[modeFilter] ?? modeFilter).toLowerCase()}` : 'Show more ways to go'}
               icon="sparkles"
