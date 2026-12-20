@@ -146,7 +146,9 @@ function quickRead(text: string, today: string): Partial<Parsed> & { withMe?: bo
   const named = MONTHS.findIndex((m, i) => new RegExp(`${m === 'may' ? '\\b(in|this|next|during|early|mid|late|end of)\\s+' : '\\b'}${m}(${FULL[i].slice(3)})?\\b`).test(t));
   // "next month" works like naming that month.
   const month = named >= 0 ? named : /\bnext month\b/.test(t) ? Number(today.slice(5, 7)) % 12 : -1;
-  if (/long weekend/.test(t)) {
+  const newYear = /\bnew year|\bnye\b|\b31st\b/.test(t) ? longWeekends(today).find((x) => x.label.startsWith('New Year')) : undefined;
+  if (newYear) [out.start_date, out.end_date, out.date_label] = [newYear.start, newYear.end, newYear.label];
+  else if (/long weekend/.test(t)) {
     const w = longWeekends(today)[0];
     if (w) [out.start_date, out.end_date, out.date_label] = [w.start, w.end, w.label];
   } else if (/(this|next|coming) weekend/.test(t)) {
