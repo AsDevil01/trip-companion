@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Platform, Pressable, ScrollView, TextInput, View } from "react-native";
 
 import { Story } from "@/components/Story";
+import { HeroReel } from "@/components/HeroReel";
 import { World } from "@/components/World";
 import { Icon } from "@/components/Icon";
 import { Icon3D, type Icon3DName } from "@/components/Icon3D";
@@ -86,8 +87,10 @@ const HOLIDAY_ICON: Record<string, Icon3DName> = {
   "May Day": "sun",
   "Gandhi Jayanti": "calendar",
 };
-// Height of the 3D hero; the trip box overlaps its lower edge.
-const HERO = 450;
+// Height of the photo hero; the trip box overlaps its lower edge.
+const HERO = 470;
+// Height of the 3D island further down.
+const ISLAND = 360;
 
 export default function Home() {
   const { c, dark } = useTheme();
@@ -111,6 +114,12 @@ export default function Home() {
   // A different hero photo each day.
   const [dayNo] = useState(() => Math.floor(Date.now() / 86_400_000));
   const hero = short.length ? short[dayNo % short.length] : all[0];
+  // The hero photos: today's pick first, then the other weekend ideas.
+  const reel = useMemo(() => {
+    const wk = all.filter((i) => i.length === "weekend");
+    const lead = wk.length ? wk[dayNo % wk.length] : all[0];
+    return (lead ? [lead, ...all.filter((i) => i !== lead)] : all).slice(0, 5);
+  }, [all, dayNo]);
 
   useEffect(() => {
     prefetchPhotos(all.map((i) => i.place));
@@ -247,30 +256,27 @@ export default function Home() {
 
   return (
     <Screen nav>
-      {/* Hero: a 3D travel island under the title. A plane flies from your city to each kind of trip,
-          or to the one you type or point at. Drag sideways to turn it. */}
-      <View
-        pointerEvents="box-none"
-        style={{ position: "absolute", top: -16, left: -20, right: -20, height: HERO }}
+      {/* Hero: full-bleed photos of places you could go, one after another, with the question over them. */}
+      <HeroReel
+        ideas={reel}
+        height={HERO}
+        page={c.page}
+        onPick={(i) => {
+          track("idea_tapped", { place: i.place, city, reel: true });
+          plan({ destination: i.place, length: i.length });
+        }}
       >
-        <World
-          height={HERO}
-          dark={dark}
-          bg={c.page}
-          city={city}
-          focus={zone}
-          names={names}
-          home={homeAt}
-          places={globePlaces}
-          focusAt={typedAt}
-        />
-      </View>
-      <View
-        pointerEvents="box-none"
-        style={{ gap: 6, marginTop: 4, minHeight: HERO - 128 }}
-      >
-        <Eyebrow>{first ? `${greet}, ${first}` : greet}</Eyebrow>
-        <T v="hero" style={{ fontSize: 46, lineHeight: 50, letterSpacing: -1 }}>
+        <T v="label" c="rgba(255,255,255,0.86)" style={{ letterSpacing: 1.2, textTransform: "uppercase", fontSize: 11 }}>
+          {first ? `${greet}, ${first}` : greet}
+        </T>
+        <T
+          v="hero"
+          c="#FFFFFF"
+          style={[
+            { fontSize: 46, lineHeight: 50, letterSpacing: -1 },
+            Platform.OS === "web" ? ({ textShadow: "0 2px 24px rgba(0,0,0,0.35)" } as object) : null,
+          ]}
+        >
           Where to next?
         </T>
         <Pressable
@@ -284,9 +290,9 @@ export default function Home() {
               flexDirection: "row",
               alignItems: "center",
               gap: 6,
-              backgroundColor: c.glass,
+              backgroundColor: "rgba(255,255,255,0.18)",
               borderWidth: 0.5,
-              borderColor: c.glassBorder,
+              borderColor: "rgba(255,255,255,0.32)",
               borderRadius: 999,
               paddingVertical: 8,
               paddingHorizontal: 12,
@@ -302,16 +308,17 @@ export default function Home() {
           ]}
         >
           <Icon3D name="pin" size={18} />
-          <T v="label">{`From ${city}`}</T>
-          <Icon name="chevron-down" size={13} color={c.mute} />
+          <T v="label" c="#FFFFFF">{`From ${city}`}</T>
+          <Icon name="chevron-down" size={13} color="rgba(255,255,255,0.85)" />
         </Pressable>
-      </View>
+      </HeroReel>
 
       <Card
         gap={12}
         style={[
           {
             padding: 16,
+            marginTop: -96,
             borderWidth: focus ? 1.5 : 0,
             borderColor: c.accentBorder,
           },
@@ -794,6 +801,29 @@ export default function Home() {
           {`Type a place above and I'll plan it from ${city}.`}
         </T>
       ) : null}
+
+      {/* The 3D island: a plane flies from your city to each kind of trip, or to the one you type. */}
+      <SectionTitle>Kinds of trips</SectionTitle>
+      <View
+        style={{
+          height: ISLAND,
+          marginHorizontal: -20,
+          marginTop: -8,
+          overflow: "hidden",
+        }}
+      >
+        <World
+          height={ISLAND}
+          dark={dark}
+          bg={c.page}
+          city={city}
+          focus={zone}
+          names={names}
+          home={homeAt}
+          places={globePlaces}
+          focusAt={typedAt}
+        />
+      </View>
 
       {/* How it works, as a short scroll-through film. */}
       <Story
