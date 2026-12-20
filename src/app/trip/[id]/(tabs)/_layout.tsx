@@ -19,7 +19,8 @@ import { useTheme } from '@/theme';
 const pointer = Platform.OS === 'web' ? ({ cursor: 'pointer' } as object) : null;
 
 export default function TripTabs() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // fresh: the trip was just planned, so the screen behind it is the plan form; Back skips it.
+  const { id, fresh: justPlanned } = useLocalSearchParams<{ id: string; fresh?: string }>();
   const { trip, loading, error, members, messages, me, offlineAt, here } = useTrip();
   const { c } = useTheme();
   const path = usePathname();
@@ -53,7 +54,10 @@ export default function TripTabs() {
                 icon="arrow-left"
                 label="Back to trips"
                 onPress={() => {
-                  if (router.canGoBack()) router.back();
+                  if (justPlanned) {
+                    if (router.canDismiss()) router.dismissAll();
+                    router.navigate('/trips');
+                  } else if (router.canGoBack()) router.back();
                   else router.replace('/trips');
                 }}
               />
