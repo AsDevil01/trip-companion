@@ -143,11 +143,14 @@ function quickRead(text: string, today: string): Partial<Parsed> & { withMe?: bo
   const nm = /(\d{1,2})\s*nights?\b/.exec(t);
   const days = dm ? Number(dm[1]) : nm ? Number(nm[1]) + 1 : /\b(a|one|1)\s*week\b/.test(t) ? 7 : 0;
   // "may" is also an everyday word, so it only counts as a month after "in", "this", "next" and the like.
-  const named = MONTHS.findIndex((m, i) => new RegExp(`${m === 'may' ? '\\b(in|this|next|during|early|mid|late|end of)\\s+' : '\\b'}${m}(${FULL[i].slice(3)})?\\b`).test(t));
+  const namedMonth = MONTHS.findIndex((m, i) => new RegExp(`${m === 'may' ? '\\b(in|this|next|during|early|mid|late|end of)\\s+' : '\\b'}${m}(${FULL[i].slice(3)})?\\b`).test(t));
   // "next month" works like naming that month.
-  const month = named >= 0 ? named : /\bnext month\b/.test(t) ? Number(today.slice(5, 7)) % 12 : -1;
-  const newYear = /\bnew year|\bnye\b|\b31st\b/.test(t) ? longWeekends(today).find((x) => x.label.startsWith('New Year')) : undefined;
-  if (newYear) [out.start_date, out.end_date, out.date_label] = [newYear.start, newYear.end, newYear.label];
+  const month = namedMonth >= 0 ? namedMonth : /\bnext month\b/.test(t) ? Number(today.slice(5, 7)) % 12 : -1;
+  // A holiday they name picks its own long weekend ("republic day", "for new year"), not just the next one.
+  const HOLIDAY: [RegExp, string][] = [[/\bnew year|\bnye\b|\b31st\b/, 'New Year'], [/\bchristmas|\bxmas\b/, 'Christmas'], [/\brepublic day\b/, 'Republic Day'], [/\bgood friday|\beaster\b/, 'Good Friday'], [/\bindependence day\b/, 'Independence Day'], [/\bgandhi jayanti\b/, 'Gandhi Jayanti'], [/\bmay day\b/, 'May Day']];
+  const holiday = HOLIDAY.find(([re]) => re.test(t))?.[1];
+  const namedHoliday = holiday ? longWeekends(today).find((x) => x.label.startsWith(holiday)) : undefined;
+  if (namedHoliday) [out.start_date, out.end_date, out.date_label] = [namedHoliday.start, namedHoliday.end, namedHoliday.label];
   else if (/long weekend/.test(t)) {
     const w = longWeekends(today)[0];
     if (w) [out.start_date, out.end_date, out.date_label] = [w.start, w.end, w.label];
