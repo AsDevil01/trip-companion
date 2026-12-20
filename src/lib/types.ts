@@ -25,6 +25,8 @@ export type TravelOption = {
   best?: boolean;
   /** YYYY-MM-DD the journey leaves; an overnight bus can leave the evening before the trip starts. */
   depart_date?: string;
+  /** Set when the train is a real one from RailCore's timetable; fare_real says whether its fare is real too. */
+  rail?: { source: string; train_number: string; from: string; to: string; class: string | null; fare_real: boolean; checked_at: string };
 };
 
 export type StayOption = {

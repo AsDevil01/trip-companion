@@ -1,5 +1,6 @@
 // Builds a full trip plan with Gemini and saves it as a new trip owned by the caller.
 import { admin, askAI, caller, cors, fail, json, logCall, underQuota } from './shared.ts';
+import { useRealTrains } from './rail.ts';
 
 const THEMES = ['hills', 'beach', 'backwaters', 'desert', 'snow', 'heritage', 'city', 'plain'];
 const MODES = ['bus', 'train', 'flight', 'drive', 'cab'];
@@ -94,6 +95,8 @@ const schema = {
     },
     tips: { type: 'array', items: { type: 'string' } },
     watch: { type: 'array', items: { type: 'string' } },
+    rail_from_code: { type: 'string', description: 'Indian Railways code of the main station for the start city (e.g. SBC for Bengaluru), or empty if no trains' },
+    rail_to_code: { type: 'string', description: 'Indian Railways code of the station nearest the destination that trains reach (e.g. MAO for Goa), or empty' },
   },
   required: ['title', 'destination', 'theme', 'summary', 'start_date', 'end_date', 'nights', 'per_person', 'getting_there', 'getting_back', 'stays', 'days', 'checklist', 'tips', 'watch'],
 };
@@ -446,6 +449,14 @@ Deno.serve(async (req) => {
   };
   for (const o of clean.getting_there) o.depart_date = departDay(clean.start_date, false, o);
   for (const o of clean.getting_back) o.depart_date = departDay(clean.end_date, true, o);
+
+  // Real trains, names, times and fares in place of the AI's, when the RailCore key is set up.
+  try {
+    const swapped = await useRealTrains(clean, ask.start_city, { from: str(plan.rail_from_code, 6), to: str(plan.rail_to_code, 6) });
+    if (swapped) console.log(`plan-trip: ${swapped} real trains`);
+  } catch (e) {
+    console.error(`plan-trip rail: ${String(e).slice(0, 200)}`);
+  }
 
   // ---- save ----
   const db = admin();
