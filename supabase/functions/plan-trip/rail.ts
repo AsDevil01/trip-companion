@@ -50,14 +50,22 @@ async function get<T>(path: string, params: Record<string, string>): Promise<{ d
   } catch {
     // no cache, ask RailCore
   }
-  let res: Response;
-  try {
-    res = await fetch(`${BASE}${path}?${qs}`, { headers: { 'X-RailCore-Key': key, Accept: 'application/json' }, signal: AbortSignal.timeout(7000) });
-  } catch (e) {
-    console.error(`rail ${path}: ${String(e).slice(0, 120)}`);
-    return null;
+  let res: Response | null = null;
+  // deno-lint-ignore no-explicit-any
+  let body: any = null;
+  // RailCore's live source is sometimes briefly down (UPSTREAM_*, not counted): one more try after a second.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      res = await fetch(`${BASE}${path}?${qs}`, { headers: { 'X-RailCore-Key': key, Accept: 'application/json' }, signal: AbortSignal.timeout(7000) });
+    } catch (e) {
+      console.error(`rail ${path}: ${String(e).slice(0, 120)}`);
+      return null;
+    }
+    body = await res.json().catch(() => null);
+    if (!/^UPSTREAM_/.test(String(body?.error?.code ?? '')) || attempt) break;
+    await new Promise((r) => setTimeout(r, 1000));
   }
-  const body = await res.json().catch(() => null);
+  if (!res) return null;
   const at = new Date().toISOString();
   if (res.ok && body?.success) {
     await db.from('rail_cache').upsert({ key: cacheKey, body: body.data, fetched_at: at }).then(() => {}, () => {});
@@ -72,13 +80,13 @@ async function get<T>(path: string, params: Record<string, string>): Promise<{ d
 
 const CODE = /^[A-Z]{2,5}$/;
 
-/** A station code for a place: the AI's guess when RailCore knows it, else RailCore's best match for the name. */
+/** A station code for a place: the AI's guess, else RailCore's match for the name when it is a sure one (a weak match finds the wrong town: "Hampi" gave "Champion"). */
 async function station(guess: string, place: string): Promise<string | null> {
   if (CODE.test(guess)) return guess;
   const q = place.split(',')[0].trim().slice(0, 60);
   if (!q) return null;
   const r = await get<{ results: { station_code: string; is_major?: boolean; confidence?: number }[] }>('/stations/search', { q, limit: '5' });
-  const list = (r?.data.results ?? []).filter((s) => (s.confidence ?? 1) >= 0.6);
+  const list = (r?.data.results ?? []).filter((s) => (s.confidence ?? 1) >= 0.9);
   return (list.find((s) => s.is_major) ?? list[0])?.station_code ?? null;
 }
 
@@ -117,7 +125,7 @@ type Option = Record<string, any>;
 const MAX_TRAINS = 4;
 
 async function realLeg(from: string, to: string, date: string, aiTrains: Option[]): Promise<Option[] | null> {
-  const route = await get<{ trains: RealTrain[] }>('/routes/trains', { from, to, date, quota: 'GN', match: 'city', trains: 'reserved' });
+  const route = await get<{ trains: RealTrain[] }>('/routes/trains', { from, to, date, quota: 'GN', match: 'city', trains: 'all' });
   const trains = (route?.data.trains ?? []).filter((t) => (t.classes ?? []).some((c) => c !== 'GS'));
   if (!trains.length) return null;
   const fares = await get<{ trains: Fare[] }>('/fares/search', { from, to, date, quota: 'GN' });
