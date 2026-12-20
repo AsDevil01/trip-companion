@@ -12,7 +12,16 @@ type Step = { kind: 'save' | 'signin'; sent: string } | null;
 
 const looksLikeEmail = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.trim());
 
+// Off until the Supabase site address and email sender are set up (Dec 20).
+// Turn back on by setting this to true.
+export const EMAIL_SIGN_IN = false;
+
 export function EmailSignIn() {
+  if (!EMAIL_SIGN_IN) return null;
+  return <EmailSignInCard />;
+}
+
+function EmailSignInCard() {
   const { isGuest, user, saveWithEmail, emailSignIn, verifyEmailCode } = useAuth();
   const { c } = useTheme();
   const toast = useToast();

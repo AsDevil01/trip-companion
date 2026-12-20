@@ -4,6 +4,7 @@ import { RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Postcards, TabHeader } from '@/components/Brand';
+import { EMAIL_SIGN_IN } from '@/components/EmailSignIn';
 import { Icon } from '@/components/Icon';
 import { Glass, Photo, PressScale, shadow } from '@/components/photo';
 import { shareFrom } from '@/lib/transitions';
@@ -122,7 +123,7 @@ export default function MyTrips() {
           })
         )}
         {list.length ? <Button label="Plan a new trip" kind="secondary" icon="plus" grow={false} onPress={() => router.push('/plan')} /> : null}
-        {isGuest && trips?.length && !user?.new_email ? (
+        {EMAIL_SIGN_IN && isGuest && trips?.length && !user?.new_email ? (
           // A guest's trips live in this browser only, so say so where the trips are.
           <PressScale label="Save your trips to your email" onPress={() => router.push('/you')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: c.sunSoft, borderRadius: 18, padding: 14 }}>
             <Icon name="shield" size={18} color={c.sunText} />

@@ -247,7 +247,7 @@ export default function Join() {
       <T v="caption" c="textSecondary" center>
         {googleEnabled
           ? 'No app to install and no sign-up. You can add Google later to use it on another phone.'
-          : 'No app to install and no sign-up. To open the trip on another phone later, add your email on the You tab.'}
+          : 'No app to install and no sign-up.'}
       </T>
     </Screen>
   );
