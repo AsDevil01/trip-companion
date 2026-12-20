@@ -84,7 +84,9 @@ export default function Invite() {
         />
       </Row>
       <T v="caption" c="textSecondary">
-        {`${members.length} ${members.length === 1 ? 'person' : 'people'}`}
+        {trip.travellers > members.length
+          ? `${members.length} of ${trip.travellers} joined${notJoined.length ? '' : ` · ${trip.travellers - members.length} still to invite`}`
+          : `${members.length} ${members.length === 1 ? 'person' : 'people'}`}
       </T>
       <Card gap={0} style={{ paddingVertical: 2 }}>
         {members.map((m, i) => (

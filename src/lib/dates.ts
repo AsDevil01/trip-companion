@@ -37,6 +37,8 @@ export function longWeekends(today = isoDay(new Date()), max = 6): LongWeekend[]
       else if (wd === 6) [start, end] = [addDays(d, -1), addDays(d, 1)];
       else if (wd === 0) [start, end] = [addDays(d, -2), d];
       else continue;
+      // New Year is celebrated on the night of 31 December, so its trip starts there by the 31st.
+      if (label === 'New Year' && start > `${yr - 1}-12-31`) start = `${yr - 1}-12-31`;
       if (start > today) out.push({ label, start, end });
     }
   }

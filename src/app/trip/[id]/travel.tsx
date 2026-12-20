@@ -156,7 +156,7 @@ export default function Today() {
   if (!d)
     return (
       <Screen>
-        <Back label={trip.title} href={`/trip/${trip.id}`} />
+        <Back label={trip.title} href={`/trip/${trip.id}`} exact />
         <Empty icon="route" title="No days in the plan" sub="Ask Trip AI to build the day-by-day plan first." />
       </Screen>
     );
@@ -164,7 +164,7 @@ export default function Today() {
   return (
     <Screen>
       <Row between>
-        <Back label={trip.title} href={`/trip/${trip.id}`} />
+        <Back label={trip.title} href={`/trip/${trip.id}`} exact />
         {w && weather ? (
           <Row gap={6}>
             <Icon name={w.icon === 'storm' ? 'rain' : w.icon === 'fog' || w.icon === 'snow' ? 'cloud' : w.icon} size={16} color={c.sun} />

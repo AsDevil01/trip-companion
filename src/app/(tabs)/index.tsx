@@ -87,7 +87,7 @@ const HOLIDAY_ICON: Record<string, Icon3DName> = {
   "Gandhi Jayanti": "calendar",
 };
 // Height of the 3D hero; the trip box overlaps its lower edge.
-const HERO = 610;
+const HERO = 450;
 
 export default function Home() {
   const { c, dark } = useTheme();
@@ -463,53 +463,7 @@ export default function Home() {
         </T>
       </Pressable>
 
-      {picks.picks.length ? (
-        <>
-          <View style={{ gap: 2 }}>
-            <SectionTitle>{picks.title}</SectionTitle>
-            <T v="caption" c="textSecondary" style={{ marginTop: -6 }}>
-              {picks.sub}
-            </T>
-          </View>
-          <Carousel itemWidth={236}>
-            {picks.picks.map(({ spot, reason }) => (
-              <PlaceCard
-                key={spot.place}
-                place={spot.place}
-                theme={spot.theme}
-                title={spot.place}
-                sub={spot.line}
-                badge={reason}
-                badgeIcon={spot.abroad ? "plane" : picks.personal ? "sparkles" : "map-pin"}
-                width={236}
-                height={290}
-                onPress={() => {
-                  track("foryou_tapped", { place: spot.place, reason, personal: picks.personal, abroad: !!spot.abroad });
-                  plan({ destination: spot.place, length: spot.length });
-                }}
-              />
-            ))}
-          </Carousel>
-        </>
-      ) : null}
-
-      {problem ? (
-        <Card gap={8}>
-          <T v="bodyStrong">{"Can't connect right now"}</T>
-          <T v="caption" c="textSecondary">
-            {problem}
-          </T>
-          <Button
-            label="Try again"
-            kind="secondary"
-            grow={false}
-            onPress={() => {
-              if (typeof window !== "undefined") window.location.reload();
-            }}
-          />
-        </Card>
-      ) : null}
-
+      {/* Your own trip comes before ideas: it's what you open the app for. */}
       {next ? (
         <>
           <SectionTitle
@@ -645,6 +599,54 @@ export default function Home() {
           </PressScale>
         </>
       ) : null}
+
+      {picks.picks.length ? (
+        <>
+          <View style={{ gap: 2 }}>
+            <SectionTitle>{picks.title}</SectionTitle>
+            <T v="caption" c="textSecondary" style={{ marginTop: -6 }}>
+              {picks.sub}
+            </T>
+          </View>
+          <Carousel itemWidth={236}>
+            {picks.picks.map(({ spot, reason }) => (
+              <PlaceCard
+                key={spot.place}
+                place={spot.place}
+                theme={spot.theme}
+                title={spot.place}
+                sub={spot.line}
+                badge={reason}
+                badgeIcon={spot.abroad ? "plane" : picks.personal ? "sparkles" : "map-pin"}
+                width={236}
+                height={290}
+                onPress={() => {
+                  track("foryou_tapped", { place: spot.place, reason, personal: picks.personal, abroad: !!spot.abroad });
+                  plan({ destination: spot.place, length: spot.length });
+                }}
+              />
+            ))}
+          </Carousel>
+        </>
+      ) : null}
+
+      {problem ? (
+        <Card gap={8}>
+          <T v="bodyStrong">{"Can't connect right now"}</T>
+          <T v="caption" c="textSecondary">
+            {problem}
+          </T>
+          <Button
+            label="Try again"
+            kind="secondary"
+            grow={false}
+            onPress={() => {
+              if (typeof window !== "undefined") window.location.reload();
+            }}
+          />
+        </Card>
+      ) : null}
+
 
       {weekends.length ? (
         <>
