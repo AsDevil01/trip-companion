@@ -157,7 +157,7 @@ async function realLeg(from: string, to: string, date: string, aiTrains: Option[
     return build(ai, pick);
   });
   // The other real trains on the route, quickest first, so people see the real choice and not only the AI's picks.
-  const base = { ...aiTrains[0], best: false, note: undefined };
+  const base = { ...aiTrains[0], best: false, note: undefined, depart_date: date };
   const more = trains
     .filter((t) => !used.has(t.train_number))
     .sort((a, b) => a.duration_minutes - b.duration_minutes)
