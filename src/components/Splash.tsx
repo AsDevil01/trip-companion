@@ -6,8 +6,15 @@ import Svg, { Path } from 'react-native-svg';
 
 export const SPLASH = { ink: '#0F1B2E', sun: '#F4C77B', glow: '#E8935A', w1: '#2E4E78', w2: '#2A5FCC', w3: '#8EC5C2' };
 
+/** On the web, tells the page's own splash (public/index.html) to fade: the app has drawn its first screen. */
+export function splashDone() {
+  if (Platform.OS === 'web' && typeof document !== 'undefined') document.body.classList.add('tc-ready');
+}
+
 export function Splash() {
   const web = Platform.OS === 'web';
+  // On the web the page's own splash is already showing (same picture, drawn before the code arrived): keep it.
+  if (web && typeof document !== 'undefined' && document.getElementById('tc-splash')) return <View style={{ flex: 1 }} />;
   return (
     <View accessibilityLabel="Trip Companion is opening" style={{ flex: 1, backgroundColor: SPLASH.ink, overflow: 'hidden' }}>
       <LinearGradient colors={['#0F1B2E', '#1D2A4A', '#6B3F4E', '#E8935A']} locations={[0, 0.45, 0.72, 1]} style={StyleSheet.absoluteFill} />

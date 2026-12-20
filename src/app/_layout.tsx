@@ -1,6 +1,6 @@
 import { useFonts } from 'expo-font';
 import { FONTS } from '@/lib/fonts';
-import { Splash } from '@/components/Splash';
+import { Splash, splashDone } from '@/components/Splash';
 import { ErrorBoundaryProps, Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -24,6 +24,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   const dark = useColorScheme() === 'dark';
   const network = /Loading module|ChunkLoadError|AsyncRequireError|dynamically imported|Failed to fetch|NetworkError/i.test(String(error?.message ?? error));
   useEffect(() => {
+    splashDone();
     track('app_error', { network, message: String(error?.message ?? error).slice(0, 200) });
   }, [error, network]);
   const ink = dark ? '#F2F4F8' : '#16243B';
@@ -90,6 +91,10 @@ function Shell() {
     document.body.style.backgroundColor = c.page;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', c.page);
   }, [c.page]);
+
+  useEffect(() => {
+    if (ready) splashDone();
+  }, [ready]);
 
   if (!ready) return <Splash />;
   return (
