@@ -24,7 +24,18 @@ export type RealTrain = {
 
 type Fare = { train_number: string; fares: { class_code: string; fare: number }[] };
 
-export const railKey = () => Deno.env.get('RAILCORE_KEY') ?? Deno.env.get('RAILCORE API_KEY') ?? '';
+/** The key, under RAILCORE_KEY or any secret whose name has "Rail Core" in it (Abhi saved it as "Rail Core Trip API"). */
+export const railKey = (): string => {
+  const direct = Deno.env.get('RAILCORE_KEY');
+  if (direct) return direct;
+  try {
+    const env = Deno.env.toObject();
+    const name = Object.keys(env).find((k) => k.toUpperCase().replace(/[^A-Z]/g, '').includes('RAILCORE'));
+    return name ? env[name].trim() : '';
+  } catch {
+    return '';
+  }
+};
 
 /** One GET to RailCore, from the cache when it was asked in the last 6 hours. null when it can't answer. */
 async function get<T>(path: string, params: Record<string, string>): Promise<{ data: T; at: string } | null> {
