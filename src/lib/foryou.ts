@@ -114,7 +114,11 @@ const named = (spot: Spot, text: string) => {
     .some((p) => p && t.includes(` ${p} `));
 };
 const short = (s: string) => (s.length > 26 ? `${s.slice(0, 24).trim()}…` : s);
-const kmText = (d: number) => `About ${d < 100 ? Math.max(10, Math.round(d / 10) * 10) : Math.round(d / 50) * 50} km away`;
+// Roads wind: about 1.3 times the straight line, so the number matches what Maps will say.
+const kmText = (line: number) => {
+  const d = line * 1.3;
+  return `About ${d < 100 ? Math.max(10, Math.round(d / 10) * 10) : Math.round(d / 50) * 50} km by road`;
+};
 
 type TripLike = { destination?: string | null; title?: string | null; theme?: string | null; end_date?: string | null };
 

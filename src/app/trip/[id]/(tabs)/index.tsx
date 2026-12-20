@@ -114,7 +114,7 @@ export default function Overview() {
       <MapCard trip={trip} geo={geo} bare />
 
       {/* On the trip the group is settled: tastes, invites and date polls belong to planning. */}
-      {!over ? <SectionTitle>Your group</SectionTitle> : null}
+      {!over && !live ? <SectionTitle>Your group</SectionTitle> : null}
       {!over && !live && (trip.travellers > 1 || members.length > 1) ? <GroupCard trip={trip} members={members} me={me} canEdit={canEdit} version={`${messages.length}:${messages.filter((m) => (m.payload as { type?: string } | null)?.type === "prefs").map((m) => m.body).join("|")}`} /> : null}
       {canEdit && !live && !over && trip.travellers > 1 && !bookings.some((b) => b.status === 'booked') && !messages.some((m) => m.kind === 'poll' && (m.payload as { type?: string } | null)?.type === 'dates') ? (
         <Card gap={8}>

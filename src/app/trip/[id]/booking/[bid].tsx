@@ -375,12 +375,14 @@ export default function BookingScreen() {
                     </T>
                   ) : null}
                   <Row between>
-                    <Row gap={8}>
-                      {t.best ? <Chip label="Best for your plan" icon="star" tag /> : null}
-                      <T v="label" c="textSecondary">{t.mode === 'train' ? 'AI estimate · check seats on IRCTC' : t.mode === 'drive' ? 'Fuel and tolls, estimated' : 'AI estimate · check the live fare'}</T>
-                    </Row>
+                    {t.best ? <Chip label="Best for your plan" icon="star" tag /> : <T v="label" c="textSecondary">{t.mode === 'train' ? 'AI estimate · check seats on IRCTC' : t.mode === 'drive' ? 'Fuel and tolls, estimated' : 'AI estimate · check the live fare'}</T>}
                     <T v="caption" c="textSecondary">{`${inr(t.price_per_person * Math.max(1, trip.travellers ?? 1))} for ${trip.travellers}`}</T>
                   </Row>
+                  {t.best ? (
+                    <T v="label" c="textSecondary" style={{ marginTop: -4 }}>
+                      {t.mode === 'train' ? 'AI estimate · check seats on IRCTC' : t.mode === 'drive' ? 'Fuel and tolls, estimated' : 'AI estimate · check the live fare'}
+                    </T>
+                  ) : null}
                   {sel ? (
                     <Row gap={4}>
                       <Icon name="check" size={14} color={c.link} />

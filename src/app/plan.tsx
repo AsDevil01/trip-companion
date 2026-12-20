@@ -410,7 +410,7 @@ export default function Plan() {
         />
         <Line icon="users" label="Who" loading={reading} value={peopleLine(d)} sub={d.peopleAssumed ? 'You didn’t say how many, tap to change' : undefined} flag={d.peopleAssumed} onPress={() => setEditing('who')} />
         <Line icon="wallet" label="Budget" loading={reading} value={d.budget ? `About ${inr(d.budget)} each, all in` : 'Flexible'} onPress={() => setEditing('budget')} />
-        <Line icon="route" label="Getting there" loading={reading} value={d.modes.length ? d.modes.map((m) => MODE_LABEL[m]?.[0] ?? m).join(' or ') : 'Whatever works best'} onPress={() => setEditing('modes')} />
+        <Line icon="route" pic={({ train: 'train', flight: 'airplane', drive: 'car', bus: 'bus' } as Record<string, Icon3DName>)[d.modes[0] ?? ''] ?? 'compass'} label="Getting there" loading={reading} value={d.modes.length ? d.modes.map((m) => MODE_LABEL[m]?.[0] ?? m).join(' or ') : 'Whatever works best'} onPress={() => setEditing('modes')} />
         <Line icon="leaf" label="Food and pace" loading={reading} value={`${d.food === 'veg' ? 'Vegetarian' : 'Any food'} · ${d.pace === 'packed' ? 'Packed days' : 'Relaxed'}`} onPress={() => setEditing('style')} />
         <Line icon="heart" label="Also" loading={reading} value={d.wishes ? cap(d.wishes) : 'Anything else? (optional)'} muted={!d.wishes} onPress={() => setEditing('wishes')} last />
       </Card>
@@ -674,12 +674,12 @@ const LINE_3D: Partial<Record<IconName, Icon3DName>> = {
   heart: 'sparkles',
 };
 
-function Line({ icon, label, value, sub, onPress, loading, flag, muted, last }: { icon: IconName; label: string; value: string; sub?: string; onPress: () => void; loading?: boolean; flag?: boolean; muted?: boolean; last?: boolean }) {
+function Line({ icon, pic, label, value, sub, onPress, loading, flag, muted, last }: { icon: IconName; pic?: Icon3DName; label: string; value: string; sub?: string; onPress: () => void; loading?: boolean; flag?: boolean; muted?: boolean; last?: boolean }) {
   const { c } = useTheme();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${value}${flag ? ', assumed' : ''}. Change`} onPress={onPress} disabled={loading} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: c.hairline }, pressed && { opacity: 0.6 }]}>
       <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: flag ? c.ai : c.sunken, alignItems: 'center', justifyContent: 'center' }}>
-        {LINE_3D[icon] ? <Icon3D name={LINE_3D[icon]!} size={28} /> : <Icon name={icon} size={17} color={flag ? c.aiIcon : c.tagText} />}
+        {pic || LINE_3D[icon] ? <Icon3D name={pic ?? LINE_3D[icon]!} size={28} /> : <Icon name={icon} size={17} color={flag ? c.aiIcon : c.tagText} />}
       </View>
       <View style={{ flex: 1, gap: 2 }}>
         <Row gap={6}>
