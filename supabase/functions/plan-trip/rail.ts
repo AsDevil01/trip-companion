@@ -155,7 +155,10 @@ async function realLeg(from: string, to: string, date: string, aiTrains: Option[
  * fares), plus one station search when a code is unknown. Returns how many options were swapped.
  */
 export async function useRealTrains(clean: Option, startCity: string, codes: { from?: string; to?: string }): Promise<number> {
-  if (!railKey()) return 0;
+  if (!railKey()) {
+    console.log('rail: no RailCore key set');
+    return 0;
+  }
   const there = (clean.getting_there as Option[]).filter((o) => o.mode === 'train');
   const back = (clean.getting_back as Option[]).filter((o) => o.mode === 'train');
   if (!there.length && !back.length) return 0;
