@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { TabHeader, TravelPass } from '@/components/Brand';
+import { EmailSignIn } from '@/components/EmailSignIn';
 import { Icon } from '@/components/Icon';
 import { Button, Card, Chip, Col, Eyebrow, Field, ListRow, Notice, Row, Screen, Sheet, T, useToast } from '@/components/ui';
 import { track } from '@/lib/analytics';
@@ -80,6 +81,8 @@ export default function You() {
           }}
         />
       </View>
+
+      <EmailSignIn />
 
       {problem ? <Notice icon="alert" tone="warn">{problem}</Notice> : null}
 

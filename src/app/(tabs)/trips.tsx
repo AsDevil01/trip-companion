@@ -4,6 +4,7 @@ import { RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Postcards, TabHeader } from '@/components/Brand';
+import { Icon } from '@/components/Icon';
 import { Glass, Photo, PressScale, shadow } from '@/components/photo';
 import { shareFrom } from '@/lib/transitions';
 import { Button, Card, Col, Empty, MAX_W, Row, Seg, Skeleton, T } from '@/components/ui';
@@ -18,7 +19,7 @@ type Progress = Record<string, { done: number; total: number }>;
 
 export default function MyTrips() {
   const { c, dark } = useTheme();
-  const { profile } = useAuth();
+  const { profile, isGuest, user } = useAuth();
   const [trips, setTrips] = useState<Trip[] | null>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [tab, setTab] = useState<'upcoming' | 'past'>('upcoming');
@@ -121,6 +122,21 @@ export default function MyTrips() {
           })
         )}
         {list.length ? <Button label="Plan a new trip" kind="secondary" icon="plus" grow={false} onPress={() => router.push('/plan')} /> : null}
+        {isGuest && trips?.length && !user?.new_email ? (
+          // A guest's trips live in this browser only, so say so where the trips are.
+          <PressScale label="Save your trips to your email" onPress={() => router.push('/you')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: c.sunSoft, borderRadius: 18, padding: 14 }}>
+            <Icon name="shield" size={18} color={c.sunText} />
+            <View style={{ flex: 1 }}>
+              <T v="label" c="sunText">
+                Your trips are only on this browser
+              </T>
+              <T v="caption" c="textSecondary">
+                Add your email on the You tab to keep them and open them on any phone.
+              </T>
+            </View>
+            <Icon name="chevron-right" size={16} color={c.sunText} />
+          </PressScale>
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );
