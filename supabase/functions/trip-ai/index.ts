@@ -739,7 +739,7 @@ Deno.serve(async (req) => {
   // A new place: a planner's app plans the trip again right away; a member's ask becomes a suggestion.
   let replanLanding: 'now' | 'suggested' | null = null;
   if (replan && landing !== 'conflict') {
-    if (canEdit(me?.role)) replanLanding = 'now';
+    if (canEdit(me?.role) && !asksOnly) replanLanding = 'now';
     else if (me?.role !== 'viewer') {
       replanLanding = 'suggested';
       const where = replan.destination ?? `from ${replan.start_city}`;
@@ -764,8 +764,8 @@ Deno.serve(async (req) => {
     }
   }
   // The model may word a change that waits for a tap as done; say plainly what is lined up instead.
-  const base: Record<string, string> = { removed: 'remove', dropped: 'drop', moved: 'move', added: 'add', changed: 'change', replaced: 'replace', swapped: 'swap', updated: 'update', cut: 'cut' };
-  if (landing === 'suggested' && asksOnly) answer = answer.replace(/\bI(?:'|’)ve (removed|dropped|moved|added|changed|replaced|swapped|updated|cut)\b/gi, (_m, v: string) => `I'd ${base[v.toLowerCase()]}`);
+  const bare: Record<string, string> = { removed: 'remove', dropped: 'drop', moved: 'move', added: 'add', changed: 'change', replaced: 'replace', swapped: 'swap', updated: 'update', cut: 'cut' };
+  if (landing === 'suggested' && asksOnly) answer = answer.replace(/\bI(?:'|’)ve (removed|dropped|moved|added|changed|replaced|swapped|updated|cut)\b/gi, (_m, v: string) => `I'd ${bare[v.toLowerCase()]}`);
   if (landing === 'suggested' && canEdit(me?.role) && !asksOnly && !/suggest|apply|confirm/i.test(answer)) answer = `I've lined up the change below.`;
   if (landing === 'suggested' && asksOnly) answer += `\n\nNothing has changed yet. ${canEdit(me?.role) ? 'Tap Apply below if you want this change.' : 'A planner can apply this with one tap.'}`;
   else if (landing === 'suggested' && canEdit(me?.role)) answer += `\n\nTap Apply below to make this change${result?.why.length ? `: ${result.why.join(' and ')}, so I'm checking first` : ''}.`;
