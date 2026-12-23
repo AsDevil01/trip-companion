@@ -15,7 +15,18 @@ This is the **test version** that runs on the web, so friends can use it on any 
 | Place photos | Wikipedia / Wikimedia Commons | Looked up in the browser and cached on the device; credited on screen |
 | Usage tracking | PostHog (events, funnels, session replays) | Starts only after the tester accepts the notice; typed text is masked |
 | Feedback | Supabase `feedback` table | Notes from the You tab. They arrive even when someone turns analytics off; read them in Supabase → Table editor |
-| Hosting | EAS Hosting via EAS Workflows | `.eas/workflows/deploy-web.yml` deploys on every push to `main` |
+| Weather | Open-Meteo (free, no key, CC BY 4.0) | Forecast on the Plan tab, and what it's like right now in the pictures |
+| Hosting | Vercel (https://trip-companion-five.vercel.app) | Builds every push to `main`. One project route sends paths without a file extension to `index.html` |
+
+## How it looks
+
+Your trip is a paper pop-up world. Each place has its own picture, cut from paper and lit the way it is there at that hour, with your group standing in it.
+
+- `src/lib/paper/` draws the pictures (WebGL2, no libraries, about 70 KB, loaded on its own). `stage.ts` is the engine, `light.ts` the sun, moon and colours for a place and time, `weather.ts` the rain, `kit.ts` and `land.ts` the shared pieces, and `homes.ts`, `places.ts`, `away.ts`, `themes.ts` the pictures themselves. `match.ts` finds the picture for whatever someone typed.
+- `components/PaperWorld` is a living picture, `components/PaperStill` a still one. In a picture the people are the travellers, the vehicle is how they're going, and the lit lamps are the share of things booked.
+- To add a place: draw it in `places.ts` or `away.ts`, add its names to `match.ts` and `names.ts`, and make its link preview (below).
+- `public/to/` holds the page and picture behind each invite link, so WhatsApp shows the place. After adding a picture there, run `node scripts/link-previews.mjs`.
+- Type is Anek (Ek Type) in three widths; colours, radii and shadows are in `src/theme/tokens.ts`. `public/index.html` holds the splash (the same sky as Home) and the page transitions.
 
 ## Run it locally
 
@@ -26,7 +37,7 @@ npx expo start --web
 
 ## Deploy
 
-Pushing to `main` runs `.eas/workflows/deploy-web.yml`, which exports the web build and deploys it to EAS Hosting. The Expo project must be connected to this GitHub repo, and `app.json` must have `extra.eas.projectId`.
+Pushing to `main` makes Vercel build (`npx expo export -p web`) and publish the site in about three minutes.
 
 An Android test APK can be built with `.eas/workflows/android-apk.yml` (the `preview` profile in `eas.json`).
 

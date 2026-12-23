@@ -138,7 +138,7 @@ function TripCard({ t, p, known, today }: { t: Trip; p?: { done: number; total: 
       }}
       style={({ pressed }) => [{ backgroundColor: ground, borderRadius: radius.card, overflow: 'hidden', transform: [{ translateY: pressed ? 1 : 0 }], ...({ boxShadow: pressed ? 'none' : c.heroShadow } as ViewStyle) }, pointer]}>
       <View {...motionTag({ share: t.id })}>
-        <PaperStill id={w.id} place={w.name} name={place} local={w.local} at={w.at} people={t.travellers} mode={tripMode(t)} lit={over ? 1 : p?.total ? p.done / p.total : 0.4} roof={0.97} style={{ height: 206 }} />
+        <PaperStill id={w.id} place={w.name} name={w.say} local={w.local} at={w.at} people={t.travellers} mode={tripMode(t)} lit={over ? 1 : p?.total ? p.done / p.total : 0.4} roof={0.97} style={{ height: 206 }} />
       </View>
       <View style={{ position: 'absolute', top: 12, right: 12, backgroundColor: '#FFFFFF', borderRadius: 6, paddingVertical: 5, paddingHorizontal: 9, ...({ boxShadow: '0 1px 0 rgba(6, 18, 48, 0.5), 0 3px 8px -2px rgba(6, 18, 48, 0.4)' } as ViewStyle) }}>
         <T v="label" c="#0F1B2E">

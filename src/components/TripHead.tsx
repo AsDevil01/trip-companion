@@ -174,7 +174,7 @@ export function TripPoster({ trip, members, bookings, here, fresh, inChat, onBac
   const done = bookings.filter((b) => b.status !== 'to_book').length;
   return (
     <View style={{ position: 'absolute', left: 0, top: 0, width, height, backgroundColor: ground }}>
-      <PaperWorld id={w.id} place={w.name} name={place} local={w.local} at={w.at} height={height - 124} people={trip.travellers} mode={tripMode(trip)} lit={bookings.length ? done / bookings.length : 1} roof={1 - 66 / (height - 124)} />
+      <PaperWorld id={w.id} place={w.name} name={w.say} local={w.local} at={w.at} height={height - 124} people={trip.travellers} mode={tripMode(trip)} lit={bookings.length ? done / bookings.length : 1} roof={1 - 66 / (height - 124)} />
       <View style={{ paddingHorizontal: 28, gap: 6, paddingTop: 6 }}>
         <T v="display" c="#FFFFFF" lines={2} style={{ fontSize: 32, lineHeight: 34 }}>
           {trip.title}

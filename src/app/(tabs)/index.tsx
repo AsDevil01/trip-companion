@@ -114,7 +114,7 @@ export default function Home() {
         key: 'trip',
         tag: onTrip ? 'Your trip now' : 'Your trip',
         icon: 'luggage',
-        name: next.destination ?? next.title,
+        name: w.say,
         local: w.local,
         id: w.id,
         at: w.at,

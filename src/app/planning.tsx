@@ -95,7 +95,7 @@ export default function Planning() {
         <PaperWorld
           id={w.id}
           place={place || w.name}
-          name={place || 'Somewhere good'}
+          name={place ? w.say : 'Somewhere good'}
           local={place ? w.local : undefined}
           at={w.at}
           height={picture}
@@ -105,7 +105,7 @@ export default function Planning() {
           build={built}
           lit={step / STEPS.length}
           roof={1 - (insets.top + 58) / picture}
-          label={`${place || 'Your trip'} going up piece by piece while the plan is made`}
+          label={`${place ? w.say : 'Your trip'} going up piece by piece while the plan is made`}
         />
         <Seam colour={ground} />
         <View style={{ position: 'absolute', top: insets.top + 12, left: 14 }}>
