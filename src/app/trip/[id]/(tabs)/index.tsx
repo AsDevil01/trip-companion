@@ -8,11 +8,12 @@ import { GroupCard } from '@/components/Group';
 import { RemindersCard } from '@/components/RemindersCard';
 import { PackingCard } from '@/components/PackingCard';
 import { MapCard, TripTools, useTripGeo, WeatherCard } from '@/components/TripExtras';
+import { Faces } from '@/components/TripHead';
 import { Button, Card, Col, Eyebrow, HeroCard, Notice, Row, Screen, SectionTitle, Sheet, T, useToast } from '@/components/ui';
 import { deleteTrip, removeMember } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { bookingStatus, kindIcon } from '@/lib/bookingMeta';
-import { addDays, day, inr, isoDay, nightsBetween, placeName } from '@/lib/format';
+import { addDays, day, firstName, inr, isoDay, nightsBetween, placeName } from '@/lib/format';
 import { inviteLink } from '@/lib/invite';
 import { awayTimes, inBy, partOfDay, phaseOf, ticketLine } from '@/lib/journey';
 import { whatsappShare } from '@/lib/partners';
@@ -21,6 +22,9 @@ import { nextIndex } from '@/lib/today';
 import { useTrip } from '@/lib/trip';
 import { sightPlace } from '@/lib/photos';
 import { useTheme } from '@/theme';
+
+/** What people can do in the trip, said only when it isn't the usual. */
+const ROLE: Record<string, string> = { owner: 'owner', planner: 'co-planner', viewer: 'can view' };
 
 export default function Overview() {
   const { trip, bookings, expenses, settlements, members, messages, me, canEdit, canPost, myRole, nameOf } = useTrip();
@@ -200,16 +204,18 @@ export default function Overview() {
 
       <Notice icon="info">{`Planned by AI from ${trip.start_city ?? 'your city'}. Times and prices are estimates; check them on the booking site.`}</Notice>
 
-      <Row gap={6} wrap>
-        {members.map((m) => (
-          <View key={m.user_id} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.card, borderRadius: 8, paddingVertical: 6, paddingHorizontal: 12, borderWidth: 0.5, borderColor: c.hairline }}>
-            <T v="caption">{m.user_id === me ? 'You' : m.name}</T>
-            <T v="label" c="textSecondary">
-              {m.role}
+      <Card onPress={() => router.push(`${base}/invite`)}>
+        <Row gap={12}>
+          <Faces people={members} ring={c.card} size={30} />
+          <Col gap={1} style={{ flex: 1 }}>
+            <T v="bodyStrong">{members.length === 1 ? 'Just you so far' : `${members.length} in this trip`}</T>
+            <T v="caption" c="textSecondary">
+              {members.map((m) => `${m.user_id === me ? 'You' : firstName(m.name) || 'Guest'}${ROLE[m.role] ? ` (${ROLE[m.role]})` : ''}`).join(', ')}
             </T>
-          </View>
-        ))}
-      </Row>
+          </Col>
+          <Icon name="chevron-right" size={18} color={c.mute} />
+        </Row>
+      </Card>
 
       {myRole === 'owner' ? <Button label="Delete this trip" kind="ghost" icon="trash" grow={false} onPress={() => setConfirmDelete(true)} /> : null}
       {myRole && myRole !== 'owner' ? <Button label="Leave this trip" kind="ghost" icon="x" grow={false} onPress={() => setConfirmLeave(true)} /> : null}

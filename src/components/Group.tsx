@@ -92,7 +92,7 @@ export function GroupCard({ trip, members, me, canEdit, version }: { trip: Trip;
         </Row>
         {sum.lines.length ? (
           <T v="title" style={{ fontSize: 19, lineHeight: 25 }}>
-            {sum.lines.join(', ')}
+            {sum.lines.join('. ')}
           </T>
         ) : (
           <T v="body" c="textSecondary">
