@@ -95,7 +95,7 @@ function NavItem({ icon, label, isFocused, ref: _ref, ...props }: TabTriggerSlot
       accessibilityLabel={label}
       style={[{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, paddingVertical: 6, borderRadius: 18 }, web ? ({ cursor: 'pointer' } as object) : null]}>
       <Icon name={icon} size={21} color={col} strokeWidth={isFocused ? 2.3 : 1.8} />
-      <T v="label" c={col} style={{ fontSize: 11, lineHeight: 13, fontFamily: isFocused ? 'Manrope_700Bold' : 'Manrope_500Medium' }}>
+      <T v="label" c={col} style={{ fontSize: 11, lineHeight: 13, fontFamily: isFocused ? 'Anek_700' : 'Anek_500' }}>
         {label}
       </T>
       <View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: isFocused ? c.action : 'transparent' }} />

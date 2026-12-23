@@ -25,7 +25,6 @@ import { useTheme } from '@/theme';
 import { Colors, radius, type, TypeName } from '@/theme/tokens';
 
 import { Icon, IconName } from './Icon';
-import { Icon3D, type Icon3DName } from './Icon3D';
 
 const web = Platform.OS === 'web';
 const pointer: ViewStyle = web ? ({ cursor: 'pointer' } as ViewStyle) : {};
@@ -154,12 +153,7 @@ export function Card({ children, onPress, accent, style, gap = 4, pad = true, fl
     ...(accent ? { borderWidth: 1.5, borderColor: c.accentBorder } : flat ? { borderWidth: StyleSheet.hairlineWidth, borderColor: c.hairline } : {}),
     ...(!flat ? ({ boxShadow: c.cardShadow } as ViewStyle) : {}),
   };
-  if (!onPress)
-    return (
-      <View {...motionTag({ reveal: '' })} style={[base, style]}>
-        {children}
-      </View>
-    );
+  if (!onPress) return <View style={[base, style]}>{children}</View>;
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [base, pointer, motion, pressed && { transform: [{ scale: 0.985 }], opacity: 0.94 }, style]}>
       {children}
@@ -215,11 +209,13 @@ export function Button({
           justifyContent: 'center',
           gap: 6,
           minHeight: small ? 36 : 50,
-          opacity: disabled ? 0.4 : pressed ? 0.88 : 1,
-          transform: [{ scale: pressed && !disabled ? 0.97 : 1 }],
+          opacity: disabled ? 0.42 : 1,
+          // A piece of paper you press flat.
+          transform: [{ translateY: pressed && !disabled ? 1 : 0 }],
         },
         grow && { flexGrow: 1, flexBasis: 0 },
-        kind === 'secondary' && !dark && ({ boxShadow: c.cardShadow } as ViewStyle),
+        kind === 'primary' && !disabled && ({ boxShadow: pressed ? 'none' : '0 1px 0 rgba(6, 18, 48, 0.55), 0 5px 12px -4px rgba(18, 48, 110, 0.45)' } as ViewStyle),
+        kind === 'secondary' && ({ boxShadow: pressed ? 'none' : c.cardShadow } as ViewStyle),
         pointer,
         motion,
       ]}>
@@ -238,7 +234,7 @@ export function Chip({ label, selected, tag, onPress, icon }: { label: string; s
   const content = (
     <>
       {icon ? <Icon name={icon} size={14} color={fg} /> : null}
-      <T v="caption" c={fg} style={{ fontFamily: 'Manrope_600SemiBold' }}>
+      <T v="label" c={fg} style={{ fontSize: 14, lineHeight: 18 }}>
         {label}
       </T>
     </>
@@ -246,10 +242,10 @@ export function Chip({ label, selected, tag, onPress, icon }: { label: string; s
   const style: ViewStyle = {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 6,
     backgroundColor: bg,
     borderRadius: radius.chip,
-    paddingVertical: 7,
+    paddingVertical: 8,
     paddingHorizontal: 12,
     ...(selected || tag ? {} : { borderWidth: 1, borderColor: c.hairline }),
   };
@@ -326,7 +322,7 @@ export function Checkbox({ on, onChange, label }: { on: boolean; onChange?: (v: 
         onChange?.(!on);
       }}
       style={[
-        { width: 20, height: 20, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
+        { width: 20, height: 20, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
         on ? { backgroundColor: c.action } : { borderWidth: 1.5, borderColor: c.textSecondary },
         onChange ? pointer : null,
       ]}>
@@ -347,7 +343,7 @@ export function Radio({ on }: { on: boolean }) {
 export function Seg<V extends string>({ items, value, onChange }: { items: { value: V; label: string }[]; value: V; onChange: (v: V) => void }) {
   const { c } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', backgroundColor: c.segTrack, borderRadius: 16, padding: 4, gap: 2 }}>
+    <View style={{ flexDirection: 'row', backgroundColor: c.segTrack, borderRadius: 10, padding: 3, gap: 2 }}>
       {items.map((it) => {
         const on = it.value === value;
         return (
@@ -360,11 +356,11 @@ export function Seg<V extends string>({ items, value, onChange }: { items: { val
               onChange(it.value);
             }}
             style={[
-              { flex: 1, paddingVertical: 9, borderRadius: 12, alignItems: 'center', backgroundColor: on ? c.segActive : 'transparent' },
-              on && ({ boxShadow: '0 1px 2px rgba(15, 27, 46, 0.08), 0 4px 10px rgba(15, 27, 46, 0.06)' } as ViewStyle),
+              { flex: 1, paddingVertical: 9, borderRadius: 8, alignItems: 'center', backgroundColor: on ? c.segActive : 'transparent' },
+              on && ({ boxShadow: c.cardShadow } as ViewStyle),
               pointer,
             ]}>
-            <T v="label" c={on ? 'text' : 'textSecondary'} style={{ fontSize: 13, fontFamily: on ? 'Manrope_700Bold' : 'Manrope_600SemiBold' }}>
+            <T v="label" c={on ? 'text' : 'textSecondary'} style={{ fontSize: 14, lineHeight: 18, fontFamily: on ? 'Anek_700' : 'Anek_600' }}>
               {it.label}
             </T>
           </Pressable>
@@ -476,7 +472,7 @@ export function Field({ label, style, ...props }: TextInputProps & { label?: str
           {
             color: c.text,
             backgroundColor: c.card,
-            borderRadius: 14,
+            borderRadius: radius.button,
             borderWidth: focus ? 1.5 : 1,
             borderColor: focus ? c.accentBorder : c.borderStrong,
             paddingHorizontal: 14,
@@ -523,31 +519,11 @@ export function Loading({ label }: { label?: string }) {
   );
 }
 
-// Empty states get a friendly 3D picture instead of a line icon.
-const EMPTY_3D: Partial<Record<IconName, Icon3DName>> = {
-  calendar: 'calendar',
-  compass: 'compass',
-  'map-pin': 'pin',
-  message: 'chat',
-  route: 'map',
-  ticket: 'ticket',
-  wallet: 'money',
-  sparkles: 'sparkles',
-  luggage: 'luggage',
-  camera: 'camera',
-};
-
 export function Empty({ icon = 'compass', title, sub, action }: { icon?: IconName; title: string; sub?: string; action?: ReactNode }) {
   const { c } = useTheme();
   return (
     <View style={{ alignItems: 'center', gap: 8, paddingVertical: 28, paddingHorizontal: 16 }}>
-      {EMPTY_3D[icon] ? (
-        <Icon3D name={EMPTY_3D[icon]!} size={72} float pop style={{ marginBottom: 4 }} />
-      ) : (
-        <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: c.tag, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name={icon} size={22} color={c.tagText} />
-        </View>
-      )}
+      <Icon name={icon} size={30} color={c.mute} strokeWidth={1.6} />
       <T v="bodyStrong" center>
         {title}
       </T>
@@ -566,7 +542,7 @@ export function Notice({ icon = 'info', children, tone = 'tag' }: { icon?: IconN
   const bg = tone === 'ai' ? c.ai : tone === 'warn' ? c.sunken : c.tag;
   const fg = tone === 'tag' ? c.tagText : c.text;
   return (
-    <View style={{ flexDirection: 'row', gap: 10, backgroundColor: bg, borderRadius: 14, paddingVertical: 11, paddingHorizontal: 13, alignItems: 'flex-start' }}>
+    <View style={{ flexDirection: 'row', gap: 10, backgroundColor: bg, borderRadius: radius.tile, paddingVertical: 11, paddingHorizontal: 13, alignItems: 'flex-start' }}>
       <View style={{ paddingTop: 1 }}>
         <Icon name={icon} size={16} color={tone === 'ai' ? c.aiIcon : fg} />
       </View>
@@ -623,7 +599,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       {msg ? (
         <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 112, alignItems: 'center', paddingHorizontal: 16 }}>
-          <View style={{ width: '100%', maxWidth: MAX_W - 32, backgroundColor: c.selected, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ width: '100%', maxWidth: MAX_W - 32, backgroundColor: c.selected, borderRadius: radius.button, paddingVertical: 12, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 12, ...({ boxShadow: c.heroShadow } as ViewStyle) }}>
             <T v="caption" c="onSelected" style={{ flex: 1 }}>
               {msg.text}
             </T>
@@ -652,7 +628,7 @@ export function Pill({ label, icon, onPress, dark }: { label: string; icon?: Ico
   const bg = dark ? c.selected : c.card;
   const fg = dark ? c.onSelected : c.text;
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: bg, borderRadius: 999, paddingVertical: 9, paddingHorizontal: 14, alignSelf: 'flex-start' }, !dark && { borderWidth: 0.5, borderColor: c.hairline }, pointer, pressed && { opacity: 0.8 }]}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: bg, borderRadius: radius.chip, paddingVertical: 9, paddingHorizontal: 14, alignSelf: 'flex-start' }, !dark && { borderWidth: 1, borderColor: c.hairline }, pointer, pressed && { opacity: 0.8 }]}>
       {icon ? <Icon name={icon} size={15} color={dark ? fg : c.aiIcon} /> : null}
       <T v="label" c={fg}>
         {label}
@@ -665,7 +641,7 @@ export function SectionTitle({ children, right, sub }: { children: string; right
   return (
     <View style={{ marginTop: 14, gap: 2 }}>
       <Row between>
-        <T v="title" lines={1} style={{ fontSize: 20, lineHeight: 25, flexShrink: 1 }}>
+        <T v="title" lines={1} style={{ flexShrink: 1 }}>
           {children}
         </T>
         {right}
@@ -679,7 +655,7 @@ export function SectionTitle({ children, right, sub }: { children: string; right
   );
 }
 
-/** Small uppercase label above a heading. */
+/** A short label above a heading. */
 export function Eyebrow({ children, c: color = 'mute' }: { children: string; c?: ColorKey | (string & {}) }) {
   return (
     <T v="eyebrow" c={color}>
@@ -688,7 +664,7 @@ export function Eyebrow({ children, c: color = 'mute' }: { children: string; c?:
   );
 }
 
-/** The one dark card on a screen: the next thing to do, with progress. */
+/** The one dark card on a screen: the next thing to do, with a lamp lit for each thing done. */
 export function HeroCard({
   eyebrow,
   title,
@@ -714,11 +690,11 @@ export function HeroCard({
 }) {
   const { c } = useTheme();
   return (
-    <View style={{ backgroundColor: c.hero, borderRadius: radius.card + 2, padding: 20, gap: 10, overflow: 'hidden', ...({ boxShadow: c.heroShadow, backgroundImage: 'radial-gradient(120% 90% at 100% 0%, rgba(227, 168, 87, 0.10) 0%, rgba(227, 168, 87, 0) 55%), radial-gradient(90% 80% at 0% 100%, rgba(36, 87, 197, 0.18) 0%, rgba(36, 87, 197, 0) 60%)' } as ViewStyle) }}>
+    <View style={{ backgroundColor: c.hero, borderRadius: radius.card, padding: 18, gap: 8, ...({ boxShadow: c.heroShadow } as ViewStyle) }}>
       <Row between>
         <Row gap={6}>
-          {icon ? <Icon name={icon} size={14} color={c.sun} /> : null}
-          <T v="eyebrow" c="sun">
+          {icon ? <Icon name={icon} size={15} color={c.sun} /> : null}
+          <T v="label" c="sun">
             {eyebrow}
           </T>
         </Row>
@@ -728,13 +704,7 @@ export function HeroCard({
           </T>
         ) : null}
       </Row>
-      {total ? (
-        <View style={{ flexDirection: 'row', gap: 4 }}>
-          {Array.from({ length: Math.min(total, 12) }).map((_, i) => (
-            <View key={i} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i < (done ?? 0) ? c.sun : 'rgba(255,255,255,0.18)' }} />
-          ))}
-        </View>
-      ) : null}
+      {total ? <Lamps done={done ?? 0} total={total} /> : null}
       <T v="title" c="heroText">
         {title}
       </T>
@@ -744,16 +714,16 @@ export function HeroCard({
         </T>
       ) : null}
       {action || secondary ? (
-        <Row gap={10} style={{ marginTop: 4 }}>
+        <Row gap={10} style={{ marginTop: 6 }}>
           {action ? (
-            <Pressable accessibilityRole="button" accessibilityLabel={action} onPress={onAction} style={({ pressed }) => [{ backgroundColor: c.heroBtn, borderRadius: radius.button, paddingVertical: 11, paddingHorizontal: 16, flexGrow: 1, alignItems: 'center' }, pointer, pressed && { opacity: 0.9, transform: [{ scale: 0.97 }] }]}>
+            <Pressable accessibilityRole="button" accessibilityLabel={action} onPress={onAction} style={({ pressed }) => [{ backgroundColor: c.heroBtn, borderRadius: radius.button, paddingVertical: 12, paddingHorizontal: 16, flexGrow: 1, alignItems: 'center', transform: [{ translateY: pressed ? 1 : 0 }] }, pointer]}>
               <T v="bodyStrong" c="heroBtnText">
                 {action}
               </T>
             </Pressable>
           ) : null}
           {secondary ? (
-            <Pressable accessibilityRole="button" accessibilityLabel={secondary} onPress={onSecondary} style={({ pressed }) => [{ borderRadius: radius.button, paddingVertical: 11, paddingHorizontal: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', alignItems: 'center' }, pointer, pressed && { opacity: 0.85 }]}>
+            <Pressable accessibilityRole="button" accessibilityLabel={secondary} onPress={onSecondary} style={({ pressed }) => [{ borderRadius: radius.button, paddingVertical: 11, paddingHorizontal: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)', alignItems: 'center' }, pointer, pressed && { opacity: 0.85 }]}>
               <T v="bodyStrong" c="heroText">
                 {secondary}
               </T>
@@ -761,6 +731,23 @@ export function HeroCard({
           ) : null}
         </Row>
       ) : null}
+    </View>
+  );
+}
+
+/** A string of lamps, lit up to where you are. */
+export function Lamps({ done, total, style }: { done: number; total: number; style?: StyleProp<ViewStyle> }) {
+  const { c } = useTheme();
+  const n = Math.min(total, 14);
+  const on = Math.round((done / Math.max(1, total)) * n);
+  return (
+    <View accessibilityElementsHidden style={[{ flexDirection: 'row', alignItems: 'center', height: 14 }, style]}>
+      <View style={{ position: 'absolute', left: 4, right: 4, top: 6.5, height: 1, backgroundColor: 'rgba(255,255,255,0.22)' }} />
+      {Array.from({ length: n }).map((_, i) => (
+        <View key={i} style={{ flex: 1, alignItems: i === 0 ? 'flex-start' : i === n - 1 ? 'flex-end' : 'center' }}>
+          <View style={[{ width: 9, height: 9, borderRadius: 5 }, i < on ? ({ backgroundColor: c.sun, boxShadow: `0 0 9px 2px ${c.sun}88` } as ViewStyle) : { backgroundColor: '#3A5186' }]} />
+        </View>
+      ))}
     </View>
   );
 }

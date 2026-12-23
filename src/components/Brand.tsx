@@ -102,7 +102,7 @@ export function Postcards({ city, title, sub }: { city: string; title: string; s
             ]}
           >
             <Photo place={idea.place} theme={idea.theme} round={12} style={{ flex: 1 }} />
-            <T v="label" style={{ position: 'absolute', left: 12, right: 12, bottom: 8, fontFamily: 'Fraunces_500Medium', fontSize: 15 }} lines={1}>
+            <T v="label" style={{ position: 'absolute', left: 12, right: 12, bottom: 8, fontFamily: 'AnekTight_800', fontSize: 15 }} lines={1}>
               {`${idea.place} →`}
             </T>
           </Pressable>

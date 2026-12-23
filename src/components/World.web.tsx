@@ -56,7 +56,7 @@ function pill(dark: boolean, strong: boolean) {
     transform: 'translate(-9999px,0)',
     padding: strong ? '7px 12px' : '5px 10px',
     borderRadius: '999px',
-    font: `${strong ? 700 : 600} ${strong ? 13 : 12}px Manrope_600SemiBold, system-ui, sans-serif`,
+    font: `${strong ? 700 : 600} ${strong ? 13 : 12}px Anek_600, system-ui, sans-serif`,
     color: dark ? '#EAF0FF' : '#14213D',
     background: dark ? 'rgba(15,24,44,0.62)' : 'rgba(255,255,255,0.72)',
     border: `0.5px solid ${dark ? 'rgba(255,255,255,0.16)' : 'rgba(20,33,61,0.10)'}`,

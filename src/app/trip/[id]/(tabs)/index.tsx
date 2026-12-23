@@ -302,7 +302,7 @@ function Glance({ total, parts, days, people, spent, away }: { total: number; pa
               <T v="caption" c="textSecondary">
                 {k}
               </T>
-              <T v="caption" style={{ fontFamily: 'Manrope_600SemiBold', marginLeft: 'auto', paddingRight: 14 }}>
+              <T v="caption" style={{ fontFamily: 'Anek_600', marginLeft: 'auto', paddingRight: 14 }}>
                 {inr(v)}
               </T>
             </Row>

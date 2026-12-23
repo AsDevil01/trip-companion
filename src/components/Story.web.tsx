@@ -78,7 +78,7 @@ export function Story({ onStart }: { onStart: () => void }) {
           <Float name="sparkles" size={54} at={{ bottom: 18, left: 0 }} depth="near" delay={1.2} />
           <View {...motionTag({ layer: 'mid' })} style={[glass, { position: 'absolute', left: 10, right: 30, top: 96, borderBottomLeftRadius: 6 }]}>
             <View {...motionTag({ type: '' })} style={{ overflow: 'hidden' }}>
-              <T v="title" style={{ fontFamily: 'Fraunces_400Regular', fontSize: 21, lineHeight: 28 }}>
+              <T v="title" style={{ fontFamily: 'Anek_400', fontSize: 21, lineHeight: 28 }}>
                 4 of us, hills, Christmas weekend, veg food, bus is fine
               </T>
             </View>

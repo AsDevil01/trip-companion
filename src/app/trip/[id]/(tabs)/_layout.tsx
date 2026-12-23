@@ -172,7 +172,7 @@ function TopTab({ label, hide, isFocused, ref: _ref, ...props }: TabTriggerSlotP
         pointer,
         pressed && !isFocused && { opacity: 0.7 },
       ]}>
-      <T v="label" c={isFocused ? 'text' : 'textSecondary'} style={{ fontSize: 13, fontFamily: isFocused ? 'Manrope_700Bold' : 'Manrope_600SemiBold' }}>
+      <T v="label" c={isFocused ? 'text' : 'textSecondary'} style={{ fontSize: 13, fontFamily: isFocused ? 'Anek_700' : 'Anek_600' }}>
         {label}
       </T>
     </Pressable>

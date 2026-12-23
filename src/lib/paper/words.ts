@@ -29,7 +29,7 @@ export function lines(name: string): string[] {
     const a = parts.slice(0, i).join(' ');
     const b = parts.slice(i).join(' ');
     const v = Math.max(a.length, b.length);
-    if (v < score) {
+    if (v <= score) {
       score = v;
       best = [a, b];
     }

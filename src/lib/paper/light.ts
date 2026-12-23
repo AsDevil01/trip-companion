@@ -117,6 +117,22 @@ export function lightFor(o: { alt: number; az?: number; rising?: boolean; phase?
   return { ...(out as object), alt: o.alt, sun, moon, phase: o.phase ?? 0.5, dark } as Light;
 }
 
+/** Part of the way from one light to another. */
+export function mixLight(a: Light, b: Light, t: number): Light {
+  const out: Record<string, unknown> = { ...(t < 0.5 ? a : b) };
+  const A = a as unknown as Record<string, never>;
+  const B = b as unknown as Record<string, never>;
+  for (const k of cols) out[k] = mixC(A[k], B[k], t);
+  for (const k of nums) out[k] = mix(A[k], B[k], t);
+  // The sun doesn't slide across into the moon; it changes over half-way.
+  if (a.moon === b.moon) out.sun = { x: mix(a.sun.x, b.sun.x, t), y: mix(a.sun.y, b.sun.y, t), r: mix(a.sun.r, b.sun.r, t) };
+  return out as Light;
+}
+/** The colour of the dark ground at the very front, for the screen that carries on below the picture. */
+export function groundColour(l: Light): RGB {
+  const r = lit([hex('#0A1630'), hex('#12244A'), hex('#27467A')], 1, l, { deep: 1.15 });
+  return mixC(r[0], r[1], 0.84);
+}
 /** The light at a place at a moment. */
 export function lightAt(t: Date, lat: number, lon: number, o: { horizon?: number; faces?: number; half?: number; moon?: [number, number] } = {}): Light {
   const s = sunAt(t, lat, lon);

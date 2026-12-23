@@ -355,7 +355,7 @@ export default function Home() {
           style={[
             type.title,
             {
-              fontFamily: "Fraunces_400Regular",
+              fontFamily: "Anek_400",
               fontSize: 20,
               lineHeight: 27,
               color: c.text,
@@ -465,7 +465,7 @@ export default function Home() {
           Platform.OS === "web" ? ({ cursor: "pointer" } as object) : null,
         ]}
       >
-        <T v="caption" c="link" style={{ fontFamily: "Manrope_600SemiBold" }}>
+        <T v="caption" c="link" style={{ fontFamily: "Anek_600" }}>
           Or pick it step by step
         </T>
       </Pressable>

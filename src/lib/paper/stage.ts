@@ -1,5 +1,5 @@
 // The stage: puts a scene's sheets one behind the other and lights them. WebGL2, no library.
-import { css, type Light, lit, type Ramp, type RGB } from './light';
+import { css, type Light, lit, mixLight, type Ramp, type RGB } from './light';
 import { clamp, ease, mix, Sheet } from './sheet';
 import { FS_BLUR, FS_FLAT, FS_PAPER, FS_SEA, FS_SKY, VS, VS_BLUR, VS_FLAT } from './shaders';
 
@@ -66,7 +66,15 @@ type Set = { scene: Scene; items: Item[]; W: number; born: number; dying: number
 const FOCUS = 0.45;
 const MARGIN = 0.2;
 
-export type StageOptions = { canvas: HTMLCanvasElement; quality: 'high' | 'low'; still?: boolean; onReady?: () => void };
+export type StageOptions = {
+  canvas: HTMLCanvasElement;
+  quality: 'high' | 'low';
+  /** Draw one picture and stop, for test machines and for people who ask for less motion. */
+  still?: boolean;
+  onReady?: () => void;
+  /** The browser took the graphics away (it does this to save memory). */
+  onLost?: () => void;
+};
 
 export class Stage {
   private gl: WebGL2RenderingContext;
@@ -79,6 +87,19 @@ export class Stage {
   private scratch: HTMLCanvasElement;
   private sets: Set[] = [];
   private light!: Light;
+  private lightFrom: Light | null = null;
+  private lightTo: Light | null = null;
+  private lightAt0 = 0;
+  /** How much of the picture has been put up, 0..1, while a trip is being planned; null when it's all there. */
+  private build_: number | null = null;
+  private put = new Map<Item, number>();
+  /** Frame timing, to ease off on phones that can't keep up. */
+  private slow = 0;
+  private counted = 0;
+  private rafAt = 0;
+  /** Until when to draw every frame; after that, every other one is plenty. */
+  private hotTill = 0;
+  private asleep: Scene | null = null;
   private w = 1;
   private h = 1;
   private dpr = 1;
@@ -103,7 +124,7 @@ export class Stage {
     const gl = o.canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
     if (!gl) throw new Error('no webgl2');
     this.gl = gl;
-    this.dpr = o.quality === 'high' ? Math.min(2.25, window.devicePixelRatio || 1) : Math.min(1.25, window.devicePixelRatio || 1);
+    this.dpr = o.quality === 'high' ? Math.min(2, window.devicePixelRatio || 1) : Math.min(1.25, window.devicePixelRatio || 1);
     this.progs = {
       paper: this.program(VS, FS_PAPER),
       sky: this.program(VS, FS_SKY),
@@ -135,7 +156,15 @@ export class Stage {
     this.grain = this.makeGrain();
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    o.canvas.addEventListener('webglcontextlost', this.lost);
   }
+  private lost = (e: Event) => {
+    e.preventDefault();
+    if (!this.alive) return;
+    this.alive = false;
+    if (this.raf) cancelAnimationFrame(this.raf);
+    this.o.onLost?.();
+  };
 
   // ---------- set-up ----------
   private program(vs: string, fs: string): Prog {
@@ -322,13 +351,11 @@ export class Stage {
   // ---------- what you can do with it ----------
   resize(w: number, h: number) {
     if (w < 2 || h < 2) return;
-    const c = this.o.canvas;
     const was = this.half();
     const same = this.w === w && this.h === h;
     this.w = w;
     this.h = h;
-    c.width = Math.round(w * this.dpr);
-    c.height = Math.round(h * this.dpr);
+    this.sizeCanvas();
     if (!same && this.sets.length && Math.abs(this.half() - was) > 0.004) {
       // A new shape of window: cut the sheets again to fit.
       const cur = this.sets[this.sets.length - 1];
@@ -338,12 +365,32 @@ export class Stage {
       this.show(cur.scene, 'cut');
     } else this.kick();
   }
-  setLight(l: Light) {
-    this.light = l;
+  /** Change the light, over a moment if asked. */
+  setLight(l: Light, smooth = false) {
+    if (smooth && this.light && !this.o.still) {
+      this.lightFrom = this.light;
+      this.lightTo = l;
+      this.lightAt0 = this.time();
+      this.hot(1200);
+    } else {
+      this.light = l;
+      this.lightTo = null;
+    }
+    this.kick();
+  }
+  /** Draw every frame for the next while. */
+  private hot(ms: number) {
+    this.hotTill = Math.max(this.hotTill, performance.now() + ms);
+  }
+  /** Put the picture up piece by piece: 0 is bare sky, 1 is everything. null shows it all at once. */
+  setBuild(v: number | null) {
+    this.build_ = v === null ? null : clamp(v);
+    this.hot(1600);
     this.kick();
   }
   /** Turn to a scene. 'turn' folds the old one down as the new one stands up. */
-  show(scene: Scene, how: 'turn' | 'cut' | 'rise' = 'turn') {
+  show(scene: Scene, how: 'turn' | 'cut' | 'swap' = 'turn') {
+    this.asleep = null;
     const cur = this.sets[this.sets.length - 1];
     if (cur && cur.scene === scene && cur.dying === null) return;
     const set = this.build(scene);
@@ -365,7 +412,9 @@ export class Stage {
     }
     this.queue.push(() => {
       const now = this.time();
-      const calm = how === 'cut' || this.o.still;
+      const calm = how !== 'turn' || this.o.still;
+      this.hot(2400);
+      this.put.clear();
       for (const s of this.sets) if (s !== set && s.dying === null) s.dying = calm ? now - 9 : now;
       set.born = calm ? now - 9 : now + (this.sets.length > 1 ? this.turn * 0.34 : 0);
       if (!this.readySaid) {
@@ -397,17 +446,20 @@ export class Stage {
   /** Where you're looking from, -1..1 each way. */
   look(x: number, y: number) {
     this.aim = { x: clamp(x, -1.2, 1.2), y: clamp(y, -1.2, 1.2) };
+    if (Math.abs(this.aim.x - this.cam.x) + Math.abs(this.aim.y - this.cam.y) > 0.05) this.hot(500);
     this.kick();
   }
   /** 0 is outside the picture; 1 has walked in past the front sheets. */
   setWalk(v: number) {
     this.walk = clamp(v, 0, 1.4);
+    this.hot(300);
     this.kick();
   }
   /** Share of lamps that are on, 0..1. */
   setLit(v: number, now = false) {
     this.litAim = clamp(v);
     if (now || this.o.still) this.litNow = this.litAim;
+    else this.hot(1500);
     this.kick();
   }
   setRain(v: number) {
@@ -443,14 +495,32 @@ export class Stage {
       const until = now + 7;
       do this.queue.shift()!();
       while (this.queue.length && performance.now() < until);
+      this.counted = 0;
     }
-    const gap = this.o.quality === 'low' ? 30 : 0;
+    const hot = now < this.hotTill;
+    const gap = this.o.quality === 'low' ? 30 : hot ? 0 : 30;
     if (now - this.last >= gap) {
       this.draw();
       this.last = now;
     }
+    // Frames arriving late, over and over, mean this phone is struggling: draw fewer pixels.
+    const wait = now - this.rafAt;
+    this.rafAt = now;
+    if (!this.queue.length && wait < 200) {
+      this.slow = this.slow * 0.93 + wait * 0.07;
+      if (++this.counted > 50 && this.slow > 27 && this.dpr > 0.9) {
+        this.dpr = Math.max(0.9, this.dpr * 0.76);
+        this.sizeCanvas();
+        this.counted = 0;
+        this.slow = 16;
+      }
+    }
     if (this.queue.length || (this.visible && !this.o.still)) this.kick();
   };
+  private sizeCanvas() {
+    this.o.canvas.width = Math.round(this.w * this.dpr);
+    this.o.canvas.height = Math.round(this.h * this.dpr);
+  }
 
   private set3(u: WebGLUniformLocation | null, c: RGB | number[]) {
     this.gl.uniform3f(u, c[0], c[1], c[2]);
@@ -460,6 +530,20 @@ export class Stage {
     gl.activeTexture(gl.TEXTURE0 + unit);
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.uniform1i(u, unit);
+  }
+
+  /** Let go of the pictures' memory while nobody can see them, and draw them again when they can. */
+  sleep() {
+    const cur = this.sets[this.sets.length - 1];
+    if (!cur || this.asleep) return;
+    this.asleep = cur.scene;
+    this.queue = [];
+    this.sets.forEach((x) => this.free(x));
+    this.sets = [];
+  }
+  wake() {
+    const s = this.asleep;
+    if (s) this.show(s, 'cut');
   }
 
   /** Where a sheet sits this frame. */
@@ -488,6 +572,11 @@ export class Stage {
     this.cam.x += (this.aim.x + idle * Math.sin(t * 0.32) * 0.26 - this.cam.x) * k;
     this.cam.y += (this.aim.y + idle * Math.sin(t * 0.23 + 1) * 0.2 - this.cam.y) * k;
     this.litNow += (this.litAim - this.litNow) * 0.05;
+    if (this.lightTo && this.lightFrom) {
+      const v = clamp((this.time() - this.lightAt0) / 0.9);
+      this.light = v >= 1 ? this.lightTo : mixLight(this.lightFrom, this.lightTo, ease(v));
+      if (v >= 1) this.lightTo = null;
+    }
 
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
     const L = this.light;
@@ -558,7 +647,16 @@ export class Stage {
       const e = v * v;
       return { up: 1 - clamp(e * 1.4), fold: e * 1.5, a: v >= 1 ? 0 : 1 };
     }
-    const v = (now - set.born - it.delay * this.turn * 0.55) / (this.turn * 0.95);
+    let v = (now - set.born - it.delay * this.turn * 0.55) / (this.turn * 0.95);
+    if (this.build_ !== null) {
+      if (it.delay > this.build_ + 0.001) return { up: 0, fold: 1.55, a: 0 };
+      let at = this.put.get(it);
+      if (at === undefined) {
+        at = this.o.still ? now - 9 : now;
+        this.put.set(it, at);
+      }
+      v = (now - at) / (this.turn * 1.15);
+    }
     if (v <= 0) return { up: 0, fold: 1.55, a: 0 };
     if (v >= 1) return { up: 1, fold: 0, a: 1 };
     // Springs past upright, then settles.
@@ -738,6 +836,8 @@ export class Stage {
   }
 
   dispose() {
+    this.o.canvas.removeEventListener('webglcontextlost', this.lost);
+    if (!this.alive) return;
     this.alive = false;
     if (this.raf) cancelAnimationFrame(this.raf);
     this.sets.forEach((s) => this.free(s));

@@ -32,8 +32,8 @@ export function Splash() {
         <Path d="M0 160 C 100 130, 220 140, 300 165 S 380 180, 400 150 L400 240 L0 240 Z" fill={SPLASH.w3} />
       </Svg>
       <View style={{ position: 'absolute', top: '22%', left: 24, right: 24, alignItems: 'center', gap: 8 }}>
-        <Text style={{ fontFamily: 'Fraunces_500Medium', fontSize: 38, lineHeight: 44, color: '#FFFFFF', letterSpacing: -0.8, textAlign: 'center' }}>Trip Companion</Text>
-        <Text style={{ fontFamily: 'Manrope_500Medium', fontSize: 15, lineHeight: 21, color: 'rgba(255,255,255,0.78)', textAlign: 'center' }}>Trips with friends, planned in a minute</Text>
+        <Text style={{ fontFamily: 'AnekTight_800', fontSize: 38, lineHeight: 44, color: '#FFFFFF', letterSpacing: -0.8, textAlign: 'center' }}>Trip Companion</Text>
+        <Text style={{ fontFamily: 'Anek_500', fontSize: 15, lineHeight: 21, color: 'rgba(255,255,255,0.78)', textAlign: 'center' }}>Trips with friends, planned in a minute</Text>
       </View>
     </View>
   );

@@ -11,9 +11,9 @@ const appHost = () => (typeof window !== 'undefined' && window.location?.host &&
 export const W = 1080;
 export const H = 1350;
 export const C = { ink: '#0F1B2E', page: '#F7F4EE', card: '#FFFFFF', line: '#E7E1D6', sub: '#4A5566', mute: '#5F6979', sun: '#E3A857', sunText: '#8A5A12', ocean: '#2457C5' };
-export const SERIF = '"Fraunces_500Medium", Georgia, serif';
-export const SANS = '"Manrope_400Regular", system-ui, sans-serif';
-export const SANS_B = '"Manrope_700Bold", system-ui, sans-serif';
+export const SERIF = '"AnekTight_800", system-ui, sans-serif';
+export const SANS = '"Anek_400", system-ui, sans-serif';
+export const SANS_B = '"Anek_700", system-ui, sans-serif';
 
 export const canDrawCard = () => typeof document !== 'undefined' && !!document.createElement('canvas').getContext;
 

@@ -15,6 +15,47 @@ const pick = (seed: number) => {
   return { r, n: (k: number) => Math.floor(r() * k), s: (base: number) => base + Math.floor(r() * 900), side: r() > 0.5 ? 1 : -1 };
 };
 
+/** Old stone: 0 a southern gateway tower, 1 a northern spire, 2 a fort gate. */
+const heritage = (fixed: number | null): Place => ({
+    horizon: 0.36,
+    faces: 262,
+    moon: [-0.4, 0.55],
+    birds: { n: 8, y: 0.57, z: 0.4, size: 0.018, speed: 0.026 },
+    layers: (o, W, V) => {
+      const k = pick(o.seed ?? 5);
+      const kind = fixed ?? k.n(3);
+      return [
+        sky(0.56, k.r()),
+        ridge(0.1, PAINT.haze, 0.37, 0.03, k.s(359), { mist: 0.65, top: 0.56 }),
+        words(o, V),
+        sheet(0.32, 0.44, PAINT.forest, (s) => {
+          s.fill(rect(-W / 2, -0.2, W, 0.48), 0.4);
+          for (let x = -W / 2; x < W / 2; x += 0.055) L.bush(s, x, 0.25, 0.036 + s.rnd(0, 0.018), 0.48 + s.rnd(-0.1, 0.1));
+        }, { mist: [0.45, 0.38, 0.2] }),
+        sheet(0.48, 0.8, [PAINT.temple, PAINT.stone, PAINT.pink][kind], (s) => {
+          if (kind === 0) {
+            B.gopuram(s, V * 0.34, 0.225, 0.48, 7);
+            B.gopuram(s, -V * 0.66, 0.24, 0.28, 5);
+            B.wall(s, -W / 2, W / 2, 0.21, 0.21, 0.045, { towers: 0, tone: 0.5 });
+          }
+          if (kind === 1) {
+            B.shikhara(s, V * 0.34, 0.225, 0.46, 0.52);
+            B.shikhara(s, -V * 0.62, 0.23, 0.26, 0.5, false);
+          }
+          if (kind === 2) I.fortGate(s, V * 0.26, 0.225, 0.52, 0.52);
+        }, { air: 0.45 }),
+        sheet(0.62, 0.36, PAINT.sand, (s) => {
+          s.fill(under(L.ridge(s, { y: 0.222, amp: 0.004, freq: 3, seed: k.s(5) })), 0.5);
+          s.fill(poly([[V * 0.34 - 0.05, 0.226], [V * 0.34 + 0.05, 0.226], [V * 0.2 + 0.16, -0.2], [V * 0.2 - 0.2, -0.2]]), 0.95);
+          for (let i = 0; i < 6; i++) if (Math.abs(-W / 2 + ((i + 0.5) * W) / 6 - V * 0.3) > 0.14) L.umbrella(s, -W / 2 + ((i + 0.5) * W) / 6, 0.17, 0.07, i % 2 ? 0.98 : 0.1, 0.1);
+        }),
+        sheet(0.8, 0.94, PAINT.bloom, (s) => L.leafTree(s, k.side < 0 ? -V - 0.02 : V + 0.05, 0.1, 0.5, { tone: 0.56, leaf: 0.06, spread: 1.15 }), { sway: 0.003, deep: 0.5, air: 0.4 }),
+        folks(o, -V * 0.26, 0.105),
+        frontLeaves(V, { h: 0.22, left: 0.8, right: 1 }),
+      ];
+    },
+});
+
 export const THEMES: Record<string, Place> = {
   'any:beach': {
     horizon: 0.36,
@@ -171,45 +212,10 @@ export const THEMES: Record<string, Place> = {
       ];
     },
   },
-  'any:heritage': {
-    horizon: 0.36,
-    faces: 262,
-    moon: [-0.4, 0.55],
-    birds: { n: 8, y: 0.57, z: 0.4, size: 0.018, speed: 0.026 },
-    layers: (o, W, V) => {
-      const k = pick(o.seed ?? 5);
-      const kind = k.n(3);
-      return [
-        sky(0.56, k.r()),
-        ridge(0.1, PAINT.haze, 0.37, 0.03, k.s(359), { mist: 0.65, top: 0.56 }),
-        words(o, V),
-        sheet(0.32, 0.44, PAINT.forest, (s) => {
-          s.fill(rect(-W / 2, -0.2, W, 0.48), 0.4);
-          for (let x = -W / 2; x < W / 2; x += 0.055) L.bush(s, x, 0.25, 0.036 + s.rnd(0, 0.018), 0.48 + s.rnd(-0.1, 0.1));
-        }, { mist: [0.45, 0.38, 0.2] }),
-        sheet(0.48, 0.8, [PAINT.temple, PAINT.stone, PAINT.pink][kind], (s) => {
-          if (kind === 0) {
-            B.gopuram(s, V * 0.34, 0.225, 0.48, 7);
-            B.gopuram(s, -V * 0.66, 0.24, 0.28, 5);
-            B.wall(s, -W / 2, W / 2, 0.21, 0.21, 0.045, { towers: 0, tone: 0.5 });
-          }
-          if (kind === 1) {
-            B.shikhara(s, V * 0.34, 0.225, 0.46, 0.52);
-            B.shikhara(s, -V * 0.62, 0.23, 0.26, 0.5, false);
-          }
-          if (kind === 2) I.fortGate(s, V * 0.26, 0.225, 0.52, 0.52);
-        }, { air: 0.45 }),
-        sheet(0.62, 0.36, PAINT.sand, (s) => {
-          s.fill(under(L.ridge(s, { y: 0.222, amp: 0.004, freq: 3, seed: k.s(5) })), 0.5);
-          s.fill(poly([[V * 0.34 - 0.05, 0.226], [V * 0.34 + 0.05, 0.226], [V * 0.2 + 0.16, -0.2], [V * 0.2 - 0.2, -0.2]]), 0.95);
-          for (let i = 0; i < 6; i++) if (Math.abs(-W / 2 + ((i + 0.5) * W) / 6 - V * 0.3) > 0.14) L.umbrella(s, -W / 2 + ((i + 0.5) * W) / 6, 0.17, 0.07, i % 2 ? 0.98 : 0.1, 0.1);
-        }),
-        sheet(0.8, 0.94, PAINT.bloom, (s) => L.leafTree(s, k.side < 0 ? -V - 0.02 : V + 0.05, 0.1, 0.5, { tone: 0.56, leaf: 0.06, spread: 1.15 }), { sway: 0.003, deep: 0.5, air: 0.4 }),
-        folks(o, -V * 0.26, 0.105),
-        frontLeaves(V, { h: 0.22, left: 0.8, right: 1 }),
-      ];
-    },
-  },
+  'any:heritage': heritage(null),
+  'any:gopuram': heritage(0),
+  'any:shikhara': heritage(1),
+  'any:fort': heritage(2),
   'any:backwaters': {
     horizon: 0.36,
     faces: 255,
