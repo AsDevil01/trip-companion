@@ -322,8 +322,21 @@ async function speedStep(p) {
     let bytes = 0;
     const urls = new Map();
     const sizes = [];
-    cdp.on('Network.responseReceived', (e) => urls.set(e.requestId, e.response.url));
+    // When each thing was asked for, started to answer and was done, to see what the wait is made of.
+    const line = new Map();
+    let zero = 0;
+    cdp.on('Network.requestWillBeSent', (e) => {
+      zero ||= e.timestamp;
+      line.set(e.requestId, { u: e.request.url.replace(/^https?:\/\/(www\.)?/, '').replace('trip-companion-five.vercel.app', '').replace(/\?.*$/, '').slice(0, 60), s: e.timestamp });
+    });
+    cdp.on('Network.responseReceived', (e) => {
+      urls.set(e.requestId, e.response.url);
+      const x = line.get(e.requestId);
+      if (x) Object.assign(x, { r: e.timestamp, p: e.response.protocol, enc: e.response.headers['content-encoding'] ?? '', c: e.response.fromServiceWorker ? 'sw' : '' });
+    });
     cdp.on('Network.loadingFinished', (e) => {
+      const x = line.get(e.requestId);
+      if (x) Object.assign(x, { f: e.timestamp, k: Math.round((e.encodedDataLength || 0) / 1024) });
       bytes += e.encodedDataLength || 0;
       sizes.push([Math.round((e.encodedDataLength || 0) / 1024), (urls.get(e.requestId) || '?').replace(/^https?:\/\/[^/]+/, '').slice(0, 70)]);
     });
@@ -344,6 +357,8 @@ async function speedStep(p) {
     );
     const globe = await S.page.evaluate(() => [...document.querySelectorAll('canvas')].some((c) => c.width >= 300 && Number(getComputedStyle(c).opacity) > 0.5));
     note(`slow 4G + 4x CPU: Home shown in ${shown} ms, its picture in ${pictured} ms, largest paint ${lcp} ms, about ${Math.round(bytes / 1024)} KB fetched (compressed sizes where reported), 3D drawn: ${globe}`);
+    const ms = (t) => (t ? Math.round((t - zero) * 1000) : '-');
+    note(`slow 4G waterfall (asked, answered, done in ms): ${[...line.values()].filter((x) => !x.u.startsWith('data:')).slice(0, 45).map((x) => `${x.u} ${ms(x.s)}/${ms(x.r)}/${ms(x.f)} ${x.k ?? '?'}KB ${x.p ?? ''} ${x.enc ?? ''} ${x.c ?? ''}`.trim()).join(' | ')}`);
     note(`slow 4G biggest files: ${sizes.sort((a, b) => b[0] - a[0]).slice(0, 10).map(([k, u]) => `${k} KB ${u}`).join(' | ')}`);
     check('Home shows within 10 s on slow 4G and a slow phone', shown < 10000, `${shown} ms`);
     await shot(S.page, 'slow-4g-home');
@@ -353,7 +368,7 @@ async function speedStep(p) {
 
 if (want('speed') && !want('plan')) {
   const sp = await newUser(chromium, 'Pixel 7', 'speed-host');
-  await speedStep(sp.page);
+  for (let i = 0; i < 3; i++) await speedStep(sp.page);
   await sp.browser.close();
 }
 
