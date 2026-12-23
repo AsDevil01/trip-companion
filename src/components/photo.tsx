@@ -272,7 +272,7 @@ export function Glass({ label, icon, onPress, strong }: { label: string; icon?: 
   const inner = (
     <View
       style={[
-        { flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 10, backgroundColor: strong ? 'rgba(255,255,255,0.92)' : 'rgba(10,16,28,0.42)', alignSelf: 'flex-start' },
+        { flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 8, paddingVertical: 5, paddingHorizontal: 10, backgroundColor: strong ? 'rgba(255,255,255,0.92)' : 'rgba(10,16,28,0.42)', alignSelf: 'flex-start' },
         web && !strong ? ({ backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' } as object) : null,
       ]}>
       {icon ? <Icon name={icon} size={13} color={strong ? '#16243B' : '#FFFFFF'} /> : null}

@@ -74,7 +74,7 @@ export default function Expenses() {
         {!expenses.length ? (
           <Card gap={14}>
             <Row gap={12}>
-              <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: c.successSoft, alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ width: 44, height: 44, borderRadius: 10, backgroundColor: c.successSoft, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name="wallet" size={21} color={c.success} />
               </View>
               <Col gap={1} style={{ flex: 1 }}>
@@ -112,7 +112,7 @@ export default function Expenses() {
           </Card>
         ) : null}
         {expenses.length ? (
-        <View style={{ backgroundColor: c.hero, borderRadius: 22, padding: 20, gap: 8, overflow: 'hidden', ...({ boxShadow: c.heroShadow, backgroundImage: 'radial-gradient(120% 90% at 100% 0%, rgba(227, 168, 87, 0.10) 0%, rgba(227, 168, 87, 0) 55%), radial-gradient(90% 80% at 0% 100%, rgba(36, 87, 197, 0.18) 0%, rgba(36, 87, 197, 0) 60%)' } as object) }}>
+        <View style={{ backgroundColor: c.hero, borderRadius: 10, padding: 20, gap: 8, overflow: 'hidden', ...({ boxShadow: c.heroShadow, backgroundImage: 'radial-gradient(120% 90% at 100% 0%, rgba(227, 168, 87, 0.10) 0%, rgba(227, 168, 87, 0) 55%), radial-gradient(90% 80% at 0% 100%, rgba(36, 87, 197, 0.18) 0%, rgba(36, 87, 197, 0) 60%)' } as object) }}>
           <Eyebrow c="sun">{!expenses.length ? 'Money' : mine > 0.004 ? 'You get back' : mine < -0.004 ? 'You owe' : 'All square'}</Eyebrow>
           {expenses.length ? (
             <T v="hero" c="heroText" style={{ fontSize: 44, lineHeight: 50 }}>
@@ -211,7 +211,7 @@ export default function Expenses() {
             {expenses.map((e, i) => (
               <View key={e.id}>
                 <Pressable accessibilityRole="button" onPress={() => show(e)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11 }}>
-                  <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: c.tint, alignItems: 'center', justifyContent: 'center' }}>
+                  <View style={{ width: 40, height: 40, borderRadius: 8, backgroundColor: c.tint, alignItems: 'center', justifyContent: 'center' }}>
                     <Icon name={CAT[e.category]?.icon ?? 'receipt'} size={19} color={catColor(c, e.category)} />
                   </View>
                   <Col gap={1} style={{ flex: 1 }}>
@@ -282,5 +282,5 @@ export default function Expenses() {
   );
 }
 
-const heroBtn = (bg: string) => ({ flex: 1, height: 46, borderRadius: 14, backgroundColor: bg, flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const, gap: 6, ...({ cursor: 'pointer' } as object) });
-const heroGhost = { flex: 1, height: 46, borderRadius: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)', alignItems: 'center' as const, justifyContent: 'center' as const, ...({ cursor: 'pointer' } as object) };
+const heroBtn = (bg: string) => ({ flex: 1, height: 46, borderRadius: 10, backgroundColor: bg, flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const, gap: 6, ...({ cursor: 'pointer' } as object) });
+const heroGhost = { flex: 1, height: 46, borderRadius: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)', alignItems: 'center' as const, justifyContent: 'center' as const, ...({ cursor: 'pointer' } as object) };

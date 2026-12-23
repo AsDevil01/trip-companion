@@ -89,7 +89,7 @@ export default function MyTrips() {
                 const el = typeof document !== 'undefined' ? document.querySelector(`[data-share="${t.id}"]`) : null;
                 shareFrom(el, t.destination ?? t.title);
                 router.push(`/trip/${t.id}`);
-              }} style={[{ backgroundColor: c.card, borderRadius: 24, overflow: 'hidden', borderWidth: 0.5, borderColor: c.hairline }, dark ? null : shadow(0.1)]}>
+              }} style={[{ backgroundColor: c.card, borderRadius: 10, overflow: 'hidden', borderWidth: 0.5, borderColor: c.hairline }, dark ? null : shadow(0.1)]}>
                 <Photo shareId={t.id} place={t.destination ?? t.title} theme={t.theme} shade="bottom" style={{ height: 168 }}>
                   <View style={{ position: 'absolute', top: 10, left: 10 }}>
                     <Glass label={countdown(t.start_date, t.end_date, today)} icon="calendar" />
@@ -125,7 +125,7 @@ export default function MyTrips() {
         {list.length ? <Button label="Plan a new trip" kind="secondary" icon="plus" grow={false} onPress={() => router.push('/plan')} /> : null}
         {EMAIL_SIGN_IN && isGuest && trips?.length && !user?.new_email ? (
           // A guest's trips live in this browser only, so say so where the trips are.
-          <PressScale label="Save your trips to your email" onPress={() => router.push('/you')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: c.sunSoft, borderRadius: 18, padding: 14 }}>
+          <PressScale label="Save your trips to your email" onPress={() => router.push('/you')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: c.sunSoft, borderRadius: 10, padding: 14 }}>
             <Icon name="shield" size={18} color={c.sunText} />
             <View style={{ flex: 1 }}>
               <T v="label" c="sunText">

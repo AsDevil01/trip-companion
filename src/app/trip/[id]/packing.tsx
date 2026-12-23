@@ -204,7 +204,7 @@ export default function Packing() {
           accessibilityLabel={it.title}
           onPress={() => toggle(it)}
           hitSlop={8}
-          style={{ width: 26, height: 26, borderRadius: 8, borderWidth: packed ? 0 : 2, borderColor: theirs ? c.border : c.borderStrong, backgroundColor: packed ? c.success : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+          style={{ width: 26, height: 26, borderRadius: 6, borderWidth: packed ? 0 : 2, borderColor: theirs ? c.border : c.borderStrong, backgroundColor: packed ? c.success : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
           {packed ? <Icon name="check" size={16} color="#fff" strokeWidth={2.5} /> : null}
         </Pressable>
         <Pressable style={{ flex: 1, gap: 2 }} disabled={!b && !(showWho && canPick)} onPress={() => (b ? router.push(`/trip/${trip.id}/booking/${b.id}`) : setPick(it))}>
@@ -255,7 +255,7 @@ export default function Packing() {
       {items === null ? (
         <Loading label="Loading the list" />
       ) : list.length === 0 ? (
-        <View style={{ backgroundColor: c.hero, borderRadius: 24, padding: 20, gap: 10 }}>
+        <View style={{ backgroundColor: c.hero, borderRadius: 10, padding: 20, gap: 10 }}>
           <Eyebrow c="sun">{leaving ?? 'Packing'}</Eyebrow>
           <T v="title" c="heroText">
             {`Start a list for ${place}`}
@@ -274,7 +274,7 @@ export default function Packing() {
         </View>
       ) : (
         <>
-          <View style={{ backgroundColor: c.hero, borderRadius: 24, padding: 20, gap: 8 }}>
+          <View style={{ backgroundColor: c.hero, borderRadius: 10, padding: 20, gap: 8 }}>
             <Eyebrow c="sun">{leaving ?? 'Your bag'}</Eyebrow>
             <Row gap={8} style={{ alignItems: 'baseline' }}>
               <T v="hero" c="heroText" style={{ fontSize: 40, lineHeight: 46 }}>
@@ -465,4 +465,4 @@ function listWords(xs: string[]) {
   return a.length <= 1 ? (a[0] ?? '') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
 }
 
-const heroBtn = (bg: string) => ({ height: 46, borderRadius: 14, backgroundColor: bg, flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const, gap: 6, ...({ cursor: 'pointer' } as object) });
+const heroBtn = (bg: string) => ({ height: 46, borderRadius: 10, backgroundColor: bg, flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const, gap: 6, ...({ cursor: 'pointer' } as object) });

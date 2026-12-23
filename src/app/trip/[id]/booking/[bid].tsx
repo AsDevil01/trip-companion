@@ -247,7 +247,7 @@ export default function BookingScreen() {
       ) : null}
 
       {b.kind === 'stay' && b.status === 'to_book' && hotelsOn ? (
-        <PressScale label="See hotels with photos" onPress={() => { track('stays_opened', { from: 'booking' }); router.push({ pathname: '/trip/[id]/stays', params: { id: trip.id, bid: b.id } } as never); }} style={[{ borderRadius: 20, overflow: 'hidden', backgroundColor: c.card }, dark ? { borderWidth: 0.5, borderColor: c.hairline } : shadow(0.12)]}>
+        <PressScale label="See hotels with photos" onPress={() => { track('stays_opened', { from: 'booking' }); router.push({ pathname: '/trip/[id]/stays', params: { id: trip.id, bid: b.id } } as never); }} style={[{ borderRadius: 10, overflow: 'hidden', backgroundColor: c.card }, dark ? { borderWidth: 0.5, borderColor: c.hairline } : shadow(0.12)]}>
           <Photo place={trip.destination} theme={trip.theme} shade="bottom" style={{ height: 150 }}>
             <View style={{ position: 'absolute', top: 10, left: 10 }}>
               <Glass label="Real hotels · live prices" icon="bed" />
@@ -352,7 +352,7 @@ export default function BookingScreen() {
               return (
                 <Card key={i} accent={sel} onPress={pick} gap={10} style={{ padding: 14 }}>
                   <Row gap={12}>
-                    <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: c.tag, alignItems: 'center', justifyContent: 'center' }}>
+                    <View style={{ width: 40, height: 40, borderRadius: 8, backgroundColor: c.tag, alignItems: 'center', justifyContent: 'center' }}>
                       <Icon name={kindIcon[t.mode] ?? 'route'} size={20} color={c.tagText} />
                     </View>
                     <View style={{ flex: 1, gap: 1 }}>
@@ -502,7 +502,7 @@ export default function BookingScreen() {
         <>
           <SectionTitle>Book it</SectionTitle>
           {links[0] ? (
-            <PressScale label={`Book on ${links[0].name}`} onPress={() => openPartner(links[0].name, links[0].url)} style={{ backgroundColor: c.action, borderRadius: 16, paddingVertical: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <PressScale label={`Book on ${links[0].name}`} onPress={() => openPartner(links[0].name, links[0].url)} style={{ backgroundColor: c.action, borderRadius: 10, paddingVertical: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
               <Icon name="external-link" size={20} color={c.onAction} />
               <View style={{ flex: 1, gap: 1 }}>
                 <T v="bodyStrong" c="onAction">{`Book on ${links[0].name}`}</T>

@@ -71,6 +71,10 @@
       [data-breathe] { animation: tc-breathe 1.6s ease-in-out infinite; }
       @keyframes tc-shimmer { to { background-position: -200% 0; } }
       [data-pill] { transition: transform 0.42s var(--sheet); }
+      /* A trip's header folds with the scroll (components/TripHead.tsx). Changing tabs, it eases to its new size. */
+      [data-head][data-ease="1"], [data-head][data-ease="1"] [data-move] { transition: transform 0.34s var(--sheet), opacity 0.2s linear; }
+      [data-word] { max-width: 90px; overflow: hidden; white-space: nowrap; transition: max-width 0.24s var(--sheet), opacity 0.14s linear, margin 0.24s var(--sheet); }
+      [data-head][data-tight="1"] [data-word] { max-width: 0; opacity: 0; margin-left: 0 !important; }
 
       /* Going deeper lays a new sheet over this one; going back lifts it off; tabs change over in place.
          A photo you tap grows into the next screen's photo. */

@@ -171,11 +171,11 @@ export function TripMap({ points, centre, height = 220, day = null, route = true
   if (Platform.OS !== 'web') return null;
   if (failed)
     return (
-      <View style={{ height: 60, borderRadius: 16, backgroundColor: c.sunken, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ height: 60, borderRadius: 10, backgroundColor: c.sunken, alignItems: 'center', justifyContent: 'center' }}>
         <T v="caption" c="textSecondary">
           The map couldn&apos;t load right now.
         </T>
       </View>
     );
-  return <View ref={box} accessibilityLabel="Map of the trip's places" style={{ height, borderRadius: 16, overflow: 'hidden', backgroundColor: c.sunken }} />;
+  return <View ref={box} accessibilityLabel="Map of the trip's places" style={{ height, borderRadius: 10, overflow: 'hidden', backgroundColor: c.sunken }} />;
 }

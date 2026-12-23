@@ -41,7 +41,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
           if (Platform.OS === 'web' && typeof window !== 'undefined') window.location.reload();
           else retry();
         }}
-        style={{ backgroundColor: '#2457C5', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 14 }}>
+        style={{ backgroundColor: '#2457C5', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 10 }}>
         <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '600' }}>Reload</Text>
       </Pressable>
     </View>

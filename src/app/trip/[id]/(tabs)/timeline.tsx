@@ -67,7 +67,7 @@ export default function Timeline() {
                     aria-pressed={on}
                     onPress={() => setSel(i)}
                     style={({ pressed }) => [
-                      { flexGrow: 1, flexBasis: days.length <= 5 ? 0 : 58, minWidth: 58, maxWidth: days.length <= 5 ? undefined : 110, paddingVertical: 9, borderRadius: 16, alignItems: 'center', gap: 0, backgroundColor: on ? c.hero : c.card },
+                      { flexGrow: 1, flexBasis: days.length <= 5 ? 0 : 58, minWidth: 58, maxWidth: days.length <= 5 ? undefined : 110, paddingVertical: 9, borderRadius: 10, alignItems: 'center', gap: 0, backgroundColor: on ? c.hero : c.card },
                       on ? ({ boxShadow: c.heroShadow } as object) : ({ boxShadow: c.cardShadow } as object),
                       Platform.OS === 'web' ? ({ cursor: 'pointer' } as object) : null,
                       pressed && { opacity: 0.85 },
@@ -132,7 +132,7 @@ export default function Timeline() {
                   </View>
                   <View style={{ flex: 1, gap: 2, paddingBottom: 6 }}>
                     {justChanged(it.title) ? (
-                      <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: c.ai, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}>
+                      <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: c.ai, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 }}>
                         <Icon name="sparkles" size={11} color={c.aiIcon} />
                         <T v="label" c="aiIcon">
                           Just changed
@@ -211,7 +211,7 @@ export default function Timeline() {
 function AwayNote({ icon, text, sub }: { icon: 'arrow-right' | 'home'; text: string; sub?: string }) {
   const { c } = useTheme();
   return (
-    <Row gap={10} style={{ backgroundColor: c.card, borderRadius: 14, borderWidth: 0.5, borderColor: c.hairline, paddingVertical: 10, paddingHorizontal: 12 }}>
+    <Row gap={10} style={{ backgroundColor: c.card, borderRadius: 10, borderWidth: 0.5, borderColor: c.hairline, paddingVertical: 10, paddingHorizontal: 12 }}>
       <Icon name={icon} size={16} color={c.text} />
       <View style={{ flex: 1, gap: 1 }}>
         <T v="label">{text}</T>

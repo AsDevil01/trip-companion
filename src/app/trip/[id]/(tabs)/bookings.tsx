@@ -69,7 +69,7 @@ export default function Bookings() {
                   accessibilityLabel={`${b.title}: ${bookingStatus(b, nameOf).label}`}
                   onPress={() => router.push(`${base}/booking/${b.id}`)}
                   style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 }, pressed && { opacity: 0.7 }]}>
-                  <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: booked ? c.successSoft : c.tint, alignItems: 'center', justifyContent: 'center' }}>
+                  <View style={{ width: 40, height: 40, borderRadius: 8, backgroundColor: booked ? c.successSoft : c.tint, alignItems: 'center', justifyContent: 'center' }}>
                     <Icon name={booked ? 'check' : kindIcon[b.kind]} size={19} color={booked ? c.success : c.text} />
                   </View>
                   <Col gap={2} style={{ flex: 1 }}>

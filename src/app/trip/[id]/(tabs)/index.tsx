@@ -119,7 +119,7 @@ export default function Overview() {
       {canEdit && !live && !over && trip.travellers > 1 && !bookings.some((b) => b.status === 'booked') && !messages.some((m) => m.kind === 'poll' && (m.payload as { type?: string } | null)?.type === 'dates') ? (
         <Card gap={8}>
           <Row gap={10}>
-            <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: c.tag, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 34, height: 34, borderRadius: 8, backgroundColor: c.tag, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name="calendar" size={17} color={c.tagText} />
             </View>
             <Col gap={1} style={{ flex: 1 }}>
@@ -159,7 +159,7 @@ export default function Overview() {
           <Card gap={12}>
             {(plan?.watch ?? []).map((w, i) => (
               <Row key={`w${i}`} gap={10} center={false}>
-                <View style={{ width: 22, height: 22, borderRadius: 7, backgroundColor: c.sunSoft, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
+                <View style={{ width: 22, height: 22, borderRadius: 6, backgroundColor: c.sunSoft, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
                   <Icon name="alert" size={13} color={c.sunText} />
                 </View>
                 <T v="caption" style={{ flex: 1, color: c.text }}>
@@ -169,7 +169,7 @@ export default function Overview() {
             ))}
             {(plan?.tips ?? []).map((w, i) => (
               <Row key={`t${i}`} gap={10} center={false}>
-                <View style={{ width: 22, height: 22, borderRadius: 7, backgroundColor: c.tag, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
+                <View style={{ width: 22, height: 22, borderRadius: 6, backgroundColor: c.tag, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
                   <Icon name="sparkles" size={13} color={c.tagText} />
                 </View>
                 <T v="caption" style={{ flex: 1, color: c.text }}>
@@ -185,7 +185,7 @@ export default function Overview() {
 
       <Row gap={6} wrap>
         {members.map((m) => (
-          <View key={m.user_id} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.card, borderRadius: 999, paddingVertical: 6, paddingHorizontal: 12, borderWidth: 0.5, borderColor: c.hairline }}>
+          <View key={m.user_id} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.card, borderRadius: 8, paddingVertical: 6, paddingHorizontal: 12, borderWidth: 0.5, borderColor: c.hairline }}>
             <T v="caption">{m.user_id === me ? 'You' : m.name}</T>
             <T v="label" c="textSecondary">
               {m.role}

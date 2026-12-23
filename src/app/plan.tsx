@@ -325,7 +325,7 @@ export default function Plan() {
       {shot ? (
         <Card gap={8} style={!words.trim() ? { marginTop: -36, ...shadow(dark ? 0.4 : 0.12) } : undefined}>
           <Row gap={10}>
-            <Image source={{ uri: `data:${shot.mime};base64,${shot.data}` }} style={{ width: 56, height: 56, borderRadius: 10 }} accessibilityLabel="Your screenshot" />
+            <Image source={{ uri: `data:${shot.mime};base64,${shot.data}` }} style={{ width: 56, height: 56, borderRadius: 8 }} accessibilityLabel="Your screenshot" />
             <Col gap={2} style={{ flex: 1 }}>
               <T v="bodyStrong">Your screenshot</T>
               <T v="caption" c="textSecondary">
@@ -430,7 +430,7 @@ export default function Plan() {
             Want to change something? Just type it
           </T>
         </Row>
-        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: c.sunken, borderRadius: 22, paddingLeft: 14, paddingRight: 4, minHeight: 44 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: c.sunken, borderRadius: 10, paddingLeft: 14, paddingRight: 4, minHeight: 44 }}>
           <TextInput
             value={more}
             onChangeText={setMore}
@@ -678,7 +678,7 @@ function Line({ icon, pic, label, value, sub, onPress, loading, flag, muted, las
   const { c } = useTheme();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${value}${flag ? ', assumed' : ''}. Change`} onPress={onPress} disabled={loading} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: c.hairline }, pressed && { opacity: 0.6 }]}>
-      <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: flag ? c.ai : c.sunken, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: 40, height: 40, borderRadius: 8, backgroundColor: flag ? c.ai : c.sunken, alignItems: 'center', justifyContent: 'center' }}>
         {pic || LINE_3D[icon] ? <Icon3D name={pic ?? LINE_3D[icon]!} size={28} /> : <Icon name={icon} size={17} color={flag ? c.aiIcon : c.tagText} />}
       </View>
       <View style={{ flex: 1, gap: 2 }}>
@@ -687,7 +687,7 @@ function Line({ icon, pic, label, value, sub, onPress, loading, flag, muted, las
             {label}
           </T>
           {flag && !loading ? (
-            <View style={{ backgroundColor: c.ai, borderRadius: 999, paddingHorizontal: 7, paddingVertical: 1 }}>
+            <View style={{ backgroundColor: c.ai, borderRadius: 8, paddingHorizontal: 7, paddingVertical: 1 }}>
               <T v="label" c="aiIcon" style={{ fontSize: 10.5, letterSpacing: 0.3 }}>
                 ASSUMED
               </T>

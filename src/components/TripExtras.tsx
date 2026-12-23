@@ -100,7 +100,7 @@ export function WeatherCard({ trip, geo }: { trip: Trip; geo: TripGeo | null }) 
           const l = weatherLabel(d.code);
           const icon = l.icon === 'sun' ? 'sun' : l.icon === 'rain' || l.icon === 'storm' ? 'rain' : 'cloud';
           return (
-            <View key={d.date} accessibilityLabel={`${shortDay(d.date)}: ${l.label}, ${d.max}° high, ${d.min}° low${d.rain ? `, ${d.rain} mm rain` : ''}`} style={{ flexGrow: 1, alignItems: 'center', gap: 4, paddingVertical: 10, paddingHorizontal: 10, borderRadius: 14, backgroundColor: c.tint, minWidth: 74 }}>
+            <View key={d.date} accessibilityLabel={`${shortDay(d.date)}: ${l.label}, ${d.max}° high, ${d.min}° low${d.rain ? `, ${d.rain} mm rain` : ''}`} style={{ flexGrow: 1, alignItems: 'center', gap: 4, paddingVertical: 10, paddingHorizontal: 10, borderRadius: 10, backgroundColor: c.tint, minWidth: 74 }}>
               <T v="label" c="textSecondary">
                 {shortDay(d.date)}
               </T>
@@ -163,13 +163,13 @@ export function TripTools({ trip, link, canPost, over = false }: { trip: Trip; l
             gap: 10,
             paddingVertical: 12,
             paddingHorizontal: 12,
-            borderRadius: 16,
+            borderRadius: 10,
             backgroundColor: c.card,
             opacity: pressed ? 0.94 : 1,
             transform: [{ scale: pressed ? 0.97 : 1 }],
             ...({ boxShadow: c.cardShadow } as object),
           })}>
-          <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: c.sunken, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 40, height: 40, borderRadius: 8, backgroundColor: c.sunken, alignItems: 'center', justifyContent: 'center' }}>
             {t.pic ? <Icon3D name={t.pic} size={30} /> : <Icon name={t.icon} size={18} color={c.tagText} />}
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>

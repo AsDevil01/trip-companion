@@ -293,7 +293,7 @@ function HotelCard({ h, nights, rooms, theme, onPress, dark }: { h: HotelResult;
   const { c } = useTheme();
   const board = cleanBoard(h.board);
   return (
-    <PressScale label={h.name} onPress={onPress} style={[{ backgroundColor: c.card, borderRadius: 20, overflow: 'hidden' }, dark ? { borderWidth: 0.5, borderColor: c.hairline } : shadow(0.1)]}>
+    <PressScale label={h.name} onPress={onPress} style={[{ backgroundColor: c.card, borderRadius: 10, overflow: 'hidden' }, dark ? { borderWidth: 0.5, borderColor: c.hairline } : shadow(0.1)]}>
       <PhotoPager photos={h.photos} height={196} theme={theme} onPress={onPress}>
         <View pointerEvents="none" style={{ position: 'absolute', top: 10, left: 10, right: 10, flexDirection: 'row', justifyContent: 'space-between' }}>
           {h.refundable ? <Glass label="Free cancellation" icon="undo" strong /> : <View />}
@@ -306,7 +306,7 @@ function HotelCard({ h, nights, rooms, theme, onPress, dark }: { h: HotelResult;
         </T>
         {h.rating ? (
           <Row gap={6}>
-            <View style={{ backgroundColor: c.success, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1 }}>
+            <View style={{ backgroundColor: c.success, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 1 }}>
               <T v="label" c="#FFFFFF">
                 {(h.rating > 5 ? h.rating : h.rating * 2).toFixed(1)}
               </T>

@@ -78,7 +78,7 @@ export default function Hotel() {
               <T v="title">{h.name}</T>
               {h.rating ? (
                 <Row gap={6}>
-                  <View style={{ backgroundColor: c.success, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1 }}>
+                  <View style={{ backgroundColor: c.success, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 1 }}>
                     <T v="label" c="#FFFFFF">
                       {(h.rating > 5 ? h.rating : h.rating * 2).toFixed(1)}
                     </T>

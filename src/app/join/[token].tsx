@@ -118,7 +118,7 @@ export default function Join() {
   const header =
     step === 'invite' ? (
       <Hero place={p.destination ?? p.title} theme={p.theme} height={500}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.18)', borderWidth: 0.5, borderColor: 'rgba(255,255,255,0.32)', borderRadius: 999, paddingVertical: 5, paddingLeft: 5, paddingRight: 12, marginBottom: 10, ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' } as object) : {}) }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.18)', borderWidth: 0.5, borderColor: 'rgba(255,255,255,0.32)', borderRadius: 8, paddingVertical: 5, paddingLeft: 5, paddingRight: 12, marginBottom: 10, ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' } as object) : {}) }}>
           <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: '#F4C77B', alignItems: 'center', justifyContent: 'center' }}>
             <T v="label" c="#0F1B2E">
               {inviter.charAt(0).toUpperCase()}
@@ -133,7 +133,7 @@ export default function Join() {
         </T>
         <Row gap={6} wrap style={{ marginTop: 8, marginBottom: 44 }}>
           {[range(p.start_date, p.end_date), p.destination, count > 1 ? `${count} going` : null].filter(Boolean).map((x) => (
-            <View key={String(x)} style={{ backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: 999, paddingVertical: 5, paddingHorizontal: 10 }}>
+            <View key={String(x)} style={{ backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: 8, paddingVertical: 5, paddingHorizontal: 10 }}>
               <T v="label" c="#FFFFFF">
                 {x}
               </T>
@@ -196,7 +196,7 @@ export default function Join() {
           ) : null}
           <PrefsForm value={prefs} onChange={setPrefs} />
           {datePoll ? (
-            <Row gap={8} style={{ backgroundColor: c.tag, borderRadius: 14, padding: 10 }}>
+            <Row gap={8} style={{ backgroundColor: c.tag, borderRadius: 10, padding: 10 }}>
               <Icon name="calendar" size={16} color={c.tagText} />
               <T v="caption" c="tagText" style={{ flex: 1 }}>
                 The group is voting on dates. You&apos;ll see the vote next.

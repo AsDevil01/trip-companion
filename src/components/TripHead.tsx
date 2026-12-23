@@ -1,0 +1,301 @@
+// The top of every trip screen: the place as a living paper picture with your group in it, the trip's name on the
+// ground below, and the tabs as the tops of paper pages. It folds away to one line as you scroll down.
+import { router } from 'expo-router';
+import { type TabListProps, type TabTriggerSlotProps } from 'expo-router/ui';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Platform, Pressable, View, ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
+
+import { Icon, type IconName } from '@/components/Icon';
+import { PaperWorld } from '@/components/PaperWorld';
+import { T } from '@/components/ui';
+import { awayTimes, compactRange } from '@/lib/format';
+import { motionTag } from '@/lib/motion';
+import type { Mode } from '@/lib/paper/kit';
+import { skyAt } from '@/lib/paper/sky';
+import { whereIs } from '@/lib/paper/where';
+import { transitionPress } from '@/lib/transitions';
+import type { Booking, Member, Trip } from '@/lib/types';
+import { useTheme } from '@/theme';
+
+const web = Platform.OS === 'web';
+const pointer: ViewStyle = web ? ({ cursor: 'pointer' } as ViewStyle) : {};
+const PICTURE = 172;
+const TITLE = 64;
+const TABS = 42;
+const BAR = 54;
+export const headHeights = (inset: number) => ({ room: PICTURE + TITLE + TABS + inset, tight: BAR + TABS + inset });
+
+/** How the trip gets there, for the picture. */
+export function tripMode(trip: Trip): Mode | null {
+  const legs = trip.plan?.getting_there ?? [];
+  const m = (legs.find((l) => l.best) ?? legs[0])?.mode;
+  return m === 'bus' || m === 'train' || m === 'flight' ? m : m ? 'car' : null;
+}
+
+type Props = {
+  trip: Trip;
+  members: Member[];
+  bookings: Booking[];
+  here: string[];
+  fresh: number;
+  inChat: boolean;
+  onBack: () => void;
+};
+type TabRow = { active: number; count: number; ground: string };
+
+export function TripHead({ trip, members, bookings, here, fresh, inChat, onBack, row, host, path, children, style: _style, ...rest }: Props & TabListProps & { row: TabRow; host: React.RefObject<unknown>; path: string }) {
+  const insets = useSafeAreaInsets();
+  const { room, tight } = headHeights(insets.top);
+  const place = trip.destination ?? trip.title;
+  const w = useMemo(() => whereIs(place, trip.theme, trip.title), [place, trip.theme, trip.title]);
+  const ground = useGround(w.at);
+  const done = bookings.filter((b) => b.status !== 'to_book').length;
+  const head = useRef<HTMLElement | null>(null);
+  const picture = useRef<HTMLElement | null>(null);
+  const name = useRef<HTMLElement | null>(null);
+  const sub = useRef<HTMLElement | null>(null);
+  const tools = useRef<HTMLElement | null>(null);
+  const size = trip.title.length <= 21 ? 29 : trip.title.length <= 28 ? 24 : 20;
+
+  // Folds with the scroll of whichever tab is showing, straight on the elements so it never waits for a render.
+  useEffect(() => {
+    if (!web) return;
+    const el = host.current as HTMLElement | null;
+    if (!el || typeof el.addEventListener !== 'function') return;
+    const max = room - tight;
+    let raf = 0;
+    let y = 0;
+    const put = () => {
+      raf = 0;
+      const s = Math.min(max, Math.max(0, y));
+      const p = s / max;
+      const set = (n: HTMLElement | null, v: string) => n && (n.style.transform = v);
+      set(head.current, `translateY(${-s}px)`);
+      set(tools.current, `translateY(${s}px)`);
+      set(picture.current, `translateY(${s * 0.45}px)`);
+      set(name.current, `translate(${44 * p}px, ${16 * p}px) scale(${1 - (1 - 19 / size) * p})`);
+      if (sub.current) sub.current.style.opacity = String(Math.max(0, 1 - p * 2.4));
+      if (head.current) head.current.dataset.tight = p > 0.55 ? '1' : '';
+    };
+    const isPage = (n: EventTarget | null): n is HTMLElement => n instanceof HTMLElement && n.scrollHeight > n.clientHeight && n.clientHeight > 220 && /(auto|scroll)/.test(getComputedStyle(n).overflowY);
+    const on = (e: Event) => {
+      if (inChat || !isPage(e.target)) return;
+      y = e.target.scrollTop;
+      if (!raf) raf = requestAnimationFrame(put);
+    };
+    el.addEventListener('scroll', on, { capture: true, passive: true });
+    // A different tab: fold or unfold to where that one is.
+    if (head.current) head.current.dataset.ease = '1';
+    const settle = () => {
+      const page = inChat ? null : [...el.querySelectorAll('div')].find((n) => n.offsetParent && isPage(n));
+      y = inChat ? max : (page?.scrollTop ?? 0);
+      put();
+    };
+    settle();
+    const t = setTimeout(settle, 90);
+    const u = setTimeout(() => head.current && (head.current.dataset.ease = ''), 420);
+    return () => {
+      el.removeEventListener('scroll', on, { capture: true } as EventListenerOptions);
+      clearTimeout(t);
+      clearTimeout(u);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [host, room, tight, inChat, path, size]);
+
+  return (
+    <View
+      ref={head as never}
+      {...motionTag({ head: '' })}
+      style={[{ zIndex: 4, height: web ? room : undefined }, web ? ({ position: 'absolute', top: 0, left: 0, right: 0, willChange: 'transform' } as unknown as ViewStyle) : null]}>
+      <View style={{ height: PICTURE + insets.top, overflow: 'hidden', backgroundColor: ground }}>
+        <View ref={picture as never} {...motionTag({ move: '' })}>
+          <PaperWorld id={w.id} place={w.name} at={w.at} height={PICTURE + insets.top} people={trip.travellers} mode={tripMode(trip)} lit={bookings.length ? done / bookings.length : 1} label={`${place}, cut from paper, with ${trip.travellers} ${trip.travellers === 1 ? 'person' : 'people'}`} />
+        </View>
+      </View>
+      <View style={{ height: TITLE, marginTop: -1, backgroundColor: ground, paddingHorizontal: 20, paddingTop: 2 }}>
+        <View ref={name as never} {...motionTag({ move: '' })} style={{ transformOrigin: 'left center' } as ViewStyle}>
+          <T v="display" c="#FFFFFF" lines={1} style={{ fontSize: size, lineHeight: 34 }}>
+            {trip.title}
+          </T>
+        </View>
+        <View ref={sub as never} {...motionTag({ move: '' })}>
+          <WhoWhen trip={trip} members={members} here={here} ring={ground} />
+        </View>
+      </View>
+      <View style={{ backgroundColor: ground, marginTop: -1 }}>
+        <PageTabs {...rest} {...row}>
+          {children}
+        </PageTabs>
+      </View>
+      <View ref={tools as never} {...motionTag({ move: '' })} style={{ position: 'absolute', top: insets.top + 9, left: 14, right: 12, flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Tools onBack={onBack} id={trip.id} fresh={fresh} inChat={inChat} />
+      </View>
+    </View>
+  );
+}
+
+/** On a wide screen the picture stands beside the plan, full height, like the open page of a book. */
+export function TripPoster({ trip, members, bookings, here, fresh, inChat, onBack, height, width }: Props & { height: number; width: number }) {
+  const place = trip.destination ?? trip.title;
+  const w = useMemo(() => whereIs(place, trip.theme, trip.title), [place, trip.theme, trip.title]);
+  const ground = useGround(w.at);
+  const done = bookings.filter((b) => b.status !== 'to_book').length;
+  return (
+    <View style={{ position: 'absolute', left: 0, top: 0, width, height, backgroundColor: ground }}>
+      <PaperWorld id={w.id} place={w.name} name={place} local={w.local} at={w.at} height={height - 124} people={trip.travellers} mode={tripMode(trip)} lit={bookings.length ? done / bookings.length : 1} roof={1 - 66 / (height - 124)} />
+      <View style={{ paddingHorizontal: 28, gap: 6, paddingTop: 6 }}>
+        <T v="display" c="#FFFFFF" lines={2} style={{ fontSize: 32, lineHeight: 34 }}>
+          {trip.title}
+        </T>
+        <WhoWhen trip={trip} members={members} here={here} ring={ground} />
+      </View>
+      <View style={{ position: 'absolute', top: 16, left: 20, right: 20, flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Tools onBack={onBack} id={trip.id} fresh={fresh} inChat={inChat} />
+      </View>
+    </View>
+  );
+}
+
+/** The ground colour under a place's picture right now. */
+export function useGround(at: [number, number]): string {
+  const [lat, lon] = at;
+  const [ground, setGround] = useState(() => skyAt([lat, lon]).ground);
+  useEffect(() => {
+    const set = () => setGround(skyAt([lat, lon]).ground);
+    set();
+    const t = setInterval(set, 60_000);
+    return () => clearInterval(t);
+  }, [lat, lon]);
+  return ground;
+}
+
+function Tools({ onBack, id, fresh, inChat }: { onBack: () => void; id: string; fresh: number; inChat: boolean }) {
+  return (
+    <>
+      <PaperButton icon="arrow-left" label="Back to trips" onPress={onBack} />
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        {inChat ? null : <PaperButton icon="message" label={fresh ? `Chat, ${fresh} new` : 'Chat'} word="Chat" count={fresh} onPress={() => router.push(`/trip/${id}/chat` as never)} />}
+        <PaperButton icon="user-plus" label="Invite" word="Invite" onPress={() => router.push(`/trip/${id}/invite` as never)} />
+      </View>
+    </>
+  );
+}
+
+/** A small button cut from white paper, for use over pictures. */
+export function PaperButton({ icon, label, word, count, onPress }: { icon: IconName; label: string; word?: string; count?: number; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      hitSlop={6}
+      style={({ pressed }) => [
+        { height: 36, minWidth: 36, borderRadius: word ? 8 : 18, paddingHorizontal: word ? 10 : 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', transform: [{ translateY: pressed ? 1 : 0 }], ...({ boxShadow: pressed ? 'none' : '0 1px 0 rgba(6, 18, 48, 0.5), 0 4px 10px -3px rgba(6, 18, 48, 0.45)' } as ViewStyle) },
+        pointer,
+      ]}>
+      <Icon name={icon} size={18} color="#0F1B2E" />
+      {word ? (
+        <View {...motionTag({ word: '' })} style={{ marginLeft: 6 }}>
+          <T v="label" c="#0F1B2E" lines={1} style={{ fontSize: 14, lineHeight: 18 }}>
+            {word}
+          </T>
+        </View>
+      ) : null}
+      {count ? (
+        <View style={{ minWidth: 18, height: 18, borderRadius: 9, backgroundColor: '#C9432E', marginLeft: 6, paddingHorizontal: 5, alignItems: 'center', justifyContent: 'center' }}>
+          <T v="label" c="#FFFFFF" style={{ fontSize: 12, lineHeight: 15 }}>
+            {count > 9 ? '9+' : String(count)}
+          </T>
+        </View>
+      ) : null}
+    </Pressable>
+  );
+}
+
+function WhoWhen({ trip, members, here, ring }: { trip: Trip; members: Member[]; here: string[]; ring: string }) {
+  // Door to door: an overnight train that leaves the night before counts as part of the trip.
+  const away = awayTimes(trip.plan, trip.start_date, trip.end_date);
+  const when = compactRange(away.leave?.date ?? trip.start_date, away.home?.date ?? trip.end_date);
+  const first = here.length === 1 ? (members.find((m) => m.user_id === here[0])?.name?.split(' ')[0] ?? 'Someone') : null;
+  const who = trip.travellers > members.length ? `${trip.travellers} going, ${members.length} joined` : `${members.length} ${members.length === 1 ? 'person' : 'people'}`;
+  const live = here.length ? `${first ?? `${here.length} people`} here now` : null;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, height: 24 }}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Open the group chat" hitSlop={8} onPress={() => router.push(`/trip/${trip.id}/chat` as never)} style={pointer}>
+        <Faces people={[...members].sort((a, b) => Number(here.includes(b.user_id)) - Number(here.includes(a.user_id)))} here={here} ring={ring} />
+      </Pressable>
+      <T v="caption" c="#D5DEEE" lines={1} style={{ flex: 1 }}>
+        {[when, live ?? who].filter(Boolean).join(', ')}
+      </T>
+    </View>
+  );
+}
+
+/** Up to four overlapping initials of the people in the trip; a green dot on anyone who has it open now. */
+export function Faces({ people, here = [], ring = '#FFFFFF', size = 24 }: { people: { user_id: string; name: string }[]; here?: string[]; ring?: string; size?: number }) {
+  if (!people.length) return null;
+  const shown = people.slice(0, 4);
+  const more = people.length - shown.length;
+  const disc: ViewStyle = { width: size, height: size, borderRadius: size / 2, borderWidth: 1.5, borderColor: ring, alignItems: 'center', justifyContent: 'center' };
+  return (
+    <View style={{ flexDirection: 'row' }}>
+      {shown.map((p, i) => (
+        <View key={p.user_id} style={[disc, { marginLeft: i ? -7 : 0, backgroundColor: SHIRTS[i % SHIRTS.length] }]}>
+          <T v="label" c="#0F1B2E" style={{ fontSize: size * 0.46, lineHeight: size * 0.56 }}>
+            {(p.name || '?').trim().charAt(0).toUpperCase() || '?'}
+          </T>
+          {here.includes(p.user_id) ? <View accessibilityLabel={`${p.name} is here now`} style={{ position: 'absolute', right: -2, bottom: -2, width: 9, height: 9, borderRadius: 5, backgroundColor: '#3CCB7F', borderWidth: 1.5, borderColor: ring }} /> : null}
+        </View>
+      ))}
+      {more > 0 ? (
+        <View style={[disc, { marginLeft: -7, backgroundColor: '#FFFFFF' }]}>
+          <T v="label" c="#0F1B2E" style={{ fontSize: size * 0.42, lineHeight: size * 0.5 }}>{`+${more}`}</T>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+const SHIRTS = ['#F4C56E', '#A9CDEE', '#F0A493', '#A6D5BD'];
+
+// ---------- tabs ----------
+/** The tabs as the tops of paper pages: the open one is the page below. */
+export function PageTabs({ children, style: _style, active = 0, count = 5, ground, wide, ...rest }: TabListProps & { active?: number; count?: number; ground?: string; wide?: boolean }) {
+  const { c } = useTheme();
+  const [w, setW] = useState(0);
+  const inset = 12;
+  const seg = w ? (w - inset * 2) / count : 0;
+  return (
+    <View {...rest} onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ height: TABS, flexDirection: 'row', paddingHorizontal: inset, backgroundColor: ground, borderBottomWidth: 0, ...(wide ? { height: TABS + 12, paddingTop: 12 } : null) }}>
+      {seg ? (
+        <View pointerEvents="none" {...motionTag({ pill: '' })} style={{ position: 'absolute', left: inset, top: wide ? 16 : 4, bottom: 0, width: seg, transform: [{ translateX: active * seg }] }}>
+          <View style={{ flex: 1, backgroundColor: c.page, borderTopLeftRadius: 9, borderTopRightRadius: 9 }} />
+          {/* Where the tab spreads into its page. */}
+          <Svg width={9} height={9} viewBox="0 0 9 9" style={{ position: 'absolute', left: -8.5, bottom: 0 }}>
+            <Path d="M9 0v9H0A9 9 0 0 0 9 0z" fill={c.page} />
+          </Svg>
+          <Svg width={9} height={9} viewBox="0 0 9 9" style={{ position: 'absolute', right: -8.5, bottom: 0 }}>
+            <Path d="M0 0v9h9A9 9 0 0 1 0 0z" fill={c.page} />
+          </Svg>
+        </View>
+      ) : null}
+      {children}
+    </View>
+  );
+}
+
+export function PageTab({ label, hide, isFocused, ref: _ref, ...props }: TabTriggerSlotProps & { label: string; hide?: boolean }) {
+  return (
+    <Pressable
+      {...props}
+      onPress={(e) => transitionPress(e, props.onPress as never, 'fade')}
+      accessibilityRole="tab"
+      aria-selected={!!isFocused}
+      style={({ pressed }) => [{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 3 }, hide && { display: 'none' }, pointer, pressed && !isFocused && { opacity: 0.7 }]}>
+      <T v="label" c={isFocused ? 'text' : '#BCC8DE'} style={{ fontSize: 15, lineHeight: 19, fontFamily: isFocused ? 'Anek_700' : 'Anek_600' }}>
+        {label}
+      </T>
+    </Pressable>
+  );
+}

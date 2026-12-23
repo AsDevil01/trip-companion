@@ -20,6 +20,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { haptic } from '@/lib/haptics';
+import { useHeadRoom } from '@/lib/head';
 import { motionTag, useReduceMotion } from '@/lib/motion';
 import { useTheme } from '@/theme';
 import { Colors, radius, type, TypeName } from '@/theme/tokens';
@@ -114,7 +115,10 @@ export function Screen({
   nav?: boolean;
 }) {
   const { c } = useTheme();
-  const pad: ViewStyle = padded ? { paddingHorizontal: 20, paddingTop: 16, paddingBottom: nav ? 104 : 28 } : nav ? { paddingBottom: 104 } : {};
+  // Inside a trip, the shared header lies over the top of the screen.
+  const { room, max } = useHeadRoom();
+  const over = edges.length ? 0 : room;
+  const pad: ViewStyle = padded ? { paddingHorizontal: 20, paddingTop: 16 + over, paddingBottom: nav ? 104 : 28 } : { ...(nav ? { paddingBottom: 104 } : null), ...(over ? { paddingTop: over } : null) };
   const body = scroll ? (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={[{ gap: 16 }, pad, contentStyle]} keyboardShouldPersistTaps="handled">
       {children}
@@ -123,7 +127,7 @@ export function Screen({
     <View style={[{ flex: 1, gap: 16 }, pad, contentStyle]}>{children}</View>
   );
   const inner = (
-    <View style={{ flex: 1, width: '100%', maxWidth: MAX_W, alignSelf: 'center' }}>
+    <View style={{ flex: 1, width: '100%', maxWidth: max ?? MAX_W, alignSelf: 'center' }}>
       {top}
       {body}
       {footer ? <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 14 }}>{footer}</View> : null}
@@ -343,7 +347,7 @@ export function Radio({ on }: { on: boolean }) {
 export function Seg<V extends string>({ items, value, onChange }: { items: { value: V; label: string }[]; value: V; onChange: (v: V) => void }) {
   const { c } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', backgroundColor: c.segTrack, borderRadius: 10, padding: 3, gap: 2 }}>
+    <View style={{ flexDirection: 'row', backgroundColor: c.segTrack, borderRadius: 8, padding: 3, gap: 2 }}>
       {items.map((it) => {
         const on = it.value === value;
         return (
@@ -356,7 +360,7 @@ export function Seg<V extends string>({ items, value, onChange }: { items: { val
               onChange(it.value);
             }}
             style={[
-              { flex: 1, paddingVertical: 9, borderRadius: 8, alignItems: 'center', backgroundColor: on ? c.segActive : 'transparent' },
+              { flex: 1, paddingVertical: 9, borderRadius: 6, alignItems: 'center', backgroundColor: on ? c.segActive : 'transparent' },
               on && ({ boxShadow: c.cardShadow } as ViewStyle),
               pointer,
             ]}>
@@ -439,7 +443,7 @@ export function ListRow({
   );
   if (!onPress) return inner;
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [pointer, { borderRadius: 10, marginHorizontal: -6, paddingHorizontal: 6 }, pressed && { backgroundColor: c.press }]}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [pointer, { borderRadius: 8, marginHorizontal: -6, paddingHorizontal: 6 }, pressed && { backgroundColor: c.press }]}>
       {inner}
     </Pressable>
   );
@@ -502,7 +506,7 @@ export function Skeleton({ w = '60%', h = 12 }: { w?: number | `${number}%`; h?:
     loop.start();
     return () => loop.stop();
   }, [anim, still]);
-  return <Animated.View style={{ width: w, height: h, borderRadius: 6, backgroundColor: c.sunken, opacity: anim }} />;
+  return <Animated.View style={{ width: w, height: h, borderRadius: 4, backgroundColor: c.sunken, opacity: anim }} />;
 }
 
 export function Loading({ label }: { label?: string }) {

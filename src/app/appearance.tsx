@@ -8,13 +8,13 @@ import { palette, THEME_NAMES, TRIP_THEMES } from '@/theme/tokens';
 function Preview({ dark }: { dark: boolean }) {
   const p = dark ? palette.dark : palette.light;
   return (
-    <View style={{ height: 118, borderRadius: 14, padding: 10, gap: 6, backgroundColor: p.page, borderWidth: 1, borderColor: dark ? p.borderStrong : p.border }}>
+    <View style={{ height: 118, borderRadius: 10, padding: 10, gap: 6, backgroundColor: p.page, borderWidth: 1, borderColor: dark ? p.borderStrong : p.border }}>
       <View style={{ width: 44, height: 6, borderRadius: 3, backgroundColor: p.text }} />
-      <View style={{ borderRadius: 8, padding: 8, gap: 5, backgroundColor: p.card }}>
+      <View style={{ borderRadius: 6, padding: 8, gap: 5, backgroundColor: p.card }}>
         <View style={{ width: 64, height: 5, borderRadius: 3, backgroundColor: p.text }} />
         <View style={{ width: 90, height: 5, borderRadius: 3, backgroundColor: p.textSecondary }} />
       </View>
-      <View style={{ height: 18, borderRadius: 6, backgroundColor: p.action }} />
+      <View style={{ height: 18, borderRadius: 4, backgroundColor: p.action }} />
     </View>
   );
 }
