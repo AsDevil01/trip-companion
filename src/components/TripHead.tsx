@@ -2,7 +2,7 @@
 // ground below, and the tabs as the tops of paper pages. It folds away to one line as you scroll down.
 import { router } from 'expo-router';
 import { type TabListProps, type TabTriggerSlotProps } from 'expo-router/ui';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
@@ -15,7 +15,7 @@ import { motionTag } from '@/lib/motion';
 import type { Mode } from '@/lib/paper/kit';
 import { skyAt } from '@/lib/paper/sky';
 import { whereIs } from '@/lib/paper/where';
-import { transitionPress } from '@/lib/transitions';
+import { shareTo, transitionPress } from '@/lib/transitions';
 import type { Booking, Member, Trip } from '@/lib/types';
 import { useTheme } from '@/theme';
 
@@ -109,7 +109,7 @@ export function TripHead({ trip, members, bookings, here, fresh, inChat, onBack,
       ref={head as never}
       {...motionTag({ head: '' })}
       style={[{ zIndex: 4, height: web ? room : undefined }, web ? ({ position: 'absolute', top: 0, left: 0, right: 0, willChange: 'transform' } as unknown as ViewStyle) : null]}>
-      <View style={{ height: PICTURE + insets.top, overflow: 'hidden', backgroundColor: ground }}>
+      <View ref={(el: unknown) => shareTo(el, place)} style={{ height: PICTURE + insets.top, overflow: 'hidden', backgroundColor: ground }}>
         <View ref={picture as never} {...motionTag({ move: '' })}>
           <PaperWorld id={w.id} place={w.name} at={w.at} height={PICTURE + insets.top} people={trip.travellers} mode={tripMode(trip)} lit={bookings.length ? done / bookings.length : 1} label={`${place}, cut from paper, with ${trip.travellers} ${trip.travellers === 1 ? 'person' : 'people'}`} />
         </View>
@@ -131,6 +131,36 @@ export function TripHead({ trip, members, bookings, here, fresh, inChat, onBack,
       </View>
       <View ref={tools as never} {...motionTag({ move: '' })} style={{ position: 'absolute', top: insets.top + 9, left: 14, right: 12, flexDirection: 'row', justifyContent: 'space-between' }}>
         <Tools onBack={onBack} id={trip.id} fresh={fresh} inChat={inChat} />
+      </View>
+    </View>
+  );
+}
+
+/**
+ * The same picture and ground for screens that aren't a trip's tabs: planning, invites, stays. Scrolls with its page.
+ * `bleed` is the page's side padding, which it runs across.
+ */
+export function PlaceHead({ place, theme, hint, people = 0, mode = null, lit = 1, title, line, onBack, backLabel = 'Back', right, picture = PICTURE, bleed = 20, children }: { place: string; theme?: string | null; hint?: string | null; people?: number; mode?: Mode | null; lit?: number; title: string; line?: string; onBack?: () => void; backLabel?: string; right?: ReactNode; picture?: number; bleed?: number; children?: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  const w = useMemo(() => whereIs(place, theme, hint), [place, theme, hint]);
+  const ground = useGround(w.at);
+  return (
+    <View style={{ marginHorizontal: -bleed, marginTop: bleed ? -16 : 0, backgroundColor: ground }}>
+      <PaperWorld id={w.id} place={w.name} at={w.at} height={picture + insets.top} people={people} mode={mode} lit={lit} label={`${place}, cut from paper`} />
+      <View style={{ backgroundColor: ground, marginTop: -1, paddingHorizontal: 20, paddingTop: 2, paddingBottom: 16, gap: 2 }}>
+        <T v="display" c="#FFFFFF" lines={2} style={{ fontSize: title.length <= 21 ? 30 : 25, lineHeight: title.length <= 21 ? 33 : 28 }}>
+          {title}
+        </T>
+        {line ? (
+          <T c="#D5DEEE" style={{ fontSize: 15, lineHeight: 20 }}>
+            {line}
+          </T>
+        ) : null}
+        {children}
+      </View>
+      <View style={{ position: 'absolute', top: insets.top + 9, left: 14, right: 12, flexDirection: 'row', justifyContent: 'space-between' }}>
+        {onBack ? <PaperButton icon="arrow-left" label={backLabel} onPress={onBack} /> : <View />}
+        {right}
       </View>
     </View>
   );

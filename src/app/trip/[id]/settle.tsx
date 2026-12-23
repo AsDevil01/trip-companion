@@ -27,7 +27,7 @@ export default function Settle() {
 
   const remindAll = () => {
     // Shared with the group, so real names: "You" would mean whoever reads it.
-    const lines = plan.map((t) => `${realName(t.from)} → ${realName(t.to)}: ${inr(t.amount)}`);
+    const lines = plan.map((t) => `${realName(t.from)} pays ${realName(t.to)}: ${inr(t.amount)}`);
     track('settle_reminder_shared', { payments: plan.length });
     Linking.openURL(whatsappShare(`${trip.title}: settle up\n${lines.join('\n')}\nPay on any UPI app.`));
   };
@@ -37,7 +37,7 @@ export default function Settle() {
       <Back label="Money" href={`/trip/${trip.id}/expenses`} />
       <T v="display">Settle up</T>
       <T v="caption" c="textSecondary">
-        {`${trip.title} · ${inr(total)} spent by ${people} ${people === 1 ? 'person' : 'people'}`}
+        {`${trip.title}, ${inr(total)} spent by ${people} ${people === 1 ? 'person' : 'people'}`}
       </T>
       <Card gap={2}>
         <T v="caption" c="textSecondary">

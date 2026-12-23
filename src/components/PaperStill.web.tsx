@@ -9,7 +9,7 @@ import type { PaperStillProps } from './PaperStill';
 
 export type { PaperStillProps } from './PaperStill';
 
-export function PaperStill({ id, place, at, name, local, people = 0, mode = null, lit = 1, base, walk, style, children }: PaperStillProps) {
+export function PaperStill({ id, place, at, name, local, people = 0, mode = null, lit = 1, base, roof, walk, style, children }: PaperStillProps) {
   const box = useRef<HTMLDivElement | null>(null);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const [got, setGot] = useState<{ url: string; key: string } | null>(null);
@@ -44,11 +44,11 @@ export function PaperStill({ id, place, at, name, local, people = 0, mode = null
   useEffect(() => {
     if (!w || !h) return;
     let live = true;
-    still({ id, place, at: [lat, lon], w, h, name, local, people, mode, lit, base, walk }).then((url) => live && url && setGot({ url, key }));
+    still({ id, place, at: [lat, lon], w, h, name, local, people, mode, lit, base, roof, walk }).then((url) => live && url && setGot({ url, key }));
     return () => {
       live = false;
     };
-  }, [id, place, lat, lon, w, h, name, local, people, mode, lit, base, walk, key]);
+  }, [id, place, lat, lon, w, h, name, local, people, mode, lit, base, roof, walk, key]);
 
   const plain = useMemo(() => {
     const l = lightAt(new Date(), lat, lon);

@@ -16,6 +16,8 @@ export type PaperStillProps = {
   mode?: Mode | null;
   lit?: number;
   base?: number;
+  /** Keeps the name below this, 0..1 up the picture. */
+  roof?: number;
   walk?: number;
   style?: StyleProp<ViewStyle>;
   children?: ReactNode;

@@ -3,7 +3,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { Glass, GlassIcon, Hero, PhotoPager, PressScale, shadow } from '@/components/photo';
+import { Glass, PhotoPager, PressScale } from '@/components/photo';
+import { PaperButton, PlaceHead } from '@/components/TripHead';
 import { Button, Card, Chip, Col, Empty, Field, Notice, Row, Screen, Sheet, Skeleton, T } from '@/components/ui';
 import { hotelsAvailable, searchHotels } from '@/lib/api';
 import { track } from '@/lib/analytics';
@@ -106,7 +107,7 @@ export default function Stays() {
 
   if (!trip) return null;
   const nights = nightsBetween(checkin, checkout);
-  const summary = [range(checkin, checkout), `${people} ${people === 1 ? 'guest' : 'guests'}`, `${rooms} ${rooms === 1 ? 'room' : 'rooms'}`].join(' · ');
+  const summary = [range(checkin, checkout), `${people} ${people === 1 ? 'guest' : 'guests'}`, `${rooms} ${rooms === 1 ? 'room' : 'rooms'}`].join(', ');
   const links = partnerLinks('stay', { to: trip.destination, date: checkin, checkout, people, rooms, query: where });
 
   const open = (h: HotelResult) => {
@@ -116,29 +117,29 @@ export default function Stays() {
 
   return (
     <Screen>
-      <Hero
+      <PlaceHead
         place={trip.destination ?? where}
         theme={trip.theme}
-        height={200}
-        top={
-          <>
-            <GlassIcon icon="arrow-left" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace(`/trip/${trip.id}/bookings`))} />
-            {state === 'off' ? null : <Glass
-                label="Change"
-                icon="pencil"
-                strong
-                onPress={() => {
-                  setWhereDraft(where);
-                  setEditing(true);
-                }}
-              />}
-          </>
-        }>
-        <T v="label" c="rgba(255,255,255,0.85)">
-          {summary}
-        </T>
-        <T v="display" c="#FFFFFF" lines={2}>{`Stays in ${placeName(where || trip.destination) || 'town'}`}</T>
-      </Hero>
+        hint={trip.title}
+        people={people}
+        picture={132}
+        title={`Stays in ${placeName(where || trip.destination) || 'town'}`}
+        line={summary}
+        onBack={() => (router.canGoBack() ? router.back() : router.replace(`/trip/${trip.id}/bookings`))}
+        right={
+          state === 'off' ? null : (
+            <PaperButton
+              icon="pencil"
+              label="Change"
+              word="Change"
+              onPress={() => {
+                setWhereDraft(where);
+                setEditing(true);
+              }}
+            />
+          )
+        }
+      />
 
       {res?.mode === 'sandbox' ? (
         <Notice icon="info">Test bookings: real hotels and prices, but nothing is reserved and no money is taken.</Notice>
@@ -188,7 +189,7 @@ export default function Stays() {
               <Row gap={4}>
                 <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: now - gotAt > 15 * 60_000 ? c.toBook : c.success }} />
                 <T v="label" c="textSecondary">
-                  {`Live prices · ${ago(now - gotAt)}`}
+                  {`Live prices, ${ago(now - gotAt)}`}
                 </T>
                 <Icon name="refresh" size={12} color={c.textSecondary} />
               </Row>
@@ -232,7 +233,7 @@ export default function Stays() {
                 </T>
                 <T v="bodyStrong">{inr(s.price_per_night)}</T>
               </Row>
-              <T v="caption" c="textSecondary">{`${s.kind} · ${s.area} · per night, ${s.rooms} room${s.rooms === 1 ? '' : 's'}`}</T>
+              <T v="caption" c="textSecondary">{`${s.kind}, ${s.area}, per night, ${s.rooms} room${s.rooms === 1 ? '' : 's'}`}</T>
               {s.note ? (
                 <T v="caption" c="textSecondary">
                   {s.note}
@@ -293,7 +294,7 @@ function HotelCard({ h, nights, rooms, theme, onPress, dark }: { h: HotelResult;
   const { c } = useTheme();
   const board = cleanBoard(h.board);
   return (
-    <PressScale label={h.name} onPress={onPress} style={[{ backgroundColor: c.card, borderRadius: 10, overflow: 'hidden' }, dark ? { borderWidth: 0.5, borderColor: c.hairline } : shadow(0.1)]}>
+    <PressScale label={h.name} onPress={onPress} style={[{ backgroundColor: c.card, borderRadius: 10, overflow: 'hidden' }, { boxShadow: c.cardShadow } as object]}>
       <PhotoPager photos={h.photos} height={196} theme={theme} onPress={onPress}>
         <View pointerEvents="none" style={{ position: 'absolute', top: 10, left: 10, right: 10, flexDirection: 'row', justifyContent: 'space-between' }}>
           {h.refundable ? <Glass label="Free cancellation" icon="undo" strong /> : <View />}

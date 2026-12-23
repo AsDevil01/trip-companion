@@ -141,7 +141,7 @@ export default function Timeline() {
                     ) : null}
                     <T v="bodyStrong">{it.title}</T>
                     <T v="caption" c="textSecondary">
-                      {[it.place, duration(it.duration), it.cost_per_person ? `about ${inr(it.cost_per_person)} each` : null].filter(Boolean).join(' · ')}
+                      {[it.place, duration(it.duration), it.cost_per_person ? `about ${inr(it.cost_per_person)} each` : null].filter(Boolean).join(', ')}
                     </T>
                     {it.note ? (
                       <T v="caption" c="textSecondary">
@@ -171,12 +171,12 @@ export default function Timeline() {
           <Col gap={10}>
             {photoOf(item) ? <SightPhoto place={photoOf(item)!} near={where} height={180} round={14} /> : null}
             <T v="caption" c="textSecondary">
-              {[item.time, item.place, duration(item.duration)].filter(Boolean).join(' · ')}
+              {[item.time, item.place, duration(item.duration)].filter(Boolean).join(', ')}
             </T>
             {item.note ? <T v="body">{item.note}</T> : null}
             {item.cost_per_person ? (
               <T v="caption" c="textSecondary">
-                {`About ${inr(item.cost_per_person)} each · AI estimate`}
+                {`About ${inr(item.cost_per_person)} each (AI estimate)`}
               </T>
             ) : null}
             <Row gap={8}>

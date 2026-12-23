@@ -191,8 +191,6 @@ export function HomeStage({
         roof={1 - (Math.max(insets.top, 0) + 52) / picture}
         onTurn={(s) => turn(s, 'swipe')}
         label={read?.place ? `${world.name}, cut from paper` : page.key === 'home' ? `${city}, cut from paper` : `${page.name}, cut from paper`}>
-        {/* The picture's ground runs into the panel below without a seam. */}
-        <View pointerEvents="none" style={[{ position: 'absolute', left: 0, right: 0, bottom: -1, height: 28 }, web ? ({ backgroundImage: `linear-gradient(0deg, ${sky.ground}, transparent)`, transitionProperty: 'background-image', transitionDuration: '900ms' } as object) : null]} />
         <View style={{ position: 'absolute', top: Math.max(insets.top, 0) + 14, left: 20, right: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Pressable accessibilityRole="button" accessibilityLabel={`Starting from ${city}. Change city`} onPress={onCity} hitSlop={10} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 3, paddingVertical: 6 }, pointer, pressed && { opacity: 0.6 }]}>
             <T v="bodyStrong" c={sky.ink} style={[{ fontSize: 15, lineHeight: 20 }, lift]}>{`From ${city}`}</T>

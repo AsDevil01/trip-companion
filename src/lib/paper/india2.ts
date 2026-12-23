@@ -376,7 +376,8 @@ export function ropeBridge(s: Sheet, x0: number, x1: number, y: number, h: numbe
   const sag = (u: number) => y + h * (0.16 + 0.8 * (2 * u - 1) ** 2);
   const X = (u: number) => mix(x0, x1, u);
   const main = path((p) => {
-    for (let i = 0; i <= 40; i++) (i ? p.lineTo(X(i / 40), sag(i / 40)) : p.moveTo(X(0), sag(0)));
+    p.moveTo(X(0), sag(0));
+    for (let i = 1; i <= 40; i++) p.lineTo(X(i / 40), sag(i / 40));
   });
   s.line(main, h * 0.03, tone + 0.1);
   s.line(poly([[x0, y + h * 0.96], [x0 - h * 1.1, y]], false), h * 0.03, tone + 0.1);

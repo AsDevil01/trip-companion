@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { Photo, shadow } from '@/components/photo';
+import { Photo } from '@/components/photo';
 import { Button, Card, Col, Notice, Row, Screen, Skeleton, T } from '@/components/ui';
 import { addBooking, addExpense, bookHotel, postSystem, updateBooking } from '@/lib/api';
 import { track } from '@/lib/analytics';
@@ -17,7 +17,7 @@ import { useTheme } from '@/theme';
 export default function StayDone() {
   const { pid, tid } = useLocalSearchParams<{ pid?: string; tid?: string }>();
   const { trip, bookings, members, me, realName, refresh } = useTrip();
-  const { c, dark } = useTheme();
+  const { c } = useTheme();
   const [result, setResult] = useState<HotelBooking | null>(() => (pid ? bookedResult<HotelBooking>(pid) : null));
   const [error, setError] = useState('');
   const ran = useRef(false);
@@ -66,7 +66,7 @@ export default function StayDone() {
 
   return (
     <Screen>
-      <Card pad={false} style={{ overflow: 'hidden', ...shadow(dark ? 0.4 : 0.12) }}>
+      <Card pad={false} style={{ overflow: 'hidden'}}>
         <Photo uri={co?.photo || null} place={co?.photo ? null : trip.destination} theme={trip.theme} shade="bottom" style={{ height: 200 }}>
           <View style={{ position: 'absolute', left: 16, right: 16, bottom: 14, gap: 2 }}>
             <T v="label" c="rgba(255,255,255,0.85)">
@@ -87,8 +87,8 @@ export default function StayDone() {
                 <T v="title">{result.mode === 'sandbox' ? 'Test booking confirmed' : 'Booked'}</T>
               </Row>
               <Col gap={3}>
-                <T v="body">{[co?.room, cleanBoard(co?.board)].filter(Boolean).join(' · ')}</T>
-                <T v="caption" c="textSecondary">{`Booking ID ${result.bookingId}${result.confirmation ? ` · Hotel ref ${result.confirmation}` : ''}`}</T>
+                <T v="body">{[co?.room, cleanBoard(co?.board)].filter(Boolean).join(', ')}</T>
+                <T v="caption" c="textSecondary">{`Booking ID ${result.bookingId}${result.confirmation ? `, Hotel ref ${result.confirmation}` : ''}`}</T>
                 <T v="caption" c="textSecondary">{`${inr(result.price || co?.total || 0)} added to the trip's expenses${members.length > 1 ? `, split ${members.length} ways` : ''}`}</T>
               </Col>
               {result.mode === 'sandbox' ? <Notice icon="info">This was a test. No room is reserved and no money was taken.</Notice> : null}

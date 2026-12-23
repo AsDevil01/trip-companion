@@ -20,6 +20,7 @@ export type StillAsk = {
   mode?: Mode | null;
   lit?: number;
   base?: number;
+  roof?: number;
   /** The moment to light it for; now by default. */
   when?: number;
   /** Closer in on the people, for very small pictures. */
@@ -32,7 +33,7 @@ let desk: { stage: Stage; canvas: HTMLCanvasElement } | null = null;
 let clear = 0;
 let line: Promise<unknown> = Promise.resolve();
 
-const keyOf = (a: StillAsk) => [a.id, a.place, a.w, a.h, a.name ?? '', a.people ?? 0, a.mode ?? '', Math.round((a.lit ?? 1) * 8), a.base ?? '', a.walk ?? 0, Math.floor((a.when ?? Date.now()) / QUARTER)].join('|');
+const keyOf = (a: StillAsk) => [a.id, a.place, a.w, a.h, a.name ?? '', a.people ?? 0, a.mode ?? '', Math.round((a.lit ?? 1) * 8), a.base ?? '', a.roof ?? '', a.walk ?? 0, Math.floor((a.when ?? Date.now()) / QUARTER)].join('|');
 
 export function still(a: StillAsk): Promise<string | null> {
   const key = keyOf(a);
@@ -58,7 +59,7 @@ async function draw(a: StillAsk): Promise<string | null> {
     desk = { canvas, stage: new k.Stage({ canvas, quality: gpuTier() === 'high' ? 'high' : 'low', still: true, manual: true, onLost: () => (desk = null) }) };
   }
   const { stage, canvas } = desk;
-  const sc = k.scene(a.id, { words: a.name ? { name: a.name, local: a.local } : undefined, people: a.people ?? 0, mode: a.mode ?? null, base: a.base }, a.place);
+  const sc = k.scene(a.id, { words: a.name ? { name: a.name, local: a.local } : undefined, people: a.people ?? 0, mode: a.mode ?? null, base: a.base, roof: a.roof }, a.place);
   // Forget the last picture first, so a new shape doesn't cut it again.
   stage.sleep();
   stage.resize(a.w, a.h);

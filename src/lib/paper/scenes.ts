@@ -2,14 +2,14 @@
 import { AWAY } from './away';
 import { HOMES } from './homes';
 import * as J from './india2';
-import { type Place, ride, type SceneOptions, useTrain } from './kit';
+import { type Place, ride, type SceneOptions, setTrain } from './kit';
 import { PLACES } from './places';
 import { seedOf } from './sheet';
 import type { Layer, Scene } from './stage';
 import { THEMES } from './themes';
 
 export type { Mode, SceneOptions } from './kit';
-useTrain((s, x, y, h) => J.toyTrain(s, x, y, h, 3));
+setTrain((s, x, y, h) => J.toyTrain(s, x, y, h, 3));
 
 const ALL: Record<string, Place> = { ...HOMES, ...PLACES, ...AWAY, ...THEMES };
 export const sceneIds = Object.keys(ALL);

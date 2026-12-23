@@ -1,15 +1,18 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EMPTY_PREFS, PrefsForm, prefsReady } from '@/components/Group';
 import { Icon } from '@/components/Icon';
-import { Hero, shadow } from '@/components/photo';
-import { Button, Card, Chip, Col, Empty, Eyebrow, Field, Loading, Row, Screen, T, useToast } from '@/components/ui';
+import { PaperWorld } from '@/components/PaperWorld';
+import { Faces, PlaceHead, useGround } from '@/components/TripHead';
+import { Button, Card, Chip, Col, Empty, Field, Loading, Row, Screen, T, useToast } from '@/components/ui';
 import { claimTripPerson, joinTrip, tripPreview } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { range } from '@/lib/format';
+import { whereIs } from '@/lib/paper/where';
 import { declineInvite, previewPeople, type Prefs, savePrefs } from '@/lib/group';
 import { supabase } from '@/lib/supabase';
 import type { TripPerson } from '@/lib/types';
@@ -21,7 +24,9 @@ type Preview = Awaited<ReturnType<typeof tripPreview>>;
 export default function Join() {
   const { token } = useLocalSearchParams<{ token: string }>();
   const { profile, setName, googleEnabled, user } = useAuth();
-  const { c, dark } = useTheme();
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
   const toast = useToast();
   const [p, setP] = useState<Preview | null | undefined>(undefined);
   const [people, setPeople] = useState<{ names: string[]; waiting: number }>({ names: [], waiting: 0 });
@@ -49,6 +54,9 @@ export default function Join() {
       })
       .catch(() => setP(null));
   }, [token, user]);
+
+  const where = whereIs(p?.destination ?? p?.title ?? 'Trip', p?.theme, p?.title);
+  const ground = useGround(where.at);
 
   if (p === undefined) return <Loading label="Opening invite…" />;
   if (p === null)
@@ -114,46 +122,13 @@ export default function Join() {
   const going = people.names;
   const count = going.length + people.waiting;
   const inviter = p.owner_name || 'A friend';
-  // The invite opens big: the place fills the screen, so the first look sells the trip.
-  const header =
-    step === 'invite' ? (
-      <Hero place={p.destination ?? p.title} theme={p.theme} height={500}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.18)', borderWidth: 0.5, borderColor: 'rgba(255,255,255,0.32)', borderRadius: 8, paddingVertical: 5, paddingLeft: 5, paddingRight: 12, marginBottom: 10, ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' } as object) : {}) }}>
-          <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: '#F4C77B', alignItems: 'center', justifyContent: 'center' }}>
-            <T v="label" c="#0F1B2E">
-              {inviter.charAt(0).toUpperCase()}
-            </T>
-          </View>
-          <T v="label" c="#FFFFFF">
-            {already ? 'Your trip' : `${inviter} invited you`}
-          </T>
-        </View>
-        <T v="hero" c="#FFFFFF" lines={3} style={[{ fontSize: 42, lineHeight: 46, letterSpacing: -1 }, Platform.OS === 'web' ? ({ textShadow: '0 2px 24px rgba(0,0,0,0.35)' } as object) : null]}>
-          {p.title}
-        </T>
-        <Row gap={6} wrap style={{ marginTop: 8, marginBottom: 44 }}>
-          {[range(p.start_date, p.end_date), p.destination, count > 1 ? `${count} going` : null].filter(Boolean).map((x) => (
-            <View key={String(x)} style={{ backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: 8, paddingVertical: 5, paddingHorizontal: 10 }}>
-              <T v="label" c="#FFFFFF">
-                {x}
-              </T>
-            </View>
-          ))}
-        </Row>
-      </Hero>
-    ) : (
-      <Hero place={p.destination ?? p.title} theme={p.theme} height={210}>
-        <T v="eyebrow" c="rgba(255,255,255,0.9)">
-          {already ? 'Your trip' : `${inviter} invited you`}
-        </T>
-        <T v="display" c="#FFFFFF" style={{ fontSize: 32, lineHeight: 37 }} lines={2}>
-          {p.title}
-        </T>
-        <T v="caption" c="rgba(255,255,255,0.92)" style={{ marginBottom: 10 }}>
-          {[range(p.start_date, p.end_date), p.destination].filter(Boolean).join(' · ')}
-        </T>
-      </Hero>
-    );
+  const place = p.destination ?? p.title;
+  const dates = range(p.start_date, p.end_date);
+  const others = going.filter((n) => n && n !== inviter);
+  const names = [inviter, ...others].slice(0, 3).join(', ');
+  const rest = Math.max(0, count - Math.min(3, 1 + others.length));
+  // Once you say yes, there is one more person in the picture.
+  const header = <PlaceHead place={place} theme={p.theme} hint={p.title} people={Math.max(1, going.length) + (step === 'answers' && !already ? 1 : 0)} title={step === 'answers' ? 'You’re in' : p.title} line={[step === 'answers' ? p.title : null, dates].filter(Boolean).join(', ')} />;
 
   if (step === 'declined')
     return (
@@ -176,7 +151,6 @@ export default function Join() {
         {header}
         <Card gap={14} style={{ padding: 18 }}>
           <Col gap={4}>
-            <Eyebrow c="sunText">{"You're in"}</Eyebrow>
             <T v="title">What do you like?</T>
             <T v="caption" c="textSecondary">
               Four taps. The group sees it, and Trip AI uses it when it changes the plan.
@@ -209,46 +183,42 @@ export default function Join() {
       </Screen>
     );
 
+  // The invite opens big: the place fills the screen with the people going in it, so the first look sells the trip.
+  const wide = width >= 760;
+  const picture = Math.max(320, height - (already || profile?.name ? 300 : 366) - insets.bottom);
   return (
-    <Screen>
-      {header}
-      <Card gap={12} style={{ marginTop: -38, padding: 18, ...shadow(dark ? 0.4 : 0.12) }}>
-        <Eyebrow>{count > 1 ? `${count} going` : 'Who is going'}</Eyebrow>
-        <Row gap={10}>
-          <View style={{ flexDirection: 'row' }}>
-            {going.slice(0, 5).map((n, i) => (
-              <View key={i} style={{ width: 34, height: 34, borderRadius: 17, marginLeft: i ? -9 : 0, backgroundColor: c.tag, borderWidth: 2, borderColor: c.card, alignItems: 'center', justifyContent: 'center' }}>
-                <T v="label" c="tagText">
-                  {(n || '?').charAt(0).toUpperCase()}
-                </T>
-              </View>
-            ))}
-            {people.waiting ? (
-              <View style={{ width: 34, height: 34, borderRadius: 17, marginLeft: going.length ? -9 : 0, backgroundColor: c.sunken, borderWidth: 2, borderColor: c.card, alignItems: 'center', justifyContent: 'center' }}>
-                <T v="label" c="textSecondary">{`+${people.waiting}`}</T>
-              </View>
-            ) : null}
-          </View>
-          <T v="caption" c="textSecondary" style={{ flex: 1 }}>
-            {[going.slice(0, 3).join(', ') + (going.length > 3 ? ` and ${going.length - 3} more` : ''), people.waiting ? `${people.waiting} not joined yet` : null].filter(Boolean).join(' · ')}
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: ground }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
+        <PaperWorld id={where.id} place={where.name} name={place} local={where.local} at={where.at} people={Math.max(1, going.length)} height={picture} roof={1 - (insets.top + 24) / picture} label={`${place}, cut from paper, with everyone who is going`} />
+        <View style={{ width: '100%', maxWidth: wide ? 520 : undefined, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 4, paddingBottom: 18 + insets.bottom, gap: 14 }}>
+          <Col gap={6}>
+            <T v="bodyStrong" c="#F4C56E">
+              {already ? 'Your trip' : `${inviter} invited you`}
+            </T>
+            <T v="display" c="#FFFFFF" lines={2} style={{ fontSize: p.title.length > 24 ? 27 : 32, lineHeight: p.title.length > 24 ? 30 : 35 }}>
+              {p.title}
+            </T>
+            <Row gap={10} style={{ marginTop: 2 }}>
+              <Faces people={(going.length ? going : [inviter]).map((n, i) => ({ user_id: String(i), name: n }))} ring={ground} size={28} />
+              <T c="#D5DEEE" style={{ flex: 1, fontSize: 15, lineHeight: 20 }}>
+                {`${dates ? `${dates}. ` : ''}${names}${rest ? ` and ${rest} more` : ''} ${count > 1 ? 'are' : 'is'} going.`}
+              </T>
+            </Row>
+          </Col>
+          {!already && !profile?.name ? <Field accessibilityLabel="Your name" value={name} onChangeText={setNameText} placeholder="Your name, so they know it’s you" maxLength={40} /> : null}
+          {already ? (
+            <Button label="You're in. Open the trip" kind="amber" grow={false} onPress={() => router.replace(`/trip/${p.trip_id}`)} />
+          ) : (
+            <Row gap={10}>
+              <Button label="I'm in" kind="amber" loading={busy === 'in'} disabled={needName || !!busy} onPress={join} />
+              <Button label="Can't make it" kind="secondary" loading={busy === 'out'} disabled={needName || !!busy} onPress={decline} />
+            </Row>
+          )}
+          <T v="caption" c="#A9B7D2">
+            {`See the plan, vote on stays and rides, chat and split costs. ${googleEnabled ? 'No app to install and no sign-up; you can add Google later to use it on another phone.' : 'No app to install and no sign-up.'}`}
           </T>
-        </Row>
-        <T v="body">See the plan, vote on stays and rides, chat with everyone and split costs.</T>
-      </Card>
-      {!already && !profile?.name ? <Field label="Your name" value={name} onChangeText={setNameText} placeholder="What friends call you" maxLength={40} /> : null}
-      {already ? (
-        <Button label="You're in this trip · Open it" grow={false} onPress={() => router.replace(`/trip/${p.trip_id}`)} />
-      ) : (
-        <Row gap={10}>
-          <Button label="I'm in" icon="check" loading={busy === 'in'} disabled={needName || !!busy} onPress={join} />
-          <Button label="Can't make it" kind="secondary" loading={busy === 'out'} disabled={needName || !!busy} onPress={decline} />
-        </Row>
-      )}
-      <T v="caption" c="textSecondary" center>
-        {googleEnabled
-          ? 'No app to install and no sign-up. You can add Google later to use it on another phone.'
-          : 'No app to install and no sign-up.'}
-      </T>
-    </Screen>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }

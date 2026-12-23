@@ -619,7 +619,7 @@ function DatePollCard({ m, me, trip, members, who, nameOf, canVote, canEdit, can
     <View style={[{ backgroundColor: c.card, borderRadius: 10, padding: 13, gap: 8, maxWidth: '92%' }, lift(c.cardShadow)]}>
       <Row gap={6}>
         <Icon name="calendar" size={14} color={c.link} />
-        <T v="caption" c="textSecondary">{`${m.user_id === me ? 'You' : who} asked${p.closed ? ' · closed' : ''}`}</T>
+        <T v="caption" c="textSecondary">{`${m.user_id === me ? 'You' : who} asked${p.closed ? ', closed' : ''}`}</T>
       </Row>
       <T v="bodyStrong">{p.question}</T>
       {!p.closed && canVote ? (
@@ -656,7 +656,7 @@ function DatePollCard({ m, me, trip, members, who, nameOf, canVote, canEdit, can
             </Row>
             {chosen || lead || isCurrent(i) ? (
               <T v="label" c={chosen && isCurrent(i) ? 'success' : 'textSecondary'} style={{ marginLeft: 26 }}>
-                {[chosen ? (isCurrent(i) ? 'Trip moved to these dates' : 'Picked earlier') : lead ? 'Works for the most people' : null, isCurrent(i) && !chosen ? 'Current dates' : null].filter(Boolean).join(' · ')}
+                {[chosen ? (isCurrent(i) ? 'Trip moved to these dates' : 'Picked earlier') : lead ? 'Works for the most people' : null, isCurrent(i) && !chosen ? 'Current dates' : null].filter(Boolean).join(', ')}
               </T>
             ) : null}
             {names.length ? (
@@ -727,7 +727,7 @@ function PollCard({ m, me, who, nameOf, canVote, canClose, onDecide }: { m: Mess
     <View style={[{ backgroundColor: c.card, borderRadius: 10, padding: 13, gap: 8, maxWidth: '92%' }, lift(c.cardShadow)]}>
       <Row gap={6}>
         <Icon name="poll" size={14} color={c.link} />
-        <T v="caption" c="textSecondary">{`${m.user_id === me ? 'You' : who} asked${(p as { type?: string }).type === 'booking' ? ' the group to vote' : ''}${p.closed ? ' · closed' : ''}`}</T>
+        <T v="caption" c="textSecondary">{`${m.user_id === me ? 'You' : who} asked${(p as { type?: string }).type === 'booking' ? ' the group to vote' : ''}${p.closed ? ', closed' : ''}`}</T>
       </Row>
       <T v="bodyStrong">{p.question}</T>
       {p.options.map((o, i) => {
@@ -753,7 +753,7 @@ function PollCard({ m, me, who, nameOf, canVote, canClose, onDecide }: { m: Mess
                 </T>
               </Row>
               <T v="caption" c="textSecondary">
-                {votes.length ? `${n} · ${pct}%` : ''}
+                {votes.length ? `${n} (${pct}%)` : ''}
               </T>
             </Row>
             {names.length ? (
@@ -766,7 +766,7 @@ function PollCard({ m, me, who, nameOf, canVote, canClose, onDecide }: { m: Mess
       })}
       <Row between>
         <T v="label" c="textSecondary">
-          {votes.length ? `${votes.length} ${votes.length === 1 ? 'vote' : 'votes'}${!p.closed && canVote ? ' · tap again to take back' : ''}` : 'No votes yet'}
+          {votes.length ? `${votes.length} ${votes.length === 1 ? 'vote' : 'votes'}${!p.closed && canVote ? '. Tap again to take it back' : ''}` : 'No votes yet'}
         </T>
         {canClose && !p.closed ? (
           <Button
@@ -1007,7 +1007,7 @@ function Bubble({ m, me, name, accent, canEdit, latest, onChoice, onApply, onDis
         <Row gap={5}>
           <Icon name="sparkles" size={13} color={c.aiIcon} />
           <T v="label" c="textSecondary">
-            {`Trip AI${m.visible_to ? ' · only you' : ''}`}
+            {`Trip AI${m.visible_to ? ', only you' : ''}`}
           </T>
         </Row>
         <T v="body" selectable mask>
@@ -1022,7 +1022,7 @@ function Bubble({ m, me, name, accent, canEdit, latest, onChoice, onApply, onDis
         ) : null}
         <Row gap={6}>
           <T v="caption" c="textSecondary">
-            {basis === 'plan' ? 'From your plan' : basis === 'mixed' ? 'From your plan and general knowledge' : 'General knowledge · check before you go'}
+            {basis === 'plan' ? 'From your plan' : basis === 'mixed' ? 'From your plan and general knowledge' : 'General knowledge. Check before you go.'}
           </T>
           <Pressable onPress={onFlag} style={pointer} accessibilityRole="button">
             <T v="caption" c="link">
@@ -1048,7 +1048,7 @@ function Bubble({ m, me, name, accent, canEdit, latest, onChoice, onApply, onDis
         </T>
       </View>
       <T v="label" c="textSecondary" style={{ alignSelf: mine ? 'flex-end' : 'flex-start' }}>
-        {`${clock(m.created_at)}${m.visible_to ? ' · only you' : ''}`}
+        {`${clock(m.created_at)}${m.visible_to ? ', only you' : ''}`}
       </T>
     </Col>
   );

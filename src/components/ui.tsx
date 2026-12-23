@@ -21,7 +21,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { haptic } from '@/lib/haptics';
 import { useHeadRoom } from '@/lib/head';
-import { motionTag, useReduceMotion } from '@/lib/motion';
+import { useReduceMotion } from '@/lib/motion';
 import { useTheme } from '@/theme';
 import { Colors, radius, type, TypeName } from '@/theme/tokens';
 
@@ -184,7 +184,7 @@ export function Button({
 }: {
   label: string;
   onPress?: () => void;
-  kind?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  kind?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'amber';
   icon?: IconName;
   loading?: boolean;
   disabled?: boolean;
@@ -193,8 +193,8 @@ export function Button({
   testID?: string;
 }) {
   const { c, dark } = useTheme();
-  const bg = kind === 'primary' ? c.action : kind === 'secondary' ? (dark ? c.sunken : c.card) : 'transparent';
-  const fg = kind === 'primary' ? c.onAction : kind === 'danger' ? c.danger : kind === 'ghost' ? c.link : c.text;
+  const bg = kind === 'primary' ? c.action : kind === 'amber' ? '#F0A63C' : kind === 'secondary' ? (dark ? c.sunken : c.card) : 'transparent';
+  const fg = kind === 'primary' ? c.onAction : kind === 'amber' ? '#0F1B2E' : kind === 'danger' ? c.danger : kind === 'ghost' ? c.link : c.text;
   return (
     <Pressable
       testID={testID}
@@ -219,6 +219,7 @@ export function Button({
         },
         grow && { flexGrow: 1, flexBasis: 0 },
         kind === 'primary' && !disabled && ({ boxShadow: pressed ? 'none' : '0 1px 0 rgba(6, 18, 48, 0.55), 0 5px 12px -4px rgba(18, 48, 110, 0.45)' } as ViewStyle),
+        kind === 'amber' && ({ boxShadow: pressed ? 'none' : '0 2px 0 rgba(3, 8, 22, 0.6)' } as ViewStyle),
         kind === 'secondary' && ({ boxShadow: pressed ? 'none' : c.cardShadow } as ViewStyle),
         pointer,
         motion,

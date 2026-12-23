@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Linking, Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { Glass, Photo, PressScale, shadow } from '@/components/photo';
+import { Glass, Photo, PressScale } from '@/components/photo';
+import { Ticket } from '@/components/Ticket';
 import { Back, Button, Card, Checkbox, Chip, Col, Empty, Field, Notice, Row, Screen, SectionTitle, Status, T, useToast } from '@/components/ui';
 import { addExpense, appConfig, moreOptions, postSystem, readTicket, updateBooking } from '@/lib/api';
 import { track } from '@/lib/analytics';
@@ -37,17 +38,17 @@ const FIELDS: [keyof TicketFields, string][] = [
 function priceLabel(t: TravelOption) {
   if (t.rail) {
     const when = new Date(t.rail.checked_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-    if (t.rail.ahead) return `Real train from RailCore's current timetable, ${when} · check again when bookings open`;
-    return t.rail.fare_real ? `Real train and fare from RailCore, ${when} · check seats on IRCTC` : `Real train from RailCore · fare estimated · check IRCTC`;
+    if (t.rail.ahead) return `Real train from RailCore's current timetable, ${when} Check again when bookings open.`;
+    return t.rail.fare_real ? `Real train and fare from RailCore, ${when}. Check seats on IRCTC.` : `Real train from RailCore, fare estimated. Check IRCTC.`;
   }
-  return t.mode === 'train' ? 'AI estimate · check seats on IRCTC' : t.mode === 'drive' ? 'Fuel and tolls, estimated' : 'AI estimate · check the live fare';
+  return t.mode === 'train' ? 'AI estimate. Check seats on IRCTC.' : t.mode === 'drive' ? 'Fuel and tolls, estimated' : 'AI estimate. Check the live fare.';
 }
 
 export default function BookingScreen() {
   const { bid } = useLocalSearchParams<{ bid: string }>();
   const { trip, bookings, members, me, nameOf, realName, canPost, refresh, messages } = useTrip();
   const [asking, setAsking] = useState(false);
-  const { c, dark } = useTheme();
+  const { c } = useTheme();
   // Live hotel search only shows when the hotel partner accepts our key; otherwise the AI picks and partner sites cover stays.
   const hotelsOn = useHotelsAvailable();
   const [concierge, setConcierge] = useState<{ number: string; name: string } | null>(null);
@@ -123,13 +124,13 @@ export default function BookingScreen() {
   const date = travelOpt ? departDay(plan, trip.start_date, trip.end_date, isBack, travelOpt) : isBack ? trip.end_date : trip.start_date;
   const when = travelOpt && date ? `${day(date)}, ${travelOpt.depart}` : b.details.when;
   // A stay is check-in to check-out; a journey is the day it leaves.
-  const dateText = b.kind === 'stay' && trip.start_date && trip.end_date ? `${day(trip.start_date)} → ${day(trip.end_date)}` : date ? day(date) : null;
+  const dateText = b.kind === 'stay' && trip.start_date && trip.end_date ? `${day(trip.start_date)} to ${day(trip.end_date)}` : date ? day(date) : null;
   const links = partnerLinks(b.kind, { from, to, date, checkout: trip.end_date, people: trip.travellers, rooms: (chosen as StayOption | undefined)?.rooms, query: b.kind === 'stay' ? (chosen as StayOption | undefined)?.area || trip.destination : b.title });
   const details = [
-    isTravel ? `${from ?? ''} → ${to ?? ''}` : trip.destination,
+    isTravel ? `${from ?? ''} to ${to ?? ''}` : trip.destination,
     dateText,
     `${trip.travellers} ${trip.travellers === 1 ? 'person' : 'people'}`,
-    chosen ? ('depart' in chosen ? `${chosen.title} · ${chosen.depart}` : chosen.name) : null,
+    chosen ? ('depart' in chosen ? `${chosen.title}, ${chosen.depart}` : chosen.name) : null,
   ].filter(Boolean) as string[];
 
   const save = async (patch: Partial<Booking>) => {
@@ -161,9 +162,9 @@ export default function BookingScreen() {
     const origin = typeof window !== 'undefined' && window.location?.origin ? window.location.origin : 'https://trip-companion.expo.app';
     const text = [
       `Hi ${concierge.name}! Can you book this for our trip "${trip.title}"?`,
-      isTravel ? `${b.title}: ${from ?? ''} → ${to ?? ''}` : `${b.title}${stay ? `: ${stay.name}, ${stay.area}` : ''}`,
-      date ? `${day(date)}${opt ? `, ${opt.depart} → ${opt.arrive} (${opt.title})` : ''}${b.kind === 'stay' && trip.end_date ? ` to ${day(trip.end_date)}` : ''}` : null,
-      `${trip.travellers} ${trip.travellers === 1 ? 'person' : 'people'}${opt ? ` · about ${inr(opt.price_per_person)} each` : stay ? ` · ${stay.rooms} room${stay.rooms === 1 ? '' : 's'}, about ${inr(stay.price_per_night)} a night` : ''}`,
+      isTravel ? `${b.title}: ${from ?? ''} to ${to ?? ''}` : `${b.title}${stay ? `: ${stay.name}, ${stay.area}` : ''}`,
+      date ? `${day(date)}${opt ? `, ${opt.depart} to ${opt.arrive} (${opt.title})` : ''}${b.kind === 'stay' && trip.end_date ? ` to ${day(trip.end_date)}` : ''}` : null,
+      `${trip.travellers} ${trip.travellers === 1 ? 'person' : 'people'}${opt ? `, about ${inr(opt.price_per_person)} each` : stay ? `, ${stay.rooms} room${stay.rooms === 1 ? '' : 's'}, about ${inr(stay.price_per_night)} a night` : ''}`,
       `Trip: ${origin}/join/${trip.invite_token}`,
       `– ${realName(me) || 'a friend'}`,
     ]
@@ -234,23 +235,22 @@ export default function BookingScreen() {
     <Screen keyboard>
       <Back label="Bookings" href={`/trip/${trip.id}/bookings`} />
       <Row gap={10}>
-        <Icon name={kindIcon[b.kind]} size={22} color={c.text} />
-        <T v="title" style={{ flex: 1 }}>
-          {b.title}
+        <T v="display" style={{ flex: 1, fontSize: 30, lineHeight: 32 }}>
+          {b.title.replace(' · ', ': ')}
         </T>
       </Row>
       <Status {...bookingStatus(b, nameOf)} />
       {when || b.details.note ? (
         <T v="caption" c="textSecondary">
-          {[when, b.details.note].filter(Boolean).join(' · ')}
+          {[when, b.details.note].filter(Boolean).join(', ')}
         </T>
       ) : null}
 
       {b.kind === 'stay' && b.status === 'to_book' && hotelsOn ? (
-        <PressScale label="See hotels with photos" onPress={() => { track('stays_opened', { from: 'booking' }); router.push({ pathname: '/trip/[id]/stays', params: { id: trip.id, bid: b.id } } as never); }} style={[{ borderRadius: 10, overflow: 'hidden', backgroundColor: c.card }, dark ? { borderWidth: 0.5, borderColor: c.hairline } : shadow(0.12)]}>
+        <PressScale label="See hotels with photos" onPress={() => { track('stays_opened', { from: 'booking' }); router.push({ pathname: '/trip/[id]/stays', params: { id: trip.id, bid: b.id } } as never); }} style={[{ borderRadius: 10, overflow: 'hidden', backgroundColor: c.card }, { boxShadow: c.cardShadow } as object]}>
           <Photo place={trip.destination} theme={trip.theme} shade="bottom" style={{ height: 150 }}>
             <View style={{ position: 'absolute', top: 10, left: 10 }}>
-              <Glass label="Real hotels · live prices" icon="bed" />
+              <Glass label="Real hotels, live prices" icon="bed" />
             </View>
             <View style={{ position: 'absolute', left: 14, right: 14, bottom: 12 }}>
               <T v="title" c="#FFFFFF">{`Find a stay in ${placeName(trip.destination) || 'town'}`}</T>
@@ -271,18 +271,28 @@ export default function BookingScreen() {
           <View style={{ padding: 14, gap: 3 }}>
             <T v="bodyStrong">{b.details.hotel.name}</T>
             <T v="caption" c="textSecondary">
-              {[b.details.hotel.room, cleanBoard(b.details.hotel.board), b.details.when].filter(Boolean).join(' · ')}
+              {[b.details.hotel.room, cleanBoard(b.details.hotel.board), b.details.when].filter(Boolean).join(', ')}
             </T>
             {b.details.hotel.bookingId ? (
               <T v="caption" c="textSecondary" mask>
-                {`Booking ID ${b.details.hotel.bookingId}${b.details.hotel.mode === 'sandbox' ? ' · test booking' : ''}`}
+                {`Booking ID ${b.details.hotel.bookingId}${b.details.hotel.mode === 'sandbox' ? ', test booking' : ''}`}
               </T>
             ) : null}
           </View>
         </Card>
       ) : null}
 
-      {b.status === 'booked' ? (
+      {b.status === 'booked' && tk?.from && tk.to ? (
+        <Ticket kind={b.kind} t={tk} foot={b.amount ? `${inr(b.amount)}${b.paid_by ? `, paid by ${b.paid_by === me ? 'you' : nameOf(b.paid_by)}` : ''}` : undefined} />
+      ) : null}
+      {b.status === 'booked' && tk?.from && tk.to && canPost ? (
+        <Row gap={8}>
+          <Button label="Add ticket photo" icon="scan" kind="secondary" small onPress={addPhoto} />
+          <Button label="Not booked" kind="ghost" small onPress={() => save({ status: 'to_book', status_source: null })} />
+        </Row>
+      ) : null}
+
+      {b.status === 'booked' && !(tk?.from && tk.to) ? (
         <Card gap={8}>
           <Row between>
             <T v="bodyStrong">Your booking</T>
@@ -313,7 +323,7 @@ export default function BookingScreen() {
           )}
           {b.amount ? (
             <T v="caption" c="textSecondary">
-              {`${inr(b.amount)}${b.paid_by ? ` · paid by ${b.paid_by === me ? 'you' : nameOf(b.paid_by)}` : ''}`}
+              {`${inr(b.amount)}${b.paid_by ? `, paid by ${b.paid_by === me ? 'you' : nameOf(b.paid_by)}` : ''}`}
             </T>
           ) : null}
           {canPost ? (
@@ -327,7 +337,7 @@ export default function BookingScreen() {
 
       {allOptions.length && b.status === 'to_book' ? (
         <>
-          <SectionTitle>{b.kind === 'stay' ? `AI picks to compare · ${allOptions.length}` : `Ways to go · ${placeName(from)} to ${placeName(to)}`}</SectionTitle>
+          <SectionTitle>{b.kind === 'stay' ? 'AI picks to compare' : `${placeName(from)} to ${placeName(to)}`}</SectionTitle>
           {modes.length > 1 ? (
             <Row gap={6} wrap>
               <Chip label={`All ${allOptions.length}`} selected={!modeFilter} onPress={() => setModeFilter(null)} />
@@ -414,9 +424,9 @@ export default function BookingScreen() {
                   <T v="bodyStrong">{inr(st.price_per_night)}</T>
                 </Row>
                 <T v="caption" c="textSecondary">
-                  {`${st.kind} · ${st.area} · per night, ${st.rooms} room${st.rooms === 1 ? '' : 's'}`}
+                  {`${st.kind}, ${st.area}, per night, ${st.rooms} room${st.rooms === 1 ? '' : 's'}`}
                 </T>
-                <Status kind="neutral" label="AI estimate · check the live price" />
+                <Status kind="neutral" label="AI estimate. Check the live price." />
                 {st.note ? (
                   <T v="caption" c="textSecondary">
                     {st.note}
@@ -507,7 +517,7 @@ export default function BookingScreen() {
               <View style={{ flex: 1, gap: 1 }}>
                 <T v="bodyStrong" c="onAction">{`Book on ${links[0].name}`}</T>
                 <T v="caption" c="rgba(255,255,255,0.86)">
-                  {[isTravel ? `${placeName(from)} → ${placeName(to)}` : placeName(trip.destination), dateText, 'details copied for you'].filter(Boolean).join(' · ')}
+                  {[isTravel ? `${placeName(from)} to ${placeName(to)}` : placeName(trip.destination), dateText, 'details copied for you'].filter(Boolean).join(', ')}
                 </T>
               </View>
             </PressScale>

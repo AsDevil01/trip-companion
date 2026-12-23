@@ -1,15 +1,14 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { RefreshControl, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Platform, Pressable, View, ViewStyle } from 'react-native';
 
-import { Icon } from '@/components/Icon';
-import { Postcards, TabHeader } from '@/components/Brand';
-import { Photo, PressScale } from '@/components/photo';
-import { Card, Col, MAX_W, Row, Skeleton, T } from '@/components/ui';
+import { PaperStill } from '@/components/PaperStill';
+import { EmptyWorld, TabPage } from '@/components/TabPage';
+import { Col, Row, Skeleton, T } from '@/components/ui';
 import { myTrips } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { ago, compactRange, firstName } from '@/lib/format';
+import { whereIs } from '@/lib/paper/where';
 import { supabase } from '@/lib/supabase';
 import type { Message, Trip } from '@/lib/types';
 import { useTheme } from '@/theme';
@@ -18,7 +17,6 @@ type ChatRow = { trip: Trip; last: Message | null; who: string };
 
 /** Every trip's group chat in one list, the latest first. */
 export default function Chats() {
-  const { c } = useTheme();
   const { user, profile } = useAuth();
   const [rows, setRows] = useState<ChatRow[] | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -57,49 +55,68 @@ export default function Chats() {
   );
 
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.page }}>
-      <ScrollView
-        contentContainerStyle={{ padding: 20, paddingBottom: 124, gap: 14, width: '100%', maxWidth: MAX_W, alignSelf: 'center' }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
-        <TabHeader eyebrow="Group chats" title="Chats" sub="One chat per trip for everyone going, with Trip AI in it. Ask it to move a day, change the stay or split a bill." />
-        {rows === null ? (
-          <Col gap={10}>
-            {[0, 1, 2].map((i) => (
-              <Card key={i} gap={8}>
+    <TabPage
+      title="Chats"
+      refreshing={refreshing}
+      onRefresh={async () => {
+        setRefreshing(true);
+        await load();
+        setRefreshing(false);
+      }}>
+      {rows === null ? (
+        <Col gap={22} style={{ paddingTop: 8 }}>
+          {[0, 1, 2].map((i) => (
+            <Row key={i} gap={14}>
+              <Skeleton w={60} h={60} />
+              <Col gap={8} style={{ flex: 1 }}>
                 <Skeleton w="45%" h={14} />
                 <Skeleton w="85%" />
-              </Card>
-            ))}
-          </Col>
-        ) : rows.length === 0 ? (
-          <Postcards city={profile?.home_city || 'Bengaluru'} title="No chats yet" sub="Plan a trip and its group chat opens here. Tap a postcard to start." />
-        ) : (
-          <Card pad={false} gap={0}>
+              </Col>
+            </Row>
+          ))}
+        </Col>
+      ) : rows.length === 0 ? (
+        <EmptyWorld city={profile?.home_city || 'Bengaluru'} words="No chats yet" line="Every trip has one chat for everyone going, with Trip AI in it. Plan a trip to open the first." />
+      ) : (
+        <>
+          <T v="caption" c="textSecondary" style={{ fontSize: 15, lineHeight: 20, marginTop: -6 }}>
+            One chat per trip, with Trip AI in it. Ask it to move a day, change the stay or split a bill.
+          </T>
+          <View>
             {rows.map((r, i) => (
-              <PressScale key={r.trip.id} label={`Open the ${r.trip.title} chat`} onPress={() => router.push(`/trip/${r.trip.id}/chat`)}>
-                <Row gap={12} style={{ paddingVertical: 13, paddingHorizontal: 14, borderTopWidth: i ? 1 : 0, borderTopColor: c.hairline }}>
-                  <Photo place={r.trip.destination ?? r.trip.title} theme={r.trip.theme} round={16} style={{ width: 52, height: 52 }} />
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Row between>
-                      <T v="bodyStrong" lines={1} style={{ flex: 1 }}>
-                        {r.trip.title}
-                      </T>
-                      <T v="label" c="mute">
-                        {r.last ? ago(r.last.created_at) : compactRange(r.trip.start_date, r.trip.end_date)}
-                      </T>
-                    </Row>
-                    <T v="caption" c="textSecondary" lines={2} mask>
-                      {r.last ? `${r.who ? `${r.who}: ` : ''}${preview(r.last)}` : 'No messages yet. Say hello to the group.'}
-                    </T>
-                  </View>
-                  <Icon name="chevron-right" size={18} color={c.mute} />
-                </Row>
-              </PressScale>
+              <ChatLine key={r.trip.id} r={r} first={!i} />
             ))}
-          </Card>
-        )}
-      </ScrollView>
-    </SafeAreaView>
+          </View>
+        </>
+      )}
+    </TabPage>
+  );
+}
+
+function ChatLine({ r, first }: { r: ChatRow; first: boolean }) {
+  const { c } = useTheme();
+  const w = whereIs(r.trip.destination ?? r.trip.title, r.trip.theme, r.trip.title);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Open the ${r.trip.title} chat`}
+      onPress={() => router.push(`/trip/${r.trip.id}/chat`)}
+      style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, borderTopWidth: first ? 0 : 1, borderColor: c.border, opacity: pressed ? 0.7 : 1 }, Platform.OS === 'web' ? ({ cursor: 'pointer' } as ViewStyle) : null]}>
+      <PaperStill id={w.id} place={w.name} at={w.at} people={Math.min(3, r.trip.travellers)} walk={0.25} style={{ width: 62, height: 62, borderRadius: 8, ...({ boxShadow: c.cardShadow } as ViewStyle) }} />
+      <View style={{ flex: 1, gap: 2 }}>
+        <Row between>
+          <T v="bodyStrong" lines={1} style={{ flex: 1, fontSize: 17, lineHeight: 22 }}>
+            {r.trip.title}
+          </T>
+          <T v="caption" c="mute">
+            {r.last ? ago(r.last.created_at) : compactRange(r.trip.start_date, r.trip.end_date)}
+          </T>
+        </Row>
+        <T v="caption" c="textSecondary" lines={2} mask style={{ fontSize: 15, lineHeight: 20 }}>
+          {r.last ? `${r.who ? `${r.who}: ` : ''}${preview(r.last)}` : 'No messages yet. Say hello to the group.'}
+        </T>
+      </View>
+    </Pressable>
   );
 }
 

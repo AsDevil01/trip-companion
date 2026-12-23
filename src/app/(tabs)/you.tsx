@@ -1,23 +1,25 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View, ViewStyle } from 'react-native';
 
-import { TabHeader, TravelPass } from '@/components/Brand';
 import { EmailSignIn } from '@/components/EmailSignIn';
 import { Icon } from '@/components/Icon';
-import { Button, Card, Chip, Col, Eyebrow, Field, ListRow, Notice, Row, Screen, Sheet, T, useToast } from '@/components/ui';
+import { type Stamp, Stamps } from '@/components/Stamps';
+import { TabPage } from '@/components/TabPage';
+import { tripMode } from '@/components/TripHead';
+import { Button, Card, Chip, Col, Field, ListRow, Notice, Row, SectionTitle, Sheet, T, useToast } from '@/components/ui';
 import { track } from '@/lib/analytics';
 import { type FeedbackCategory, myTrips, sendFeedback } from '@/lib/api';
 import { supabase } from '@/lib/supabase';
 import { type Taste, useAuth } from '@/lib/auth';
-import { inr } from '@/lib/format';
+import { inr, isoDay } from '@/lib/format';
 import { offlineFiles } from '@/lib/offline';
 import { PushState, pushState } from '@/lib/push';
 import { useTheme } from '@/theme';
 
 export default function You() {
   const { profile, isGuest, user, setName, signInWithGoogle, signOut, problem, googleEnabled } = useAuth();
-  const { mode, c } = useTheme();
+  const { mode, c, dark } = useTheme();
   const toast = useToast();
   const [editing, setEditing] = useState(false);
   const [name, setNameText] = useState(profile?.name ?? '');
@@ -28,19 +30,20 @@ export default function You() {
   // Whether the app's files are kept on this device for use without signal.
   const [saved, setSaved] = useState<number | null>(null);
   const [push, setPush] = useState<PushState | null>(null);
-  // What goes on the travel pass: trips, places and the people you've planned with.
-  const [mine, setMine] = useState<{ trips: number; places: number; people: number; stamps: { place: string; theme?: string | null }[] } | null>(null);
+  // What goes in the passport: trips, places and the people you've planned with.
+  const [mine, setMine] = useState<{ trips: number; places: number; people: number; stamps: Stamp[] } | null>(null);
   useEffect(() => {
     let on = true;
     myTrips()
       .then(async (ts) => {
         const seen = new Set<string>();
-        const stamps: { place: string; theme?: string | null }[] = [];
+        const stamps: Stamp[] = [];
+        const today = isoDay(new Date());
         for (const t of ts) {
           const place = (t.destination ?? t.title).trim();
           if (!place || seen.has(place.toLowerCase())) continue;
           seen.add(place.toLowerCase());
-          stamps.push({ place, theme: t.theme });
+          stamps.push({ place, date: t.start_date, over: !!t.end_date && t.end_date < today, mode: tripMode(t) });
         }
         let people = 0;
         if (ts.length) {
@@ -65,21 +68,34 @@ export default function You() {
   };
 
   return (
-    <Screen nav>
-      <TabHeader eyebrow="Profile and settings" title="You" inset={16} />
-      <View style={{ marginTop: -22 }}>
-        <TravelPass
-          name={profile?.name || (isGuest ? 'Guest' : user?.email || 'You')}
-          line={isGuest ? 'Your trips stay on this browser' : user?.email ?? 'Signed in'}
-          trips={mine?.trips ?? 0}
-          places={mine?.places ?? 0}
-          people={mine?.people ?? 0}
-          stamps={mine?.stamps ?? []}
-          onEdit={() => {
-            setNameText(profile?.name ?? '');
-            setEditing(true);
-          }}
-        />
+    <TabPage title="You">
+      <View style={[{ backgroundColor: dark ? c.card : '#F8FBFA', borderRadius: 10, overflow: 'hidden' }, { boxShadow: c.cardShadow } as ViewStyle]}>
+        {/* The passport: its inside page, with the fine wavy lines printed on real ones. */}
+        <View pointerEvents="none" style={[{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, opacity: dark ? 0.12 : 1 }, Platform.OS === 'web' ? ({ backgroundImage: GUILLOCHE, backgroundSize: '84px 28px' } as unknown as ViewStyle) : null]} />
+        <View style={{ height: 6, backgroundColor: '#12244A' }} />
+        <View style={[{ paddingHorizontal: 18, paddingTop: 14, paddingBottom: 14, gap: 10 }, Platform.OS === 'web' ? ({ '--stamp': dark ? 'normal' : 'multiply' } as object) : null]}>
+          <Row between center={false}>
+            <View style={{ flex: 1 }}>
+              <T v="display" lines={1} style={{ fontSize: 34, lineHeight: 37 }}>
+                {profile?.name || (isGuest ? 'Guest' : user?.email || 'You')}
+              </T>
+              <T v="caption" c="textSecondary">
+                {mine?.trips ? `${mine.trips} ${mine.trips === 1 ? 'trip' : 'trips'}, ${mine.places} ${mine.places === 1 ? 'place' : 'places'}${mine.people ? `, ${mine.people} travel ${mine.people === 1 ? 'buddy' : 'buddies'}` : ''}` : isGuest ? 'Your trips stay on this browser' : (user?.email ?? 'Signed in')}
+              </T>
+            </View>
+            <Button
+              label="Edit name"
+              kind="secondary"
+              small
+              grow={false}
+              onPress={() => {
+                setNameText(profile?.name ?? '');
+                setEditing(true);
+              }}
+            />
+          </Row>
+          <Stamps list={mine?.stamps ?? []} />
+        </View>
       </View>
 
       <EmailSignIn />
@@ -96,12 +112,11 @@ export default function You() {
         </Card>
       ) : null}
 
-      <Eyebrow>Trip AI</Eyebrow>
-      <Card gap={0} style={{ paddingVertical: 2, marginTop: -6 }}>
+      <Card gap={0} style={{ paddingVertical: 2 }}>
         <ListRow icon="sparkles" title="What Trip AI remembers" sub={tasteLine(profile?.taste)} onPress={() => router.push('/memory' as never)} last />
       </Card>
 
-      <Eyebrow>Settings</Eyebrow>
+      <SectionTitle>Settings</SectionTitle>
       <Card gap={0} style={{ paddingVertical: 2, marginTop: -6 }}>
         <ListRow icon="palette" title="Appearance" right={mode === 'system' ? 'Match phone' : mode === 'dark' ? 'Dark' : 'Light'} onPress={() => router.push('/appearance')} />
         <ListRow icon="bell" title="Reminders" right={push === 'on' ? 'On' : push === 'blocked' ? 'Blocked' : push === 'unsupported' ? 'Not on this browser' : 'Off'} onPress={() => router.push('/reminders')} />
@@ -116,7 +131,7 @@ export default function You() {
       </Card>
 
       <Card gap={8}>
-        <T v="bodyStrong">Tell us what to fix</T>
+        <T v="title">Tell us what to fix</T>
         <T v="caption" c="textSecondary">
           Anything confusing, broken or missing. It goes straight to the team.
         </T>
@@ -176,14 +191,14 @@ export default function You() {
           />
         </Col>
       </Sheet>
-    </Screen>
+    </TabPage>
   );
 }
 
 /** A short line of what Trip AI remembers, for the You tab. */
 function tasteLine(t?: Taste | null): string {
   const bits = [t?.food === 'veg' ? 'Vegetarian' : null, t?.pace === 'packed' ? 'Packed days' : t?.pace === 'relaxed' ? 'Relaxed days' : null, t?.modes?.length ? t.modes.map((m) => (m === 'drive' ? 'own car' : m)).join(' or ') : null, t?.budget ? `about ${inr(t.budget)} each` : null, t?.notes ? 'and a note' : null].filter(Boolean) as string[];
-  return bits.length ? bits.join(' · ') : 'Nothing yet. Tell it how you like to travel';
+  return bits.length ? bits.join(', ') : 'Nothing yet. Tell it how you like to travel';
 }
 
 const FB_KINDS: { value: FeedbackCategory; label: string }[] = [
@@ -193,3 +208,8 @@ const FB_KINDS: { value: FeedbackCategory; label: string }[] = [
   { value: 'idea', label: 'Idea' },
   { value: 'praise', label: 'I like it' },
 ];
+
+// Two sets of waves in pale blue and rose, as an image that repeats.
+const GUILLOCHE = `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' width='84' height='28' fill='none' stroke-width='.7'>${[0, 7, 14, 21, 28].map((y) => `<path stroke='#bcd6e6' d='M0 ${y}q21 -11 42 0t42 0'/><path stroke='#efd3cd' d='M0 ${y + 3}q21 11 42 0t42 0'/>`).join('')}</svg>`,
+)}")`;

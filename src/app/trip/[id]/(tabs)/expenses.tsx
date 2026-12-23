@@ -57,13 +57,13 @@ export default function Expenses() {
     const how = e.split_kind === 'shares' ? `by shares, ${n} people` : e.split_kind === 'exact' ? `exact amounts, ${n} people` : `${n} ways`;
     const who = `Paid by ${e.paid_by === me ? 'you' : nameOf(e.paid_by)}`;
     // One person in the split: nothing to split, so say whose it is instead of "split 1 ways".
-    if (n === 1) return e.split[0].user_id === e.paid_by ? `${who} · just ${e.paid_by === me ? 'you' : nameOf(e.paid_by)}` : `${who} · for ${e.split[0].user_id === me ? 'you' : nameOf(e.split[0].user_id)}`;
-    return `${who} · split ${how}${left.length && left.length <= 2 ? `, ${left.join(' and ')} skipped` : ''}`;
+    if (n === 1) return e.split[0].user_id === e.paid_by ? `${who}, just ${e.paid_by === me ? 'you' : nameOf(e.paid_by)}` : `${who}, for ${e.split[0].user_id === me ? 'you' : nameOf(e.split[0].user_id)}`;
+    return `${who}, split ${how}${left.length && left.length <= 2 ? `, ${left.join(' and ')} skipped` : ''}`;
   };
   // Who owes me, or whom I owe, in one line: "Riya owes you ₹950 · Kabir owes you ₹500".
   const line = (list: { from: string; to: string; amount: number }[], owed: boolean) => {
     const parts = list.slice(0, 2).map((t) => (owed ? `${realName(t.from)} owes you ${inr(t.amount)}` : `You owe ${realName(t.to)} ${inr(t.amount)}`));
-    return parts.join(' · ') + (list.length > 2 ? ` · ${list.length - 2} more` : '');
+    return parts.join(', ') + (list.length > 2 ? `, ${list.length - 2} more` : '');
   };
   const byCat = CAT_ORDER.map((k) => ({ k, v: expenses.filter((e) => e.category === k).reduce((s, e) => s + Number(e.amount), 0) })).filter((x) => x.v > 0);
   const scale = Math.max(total, planned);
@@ -246,7 +246,7 @@ export default function Expenses() {
       <Sheet visible={!!open} onClose={() => show(null)} title={open?.title}>
         {open ? (
           <Col gap={10}>
-            <T v="body">{`${inr(open.amount)} · ${splitLabel(open)}`}</T>
+            <T v="body">{`${inr(open.amount)}, ${splitLabel(open)}`}</T>
             {open.split.map((s) => (
               <Row key={s.user_id} between>
                 <T v="caption">{nameOf(s.user_id)}</T>

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { Glass, GlassIcon, PhotoPager, shadow } from '@/components/photo';
+import { Glass, GlassIcon, PhotoPager } from '@/components/photo';
 import { Button, Card, Chip, Col, Notice, Row, Screen, SectionTitle, Skeleton, T } from '@/components/ui';
 import { hotelDetails } from '@/lib/api';
 import { track } from '@/lib/analytics';
@@ -17,7 +17,7 @@ import { useTheme } from '@/theme';
 export default function Hotel() {
   const { hid, bid, rooms: roomsParam } = useLocalSearchParams<{ hid: string; bid?: string; rooms?: string }>();
   const { trip } = useTrip();
-  const { c, dark } = useTheme();
+  const { c } = useTheme();
   const [data, setData] = useState<HotelDetails | null>(null);
   const [error, setError] = useState('');
   const [more, setMore] = useState(false);
@@ -67,7 +67,7 @@ export default function Hotel() {
       </PhotoPager>
 
       <View style={{ paddingHorizontal: 20, gap: 12 }}>
-        <Card gap={6} style={{ marginTop: -30, padding: 16, ...shadow(dark ? 0.4 : 0.12) }}>
+        <Card gap={6} style={{ marginTop: -30, padding: 16}}>
           {h ? (
             <>
               {h.stars ? (
@@ -96,7 +96,7 @@ export default function Hotel() {
                   </T>
                 </Pressable>
               ) : null}
-              <T v="caption" c="textSecondary">{`${range(checkin, checkout)} · ${people} ${people === 1 ? 'guest' : 'guests'} · ${rooms} ${rooms === 1 ? 'room' : 'rooms'}`}</T>
+              <T v="caption" c="textSecondary">{`${range(checkin, checkout)}, ${people} ${people === 1 ? 'guest' : 'guests'}, ${rooms} ${rooms === 1 ? 'room' : 'rooms'}`}</T>
             </>
           ) : error ? (
             <Col gap={8}>
@@ -163,7 +163,7 @@ export default function Hotel() {
                         /night
                       </T>
                     </Row>
-                    <T v="caption" c="textSecondary">{`${inr(r.total)} total · ${nights} night${nights === 1 ? '' : 's'}, taxes in`}</T>
+                    <T v="caption" c="textSecondary">{`${inr(r.total)} total, ${nights} night${nights === 1 ? '' : 's'}, taxes in`}</T>
                   </Col>
                   <Button label="Choose" grow={false} onPress={() => choose(r)} />
                 </Row>

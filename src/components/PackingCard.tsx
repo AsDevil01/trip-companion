@@ -28,7 +28,7 @@ export function PackingCard({ trip, me, solo, always }: { trip: Trip; me: string
     ? 'Tickets, ID and clothes for the weather, made from your plan in one tap.'
     : [`${st.mineDone} of ${st.mine} packed`, st.docsLeft ? `${st.docsLeft} ${st.docsLeft === 1 ? 'ticket or ID' : 'tickets and ID'} to check` : null, st.groupOpen ? `${st.groupOpen} group ${st.groupOpen === 1 ? 'thing needs' : 'things need'} someone` : null]
         .filter(Boolean)
-        .join(' · ');
+        .join(', ');
   return (
     <Pressable
       accessibilityRole="button"

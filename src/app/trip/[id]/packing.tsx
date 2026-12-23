@@ -185,12 +185,12 @@ export default function Packing() {
     const sub = b
       ? b.status === 'booked'
         ? b.details.ticket
-          ? 'Booked · ticket saved in the app'
-          : 'Booked · tap to save the ticket in the app'
+          ? 'Booked, ticket saved in the app'
+          : 'Booked. Tap to save the ticket in the app'
         : 'Not booked yet'
       : it.shared && showWho && !solo
         ? it.bring_by
-          ? `${it.bring_by === me ? 'You are' : `${real(it.bring_by)} is`} bringing it${packed ? ' · packed' : ''}`
+          ? `${it.bring_by === me ? 'You are' : `${real(it.bring_by)} is`} bringing it${packed ? ', packed' : ''}`
           : 'Nobody is bringing it yet'
         : it.source === 'id' || it.source === 'id:flight'
           ? 'Everyone needs their own'
@@ -238,7 +238,7 @@ export default function Packing() {
   };
 
   const pct = st.mine ? st.mineDone / st.mine : 0;
-  const leaving = toGo === 0 ? 'Leaving today' : toGo === 1 ? 'Leaving tomorrow' : toGo != null ? `Leaving in ${toGo} days · ${day(away.leave?.date ?? trip.start_date)}` : null;
+  const leaving = toGo === 0 ? 'Leaving today' : toGo === 1 ? 'Leaving tomorrow' : toGo != null ? `Leaving in ${toGo} days, ${day(away.leave?.date ?? trip.start_date)}` : null;
 
   return (
     <Screen>
@@ -293,7 +293,7 @@ export default function Packing() {
                 st.groupOpen ? `${st.groupOpen} group ${st.groupOpen === 1 ? 'thing needs' : 'things need'} someone` : null,
               ]
                 .filter(Boolean)
-                .join(' · ') || 'Tick things off as they go in the bag.'}
+                .join(', ') || 'Tick things off as they go in the bag.'}
             </T>
           </View>
 
@@ -313,7 +313,7 @@ export default function Packing() {
             <Seg
               items={[
                 { value: 'mine', label: 'My list' },
-                { value: 'group', label: open.length ? `The group · ${open.length} open` : 'The group' },
+                { value: 'group', label: open.length ? `The group, ${open.length} open` : 'The group' },
               ]}
               value={view}
               onChange={setView}

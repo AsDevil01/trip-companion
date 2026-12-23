@@ -1,15 +1,13 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Children, ReactNode, useId, useMemo, useRef, useState } from 'react';
-import { Animated, Linking, Platform, Pressable, ScrollView, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { ReactNode, useMemo, useState } from 'react';
+import { Linking, Platform, Pressable, ScrollView, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
-import { motionTag, useReduceMotion } from '@/lib/motion';
+import { motionTag } from '@/lib/motion';
 import { whereIs } from '@/lib/paper/where';
 import { usePhoto } from '@/lib/photos';
-import { useTilt } from '@/lib/tilt';
-import { shareFrom, shareTo } from '@/lib/transitions';
+import { shareTo } from '@/lib/transitions';
 import { useTheme } from '@/theme';
-import { radius as R } from '@/theme/tokens';
 
 import { Icon, IconName } from './Icon';
 import { PaperStill } from './PaperStill';
@@ -130,7 +128,7 @@ export function PhotoPager({ photos, height, round = 0, theme, children, onPress
       ) : null}
       <LinearGradient pointerEvents="none" colors={['rgba(8,14,26,0.35)', 'rgba(8,14,26,0)', 'rgba(8,14,26,0)', 'rgba(8,14,26,0.35)']} locations={[0, 0.3, 0.7, 1]} style={StyleSheet.absoluteFill} />
       {list.length > 1 ? (
-        <View pointerEvents="none" style={{ position: 'absolute', bottom: 8, left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', gap: 5 }}>
+        <View pointerEvents="none" style={{ position: 'absolute', bottom: 9, left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', gap: 5 }}>
           {list.map((_, k) => (
             <View key={k} style={{ width: k === i ? 14 : 6, height: 6, borderRadius: 3, backgroundColor: k === i ? '#FFFFFF' : 'rgba(255,255,255,0.6)' }} />
           ))}
@@ -141,40 +139,11 @@ export function PhotoPager({ photos, height, round = 0, theme, children, onPress
   );
 }
 
-/** Pressable that gives a little squeeze when pressed. */
-export function PressScale({
-  onPress,
-  children,
-  style,
-  label,
-  disabled,
-  tilt,
-}: {
-  onPress?: () => void;
-  children: ReactNode;
-  style?: StyleProp<ViewStyle>;
-  label?: string;
-  disabled?: boolean;
-  /** Lean in 3D toward the finger or pointer, with a shine (web). Give the card's corner radius. */
-  tilt?: number;
-}) {
-  const [scale] = useState(() => new Animated.Value(1));
-  const still = useReduceMotion();
-  const tiltRef = useRef<HTMLElement | null>(null);
-  useTilt(tiltRef, tilt !== undefined);
-  const to = (v: number) => !still && Animated.spring(scale, { toValue: v, useNativeDriver: !web, speed: 40, bounciness: 4 }).start();
+/** A card you press flat. */
+export function PressScale({ onPress, children, style, label, disabled }: { onPress?: () => void; children: ReactNode; style?: StyleProp<ViewStyle>; label?: string; disabled?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled || !onPress} onPress={onPress} onPressIn={() => to(0.97)} onPressOut={() => to(1)} style={onPress ? pointer : undefined}>
-      <Animated.View style={[style, { transform: [{ scale }] }]}>
-        {tilt !== undefined && web ? (
-          <View ref={tiltRef as never} {...motionTag({ tilt: '' })} style={{ flex: 1, borderRadius: tilt }}>
-            {children}
-            <View pointerEvents="none" {...motionTag({ shine: '' })} style={[StyleSheet.absoluteFill, { borderRadius: tilt }]} />
-          </View>
-        ) : (
-          children
-        )}
-      </Animated.View>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled || !onPress} onPress={onPress} style={({ pressed }) => [style, { transform: [{ translateY: pressed ? 1 : 0 }] }, onPress ? pointer : null]}>
+      {children}
     </Pressable>
   );
 }
@@ -188,108 +157,44 @@ export function Carousel({ children, itemWidth, gap = 12, bleed = 20 }: { childr
       snapToInterval={itemWidth + gap}
       decelerationRate="fast"
       style={{ marginHorizontal: -bleed, flexGrow: 0 }}
-      contentContainerStyle={{ paddingHorizontal: bleed, gap }}>
-      {web
-        ? Children.map(children, (child) =>
-            child ? (
-              <View {...motionTag({ cover: '' })} style={{ flexShrink: 0 }}>
-                {child}
-              </View>
-            ) : null,
-          )
-        : children}
+      contentContainerStyle={{ paddingHorizontal: bleed, paddingVertical: 4, gap }}>
+      {children}
     </ScrollView>
   );
 }
 
-/** A big photo card with the name over the picture. */
-export function PlaceCard({
-  place,
-  near,
-  photo,
-  uri,
-  title,
-  sub,
-  badge,
-  badgeIcon,
-  theme,
-  width,
-  height,
-  small,
-  onPress,
-}: {
-  place?: string | null;
-  near?: string | null;
-  photo?: string | null;
-  uri?: string | null;
-  title: string;
-  sub?: string;
-  badge?: string;
-  badgeIcon?: IconName;
-  theme?: string | null;
-  width?: number | `${number}%`;
-  height: number;
-  /** For narrow cards: smaller title so it fits. */
-  small?: boolean;
-  onPress?: () => void;
-}) {
-  const shareId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+/** A photo print: the picture on white paper, with its name written underneath. */
+export function PlaceCard({ place, near, title, theme, width, height, onPress }: { place?: string | null; near?: string | null; title: string; theme?: string | null; width?: number | `${number}%`; height: number; onPress?: () => void }) {
+  const { c } = useTheme();
   return (
-    <PressScale
-      onPress={
-        onPress
-          ? () => {
-              shareFrom(typeof document !== 'undefined' ? document.querySelector(`[data-share="${shareId}"]`) : null, photo ?? place ?? title);
-              onPress();
-            }
-          : undefined
-      }
-      label={title}
-      tilt={R.card + 4} style={[{ width, height, borderRadius: R.card + 4 }, shadow(0.16)]}>
-      <Photo shareId={shareId} place={photo ?? place} near={near} uri={uri} theme={theme} round={R.card + 4} shade="bottom" style={{ flex: 1 }}>
-        {badge ? (
-          <View style={{ position: 'absolute', top: 10, left: 10 }}>
-            <Glass label={badge} icon={badgeIcon} />
-          </View>
-        ) : null}
-        <View style={{ position: 'absolute', left: small ? 10 : 14, right: small ? 10 : 14, bottom: small ? 10 : 12, gap: 2 }}>
-          <T v={small ? 'bodyStrong' : 'title'} c="#FFFFFF" lines={small ? 3 : 2} style={{ textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 6 }}>
-            {title}
-          </T>
-          {sub ? (
-            <T v="caption" c="rgba(255,255,255,0.88)" lines={2}>
-              {sub}
-            </T>
-          ) : null}
-        </View>
-      </Photo>
+    <PressScale onPress={onPress} label={title} style={[{ width, backgroundColor: c.card, borderRadius: 5, padding: 6, paddingBottom: 9, gap: 7 }, { boxShadow: c.cardShadow } as ViewStyle]}>
+      <Photo place={place} near={near} theme={theme} round={2} style={{ height }} />
+      <T v="label" lines={2} style={{ paddingHorizontal: 3, minHeight: 34 }}>
+        {title}
+      </T>
     </PressScale>
   );
 }
 
-/** A frosted label for use on top of photos. */
+/** A slip of paper for use on top of photos: white, or ink for quieter facts. */
 export function Glass({ label, icon, onPress, strong }: { label: string; icon?: IconName; onPress?: () => void; strong?: boolean }) {
   const inner = (
-    <View
-      style={[
-        { flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 8, paddingVertical: 5, paddingHorizontal: 10, backgroundColor: strong ? 'rgba(255,255,255,0.92)' : 'rgba(10,16,28,0.42)', alignSelf: 'flex-start' },
-        web && !strong ? ({ backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' } as object) : null,
-      ]}>
-      {icon ? <Icon name={icon} size={13} color={strong ? '#16243B' : '#FFFFFF'} /> : null}
-      <T v="label" c={strong ? '#16243B' : '#FFFFFF'}>
+    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 6, paddingVertical: 5, paddingHorizontal: 9, backgroundColor: strong ? '#FFFFFF' : 'rgba(12, 22, 48, 0.82)', alignSelf: 'flex-start' }, strong ? ({ boxShadow: '0 1px 0 rgba(6, 18, 48, 0.5), 0 3px 8px -2px rgba(6, 18, 48, 0.4)' } as ViewStyle) : null]}>
+      {icon ? <Icon name={icon} size={14} color={strong ? '#0F1B2E' : '#FFFFFF'} /> : null}
+      <T v="label" c={strong ? '#0F1B2E' : '#FFFFFF'}>
         {label}
       </T>
     </View>
   );
   if (!onPress) return inner;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={6} style={({ pressed }) => [pointer, pressed && { opacity: 0.8 }]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={6} style={({ pressed }) => [pointer, { transform: [{ translateY: pressed ? 1 : 0 }] }]}>
       {inner}
     </Pressable>
   );
 }
 
-/** Round frosted icon button for use on photos (back, share). */
+/** Round paper icon button for use on photos (back, share). */
 export function GlassIcon({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
   return (
     <Pressable
@@ -297,28 +202,8 @@ export function GlassIcon({ icon, label, onPress }: { icon: IconName; label: str
       accessibilityLabel={label}
       onPress={onPress}
       hitSlop={8}
-      style={({ pressed }) => [
-        { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(10,16,28,0.42)' },
-        web ? ({ backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' } as object) : null,
-        pointer,
-        pressed && { opacity: 0.8 },
-      ]}>
-      <Icon name={icon} size={19} color="#FFFFFF" />
+      style={({ pressed }) => [{ width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', transform: [{ translateY: pressed ? 1 : 0 }] }, { boxShadow: '0 1px 0 rgba(6, 18, 48, 0.5), 0 4px 10px -3px rgba(6, 18, 48, 0.45)' } as ViewStyle, pointer]}>
+      <Icon name={icon} size={19} color="#0F1B2E" />
     </Pressable>
-  );
-}
-
-/** Soft drop shadow (light mode look; harmless in dark mode). */
-export function shadow(strength = 0.1): ViewStyle {
-  return { boxShadow: `0 6px 22px rgba(16, 26, 44, ${strength})` } as ViewStyle;
-}
-
-/** Full-width photo header that runs to the screen edges. Children sit at the bottom, over the shade. */
-export function Hero({ place, near, uri, theme, height = 300, top, children, bleed = true }: { place?: string | null; near?: string | null; uri?: string | null; theme?: string | null; height?: number; top?: ReactNode; children?: ReactNode; bleed?: boolean }) {
-  return (
-    <Photo shareKey={place} place={place} near={near} uri={uri} theme={theme} shade="both" credit="top" style={[{ height }, bleed && { marginHorizontal: -20, marginTop: -16 }]}>
-      {top ? <View style={{ position: 'absolute', top: 14, left: 16, right: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>{top}</View> : null}
-      <View style={{ position: 'absolute', left: 20, right: 20, bottom: 18, gap: 4 }}>{children}</View>
-    </Photo>
   );
 }

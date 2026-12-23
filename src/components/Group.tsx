@@ -92,7 +92,7 @@ export function GroupCard({ trip, members, me, canEdit, version }: { trip: Trip;
         </Row>
         {sum.lines.length ? (
           <T v="title" style={{ fontSize: 19, lineHeight: 25 }}>
-            {sum.lines.join(' · ')}
+            {sum.lines.join(', ')}
           </T>
         ) : (
           <T v="body" c="textSecondary">
@@ -113,7 +113,7 @@ export function GroupCard({ trip, members, me, canEdit, version }: { trip: Trip;
                   {p.user_id === me ? 'You' : m?.name || 'Guest'}
                 </T>
                 <T v="caption" c="textSecondary">
-                  {prefLabels(p).join(' · ')}
+                  {prefLabels(p).join(', ')}
                 </T>
               </View>
             </Row>

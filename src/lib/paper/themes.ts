@@ -115,7 +115,10 @@ export const THEMES: Record<string, Place> = {
         words(o, V),
         ridge(0.22, PAINT.blueHill, 0.42, 0.05, k.s(313), { mist: 0.75, top: 0.66, freq: 2.4 + k.r(), add: L.bump(V * k.side, 0.3, 0.06) }),
         ridge(0.34, PAINT.greenHill, 0.355, 0.035, k.s(317), { mist: 0.55, top: 0.62, freq: 2.6 + k.r(), draw: (s, at) => {
-          for (let x = -W / 2; x < W / 2; x += 0.028) (kind % 2 ? L.bush(s, x, at(x) - 0.022, 0.02 + s.rnd(0, 0.016), 0.42) : L.pine(s, x, at(x) - 0.012, s.rnd(0.045, 0.08), 0.42));
+          for (let x = -W / 2; x < W / 2; x += 0.028) {
+            if (kind % 2) L.bush(s, x, at(x) - 0.022, 0.02 + s.rnd(0, 0.016), 0.42);
+            else L.pine(s, x, at(x) - 0.012, s.rnd(0.045, 0.08), 0.42);
+          }
         } }),
         water
           ? sea([0, 6], { ramp: PAINT.lake, y: [0.08, 0.3], strips: 6, z: [0.4, 0.66], wave: 0.42 })
@@ -134,7 +137,10 @@ export const THEMES: Record<string, Place> = {
         sheet(0.6, 0.66, PAINT.forest, (s) => {
           if (water) s.fill(under(L.ridge(s, { y: 0.16, amp: 0.014, freq: 3, seed: k.s(3) })), 0.44);
           const base = water ? 0.14 : 0.22;
-          for (const [x, h] of [[-V * 0.95, 0.34], [-V * 0.76, 0.24], [V * 0.92, 0.3], [V * 1.12, 0.36]] as Pt[]) (kind % 2 ? L.leafTree(s, x, base, h, { tone: 0.5, leaf: 0.085, spread: 0.75 }) : L.pine(s, x, base, h, 0.5));
+          for (const [x, h] of [[-V * 0.95, 0.34], [-V * 0.76, 0.24], [V * 0.92, 0.3], [V * 1.12, 0.36]] as Pt[]) {
+            if (kind % 2) L.leafTree(s, x, base, h, { tone: 0.5, leaf: 0.085, spread: 0.75 });
+            else L.pine(s, x, base, h, 0.5);
+          }
         }, { sway: 0.003 }),
         sheet(0.72, 0.4, PAINT.tea, (s) => {
           if (water) return s.fill(under(L.ridge(s, { y: 0.13, amp: 0.01, freq: 3, seed: k.s(9) })), 0.5);

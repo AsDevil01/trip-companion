@@ -76,8 +76,8 @@ export default function Today() {
     ? null
     : leaveAt != null
       ? leaveAt <= nowMins
-        ? `Leave now · ${how}`
-        : `Leave by ${clockText(leaveAt)} · ${how}`
+        ? `Leave now, ${how}`
+        : `Leave by ${clockText(leaveAt)}, ${how}`
       : nextMins != null && nextMins > nowMins
         ? `Starts ${inText(nextMins - nowMins)}`
         : null;
@@ -172,7 +172,7 @@ export default function Today() {
           </Row>
         ) : null}
       </Row>
-      <Eyebrow c="sunText">{`${isToday ? '' : 'Preview · '}Day ${idx + 1} of ${days.length} · ${day(d.date)}`}</Eyebrow>
+      <Eyebrow c="sunText">{`${isToday ? 'Day' : 'Preview of day'} ${idx + 1} of ${days.length}, ${day(d.date)}`}</Eyebrow>
       <T v="hero" style={{ fontSize: 31, lineHeight: 35 }}>
         {!isToday
           ? `Here’s how day ${idx + 1} will look.`
@@ -199,7 +199,7 @@ export default function Today() {
 
       {next ? (
         <View style={{ backgroundColor: c.hero, borderRadius: 10, padding: 20, gap: 10, ...({ boxShadow: '0 14px 34px rgba(15, 27, 46, 0.22)' } as object) }}>
-          <Eyebrow c="sun">{`${isToday ? 'Next stop' : 'Up first'}${next.time ? ` · ${next.time}` : ''}`}</Eyebrow>
+          <Eyebrow c="sun">{`${isToday ? 'Next stop' : 'Up first'}${next.time ? `, ${next.time}` : ''}`}</Eyebrow>
           <Row gap={10} center={false}>
             <Icon name={itemIcon[next.kind] ?? 'map-pin'} size={22} color={c.heroSub} />
             <T v="display" c="heroText" style={{ flex: 1, fontSize: 26, lineHeight: 31 }}>
@@ -208,7 +208,7 @@ export default function Today() {
           </Row>
           {(next.place && next.place !== next.title) || next.note ? (
             <T v="caption" c="heroSub">
-              {[next.place && next.place !== next.title ? next.place : null, next.note].filter(Boolean).join(' · ')}
+              {[next.place && next.place !== next.title ? next.place : null, next.note].filter(Boolean).join(', ')}
             </T>
           ) : null}
           {leaveLine ? (
@@ -308,7 +308,7 @@ export default function Today() {
                 {back.title}
               </T>
               <T v="caption" c="textSecondary">
-                {[backOpt?.depart_date || trip.end_date ? day(backOpt?.depart_date || trip.end_date) : null, backTicket?.depart || backOpt?.depart, back.status === 'booked' ? (backTicket ? 'ticket saved' : 'booked') : 'not booked yet'].filter(Boolean).join(' · ')}
+                {[backOpt?.depart_date || trip.end_date ? day(backOpt?.depart_date || trip.end_date) : null, backTicket?.depart || backOpt?.depart, back.status === 'booked' ? (backTicket ? 'ticket saved' : 'booked') : 'not booked yet'].filter(Boolean).join(', ')}
               </T>
             </Col>
             <T v="label" c="link">
@@ -391,7 +391,7 @@ export default function Today() {
                   </Row>
                   {tk ? (
                     <T v="caption" c="textSecondary" mask>
-                      {[tk.depart && `Departs ${tk.depart}`, tk.seats && `Seats ${tk.seats}`, tk.pnr && `PNR ${tk.pnr}`].filter(Boolean).join(' · ')}
+                      {[tk.depart && `Departs ${tk.depart}`, tk.seats && `Seats ${tk.seats}`, tk.pnr && `PNR ${tk.pnr}`].filter(Boolean).join(', ')}
                     </T>
                   ) : null}
                   {b.paid_by === me ? (

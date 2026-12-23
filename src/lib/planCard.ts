@@ -130,7 +130,7 @@ export async function drawPlanCard(trip: Trip, o: { cost: boolean; people: numbe
   title.forEach((l, i) => ctx.fillText(l, 72, titleTop + i * 84));
   ctx.font = `32px ${SANS}`;
   ctx.fillStyle = 'rgba(255,255,255,0.88)';
-  const facts = [range(trip.start_date, trip.end_date), o.people ? `${o.people} ${o.people === 1 ? 'person' : 'people'}` : null, trip.start_city ? `from ${trip.start_city}` : null].filter(Boolean).join(' · ');
+  const facts = [range(trip.start_date, trip.end_date), o.people ? `${o.people} ${o.people === 1 ? 'person' : 'people'}` : null, trip.start_city ? `from ${trip.start_city}` : null].filter(Boolean).join(', ');
   ctx.fillText(fit(ctx, facts, W - 144), 72, 500);
 
   // Body: each day and its stops.
@@ -156,7 +156,7 @@ export async function drawPlanCard(trip: Trip, o: { cost: boolean; people: numbe
     drawn++;
     ctx.fillStyle = C.sunText;
     ctx.font = `26px ${SANS_B}`;
-    ctx.fillText(`DAY ${i + 1} · ${day(d.date).toUpperCase()}`, 72, y + 30);
+    ctx.fillText(`Day ${i + 1}, ${day(d.date)}`, 72, y + 30);
     let ry = y + 48;
     for (const it of items) {
       ctx.fillStyle = C.mute;

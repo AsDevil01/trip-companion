@@ -24,7 +24,7 @@ export function ratingText(r: number | null | undefined, reviews?: number | null
   const ten = r > 5;
   const score = ten ? r : r * 2;
   const word = score >= 9 ? 'Superb' : score >= 8.5 ? 'Excellent' : score >= 8 ? 'Very good' : score >= 7 ? 'Good' : 'Okay';
-  const rev = reviews ? ` · ${reviews.toLocaleString('en-IN')} reviews` : '';
+  const rev = reviews ? `, ${reviews.toLocaleString('en-IN')} reviews` : '';
   return `${ten ? r.toFixed(1) : `${r.toFixed(1)}/5`} ${word}${rev}`;
 }
 

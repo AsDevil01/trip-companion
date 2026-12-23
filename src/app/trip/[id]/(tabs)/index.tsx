@@ -56,7 +56,7 @@ export default function Overview() {
     <Screen edges={[]}>
       {live ? (
         <HeroCard
-          eyebrow={`Day ${todayNo + 1} of ${plan?.days.length ?? 1} · today`}
+          eyebrow={`Today, day ${todayNo + 1} of ${plan?.days.length ?? 1}`}
           icon="route"
           title={todayNext ? `${todayNext.title}${todayNext.time ? ` at ${todayNext.time}` : ''}` : "That's the plan done for today"}
           sub={todayNext ? 'Next stop. Today shows when to leave, your tickets and what you have spent.' : 'Today shows your tickets and what you have spent.'}
@@ -71,7 +71,7 @@ export default function Overview() {
           icon={kindIcon[next.kind]}
           done={done}
           total={bookings.length}
-          title={next.title}
+          title={next.title.replace(' · ', ': ')}
           sub={bookingStatus(next, nameOf).label}
           action="Compare and book"
           onAction={() => router.push(`${base}/booking/${next.id}`)}
@@ -94,7 +94,7 @@ export default function Overview() {
           days={Math.max(1, nightsBetween(trip.start_date, trip.end_date) + 1)}
           people={trip.travellers}
           spent={spent}
-          away={!over && (away.leave || away.home) ? [away.leave ? `Leave ${day(away.leave.date)}, ${away.leave.time}` : null, away.home ? `Back ${day(away.home.date)}, ${away.home.time}` : null].filter(Boolean).join(' · ') : null}
+          away={!over && (away.leave || away.home) ? [away.leave ? `Leave ${day(away.leave.date)}, ${away.leave.time}` : null, away.home ? `Back ${day(away.home.date)}, ${away.home.time}` : null].filter(Boolean).join(', ') : null}
         />
       ) : null}
 
@@ -107,7 +107,7 @@ export default function Overview() {
       {sights.length ? (
         <Carousel itemWidth={156} gap={10}>
           {sights.map((s) => (
-            <PlaceCard key={s} place={s} near={trip.destination} theme={trip.theme} title={s.charAt(0).toUpperCase() + s.slice(1)} width={156} height={124} small onPress={() => router.push(`${base}/timeline`)} />
+            <PlaceCard key={s} place={s} near={trip.destination} theme={trip.theme} title={s.charAt(0).toUpperCase() + s.slice(1)} width={156} height={104} onPress={() => router.push(`${base}/timeline`)} />
           ))}
         </Carousel>
       ) : null}
@@ -326,7 +326,7 @@ function Glance({ total, parts, days, people, spent, away }: { total: number; pa
         </Row>
       ) : null}
       <T v="label" c="mute">
-        AI estimate · check prices when you book
+        AI estimate. Check prices when you book.
       </T>
     </Card>
   );

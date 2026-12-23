@@ -34,7 +34,6 @@ const LANES: Record<Mode, ViewStyle> = {
 const WAY: Record<Mode, string> = { car: 'by road', bus: 'by overnight bus', train: 'by train', flight: 'by air' };
 
 export function Road({ city, stops, onPick, wide, gutter, onTop, onPlan }: { city: string; stops: Stop[]; onPick: (s: Stop) => void; wide: boolean; gutter: number; onTop: (from: unknown) => void; onPlan: () => void }) {
-  const { c } = useTheme();
   const root = useRef<View | null>(null);
   const marks = useRef<(View | null)[]>([]);
   const home = whereIs(city, 'city');

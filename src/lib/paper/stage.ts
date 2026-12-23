@@ -653,7 +653,9 @@ export class Stage {
     }
     let v = (now - set.born - it.delay * this.turn * 0.55) / (this.turn * 0.95);
     if (this.build_ !== null) {
-      if (it.delay > this.build_ + 0.001) return { up: 0, fold: 1.55, a: 0 };
+      // The ground people stand on is there from the start; the rest goes up from the back to the front.
+      const turn = it.l.kind === 'sheet' && it.l.tag === 'people' ? 0 : it.delay;
+      if (turn > this.build_ + 0.001) return { up: 0, fold: 1.55, a: 0 };
       let at = this.put.get(it);
       if (at === undefined) {
         at = this.o.still ? now - 9 : now;

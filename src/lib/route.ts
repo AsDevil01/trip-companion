@@ -49,7 +49,7 @@ export function legLabel(a: MapPoint, b: MapPoint): string | null {
   if (leg.walk) return `About ${leg.mins} min walk`;
   const mins = leg.mins;
   const time = mins >= 60 ? `${Math.floor(mins / 60)}h${mins % 60 ? ` ${mins % 60} min` : ''}` : `${mins} min`;
-  return `About ${road < 10 ? road.toFixed(1).replace(/\.0$/, '') : Math.round(road)} km · ${time} by road`;
+  return `About ${road < 10 ? road.toFixed(1).replace(/\.0$/, '') : Math.round(road)} km, ${time} by road`;
 }
 
 /** Google Maps directions through the day's stops in order (up to 10). */

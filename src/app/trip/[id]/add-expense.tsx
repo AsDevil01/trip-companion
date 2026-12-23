@@ -287,7 +287,7 @@ export default function AddExpense() {
                 : leftToAssign > 0
                   ? `${inr(leftToAssign)} still to give to someone`
                   : `${inr(-leftToAssign)} more than the total. Take some off.`
-              : `Rounded to the paisa · adds up to ${inr(amt)}`}
+              : `Rounded to the paisa, adds up to ${inr(amt)}`}
         </T>
       </Col>
     </Screen>

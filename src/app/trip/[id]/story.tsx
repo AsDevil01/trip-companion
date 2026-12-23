@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { Linking, View } from 'react-native';
 
-import { GlassIcon, Hero, PlaceCard } from '@/components/photo';
+import { PlaceCard } from '@/components/photo';
+import { PlaceHead } from '@/components/TripHead';
 import { Button, Card, Row, Screen, T } from '@/components/ui';
 import { track } from '@/lib/analytics';
 import { inr, range } from '@/lib/format';
@@ -25,8 +26,8 @@ export default function Story() {
   const share = () => {
     track('story_shared');
     const lines = [
-      `${trip.title} · ${range(trip.start_date, trip.end_date)}`,
-      `${members.length} of us · ${places} places`,
+      `${trip.title}, ${range(trip.start_date, trip.end_date)}`,
+      `${members.length} of us, ${places} places`,
       highlights.length ? `Best bits: ${highlights.map((h) => h.title).join(', ')}` : '',
       spent ? `I spent ${inr(spent)}${planned ? ` (planned ${inr(planned)})` : ''}` : '',
     ].filter(Boolean);
@@ -35,21 +36,17 @@ export default function Story() {
 
   return (
     <Screen>
-      <Hero
+      <PlaceHead
         place={trip.destination ?? trip.title}
         theme={trip.theme}
-        height={300}
-        top={<GlassIcon icon="arrow-left" label={`Back to ${trip.title}`} onPress={() => (router.canGoBack() ? router.back() : router.replace(`/trip/${trip.id}`))} />}>
-        <T v="label" c="rgba(255,255,255,0.88)">
-          Trip story
-        </T>
-        <T v="display" c="#FFFFFF" style={{ fontSize: 30, lineHeight: 36 }} lines={2}>
-          {trip.title}
-        </T>
-        <T v="caption" c="rgba(255,255,255,0.9)">
-          {`${range(trip.start_date, trip.end_date)} · ${members.length === 1 ? 'Just you' : `${members.length} of you`}`}
-        </T>
-      </Hero>
+        hint={trip.title}
+        people={members.length}
+        picture={230}
+        title={trip.title}
+        line={`${range(trip.start_date, trip.end_date)}, ${members.length === 1 ? 'just you' : `${members.length} of you`}`}
+        backLabel={`Back to ${trip.title}`}
+        onBack={() => (router.canGoBack() ? router.back() : router.replace(`/trip/${trip.id}`))}
+      />
       <View style={{ gap: 12 }}>
         <Row gap={8} center={false}>
           {(
@@ -94,7 +91,7 @@ export default function Story() {
             <Row gap={8} center={false}>
               {highlights.map((h, i) => (
                 <View key={i} style={{ flex: 1 }}>
-                  <PlaceCard place={sightPlace(h)} near={trip.destination} theme={trip.theme} title={h.title} width="100%" height={132} small />
+                  <PlaceCard place={sightPlace(h)} near={trip.destination} theme={trip.theme} title={h.title} width="100%" height={96} />
                 </View>
               ))}
             </Row>

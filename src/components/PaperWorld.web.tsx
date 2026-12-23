@@ -27,7 +27,14 @@ export function PaperWorld({ id, place, name, local, at, height, people = 4, mod
   const calm = useReduceMotion();
   const t = when?.getTime();
   const [lat, lon] = at;
-  const plain = useMemo(() => lightAt(t ? new Date(t) : new Date(), lat, lon), [t, lat, lon]);
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    if (t) return;
+    const every = setInterval(() => setTick((v) => v + 1), 60_000);
+    return () => clearInterval(every);
+  }, [t]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- tick: read the clock again each minute
+  const plain = useMemo(() => lightAt(t ? new Date(t) : new Date(), lat, lon), [t, lat, lon, tick]);
 
   // What the drawing code needs next; it reads this whenever it is ready.
   const want = useRef({ id, place, name, local, at, people, mode, lit, build, base, roof, rain, t });
@@ -210,6 +217,8 @@ export function PaperWorld({ id, place, name, local, at, height, people = 4, mod
         {...touch}
         style={{ position: 'absolute', inset: 0, backgroundImage: sky(plain), touchAction: 'pan-y', userSelect: 'none' }}>
         <canvas key={life} ref={canvas} aria-hidden style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', opacity: up ? 1 : 0, transition: 'opacity 160ms linear' }} />
+        {/* Its ground fades into the plain ground colour, so whatever comes below joins without a seam. */}
+        <div style={{ position: 'absolute', left: 0, right: 0, bottom: -1, height: '9%', minHeight: 20, backgroundImage: `linear-gradient(0deg, ${css(groundColour(plain))} 12%, transparent)` }} />
       </div>
       <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
         {children}

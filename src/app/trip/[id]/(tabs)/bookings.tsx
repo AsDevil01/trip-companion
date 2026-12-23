@@ -80,7 +80,7 @@ export default function Bookings() {
                     <Status {...bookingStatus(b, nameOf)} />
                     {b.amount ? (
                       <T v="caption" c="textSecondary">
-                        {`${inr(b.amount)}${b.paid_by ? ` · paid by ${b.paid_by === me ? 'you' : nameOf(b.paid_by)}` : ''}`}
+                        {`${inr(b.amount)}${b.paid_by ? `, paid by ${b.paid_by === me ? 'you' : nameOf(b.paid_by)}` : ''}`}
                       </T>
                     ) : null}
                   </Col>

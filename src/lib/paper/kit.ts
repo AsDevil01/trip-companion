@@ -227,7 +227,7 @@ export function ride(o: SceneOptions, ground = 0.075): Layer[] {
 }
 let trainArt: (s: Sheet, x: number, y: number, h: number) => void = () => {};
 /** The train lives with the other Indian pieces; it is handed over here so the files don't need each other. */
-export const useTrain = (fn: typeof trainArt) => {
+export const setTrain = (fn: typeof trainArt) => {
   trainArt = fn;
 };
 

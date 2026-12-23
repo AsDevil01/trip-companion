@@ -160,7 +160,7 @@ export async function drawRecap(trip: Trip, f: RecapFacts, o: { money: boolean; 
   title.forEach((l, i) => ctx.fillText(l, 72, titleTop + i * 84));
   ctx.font = `32px ${SANS}`;
   ctx.fillStyle = 'rgba(255,255,255,0.88)';
-  ctx.fillText(fit(ctx, [range(trip.start_date, trip.end_date), f.people === 1 ? 'just me' : `${f.people} of us`].join(' · '), W - 144), 72, TOP - 62);
+  ctx.fillText(fit(ctx, [range(trip.start_date, trip.end_date), f.people === 1 ? 'just me' : `${f.people} of us`].join(', '), W - 144), 72, TOP - 62);
 
   // Body.
   ctx.fillStyle = C.page;
@@ -197,7 +197,7 @@ export async function drawRecap(trip: Trip, f: RecapFacts, o: { money: boolean; 
   if (o.money && f.total) {
     ctx.fillStyle = C.ink;
     ctx.font = `30px ${SANS_B}`;
-    const line = `${inr(f.total)} spent together` + (f.top ? ` · most of it on ${f.top}` : '');
+    const line = `${inr(f.total)} spent together` + (f.top ? `, most of it on ${f.top}` : '');
     ctx.fillText(fit(ctx, line, W - 144), 72, y + 10);
     y += 64;
   }
@@ -259,7 +259,7 @@ export async function drawRecap(trip: Trip, f: RecapFacts, o: { money: boolean; 
 /** The recap as text, for a WhatsApp message. */
 export function recapText(trip: Trip, f: RecapFacts, money: boolean): string {
   return [
-    `*${trip.title}* · ${range(trip.start_date, trip.end_date)}`,
+    `*${trip.title}*, ${range(trip.start_date, trip.end_date)}`,
     `${f.days} ${f.days === 1 ? 'day' : 'days'}, ${f.places} ${f.places === 1 ? 'place' : 'places'}, ${f.people === 1 ? 'just me' : `${f.people} of us`}`,
     f.highlights.length ? `Best bits: ${f.highlights.map((h) => h.title).join(', ')}` : '',
     money && f.total ? `${inr(f.total)} spent together, about ${inr(f.each)} each` : '',
