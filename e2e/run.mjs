@@ -1755,6 +1755,52 @@ if (want('more')) {
     await shot(p, 'my-trips');
   });
   if (tripId) {
+    // The trip as it would look on the evening the group leaves: same trip, its dates moved so it leaves tonight.
+    await step('the-evening-you-leave', p, async () => {
+      const L = await A.context.newPage();
+      const ist = (d) => new Date(d + 330 * 60_000).toISOString().slice(0, 10);
+      const plus = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 86_400_000).toISOString().slice(0, 10);
+      const now = new Date(Date.now() + 330 * 60_000);
+      const mins = now.getUTCHours() * 60 + now.getUTCMinutes();
+      const goes = Math.min(mins + 150, 1435);
+      const clock = (m) => `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, '0')} ${m < 720 ? 'AM' : 'PM'}`;
+      const today = ist(Date.now());
+      const move = (t) => {
+        if (t.id !== tripId || !t.plan) return t;
+        t.start_date = plus(today, 1);
+        t.end_date = plus(today, (t.plan.days?.length ?? 3));
+        (t.plan.days ?? []).forEach((d, i) => (d.date = plus(today, i + 1)));
+        t.plan.getting_there = [{ mode: 'bus', title: 'KSRTC sleeper from Majestic', depart: clock(goes), arrive: '6:00 AM', duration: '', price_per_person: 900, best: true, depart_date: today }];
+        return t;
+      };
+      await L.route(/\/rest\/v1\/trips\?/, async (route) => {
+        if (route.request().method() !== 'GET') return route.continue();
+        const r = await route.fetch();
+        const j = await r.json().catch(() => null);
+        if (!j) return route.fulfill({ response: r });
+        await route.fulfill({ response: r, json: Array.isArray(j) ? j.map(move) : move(j) });
+      });
+      // Bookings made earlier in this test have their own times; the plan's bus is the one to go by here.
+      await L.route(/\/rest\/v1\/bookings\?/, async (route) => (route.request().method() === 'GET' ? route.fulfill({ json: [], headers: { 'content-range': '*/0' } }) : route.continue()));
+      const says = goes >= 1020 ? 'tonight' : 'today';
+      await L.goto(`${BASE}/trips`);
+      await L.getByText(`Leaving ${says}`).first().waitFor({ timeout: 25000 });
+      await shot(L, 'leaving-trips');
+      await L.goto(`${BASE}/`);
+      await L.getByText(new RegExp(`You leave ${says} at ${clock(goes)}`)).first().waitFor({ timeout: 25000 });
+      await shot(L, 'leaving-home');
+      await L.goto(`${BASE}/trip/${tripId}`);
+      await L.getByText(`KSRTC sleeper from Majestic, ${clock(goes)}`).first().waitFor({ timeout: 25000 });
+      await shot(L, 'leaving-plan');
+      await L.getByRole('button', { name: 'Open today' }).click();
+      await L.getByText(`You leave ${says}`).first().waitFor({ timeout: 25000 });
+      const t = await text(L);
+      check('the evening you leave: Today is about the ride', /Leaves at/.test(t) && /Leaves in/.test(t) && /Tomorrow, day 1/.test(t) && /Directions/.test(t), t.slice(0, 300));
+      await sleep(1500);
+      await shot(L, 'leaving-today');
+      await L.close();
+    });
+
     await step('deep-links', p, async () => {
       for (const sub of ['timeline', 'bookings', 'stays', 'expenses']) {
         await openTrip(p, `${BASE}/trip/${tripId}/${sub}`, null);
