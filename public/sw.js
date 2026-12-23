@@ -1,6 +1,6 @@
 // Keeps the app itself on the phone so it opens without signal. Trip data is saved by the app (see lib/offline.ts);
 // this worker only stores the app's own files. Requests to other sites (the database, maps, photos) pass straight through.
-const VERSION = 'tc-shell-v1';
+const VERSION = 'tc-shell-v2';
 const SHELL = ['/', '/manifest.json', '/icons/icon-192.png', '/apple-touch-icon.png'];
 const MAX_FILES = 80;
 

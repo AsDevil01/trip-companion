@@ -25,6 +25,8 @@ export type PaperWorldProps = {
   build?: number | null;
   /** Where the name's baseline sits, 0..1 up the picture. */
   base?: number;
+  /** Keeps the name below this, 0..1 up the picture, when buttons sit over the sky. */
+  roof?: number;
   rain?: number;
   /** The moment to show; now by default. */
   when?: Date;

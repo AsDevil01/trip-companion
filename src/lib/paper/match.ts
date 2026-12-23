@@ -106,20 +106,30 @@ const KIND: [RegExp, string][] = [
 ];
 const clean = (t: string) => ` ${t.toLowerCase().replace(/[^a-zü ]+/g, ' ').replace(/\s+/g, ' ')} `;
 
+export type Match = {
+  id: string;
+  /** True when this is the place itself, not just its kind. */
+  known: boolean;
+  /** The words that named it, as typed (lower case): "gokarna", "hills". */
+  word?: string;
+};
 /** The picture for a place name or anything a person typed. Theme helps when the name isn't known. */
-export function sceneFor(text: string | null | undefined, theme?: string | null): { id: string; known: boolean } {
+export function sceneFor(text: string | null | undefined, theme?: string | null): Match {
   const t = clean(text ?? '');
   // The place named first in what they typed wins, but where they're coming from doesn't count.
   const goal = t.replace(/ (?:from|leaving|starting in) (?:new delhi|navi mumbai|fort kochi|[a-z]+)(?= )/g, ' ');
-  let best: { id: string; at: number } | null = null;
+  let best: { id: string; at: number; word: string } | null = null;
   for (const src of goal.trim() ? [goal, t] : []) {
     for (const [re, id] of ALSO) {
       const m = re.exec(src);
-      if (m && (!best || m.index < best.at)) best = { id, at: m.index };
+      if (m && (!best || m.index < best.at)) best = { id, at: m.index, word: m[0].trim() };
     }
-    if (best) return { id: best.id, known: true };
+    if (best) return { id: best.id, known: true, word: best.word };
   }
-  for (const [re, id] of [...REGION, ...KIND]) if (re.test(goal) || re.test(t)) return { id, known: false };
+  for (const [re, id] of [...REGION, ...KIND]) {
+    const m = re.exec(goal) ?? re.exec(t);
+    if (m) return { id, known: false, word: m[0].trim() };
+  }
   if (theme && KINDS.includes(theme)) return { id: `any:${theme}`, known: false };
   return { id: 'any:plain', known: false };
 }

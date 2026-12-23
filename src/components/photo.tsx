@@ -1,18 +1,18 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Children, ReactNode, useId, useRef, useState } from 'react';
+import { Children, ReactNode, useId, useMemo, useRef, useState } from 'react';
 import { Animated, Linking, Platform, Pressable, ScrollView, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
 import { motionTag, useReduceMotion } from '@/lib/motion';
+import { whereIs } from '@/lib/paper/where';
 import { usePhoto } from '@/lib/photos';
 import { useTilt } from '@/lib/tilt';
 import { shareFrom, shareTo } from '@/lib/transitions';
 import { useTheme } from '@/theme';
 import { radius as R } from '@/theme/tokens';
 
-import { HeaderArt } from './HeaderArt';
-import { VideoLayer } from './VideoLayer';
 import { Icon, IconName } from './Icon';
+import { PaperStill } from './PaperStill';
 import { T } from './ui';
 
 const web = Platform.OS === 'web';
@@ -27,8 +27,8 @@ const SHADES: Record<Exclude<Shade, 'none'>, { colors: [string, string, ...strin
 };
 
 /**
- * A photo of a place (looked up on Wikipedia) or a given image URL. While it loads, or when there is none,
- * the trip's illustrated hills show instead, so the box never looks broken.
+ * A photo of a place (looked up on Wikipedia) or a given image URL. Plain paper while it loads; when there is
+ * no photo, a paper picture of the place, so the box never looks broken.
  */
 export function Photo({
   place,
@@ -39,7 +39,6 @@ export function Photo({
   round = 0,
   shade = 'none',
   credit,
-  motion,
   shareKey,
   shareId,
   children,
@@ -48,8 +47,6 @@ export function Photo({
   shareKey?: string | null;
   /** Web: tags the photo so a tap can find it and grow it into the next screen. */
   shareId?: string;
-  /** drift: the picture glides a little as you scroll past; settle: a slow zoom-out when it first shows. Web only. */
-  motion?: 'drift' | 'settle';
   place?: string | null;
   near?: string | null;
   uri?: string | null;
@@ -64,17 +61,18 @@ export function Photo({
   const src = uri ?? found?.url ?? null;
   const [failed, setFailed] = useState<string | null>(null);
   const show = src && failed !== src;
+  const { c } = useTheme();
   return (
     <View
       ref={shareKey ? (el: unknown) => shareTo(el, shareKey) : undefined}
       {...(shareId ? motionTag({ share: shareId }) : {})}
       style={[{ overflow: 'hidden', borderRadius: round }, style]}>
-      <View style={StyleSheet.absoluteFill} {...(motion ? motionTag({ [motion]: '' }) : {})}>
-        <View style={StyleSheet.absoluteFill}>
-          <HeaderArt theme={theme} height="100%" />
-        </View>
-        {show ? <Image source={{ uri: src }} style={StyleSheet.absoluteFill} contentFit="cover" transition={280} cachePolicy="memory-disk" onError={() => setFailed(src)} accessible={false} /> : null}
-        {motion === 'settle' ? <VideoLayer place={place} theme={theme} /> : null}
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: c.sunken }]}>
+        {show ? (
+          <Image source={{ uri: src }} style={StyleSheet.absoluteFill} contentFit="cover" transition={220} cachePolicy="memory-disk" onError={() => setFailed(src)} accessible={false} />
+        ) : found === null || failed ? (
+          <PaperPlace place={place ?? near ?? ''} theme={theme} />
+        ) : null}
       </View>
       {shade !== 'none' ? <LinearGradient pointerEvents="none" colors={SHADES[shade].colors} locations={SHADES[shade].locations} style={StyleSheet.absoluteFill} /> : null}
       {children}
@@ -91,6 +89,12 @@ export function Photo({
       ) : null}
     </View>
   );
+}
+
+/** A still paper picture that fills its box. */
+export function PaperPlace({ place, theme, hint, people = 0, style }: { place: string; theme?: string | null; hint?: string | null; people?: number; style?: StyleProp<ViewStyle> }) {
+  const w = useMemo(() => whereIs(place, theme, hint), [place, theme, hint]);
+  return <PaperStill id={w.id} place={w.name} at={w.at} people={people} style={[StyleSheet.absoluteFill, style]} />;
 }
 
 /** A photo of a sight that only takes up room when one exists. */
@@ -242,7 +246,7 @@ export function PlaceCard({
       }
       label={title}
       tilt={R.card + 4} style={[{ width, height, borderRadius: R.card + 4 }, shadow(0.16)]}>
-      <Photo shareId={shareId} place={photo ?? place} near={near} uri={uri} theme={theme} round={R.card + 4} shade="bottom" motion="drift" style={{ flex: 1 }}>
+      <Photo shareId={shareId} place={photo ?? place} near={near} uri={uri} theme={theme} round={R.card + 4} shade="bottom" style={{ flex: 1 }}>
         {badge ? (
           <View style={{ position: 'absolute', top: 10, left: 10 }}>
             <Glass label={badge} icon={badgeIcon} />
@@ -312,7 +316,7 @@ export function shadow(strength = 0.1): ViewStyle {
 /** Full-width photo header that runs to the screen edges. Children sit at the bottom, over the shade. */
 export function Hero({ place, near, uri, theme, height = 300, top, children, bleed = true }: { place?: string | null; near?: string | null; uri?: string | null; theme?: string | null; height?: number; top?: ReactNode; children?: ReactNode; bleed?: boolean }) {
   return (
-    <Photo shareKey={place} place={place} near={near} uri={uri} theme={theme} shade="both" credit="top" motion="settle" style={[{ height }, bleed && { marginHorizontal: -20, marginTop: -16 }]}>
+    <Photo shareKey={place} place={place} near={near} uri={uri} theme={theme} shade="both" credit="top" style={[{ height }, bleed && { marginHorizontal: -20, marginTop: -16 }]}>
       {top ? <View style={{ position: 'absolute', top: 14, left: 16, right: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>{top}</View> : null}
       <View style={{ position: 'absolute', left: 20, right: 20, bottom: 18, gap: 4 }}>{children}</View>
     </Photo>

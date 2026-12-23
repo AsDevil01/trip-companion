@@ -14,6 +14,8 @@ export type SceneOptions = {
   people?: number;
   /** Where the name's baseline sits. */
   base?: number;
+  /** Nothing of the name goes above this, 0..1, to leave room for a row of buttons over the sky. */
+  roof?: number;
   mode?: Mode | null;
   /** For places without a picture of their own: makes this one's hills and trees different from the next. */
   seed?: number;
@@ -198,7 +200,7 @@ export function frontLeaves(V: number, o: { h?: number; left?: number; right?: n
   );
 }
 /** The place's name, standing in the sky. */
-export const words = (o: SceneOptions, V: number, z = 0.2): Layer[] => (o.words ? [wordsLayer(o.words, { half: V, base: o.base, z })] : []);
+export const words = (o: SceneOptions, V: number, z = 0.2): Layer[] => (o.words ? [wordsLayer(o.words, { half: V, base: o.base, roof: o.roof, z })] : []);
 
 /** The group, on a rise of dark ground. */
 export function folks(o: SceneOptions, x: number, y = 0.108, f: { h?: number; add?: (x: number) => number; ground?: boolean; z?: number } = {}): SheetLayer {

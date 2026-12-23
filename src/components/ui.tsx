@@ -110,11 +110,11 @@ export function Screen({
   edges?: ('top' | 'bottom')[];
   contentStyle?: StyleProp<ViewStyle>;
   keyboard?: boolean;
-  /** Leaves room at the bottom for the floating tab bar. */
+  /** Leaves room at the bottom for the tab bar. */
   nav?: boolean;
 }) {
   const { c } = useTheme();
-  const pad: ViewStyle = padded ? { paddingHorizontal: 20, paddingTop: 16, paddingBottom: nav ? 124 : 28 } : nav ? { paddingBottom: 124 } : {};
+  const pad: ViewStyle = padded ? { paddingHorizontal: 20, paddingTop: 16, paddingBottom: nav ? 104 : 28 } : nav ? { paddingBottom: 104 } : {};
   const body = scroll ? (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={[{ gap: 16 }, pad, contentStyle]} keyboardShouldPersistTaps="handled">
       {children}
@@ -123,7 +123,7 @@ export function Screen({
     <View style={[{ flex: 1, gap: 16 }, pad, contentStyle]}>{children}</View>
   );
   const inner = (
-    <View {...motionTag({ screen: '' })} style={{ flex: 1, width: '100%', maxWidth: MAX_W, alignSelf: 'center' }}>
+    <View style={{ flex: 1, width: '100%', maxWidth: MAX_W, alignSelf: 'center' }}>
       {top}
       {body}
       {footer ? <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 14 }}>{footer}</View> : null}

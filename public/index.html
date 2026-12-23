@@ -7,8 +7,7 @@
     <title>Trip Companion</title>
     <meta name="description" content="Plan a trip with friends. One plan, one chat, bookings and costs split fairly. Test version." />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FBF8F3" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0E1626" />
+    <meta name="theme-color" content="#2F8AD6" />
 
     <!-- Install to home screen -->
     <link rel="manifest" href="/manifest.json" />
@@ -16,7 +15,7 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Trips" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
     <!-- Link previews in WhatsApp and other apps -->
     <meta property="og:type" content="website" />
@@ -30,186 +29,127 @@
 
     <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
     <style id="expo-reset">
-      /* These styles make the body full-height */
       html,
       body {
         height: 100%;
       }
-      /* These styles disable body scrolling if you are using <ScrollView> */
+      /* The app scrolls inside its own screens */
       body {
         overflow: hidden;
-        background-color: #fbf8f3;
+        background-color: #f1f4f3;
       }
       @media (prefers-color-scheme: dark) {
         body {
-          background-color: #0e1626;
+          background-color: #0a1228;
         }
       }
-      /* Less motion when the phone or browser asks for it */
-      @media (prefers-reduced-motion: reduce) {
-        *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
-      }
-      /* ---------- Motion system ----------
-         Only transform and opacity move (the browser does those off the main thread).
-         Springs are written as linear() curves; older browsers fall back to a plain ease. */
-      :root {
-        --ease: cubic-bezier(0.2, 0, 0, 1);
-        --spring: cubic-bezier(0.2, 0, 0, 1);
-        --spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%, 1.108 26%, 1.104, 1.087 30.5%, 1.008 39.7%, 0.987 43.6%, 0.977 47.4%, 0.976 51.9%, 0.998 66.3%, 1.003 73.6%, 1 100%);
-        --bounce: linear(0, 0.004, 0.016, 0.035, 0.063, 0.098, 0.141 13.6%, 0.25, 0.391, 0.563, 0.765, 1, 0.891 40.9%, 0.848, 0.813, 0.785, 0.766, 0.754, 0.75, 0.754, 0.766, 0.785, 0.813, 0.848, 0.891 68.2%, 1 72.7%, 0.973, 0.953, 0.941, 0.938, 0.941, 0.953, 0.973, 1, 0.988, 0.984, 0.988, 1);
-      }
-      /* Screens arrive with a short rise. */
-      @keyframes tc-enter { from { opacity: 0; transform: translateY(12px); } }
-      [data-screen] { animation: tc-enter 0.5s var(--spring) both; }
-      /* 3D icons: a slow bob, a springy pop on arrival. */
-      @keyframes tc-float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-4px) rotate(-4deg); } }
-      @keyframes tc-pop { from { opacity: 0; transform: scale(0.3) rotate(-18deg); } }
-      [data-m3d~="float"] { animation: tc-float 4.6s ease-in-out infinite; }
-      [data-m3d~="pop"] { animation: tc-pop 0.8s var(--spring) both; }
-      [data-m3d="float pop"] { animation: tc-pop 0.8s var(--spring) both, tc-float 4.6s ease-in-out 0.8s infinite; }
-      /* Staggered rise for lists: children set --i. */
-      @keyframes tc-rise { from { opacity: 0; transform: translateY(16px) scale(0.98); } }
-      [data-rise] { animation: tc-rise 0.6s var(--spring) both; animation-delay: calc(var(--i, 0) * 55ms); }
-      /* Photo slowly settles in (Ken Burns). */
-      @keyframes tc-settle { from { transform: scale(1.12); } }
-      [data-settle] { animation: tc-settle 1.6s var(--ease) both; }
-      /* Ticks draw themselves. */
-      @keyframes tc-check { from { opacity: 0; transform: scale(0.2) rotate(-30deg); } }
-      [data-check] { animation: tc-check 0.6s var(--bounce) both; }
-      /* A soft breathing glow for things in progress. */
-      @keyframes tc-breathe { 0%, 100% { transform: scale(1); opacity: 0.55; } 50% { transform: scale(1.35); opacity: 0; } }
-      [data-breathe] { animation: tc-breathe 1.6s ease-out infinite; }
-      /* Shimmer for text that is still loading. */
-      @keyframes tc-shimmer { to { background-position: -200% 0; } }
-      /* Press: a quick squeeze on anything marked pressable. */
-      [data-press] { transition: transform 0.45s var(--spring); }
-      [data-press]:active { transform: scale(0.96); transition-duration: 0.12s; }
-      /* 3D tilt cards: the card leans toward the finger or pointer and a light shine follows. */
-      [data-tilt] { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.6s var(--spring); transform-style: preserve-3d; }
-      [data-tilt][data-tilting] { transition-duration: 0.12s; }
-      [data-shine] { opacity: 0; transition: opacity 0.4s var(--ease); background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 55%); mix-blend-mode: soft-light; }
-      [data-tilting] [data-shine] { opacity: 1; }
-      /* Scroll-driven: cards rise in as they come into view; carousels lean like a cover flow; photos drift. */
-      @supports (animation-timeline: view()) {
-        @keyframes tc-reveal { from { opacity: 0; transform: translateY(32px) scale(0.96); } }
-        [data-reveal] { animation: tc-reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
-        @keyframes tc-cover {
-          0% { transform: perspective(900px) rotateY(16deg) scale(0.9); opacity: 0.7; }
-          30%, 70% { transform: none; opacity: 1; }
-          100% { transform: perspective(900px) rotateY(-16deg) scale(0.9); opacity: 0.7; }
-        }
-        [data-cover] { animation: tc-cover linear both; animation-timeline: view(inline); }
-        @keyframes tc-drift { from { transform: translateY(-7%) scale(1.16); } to { transform: translateY(7%) scale(1.16); } }
-        [data-drift] { animation: tc-drift linear both; animation-timeline: view(); }
-      }
-      /* Moving pill behind the selected tab. */
-      [data-pill] { transition: transform 0.55s var(--spring); }
-      /* Screen-to-screen transitions (View Transitions). Deeper screens slide in with a slight 3D turn,
-         going back reverses it, tabs cross-fade with a small zoom, and a tapped photo grows into the next screen's photo. */
-      @supports (view-transition-name: none) {
-        [data-screen] { animation: none; }
-        ::view-transition { background: var(--vt-bg, transparent); }
-        ::view-transition-group(root) { animation-duration: 520ms; }
-        ::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; transform-origin: 50% 40%; }
-        @keyframes vt-out-fwd { to { transform: perspective(1400px) translateX(-14%) rotateY(9deg) scale(0.93); opacity: 0; filter: brightness(0.92); } }
-        @keyframes vt-in-fwd { from { transform: perspective(1400px) translateX(38%) rotateY(-14deg) scale(0.97); opacity: 0; } }
-        @keyframes vt-out-back { to { transform: perspective(1400px) translateX(30%) rotateY(-12deg) scale(0.96); opacity: 0; } }
-        @keyframes vt-in-back { from { transform: perspective(1400px) translateX(-16%) rotateY(9deg) scale(0.93); opacity: 0; filter: brightness(0.92); } }
-        @keyframes vt-out-fade { to { opacity: 0; transform: scale(0.985); filter: blur(3px); } }
-        @keyframes vt-in-fade { from { opacity: 0; transform: scale(1.02); filter: blur(4px); } }
-        html[data-vt="forward"]::view-transition-old(root) { animation: vt-out-fwd 420ms cubic-bezier(0.4, 0, 0.6, 1) both; }
-        html[data-vt="forward"]::view-transition-new(root) { animation: vt-in-fwd 560ms var(--spring) both; }
-        html[data-vt="back"]::view-transition-old(root) { animation: vt-out-back 420ms cubic-bezier(0.4, 0, 0.6, 1) both; }
-        html[data-vt="back"]::view-transition-new(root) { animation: vt-in-back 560ms var(--spring) both; }
-        html[data-vt="fade"]::view-transition-old(root) { animation: vt-out-fade 240ms ease both; }
-        html[data-vt="fade"]::view-transition-new(root) { animation: vt-in-fade 360ms cubic-bezier(0.2, 0, 0, 1) both; }
-        /* The shared photo morphs on top of the sliding pages. */
-        ::view-transition-group(hero-shot) { animation-duration: 620ms; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); z-index: 50; }
-        ::view-transition-old(hero-shot), ::view-transition-new(hero-shot) { height: 100%; object-fit: cover; animation-duration: 620ms; }
-      }
-      /* Scroll story on Home ("How it works"): the frame pins while you scroll and three scenes play in turn.
-         Driven by the scroll position alone (no JavaScript); without support the scenes simply stack. */
-      [data-story-bar] { display: none; }
-      @supports (animation-timeline: view()) {
-        [data-story] { view-timeline: --story block; height: 3000px !important; position: relative; }
-        [data-story-pin] { position: sticky !important; top: 0; height: 100vh !important; height: 100dvh !important; display: grid !important; align-content: center; padding-bottom: 96px; box-sizing: border-box; }
-        [data-story-pin] > [data-scene] { grid-area: 1 / 1; }
-        [data-story-bar] { display: block; position: absolute; top: 24px; left: 24px; right: 24px; transform-origin: left; animation: st-bar linear both; animation-timeline: --story; animation-range: contain 0% contain 100%; }
-        @keyframes st-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-        [data-scene] { animation: st-scene linear both; animation-timeline: --story; animation-range: var(--a) var(--b); }
-        [data-scene="0"] { --a: contain 0%; --b: contain 27%; animation-name: st-first; }
-        [data-scene="1"] { --a: contain 24%; --b: contain 52%; }
-        [data-scene="2"] { --a: contain 49%; --b: contain 77%; }
-        [data-scene="3"] { --a: contain 74%; --b: contain 100%; animation-name: st-last; }
-        @keyframes st-first { 0%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-70px) scale(1.04); } }
-        @keyframes st-scene { 0% { opacity: 0; transform: translateY(80px) scale(0.92); } 20%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-70px) scale(1.04); } }
-        @keyframes st-last { 0% { opacity: 0; transform: translateY(80px) scale(0.86); } 35%, 100% { opacity: 1; transform: none; } }
-        [data-scene] [data-layer], [data-scene] [data-type], [data-scene] [data-fan], [data-scene] [data-chip] { animation-timeline: --story; animation-range: var(--a) var(--b); animation-fill-mode: both; animation-timing-function: linear; }
-        [data-layer="far"] { animation-name: st-far; }
-        [data-layer="mid"] { animation-name: st-mid; }
-        [data-layer="near"] { animation-name: st-near; }
-        [data-layer="text"] { animation-name: st-text; }
-        [data-layer="num"] { animation-name: st-num; }
-        @keyframes st-num { from { transform: translateY(160px) scale(0.9); opacity: 0; } 30%, 70% { opacity: 1; } to { transform: translateY(-160px) scale(1.1); opacity: 0; } }
-        @keyframes st-far { from { transform: translateY(90px) scale(0.85) rotate(-8deg); } to { transform: translateY(-90px) scale(1.08) rotate(8deg); } }
-        @keyframes st-mid { from { transform: perspective(900px) translateY(50px) rotateX(18deg); } to { transform: perspective(900px) translateY(-40px) rotateX(-10deg); } }
-        @keyframes st-near { from { transform: translateY(180px) scale(1.25) rotate(10deg); } to { transform: translateY(-180px) scale(0.9) rotate(-10deg); } }
-        @keyframes st-text { from { transform: translateY(40px); } to { transform: translateY(-30px); } }
-        [data-type] { animation-name: st-type; }
-        @keyframes st-type { 0%, 12% { clip-path: inset(0 100% 0 0); } 55%, 100% { clip-path: inset(0 0 0 0); } }
-        [data-fan] { transform-origin: 50% 0; }
-        [data-fan="0"] { animation-name: st-fan0; }
-        [data-fan="1"] { animation-name: st-fan1; }
-        [data-fan="2"] { animation-name: st-fan2; }
-        @keyframes st-fan0 { 0%, 22% { transform: perspective(900px) rotate(-2deg); } 60%, 100% { transform: perspective(900px) translateY(0) rotate(-1.5deg); } }
-        @keyframes st-fan1 { 0%, 22% { transform: perspective(900px) translateY(8px) rotate(4deg) scale(0.96); } 60%, 100% { transform: perspective(900px) translateY(88px) rotate(1deg) rotateX(6deg); } }
-        @keyframes st-fan2 { 0%, 22% { transform: perspective(900px) translateY(16px) rotate(-5deg) scale(0.92); } 60%, 100% { transform: perspective(900px) translateY(176px) rotate(-1deg) rotateX(10deg); } }
-        [data-chip] { animation-name: st-chip; }
-        [data-scene] [data-chip="0"] { animation-range: contain 53% contain 58%; }
-        [data-scene] [data-chip="1"] { animation-range: contain 55% contain 60%; }
-        [data-scene] [data-chip="2"] { animation-range: contain 57% contain 62%; }
-        [data-scene] [data-chip="3"] { animation-range: contain 59% contain 64%; }
-        @keyframes st-chip { from { transform: scale(0) rotate(-30deg); opacity: 0; } to { transform: none; opacity: 1; } }
-      }
-      /* Less motion when the phone or browser asks for it: everything above stops. */
-      @media (prefers-reduced-motion: reduce) {
-        [data-screen], [data-m3d], [data-rise], [data-settle], [data-check], [data-breathe], [data-reveal], [data-cover], [data-drift] { animation: none !important; }
-        [data-tilt] { transform: none !important; }
-        ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
-        [data-story] { height: auto !important; view-timeline: none; }
-        [data-story-pin] { position: static !important; height: auto !important; display: flex !important; gap: 48px; padding-bottom: 0; }
-        [data-story-bar] { display: none; }
-        [data-scene], [data-layer], [data-type], [data-fan], [data-chip] { animation: none !important; }
-      }
-      /* These styles make the root element full-height */
       #root {
         display: flex;
         height: 100%;
         flex: 1;
       }
+      /* A clear ring for people who move with the keyboard, none for taps. */
+      :focus-visible { outline: 2.5px solid #f0a63c; outline-offset: 2px; }
+      textarea:focus-visible, input:focus-visible, [role="dialog"]:focus-visible { outline: none; }
+
+      /* ---------- Motion ----------
+         Paper: sheets slide over each other and settle. Nothing drifts or fades in on its own. */
+      :root {
+        --ease: cubic-bezier(0.2, 0, 0, 1);
+        --sheet: cubic-bezier(0.22, 0.9, 0.28, 1);
+        --spring: cubic-bezier(0.2, 0, 0, 1);
+        --spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%, 1.108 26%, 1.104, 1.087 30.5%, 1.008 39.7%, 0.987 43.6%, 0.977 47.4%, 0.976 51.9%, 0.998 66.3%, 1.003 73.6%, 1 100%);
+      }
+      /* Something stands up from the page, hinged at its foot. */
+      @keyframes tc-stand { from { transform: perspective(700px) rotateX(-88deg); opacity: 0; } 30% { opacity: 1; } }
+      [data-stand] { transform-origin: 50% 100%; animation: tc-stand 0.7s var(--spring) both; animation-delay: calc(var(--i, 0) * 70ms); }
+      /* A tick is stamped on. */
+      @keyframes tc-check { from { opacity: 0; transform: scale(1.9); } }
+      [data-check] { animation: tc-check 0.32s var(--sheet) both; }
+      /* The step being worked on: its lamp glows and dims. */
+      @keyframes tc-breathe { 0%, 100% { opacity: 0.9; } 50% { opacity: 0.35; } }
+      [data-breathe] { animation: tc-breathe 1.6s ease-in-out infinite; }
+      @keyframes tc-shimmer { to { background-position: -200% 0; } }
+      [data-pill] { transition: transform 0.42s var(--sheet); }
+
+      /* Going deeper lays a new sheet over this one; going back lifts it off; tabs change over in place.
+         A photo you tap grows into the next screen's photo. */
+      @supports (view-transition-name: none) {
+        ::view-transition { background: var(--vt-bg, transparent); }
+        ::view-transition-group(root) { animation-duration: 400ms; }
+        ::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; }
+        @keyframes vt-over { from { transform: translateX(100%); } }
+        @keyframes vt-under { to { transform: translateX(-14%); filter: brightness(0.82); } }
+        @keyframes vt-off { to { transform: translateX(100%); } }
+        @keyframes vt-back { from { transform: translateX(-14%); filter: brightness(0.82); } }
+        @keyframes vt-gone { to { opacity: 0; } }
+        html[data-vt="forward"]::view-transition-old(root) { animation: vt-under 400ms var(--sheet) both; }
+        html[data-vt="forward"]::view-transition-new(root) { animation: vt-over 400ms var(--sheet) both; box-shadow: -10px 0 26px rgba(6, 14, 34, 0.35), -1px 0 0 rgba(6, 14, 34, 0.3); }
+        html[data-vt="back"]::view-transition-old(root) { animation: vt-off 340ms cubic-bezier(0.4, 0, 0.7, 0.4) both; box-shadow: -10px 0 26px rgba(6, 14, 34, 0.35), -1px 0 0 rgba(6, 14, 34, 0.3); z-index: 2; }
+        html[data-vt="back"]::view-transition-new(root) { animation: vt-back 400ms var(--sheet) both; }
+        html[data-vt="fade"]::view-transition-old(root) { animation: vt-gone 150ms linear both; }
+        html[data-vt="fade"]::view-transition-new(root) { animation: none; }
+        ::view-transition-group(hero-shot) { animation-duration: 440ms; animation-timing-function: var(--sheet); z-index: 50; }
+        ::view-transition-old(hero-shot), ::view-transition-new(hero-shot) { height: 100%; object-fit: cover; animation-duration: 440ms; }
+      }
+      /* Less motion when the phone or browser asks for it. */
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+        [data-stand], [data-check], [data-breathe] { animation: none !important; }
+        ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+      }
     </style>
-    <!-- The splash shows the moment the page opens, before the app's code arrives, and fades once the app draws. -->
+
+    <!-- The splash is Home before its paper stands up: the same sky for this time of day, the same ground, and the name.
+         It shows the moment the page opens, before the app's code arrives, and fades once the app draws. -->
     <style>
-      /* Just the letters of "Trip Companion" from Fraunces (SIL Open Font License), so the name looks right before the app's fonts load. */
-      @font-face { font-family: 'TC Splash'; src: url(data:font/woff2;base64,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) format('woff2'); font-weight: 500; font-display: block; }
-      #tc-splash { position: fixed; inset: 0; z-index: 5; overflow: hidden; background: linear-gradient(180deg, #0F1B2E 0%, #1D2A4A 45%, #6B3F4E 72%, #E8935A 100%); transition: opacity 500ms ease, visibility 0s linear 500ms; }
+      /* Only the letters used here, from Anek Latin by Ek Type (SIL Open Font License). */
+      @font-face { font-family: 'TC Splash'; src: url(data:font/woff2;base64,d09GMgABAAAAAAQwAA0AAAAAB1gAAAPgAAEAxQAAAAAAAAAAAAAAAAAAAAAAAAAAG4IeHCoGYABkEQgKhnyFTwE2AiQDLAsYAAQgBQYHIBuuBVGULMpUiB8HORmveROXbLeQWejVsh0bttLaL3HzwGME1FrZAw+AARVJgA6AhUx5QBWWkQg6FY8KwaVu//rOeoG6A3CykgdLHUj/X6UA/oeuqR9tRZACj/jLskotrLB5As8C5OYZ9jiwAT/ZAAcAs50Ee2/jq5W67hn7oQLa1asWdAu7thzca6A4c/bClfp3bzi8V7+oUtRqCAIaEZyUEZynKAREZ2VcckelCgAorulot5i6eEXx9W9MuZnG4idZ5A837xXQ1gdBkpUDPBUOroKr2Sgkqgm9VSDb154kVCgrwbE9KZNlIfA5nlItHAxan2lW+fPLCuRUlwZKlLXmmzgdLhPvGR4XMG1w4awFK2d7ZKCDFcLSfirXRgLYV6dXuYSBahGR0CoJaJUtRaNGCQPNsNIGO+x3sJhE9phbvP/w/puvufIKgb0QhKIGBDWgHc2EGdgFzGRafHETkgjoz7m9J78v1fB1zzukUqdIxm+e9YzFmfgcz35600PvuoVmPYE44SmefdtLbbnxBIskwlEcGVtCIo5x4iNAPo88/bxBtxjkpnaIBSDJ6qojZ8CEvaXq7at11WjDEykKJPxRCAveIhueKHgT1+1Cs7as0NfgzSztkJUCSRXm40XuWFi9ciNkScXRhEqHm9mra2YfZnEmHnp3HoA44WDfWc+eORE5YeNOXHKIswUwYLSE0rCBZvcu66idjell29CsJ10KpDB3reb07o8fd707tH1uWLFsR7BCN+G5f35sfeWYiiSmOPB6f6Ux6WWpDN6X0kp21UfLJQucRs/wDDI3KT9tjFer9MUaW7c6uX56KNkYsKB53B9pT/fi2UFLZ42fZ13hcNzoNeRlE4aAfU7VuP+hzh5iuR9VHAkZ/2L+iY54K4rLs3DWDFbERsCCVfZVS3TyfT6XdrB+qn99dXxuSUNG4OTWx+P/BaMnMsMwDDVFayhyxgyP3R7MVERldTQPEgxyVhmOwd8VjlVLdYrzKDxleOrSIIaMySttyggiOODnv0j0XiaFrarTp54+uP3w1ONQd9GHtx8k1p30EeezNdnnCO85/WPnYY40syImoG5GfPAO4tILA7E+XZy+llDeM2ZkDiiYHsjUROWOa7974+v19ptTS4BXFCmGjb+tnBAFDEsefKMG920b38nmC3jtZQNwcoV/Qcc/tTgi7DQTTHknIHi+bkPrl3UNSf+EqeIlvD71IhI+LLs4r7yUUjmu4gbKRRC4k+6jAOp/wOA782xNPuF2MBIvGRNL+lO/weGOSbkwPXU7caGhaYPpsdQkATWOq7RPJV0gpfhyaSXFRcMZAA==) format('woff2'); }
+      @font-face { font-family: 'TC Line'; src: url(data:font/woff2;base64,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) format('woff2'); }
+      #tc-splash { --foot: 326px; position: fixed; inset: 0; z-index: 5; overflow: hidden; background: var(--ground, #122449); transition: opacity 260ms linear, visibility 0s linear 260ms; }
       body.tc-ready #tc-splash { opacity: 0; visibility: hidden; pointer-events: none; }
-      #tc-splash .sun { position: absolute; left: 50%; bottom: 30%; width: 132px; height: 132px; margin-left: -66px; border-radius: 50%; background: #F4C77B; box-shadow: 0 0 80px 30px rgba(244,199,123,0.45); animation: tc-sunrise 1.6s cubic-bezier(.16,1,.3,1) both; }
-      #tc-splash svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 38%; }
-      #tc-splash .name { position: absolute; top: 22%; left: 24px; right: 24px; text-align: center; color: #fff; }
-      #tc-splash h1 { margin: 0 0 8px; font: 500 38px/44px 'TC Splash', 'Fraunces', Georgia, 'Times New Roman', serif; letter-spacing: -0.8px; }
-      #tc-splash p { margin: 0; font: 500 15px/21px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: rgba(255,255,255,0.78); }
-      @keyframes tc-sunrise { from { transform: translateY(70px) scale(0.92); opacity: 0.4; } }
-      @media (prefers-reduced-motion: reduce) { #tc-splash .sun { animation: none; } }
+      #tc-splash .sky { position: absolute; left: 0; right: 0; top: 0; height: calc(100% - var(--foot)); min-height: 330px; background: linear-gradient(180deg, var(--top, #2f8ad6) 0%, var(--mid, #7fc3ec) 46%, var(--hor, #fbf1d8) 78%); }
+      #tc-splash svg { position: absolute; left: 0; bottom: -1px; width: 100%; height: 34%; transform-origin: 50% 100%; animation: tc-stand 0.8s var(--spring) both; filter: drop-shadow(0 -2px 2px rgba(8, 18, 44, 0.28)); }
+      #tc-splash svg + svg { height: 21%; animation-delay: 90ms; }
+      #tc-splash h1 { position: absolute; left: 18px; right: 18px; bottom: 52%; margin: 0; font: 400 clamp(56px, 19vw, 104px)/0.84 'TC Splash', system-ui, sans-serif; color: var(--ink, #0f1b2e); text-shadow: 0 2px 1px rgba(8, 18, 44, 0.22); }
+      #tc-splash p { position: absolute; left: 20px; right: 20px; top: calc(100% - var(--foot) + 22px); margin: 0 auto; max-width: 680px; font: 400 16px/22px 'TC Line', system-ui, sans-serif; color: #e6ecf7; }
+      @media (min-width: 760px) { #tc-splash { --foot: 300px; } #tc-splash h1 { left: 5vw; font-size: 148px; } }
+      @media (prefers-reduced-motion: reduce) { #tc-splash svg { animation: none; } }
+      .tc-fail { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; color: #0f1b2e; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+      .tc-fail h1 { font-size: 22px; font-weight: 700; margin: 0; }
+      .tc-fail p { font-size: 15px; line-height: 21px; opacity: 0.8; margin: 0; max-width: 320px; }
+      .tc-fail button { background: #1f5cc2; color: #fff; border: 0; border-radius: 10px; padding: 12px 24px; font-size: 15px; font-weight: 600; cursor: pointer; }
+      @media (prefers-color-scheme: dark) { .tc-fail { color: #eef2f8; } }
     </style>
+    <script>
+      // The sky for this moment, from the height of the sun (the same sums and colours as src/lib/paper/light.ts).
+      (function () {
+        try {
+          var R = Math.PI / 180, t = new Date(), n = t / 864e5 - 10957.5, L = (280.46 + 0.9856474 * n) * R, g = (357.528 + 0.9856003 * n) * R;
+          var l = L + (1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * R, e = 23.439 * R, a = Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l)), d = Math.asin(Math.sin(e) * Math.sin(l));
+          var h = (((18.697374558 + 24.06570982441908 * n) % 24) * 15 - t.getTimezoneOffset() / 4 - 5) * R - a;
+          h = Math.atan2(Math.sin(h), Math.cos(h));
+          var p = 13 * R, alt = Math.asin(Math.sin(p) * Math.sin(d) + Math.cos(p) * Math.cos(d) * Math.cos(h)) / R;
+          var K = h < 0
+            ? [[-14, '081027', '10244b', '24487f', '060d21'], [-7, '101c44', '3d4c86', 'de8f84', '0a1331'], [0.5, '4f79ae', 'd8a9ae', 'ffc48f', '122143'], [9, '5b96c4', 'c8d3c4', 'fbd293', '132244'], [24, '2f8ad6', '7fc3ec', 'fbf1d8', '122449']]
+            : [[-14, '081027', '10244b', '24487f', '060d21'], [-7, '141e46', '4a4079', 'd26e63', '0b1433'], [0.5, '2f4c86', 'b9748a', 'ff9f5c', '111c3d'], [9, '5b96c4', 'c8d3c4', 'fbd293', '132244'], [26, '2f8ad6', '7fc3ec', 'fbf1d8', '122449']];
+          var i = 0;
+          while (i < 3 && alt > K[i + 1][0]) i++;
+          var v = Math.max(0, Math.min(1, (alt - K[i][0]) / (K[i + 1][0] - K[i][0])));
+          v = v * v * (3 - 2 * v);
+          var ch = function (x, k) { return parseInt(x.substr(k * 2, 2), 16); };
+          var mix = function (x, y, u) { return 'rgb(' + [0, 1, 2].map(function (k) { return Math.round(ch(x, k) + (ch(y, k) - ch(x, k)) * u); }).join(',') + ')'; };
+          var s = document.documentElement.style, c = ['--top', '--mid', '--hor', '--ground'];
+          for (var j = 0; j < 4; j++) s.setProperty(c[j], mix(K[i][j + 1], K[i + 1][j + 1], v));
+          var near = K[v > 0.5 ? i + 1 : i];
+          s.setProperty('--far', mix(near[3], near[4], 0.36));
+          s.setProperty('--near', mix(near[3], near[4], 0.68));
+          s.setProperty('--ink', alt < (h < 0 ? 3 : 5) ? '#fbf3e2' : '#0f1b2e');
+          document.querySelector('meta[name="theme-color"]').content = mix(K[i][1], K[i + 1][1], v);
+        } catch (x) {}
+      })();
+    </script>
     <!-- If the app's code fails to download (dropped connection or a busy server), try once more, then offer Reload instead of a blank page. -->
-    <style>
-      .tc-fail { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; color: #16243b; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
-      .tc-fail h1 { font-size: 22px; font-weight: 600; margin: 0; }
-      .tc-fail p { font-size: 15px; line-height: 21px; opacity: 0.75; margin: 0; max-width: 320px; }
-      .tc-fail button { background: #285fcb; color: #fff; border: 0; border-radius: 14px; padding: 12px 24px; font-size: 15px; font-weight: 600; cursor: pointer; }
-      @media (prefers-color-scheme: dark) { .tc-fail { color: #f2f4f8; } }
-    </style>
     <script>
       (function () {
         var tries = 0;
@@ -243,13 +183,12 @@
     <noscript>Trip Companion needs JavaScript turned on.</noscript>
     <div id="root"></div>
     <div id="tc-splash" aria-hidden="true">
-      <div class="sun"></div>
-      <svg viewBox="0 0 400 240" preserveAspectRatio="none">
-        <path d="M0 40 C 90 0, 190 10, 260 40 S 360 70, 400 30 L400 240 L0 240 Z" fill="#2E4E78" />
-        <path d="M0 95 C 110 60, 210 70, 290 100 S 370 120, 400 90 L400 240 L0 240 Z" fill="#2A5FCC" />
-        <path d="M0 160 C 100 130, 220 140, 300 165 S 380 180, 400 150 L400 240 L0 240 Z" fill="#8EC5C2" />
-      </svg>
-      <div class="name"><h1>Trip Companion</h1><p>Trips with friends, planned in a minute</p></div>
+      <div class="sky">
+        <h1>Trip<br />Companion</h1>
+        <svg viewBox="0 0 400 150" preserveAspectRatio="none"><path fill="var(--far, #a7a898)" d="M0 92C26 78 44 40 66 34c18-5 30 26 48 28 22 2 34-52 62-58 26-5 42 58 66 60 18 2 28-24 48-26 26-3 38 40 60 42 20 2 34-14 50-16v86H0z" /></svg>
+        <svg viewBox="0 0 400 100" preserveAspectRatio="none"><path fill="var(--near, #5d687e)" d="M0 40c30-16 62-30 96-24 38 7 58 34 96 34 40 0 60-36 104-38 40-2 70 22 104 20v68H0z" /></svg>
+      </div>
+      <p>Trips with friends, planned in a minute.</p>
     </div>
     <script>setTimeout(function () { document.body.classList.add('tc-ready'); }, 20000);</script>
   </body>

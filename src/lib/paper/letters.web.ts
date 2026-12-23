@@ -43,3 +43,9 @@ export async function letters(name?: string, local?: string): Promise<void> {
   // A slow font never holds the picture back for long.
   await Promise.race([Promise.all(want).catch(() => {}), new Promise((r) => setTimeout(r, 2500))]);
 }
+
+/** The font for a place's name in its own script, in ordinary text. */
+export function localFace(): string {
+  add();
+  return 'AnekLocal, system-ui, sans-serif';
+}

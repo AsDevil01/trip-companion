@@ -7,21 +7,17 @@ import { gpuTier } from '@/lib/gpu';
 import { useReduceMotion } from '@/lib/motion';
 import { letters } from '@/lib/paper/letters';
 import { css, groundColour, type Light, lightAt } from '@/lib/paper/light';
+import { loadPaper } from '@/lib/paper/load';
 import type { Stage } from '@/lib/paper/stage';
 
 import type { PaperWorldProps } from './PaperWorld';
 
 export type { PaperWorldProps } from './PaperWorld';
 
-type Kit = typeof import('@/lib/paper/stage') & typeof import('@/lib/paper/scenes');
-let kit: Promise<Kit> | null = null;
-/** The drawing code, fetched once. */
-export const loadPaper = () => (kit ??= Promise.all([import('@/lib/paper/stage'), import('@/lib/paper/scenes')]).then(([a, b]) => ({ ...a, ...b })));
-
 /** A plain sky in the right light, with the ground in place, for the moment before the paper goes up. */
 const sky = (l: Light) => `linear-gradient(0deg, ${css(groundColour(l))} 7%, transparent 7%), linear-gradient(180deg, ${css(l.top)} 0%, ${css(l.mid)} 46%, ${css(l.hor)} 74%)`;
 
-export function PaperWorld({ id, place, name, local, at, height, people = 4, mode = null, lit = 1, build = null, base, rain = 0, when, onTurn, label, style, children }: PaperWorldProps) {
+export function PaperWorld({ id, place, name, local, at, height, people = 4, mode = null, lit = 1, build = null, base, roof, rain = 0, when, onTurn, label, style, children }: PaperWorldProps) {
   const box = useRef<HTMLDivElement | null>(null);
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const stage = useRef<Stage | null>(null);
@@ -34,11 +30,11 @@ export function PaperWorld({ id, place, name, local, at, height, people = 4, mod
   const plain = useMemo(() => lightAt(t ? new Date(t) : new Date(), lat, lon), [t, lat, lon]);
 
   // What the drawing code needs next; it reads this whenever it is ready.
-  const want = useRef({ id, place, name, local, at, people, mode, lit, build, base, rain, t });
+  const want = useRef({ id, place, name, local, at, people, mode, lit, build, base, roof, rain, t });
   const shown = useRef<{ id: string; place: string; name?: string; people: number; mode: string | null } | null>(null);
   const apply = useRef<() => void>(() => {});
   useEffect(() => {
-    want.current = { id, place, name, local, at, people, mode, lit, build, base, rain, t };
+    want.current = { id, place, name, local, at, people, mode, lit, build, base, roof, rain, t };
     apply.current();
   });
 
@@ -70,7 +66,7 @@ export function PaperWorld({ id, place, name, local, at, height, people = 4, mod
         const half = () => el.clientWidth / Math.max(1, el.clientHeight) / 2;
         const make = () => {
           const w = want.current;
-          return k.scene(w.id, { words: w.name ? { name: w.name, local: w.local } : undefined, people: w.people, mode: w.mode, base: w.base }, w.place);
+          return k.scene(w.id, { words: w.name ? { name: w.name, local: w.local } : undefined, people: w.people, mode: w.mode, base: w.base, roof: w.roof }, w.place);
         };
         const relight = (smooth: boolean, sc = make()) => {
           const w = want.current;
@@ -210,7 +206,7 @@ export function PaperWorld({ id, place, name, local, at, height, people = 4, mod
         role="img"
         aria-label={label ?? name ?? place}
         data-paper={up ? 'up' : 'wait'}
-        data-scene={id}
+        data-place={id}
         {...touch}
         style={{ position: 'absolute', inset: 0, backgroundImage: sky(plain), touchAction: 'pan-y', userSelect: 'none' }}>
         <canvas key={life} ref={canvas} aria-hidden style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', opacity: up ? 1 : 0, transition: 'opacity 160ms linear' }} />

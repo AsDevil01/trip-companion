@@ -48,7 +48,7 @@ export default function TripTabs() {
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.page }}>
       <View style={{ flex: 1, width: '100%', maxWidth: MAX_W, alignSelf: 'center' }}>
         <Tabs style={{ flex: 1 }}>
-          <Photo shareKey={trip.destination ?? trip.title} place={trip.destination ?? trip.title} theme={trip.theme} shade="both" credit="top" motion="settle" style={{ height: inChat ? 172 : 214 }}>
+          <Photo shareKey={trip.destination ?? trip.title} place={trip.destination ?? trip.title} theme={trip.theme} shade="both" credit="top" style={{ height: inChat ? 172 : 214 }}>
             <View style={{ position: 'absolute', top: 10, left: 14, right: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <GlassIcon
                 icon="arrow-left"

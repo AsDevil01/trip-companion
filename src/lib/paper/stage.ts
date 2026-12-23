@@ -71,6 +71,8 @@ export type StageOptions = {
   quality: 'high' | 'low';
   /** Draw one picture and stop, for test machines and for people who ask for less motion. */
   still?: boolean;
+  /** Never draw by itself: whoever holds the stage calls draw(). */
+  manual?: boolean;
   onReady?: () => void;
   /** The browser took the graphics away (it does this to save memory). */
   onLost?: () => void;
@@ -353,6 +355,8 @@ export class Stage {
     if (w < 2 || h < 2) return;
     const was = this.half();
     const same = this.w === w && this.h === h;
+    // Setting a canvas's size wipes it, so leave it alone unless something changed.
+    if (same && this.o.canvas.width === Math.round(w * this.dpr)) return;
     this.w = w;
     this.h = h;
     this.sizeCanvas();
@@ -485,7 +489,7 @@ export class Stage {
     return (performance.now() - this.t0) / 1000;
   }
   private kick() {
-    if (!this.raf && this.alive) this.raf = requestAnimationFrame(this.loop);
+    if (!this.raf && this.alive && !this.o.manual) this.raf = requestAnimationFrame(this.loop);
   }
   private loop = () => {
     this.raf = 0;
@@ -499,7 +503,7 @@ export class Stage {
     }
     const hot = now < this.hotTill;
     const gap = this.o.quality === 'low' ? 30 : hot ? 0 : 30;
-    if (now - this.last >= gap) {
+    if (this.o.still || now - this.last >= gap) {
       this.draw();
       this.last = now;
     }

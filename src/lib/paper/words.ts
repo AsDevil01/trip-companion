@@ -57,15 +57,24 @@ export function fit(name: string, wide: number, maxSize: number) {
   return { ls, face, size };
 }
 
-export function wordsLayer(w: Words, o: { half: number; base?: number; z?: number; max?: number; pad?: number }): SheetLayer {
+export function wordsLayer(w: Words, o: { half: number; base?: number; roof?: number; z?: number; max?: number; pad?: number }): SheetLayer {
   const pad = o.pad ?? 0.05;
-  const base = o.base ?? 0.655;
+  let base = o.base ?? 0.655;
   const avail = Math.min(o.half * 2 - pad * 2, 1.5);
-  const f = fit(w.name, avail, o.max ?? 0.235);
+  const local = (size: number) => Math.max(0.05, Math.min(0.074, size * 0.34));
+  const tall = (size: number, n: number) => size * 0.8 * (n - 1) + size * 0.72 + (w.local ? local(size) * 1.25 : 0);
+  let f = fit(w.name, avail, o.max ?? 0.235);
+  if (o.roof !== undefined) {
+    // Too tall for the room above: come down a little first, then get smaller.
+    base = Math.max(base - 0.055, Math.min(base, o.roof - tall(f.size, f.ls.length)));
+    const room = o.roof - base;
+    if (tall(f.size, f.ls.length) > room) f = fit(w.name, avail, ((o.max ?? 0.235) * room) / tall(f.size, f.ls.length));
+    if (tall(f.size, f.ls.length) > room) f = { ...f, size: (f.size * room) / tall(f.size, f.ls.length) };
+  }
   const x = -o.half + pad;
   const lh = f.size * 0.8;
-  const localSize = Math.max(0.05, Math.min(0.074, f.size * 0.34));
-  const top = base + lh * (f.ls.length - 1) + f.size * 0.72 + (w.local ? localSize * 1.25 : 0);
+  const localSize = local(f.size);
+  const top = base + tall(f.size, f.ls.length);
   return {
     kind: 'sheet',
     tag: 'words',
