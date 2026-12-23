@@ -60,11 +60,9 @@ export const LOCAL: Record<string, string> = {
   maldives: 'ދިވެހިރާއްޖެ',
   'kathmandu and pokhara': 'काठमाडौं',
   bhutan: 'འབྲུག་ཡུལ',
-  vietnam: 'Việt Nam',
   almaty: 'Алматы',
   japan: '日本',
   egypt: 'مصر',
-  turkey: 'Türkiye',
 };
 
 /** Clocks outside India. */

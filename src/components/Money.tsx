@@ -5,6 +5,7 @@ import { Icon } from '@/components/Icon';
 import { Avatar, Button, Col, Field, Row, Sheet, T } from '@/components/ui';
 import { track } from '@/lib/analytics';
 import { firstName, inr } from '@/lib/format';
+import { siteOrigin } from '@/lib/invite';
 import type { IconName } from '@/components/icons';
 import { whatsappShare } from '@/lib/partners';
 import type { Expense } from '@/lib/types';
@@ -55,7 +56,7 @@ export function AskSheet({ visible, onClose, rows, trip, myName }: { visible: bo
     setVpa(draft.trim());
     setEditing(false);
   };
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://trip-companion.expo.app';
+  const origin = siteOrigin();
   const ask = (r: { id: string; name: string; amount: number }) => {
     track('upi_ask_sent', { amount_band: r.amount < 1000 ? '<1k' : r.amount < 5000 ? '1-5k' : '5k+' });
     const page = payPage(origin, vpa, myName, r.amount, trip);

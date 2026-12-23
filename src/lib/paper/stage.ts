@@ -510,7 +510,8 @@ export class Stage {
       this.counted = 0;
     }
     const hot = now < this.hotTill;
-    const gap = this.o.quality === 'low' ? 30 : hot ? 0 : 30;
+    // Left alone for a while it moves at half speed of drawing, to spare the battery.
+    const gap = !hot && now - this.hotTill > 40_000 ? 62 : this.o.quality === 'low' ? 30 : hot ? 0 : 30;
     if (this.o.still || now - this.last >= gap) {
       this.draw();
       this.last = now;

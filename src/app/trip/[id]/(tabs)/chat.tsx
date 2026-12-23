@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { ComponentRef, useEffect, useRef, useState } from 'react';
+import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
@@ -9,7 +9,7 @@ import { useHeadRoom } from '@/lib/head';
 import { applySuggestion, askTrip, postSystem, setTripDates, type Replan, replanTrip, sendFeedback, sendMessage, undoChange, updateBooking, updatePlan, updateProposal } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
-import { clock, day } from '@/lib/format';
+import { clock, day, niceDates } from '@/lib/format';
 import { type BookingPoll, decideBookingPoll, pickPatch } from '@/lib/group';
 import { useTrip } from '@/lib/trip';
 import type { Change, Member, Message, PlanItem, Proposal, StayOption, TravelOption, Trip } from '@/lib/types';
@@ -581,8 +581,11 @@ function DatePollCard({ m, me, trip, members, who, nameOf, canVote, canEdit, can
   const toast = useToast();
   const [moving, setMoving] = useState(false);
   const p = m.payload as unknown as DatePoll;
-  const votes = Object.entries(p.votes ?? {}).filter(([, v]) => Array.isArray(v) && v.length);
-  const mine = p.votes?.[me] ?? [];
+  // Your tap counts straight away; the server's answer takes over when it arrives.
+  const sent = useMemo(() => p.votes?.[me] ?? [], [p.votes, me]);
+  const [tapped, setTapped] = useState<{ v: number[]; was: string } | null>(null);
+  const mine = tapped && tapped.was === sent.join() ? tapped.v : sent;
+  const votes = [...Object.entries(p.votes ?? {}).filter(([u, v]) => u !== me && Array.isArray(v) && v.length), ...(mine.length ? [[me, mine] as [string, number[]]] : [])];
   const counts = p.options.map((_, i) => votes.filter(([, v]) => v.includes(i)).length);
   const top = Math.max(0, ...counts);
   // Ties go to the soonest option.
@@ -590,16 +593,19 @@ function DatePollCard({ m, me, trip, members, who, nameOf, canVote, canEdit, can
   const bestRange = best >= 0 ? p.ranges[best] : null;
   const isCurrent = (i: number) => p.ranges[i]?.start === trip.start_date && p.ranges[i]?.end === trip.end_date;
   const voters = members.filter((x) => x.role !== 'viewer');
-  const waiting = voters.filter((x) => !(p.votes?.[x.user_id] ?? []).length).map((x) => (x.user_id === me ? 'you' : nameOf(x.user_id)));
+  const waiting = voters.filter((x) => !(x.user_id === me ? mine : (p.votes?.[x.user_id] ?? [])).length).map((x) => (x.user_id === me ? 'you' : nameOf(x.user_id)));
   // People going who haven't joined the app yet can't vote, but they still count.
   const notJoined = Math.max(0, (trip.travellers ?? 0) - voters.length);
   const outOf = Math.max(votes.length, voters.length + notJoined);
   const toggle = async (i: number) => {
     const next = mine.includes(i) ? mine.filter((x) => x !== i) : [...mine, i];
+    setTapped({ v: next, was: sent.join() });
+    haptic.select();
     try {
       await voteDates(m.id, next);
       track('date_poll_voted', { picked: next.length });
     } catch (e) {
+      setTapped(null);
       toast((e as Error).message);
     }
   };
@@ -711,15 +717,22 @@ function PollCard({ m, me, who, nameOf, canVote, canClose, onDecide }: { m: Mess
   const { c } = useTheme();
   const toast = useToast();
   const p = m.payload as unknown as Poll;
-  const votes = Object.entries(p.votes ?? {});
-  const mine = p.votes?.[me];
+  // Your tap counts straight away; the server's answer takes over when it arrives.
+  const sent = p.votes?.[me] ?? null;
+  const [tapped, setTapped] = useState<{ v: number | null; was: number | null } | null>(null);
+  const mine = tapped && tapped.was === sent ? tapped.v : sent;
+  const votes = [...Object.entries(p.votes ?? {}).filter(([u]) => u !== me), ...(mine === null ? [] : [[me, mine] as [string, number]])];
   const counts = p.options.map((_, i) => votes.filter(([, v]) => v === i).length);
   const top = Math.max(0, ...counts);
   const vote = async (i: number) => {
+    const v = mine === i ? null : i;
+    setTapped({ v, was: sent });
+    haptic.select();
     try {
-      await votePoll(m.id, mine === i ? null : i);
+      await votePoll(m.id, v);
       track('poll_voted');
     } catch (e) {
+      setTapped(null);
       toast((e as Error).message);
     }
   };
@@ -900,7 +913,7 @@ function ChangeCard({ m, me, who, canEdit, busy, onApply, onUndo, onDismiss, onV
               •
             </T>
             <T v="caption" style={{ flex: 1, textDecorationLine: p.status === 'undone' || p.status === 'dismissed' ? 'line-through' : 'none' }}>
-              {line}
+              {niceDates(line).replace(/ · /g, ', ')}
             </T>
           </Row>
         ))}

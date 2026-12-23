@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Come to Goa with us</title>
+    <meta name="robots" content="noindex" />
+    <meta name="description" content="See the plan, say if you’re in, vote on stays and split the costs. No app to install." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Trip Companion" />
+    <meta property="og:title" content="Come to Goa with us" />
+    <meta property="og:description" content="See the plan, say if you’re in, vote on stays and split the costs. No app to install." />
+    <meta property="og:image" content="https://trip-companion-five.vercel.app/to/goa.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Five friends at Goa, cut from paper" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#122449" />
+    <style>
+      html { background: #122449; color: #e6ecf7; font: 16px/22px system-ui, sans-serif; }
+      a { color: #f0a63c; }
+    </style>
+    <script>
+      var j = new URLSearchParams(location.search).get('j');
+      location.replace(j && /^[\w-]+$/.test(j) ? '/join/' + j : '/');
+    </script>
+  </head>
+  <body><noscript>Trip Companion needs JavaScript turned on. <a href="/">Open the app</a></noscript></body>
+</html>

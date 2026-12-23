@@ -5,27 +5,43 @@ const KEY = 'phc_tVR8qGbZhNfz7TmeZjedGSGRdMGZFAaQ5g99zVZKR6ki';
 const HOST = 'https://us.i.posthog.com';
 
 let started = false;
-// The PostHog library (about 50 KB zipped) loads after the first screen is up, so it never slows the start.
-// Calls made before it arrives wait in this queue.
+/** null until the saved answer has been read; then whether this person said yes. */
+let agreed: boolean | null = null;
+// The PostHog library (about 130 KB zipped) is only fetched once someone has agreed to be recorded, and then after the
+// first screen is up, so it never slows the start. Calls made before it arrives wait in this queue; after a no, they're dropped.
 let posthog: PostHog | null = null;
+let fetching = false;
 const queue: ((p: PostHog) => void)[] = [];
-const run = (fn: (p: PostHog) => void) => (posthog ? fn(posthog) : queue.push(fn));
+const run = (fn: (p: PostHog) => void) => {
+  if (posthog) fn(posthog);
+  else if (agreed !== false && queue.length < 80) queue.push(fn);
+};
 
 export function initAnalytics(): void {
-  if (started || typeof window === 'undefined') return;
-  started = true;
+  if (typeof window !== 'undefined') started = true;
+}
+
+function fetchLibrary(): void {
+  if (fetching) return;
+  fetching = true;
   const load = () =>
     import('posthog-js')
       .then((m) => {
         const ph = m.posthog;
         setup(ph);
         posthog = ph;
+        if (agreed) agree(ph);
         queue.splice(0).forEach((fn) => fn(ph));
       })
-      .catch(() => {});
+      .catch(() => {
+        fetching = false;
+      });
   const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
   setTimeout(() => (w.requestIdleCallback ? w.requestIdleCallback(load, { timeout: 4000 }) : load()), 2500);
 }
+const agree = (ph: PostHog) => {
+  if (!ph.has_opted_in_capturing()) ph.opt_in_capturing();
+};
 
 function setup(ph: PostHog): void {
   ph.init(KEY, {
@@ -52,9 +68,15 @@ function setup(ph: PostHog): void {
   });
 }
 
+/** What the person said about being recorded. `false` also covers "not asked yet": nothing is fetched or kept. */
 export function setConsent(on: boolean): void {
   initAnalytics();
-  run((ph) => (on ? ph.opt_in_capturing() : ph.opt_out_capturing()));
+  agreed = on;
+  if (!on) {
+    queue.length = 0;
+    posthog?.opt_out_capturing();
+  } else if (posthog) agree(posthog);
+  else fetchLibrary();
 }
 
 export function track(event: string, props?: Record<string, unknown>): void {

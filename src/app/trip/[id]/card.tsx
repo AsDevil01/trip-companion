@@ -3,6 +3,7 @@ import { Image, Linking, Platform, View } from 'react-native';
 
 import { Back, Button, Card, Col, Empty, Row, Screen, Skeleton, T, Toggle, useToast } from '@/components/ui';
 import { track } from '@/lib/analytics';
+import { inviteLink } from '@/lib/invite';
 import { whatsappShare } from '@/lib/partners';
 import { canDrawCard, drawPlanCard, planText, sharePicture } from '@/lib/planCard';
 import { useTrip } from '@/lib/trip';
@@ -41,8 +42,7 @@ export default function PlanCard() {
   }, [key]);
 
   if (!trip) return null;
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://trip-companion.expo.app';
-  const link = `${origin}/join/${trip.invite_token}`;
+  const link = inviteLink(trip);
   const text = planText(trip, { cost, link });
   const slug = trip.title.replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'trip';
 

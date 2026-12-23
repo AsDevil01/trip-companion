@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EMPTY_PREFS, PrefsForm, prefsReady } from '@/components/Group';
 import { Icon } from '@/components/Icon';
 import { PaperWorld } from '@/components/PaperWorld';
-import { Faces, PlaceHead, useSky } from '@/components/TripHead';
+import { Faces, PlaceHead, Seam, useSky } from '@/components/TripHead';
 import { Button, Card, Chip, Col, Empty, Field, Loading, Row, Screen, T, useToast } from '@/components/ui';
 import { claimTripPerson, joinTrip, tripPreview } from '@/lib/api';
 import { track } from '@/lib/analytics';
@@ -200,6 +200,7 @@ export default function Join() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: ground }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
         <PaperWorld id={where.id} place={where.name} name={place} local={where.local} at={where.at} people={Math.max(1, going.length)} height={picture} roof={1 - (insets.top + 24) / picture} label={`${place}, cut from paper, with everyone who is going`} />
+        <Seam colour={ground} />
         <View style={{ width: '100%', maxWidth: wide ? 520 : undefined, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 4, paddingBottom: 18 + insets.bottom, gap: 14 }}>
           <Col gap={6}>
             <T v="bodyStrong" c="#F4C56E">

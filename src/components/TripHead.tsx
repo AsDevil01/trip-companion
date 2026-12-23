@@ -188,6 +188,9 @@ export function TripPoster({ trip, members, bookings, here, fresh, inChat, onBac
   );
 }
 
+/** Laid over the line where a picture meets the ground below it: screens with odd pixel ratios would show a hair of light there. */
+export const Seam = ({ colour }: { colour: string }) => <View style={{ height: 3, marginTop: -2, marginBottom: -1, backgroundColor: colour }} />;
+
 /** The colours around a place's living picture right now, kept in step with the clock and the clouds. */
 export function useSky(at: [number, number], live = true): Sky {
   const [lat, lon] = at;

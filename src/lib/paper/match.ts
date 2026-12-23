@@ -5,6 +5,7 @@ const KINDS = ['hills', 'beach', 'backwaters', 'desert', 'snow', 'heritage', 'ci
 const ALSO: [RegExp, string][] = [
   [/\b(bangalore|bengaluru|nandi hills)\b/, 'bengaluru'],
   [/\b(mumbai|bombay|elephanta)\b/, 'mumbai'],
+  [/\b(pune|poona)\b/, 'pune'],
   [/\b(new delhi|delhi|gurgaon|gurugram|noida)\b/, 'delhi'],
   [/\b(hyderabad|secunderabad)\b/, 'hyderabad'],
   [/\b(chennai|madras)\b/, 'chennai'],

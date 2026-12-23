@@ -5,6 +5,7 @@ import { Platform } from 'react-native';
 
 import { identify, resetAnalytics, track } from './analytics';
 import { clearSaved } from './offline';
+import { getItem, setItem } from './storage';
 import { niceError, supabase, SUPABASE_KEY, SUPABASE_URL } from './supabase';
 
 export type Profile = { id: string; name: string | null; home_city: string | null; taste: Taste };
@@ -36,6 +37,8 @@ type AuthCtx = {
 };
 
 const Ctx = createContext<AuthCtx | null>(null);
+/** Your name, city and tastes, kept on this device so the app opens as yours without waiting for the server. */
+const PROFILE = 'tc.profile.v1';
 
 function redirectTo(returnTo?: string) {
   if (Platform.OS === 'web' && typeof window !== 'undefined') return window.location.origin + (returnTo ?? window.location.pathname);
@@ -97,11 +100,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { data } = await supabase.auth.getSession();
       let s = data.session;
       if (s) {
+        // Back again: show the app at once with the profile saved on this device, and check with the server meanwhile.
+        const mine = await getItem<Profile | null>(PROFILE, null);
+        const known = mine?.id === s.user.id;
+        if (known) {
+          setProfile((p) => p ?? mine);
+          setSession(s);
+          setReady(true);
+        }
         // A saved session for an account that no longer exists (deleted test data) would fail every save. Start over
-        // as a new guest; a network error keeps the session. The profile loads at the same time, so a returning
-        // person waits for one round trip instead of two.
+        // as a new guest; a network error keeps the session.
         const [{ error: gone }] = await Promise.all([supabase.auth.getUser(), loadProfile(s.user)]);
         if (gone && (gone.status === 401 || gone.status === 403 || /does not exist|not found/i.test(gone.message))) {
+          setReady(false);
+          setProfile(null);
           await supabase.auth.signOut({ scope: 'local' });
           await clearSaved();
           s = null;
@@ -125,12 +137,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (s) track('guest_started');
       }
       setSession(s);
-      await loadProfile(s?.user ?? null);
+      // A new guest has nothing saved yet: no need to wait for the server to say so (the profile is made as they
+      // sign in, just below onAuthStateChange above).
+      if (s) setProfile((p) => p ?? { id: s.user.id, name: null, home_city: null, taste: {} });
       setReady(true);
     })();
 
     return () => sub.subscription.unsubscribe();
   }, [loadProfile]);
+
+  const kept = useRef(false);
+  useEffect(() => {
+    if (profile || kept.current) void setItem(PROFILE, profile);
+    kept.current = !!profile;
+  }, [profile]);
 
   const user = session?.user ?? null;
 

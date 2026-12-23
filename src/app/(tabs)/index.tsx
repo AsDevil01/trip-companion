@@ -7,6 +7,7 @@ import { HomeStage, type Page } from '@/components/home/HomeStage';
 import { Road } from '@/components/home/Road';
 import { Weekends } from '@/components/home/Weekends';
 import { PaperStill } from '@/components/PaperStill';
+import { Seam } from '@/components/TripHead';
 import { Button, Card, Chip, Row, Sheet, T, useToast } from '@/components/ui';
 import { track } from '@/lib/analytics';
 import { myTrips } from '@/lib/api';
@@ -14,6 +15,7 @@ import { useAuth } from '@/lib/auth';
 import { longWeekends } from '@/lib/dates';
 import { compactRange, isoDay, parseDay } from '@/lib/format';
 import { forYou, type Interest, interests, remember, roadFrom, way } from '@/lib/foryou';
+import { whenIdle } from '@/lib/gpu';
 import { CITIES, themeForPlace } from '@/lib/ideas';
 import { pickTicketImage } from '@/lib/image';
 import { scrollToTop } from '@/lib/motion';
@@ -161,6 +163,9 @@ export default function Home() {
     if (by !== 'auto') track('page_turned', { to: p.key === 'trip' ? 'trip' : p.tag, by });
   };
 
+  // What's further down the page waits until the first view is drawn.
+  const [below, setBelow] = useState(!web);
+  useEffect(() => whenIdle(() => setBelow(true), 300), []);
   const stops = useMemo(() => roadFrom(city, picks.picks.map((p) => p.spot.place)), [city, picks]);
 
   // ---------- ways to say what you want ----------
@@ -268,7 +273,8 @@ export default function Home() {
             </View>
           ) : null}
 
-          {stops.length ? (
+          {!below ? <View style={{ height: 900 }} /> : null}
+          {below && stops.length ? (
             <View style={{ gap: 14 }}>
               <T v="display" style={{ fontSize: 40, lineHeight: 38, maxWidth: 330 }}>
                 Scroll further, go further
@@ -295,6 +301,7 @@ export default function Home() {
 
         {/* Home again: the page stands on its own ground, so there is nothing below it to look for. */}
         <PaperStill id={here.id} place={city} at={here.at} people={crew} style={{ height: wide ? 320 : 236 }} />
+        <Seam colour={ground} />
         <View style={{ backgroundColor: ground, paddingHorizontal: gutter, paddingTop: 2, paddingBottom: 92, alignItems: 'center' }}>
           <View ref={end as never} />
           <T v="caption" c="#B6C3DC" center>
