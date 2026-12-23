@@ -440,12 +440,14 @@ if (want('plan')) {
     check('Home shows a clear end of the page', /End of the road/.test(homeText), homeText.slice(-300));
     const stops = await p.getByRole('button', { name: /^Plan a trip to / }).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
     note(`stops on the road: ${stops.join(' | ')}`);
-    check('the road has near, far and abroad', stops.length >= 8 && stops.some((x) => /by (car|bus)|km away/.test(x)) && stops.some((x) => /by air/.test(x)), `${stops.length}`);
+    check('the road has near, far and abroad', stops.length >= 8 && stops.some((x) => /by road|overnight bus|km away/.test(x)) && stops.some((x) => /by air/.test(x)), `${stops.length}`);
     await scrollMainToBottom(p);
     await sleep(2500);
     const st = await p.evaluate(() => ({ up: document.querySelectorAll('[data-still="up"]').length, wait: document.querySelectorAll('[data-still="wait"]').length }));
     note(`small pictures on Home: ${JSON.stringify(st)}`);
-    check('the small pictures on the road are drawn', st.up >= 4, JSON.stringify(st));
+    check('the small pictures are drawn', st.up >= 1 && st.wait === 0, JSON.stringify(st));
+    const way = stops.map((x) => (/by air/.test(x) ? 3 : /by train/.test(x) ? 2 : /overnight bus/.test(x) ? 1 : /by road|km away/.test(x) ? 0 : -1)).filter((x) => x >= 0);
+    check('car, then bus, then train, then plane', way.every((x, i) => !i || x >= way[i - 1]), way.join(' '));
     await shot(p, 'home-end');
     // Going to another screen: the page changes inside a view transition.
     await p.evaluate(() => {
@@ -483,7 +485,7 @@ if (want('plan')) {
   await step('type-trip', p, async () => {
     const box = p.getByLabel('Describe your trip');
     await box.click();
-    await box.pressSequentially('Coorg on the Christmas long weekend, 3 of us, veg food, bus is fine', { delay: 15 });
+    await box.pressSequentially('Coorg from 12 to 14 February, 3 of us, veg food, bus is fine', { delay: 15 });
     await shot(p, 'discover-typed');
     const t0 = Date.now();
     await btn(p, 'Plan it').click();
@@ -494,7 +496,7 @@ if (want('plan')) {
     check('typed trip read within 12s', Date.now() - t0 < 12000, `${Date.now() - t0} ms`);
     const t = await text(p);
     check('read: place', /Coorg/.test(t), t.slice(0, 400));
-    check('read: dates are the Christmas long weekend', /Fri 25\s*–\s*Sun 27 Dec/.test(t));
+    check('read: dates', /Fri 12\s*–\s*Sun 14 Feb/.test(t), t.slice(0, 400));
     check('read: 3 people', /3 of you/.test(t), t.slice(0, 300));
     check('read: bus', /Getting there\s*\n?\s*Bus/.test(t) || /\bBus\b/.test(t));
     check('read: vegetarian', /Vegetarian/.test(t));
@@ -524,7 +526,7 @@ if (want('plan')) {
     await shot(p, 'review-typed-change');
     check('typed change: says what changed', /Changed: .*Who: 4 of you/.test(t), t.slice(-500));
     check('typed change: Who shows 4', /4 of you/.test(t));
-    check('typed change: the rest stays (place, dates, budget, bus, veg)', /Coorg/.test(t) && /Fri 25\s*–\s*Sun 27 Dec/.test(t) && /About ₹8,000 each/.test(t) && /\bBus\b/.test(t) && /Vegetarian/.test(t), t.slice(0, 600));
+    check('typed change: the rest stays (place, dates, budget, bus, veg)', /Coorg/.test(t) && /Fri 12\s*–\s*Sun 14 Feb/.test(t) && /About ₹8,000 each/.test(t) && /\bBus\b/.test(t) && /Vegetarian/.test(t), t.slice(0, 600));
   });
 
   await step('plan-trip', p, async () => {
@@ -574,6 +576,7 @@ if (want('plan')) {
       }
       await shot(p, `share-${sub}`);
     }
+    await openTrip(p, `${BASE}/trip/${tripId}`, null);
   });
 }
 
@@ -618,9 +621,9 @@ if (tripId && want('travel')) {
     await openBooking(p, /^Getting there/);
     await scrollShots(p, 'booking-there', 5);
     const bt = await text(p);
-    const when = /(Mon|Tue|Wed|Thu|Fri|Sat|Sun),? (\d{1,2}) Dec,? (\d{1,2}:\d{2}\s?(AM|PM))/.exec(bt);
+    const when = /(Mon|Tue|Wed|Thu|Fri|Sat|Sun),? (\d{1,2}) Feb,? (\d{1,2}:\d{2}\s?(AM|PM))/.exec(bt);
     note(`getting there shows: ${when ? when[0] : 'no date'}`);
-    if (day1Arrives && when && /PM/.test(when[3])) check('overnight bus shows the evening before day 1', when[2] === '24', when[0]);
+    if (day1Arrives && when && /PM/.test(when[3])) check('overnight bus shows the evening before day 1', when[2] === '11', when[0]);
     const options = p.locator('text=each');
     const shown = await options.count();
     note(`getting-there options shown: ${shown}`);
@@ -1157,7 +1160,7 @@ if (tripId && want('chat')) {
     await p.getByText('Change undone').last().waitFor({ timeout: 45000 }).catch(() => {});
     note(`undo of the new place took ${Date.now() - tu} ms`);
     await openTab(p, 'Overview');
-    const back = await p.getByText(/Coorg|Madikeri/).first().waitFor({ timeout: 15000 }).then(() => true).catch(() => false);
+    const back = await p.getByText(/Coorg|Madikeri/).locator('visible=true').first().waitFor({ timeout: 15000 }).then(() => true).catch(() => false);
     check('Undo brings back Coorg', back, (await text(p)).slice(0, 200));
   });
   await step('map-and-weather', p, async () => {
@@ -1246,8 +1249,10 @@ if (tripId && want('chat')) {
     await p.getByRole('button', { name: 'Post poll' }).click();
     await p.getByText('Which day for the waterfall?').last().waitFor({ timeout: 10000 });
     await p.getByRole('button', { name: /^Saturday/ }).last().click();
-    await sleep(1500);
-    check('own vote shows on the poll', /1 vote/.test(await text(p)));
+    await sleep(250);
+    check('own vote shows on the poll at once', /1 vote/.test(await text(p)), (await text(p)).slice(-300));
+    await sleep(2500);
+    check('and stays after the server answers', /1 vote/.test(await text(p)));
     await scrollMainToBottom(p);
     await shot(p, 'poll-voted');
   });
@@ -1290,6 +1295,7 @@ if (tripId && want('chat')) {
 }
 
 let B = null;
+let shareLink = null;
 if (tripId && want('friend')) {
   await step('invite', p, async () => {
     await openTrip(p, `${BASE}/trip/${tripId}/invite`, null);
@@ -1297,7 +1303,17 @@ if (tripId && want('friend')) {
     await shot(p, 'invite');
     const [popup] = await Promise.all([p.context().waitForEvent('page', { timeout: 8000 }).catch(() => null), btn(p, 'Share on WhatsApp').click()]);
     if (popup) {
-      check('WhatsApp share has the join link', /join%2F|join\//.test(decodeURIComponent(popup.url())), decodeURIComponent(popup.url()).slice(0, 300));
+      const u = decodeURIComponent(popup.url());
+      shareLink = /https?:\/\/\S+\/to\/[\w-]+\.html\?j=[\w-]+/.exec(u)?.[0] ?? null;
+      check('WhatsApp share has the invite link for this place', !!shareLink && /\/to\/coorg\.html/.test(shareLink), u.slice(0, 300));
+      if (shareLink) {
+        // What WhatsApp reads for its preview card.
+        const html = await p.request.get(shareLink).then((r) => r.text(), () => '');
+        check('its preview card names the place', /og:title" content="Come to Coorg with us"/.test(html), html.slice(0, 200));
+        const img = /og:image" content="([^"]+)"/.exec(html)?.[1];
+        const res = img ? await p.request.get(img.replace(/^https:\/\/[^/]+/, BASE)).catch(() => null) : null;
+        check('its preview picture is there and small enough for WhatsApp', !!res && res.ok() && (await res.body()).length < 300000, `${img} ${res ? res.status() : 'no answer'}`);
+      }
       await popup.close();
     }
   });
@@ -1307,12 +1323,14 @@ if (tripId && want('friend')) {
   if (B) {
     const b = B.page;
     await step('friend-joins-on-iphone', b, async () => {
-      await b.goto(`${BASE}/join/${token}`);
+      await b.goto(shareLink ?? `${BASE}/join/${token}`);
+      await b.waitForURL(/\/join\//, { timeout: 20000 }).catch(() => {});
+      check('the link opens the invite', /\/join\//.test(b.url()), b.url());
       await b.locator('[data-paper="up"]').first().waitFor({ timeout: 30000 }).catch(() => note('B: the picture was not up after 30 s'));
       await sleep(1500);
       await shot(b, 'B-join');
       const jt = await text(b);
-      check('the invite says who asked, where and when', /invited you/.test(jt) && /Coorg|Madikeri/.test(jt) && /Dec/.test(jt), jt.slice(0, 300));
+      check('the invite says who asked, where and when', /invited you/.test(jt) && /Coorg|Madikeri/.test(jt) && /Feb/.test(jt), jt.slice(0, 300));
       check('nothing covers the invite', !/Welcome to the test/.test(jt));
       await btn(b, "I'm in").click();
       check('I’m in without a name points to the name box', await b.getByText('Type your name first').waitFor({ timeout: 4000 }).then(() => true, () => false));
@@ -1604,7 +1622,8 @@ if (want('more')) {
     await card.scrollIntoViewIfNeeded();
     const label = await card.getAttribute('aria-label');
     await card.click();
-    await p.getByText('Your trip').first().waitFor({ timeout: 15000 });
+    await p.getByText('Your trip', { exact: true }).locator('visible=true').first().waitFor({ timeout: 15000 });
+    await sleep(600);
     const place = /^Plan a trip to ([^.]+)\./.exec(label || '')?.[1] ?? '?';
     check('a stop on the road opens the plan with that place', (await text(p)).includes(place), `${label}`);
     await sleep(2500);
