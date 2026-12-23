@@ -26,27 +26,28 @@ export function RemindersCard() {
   }, []);
   if (hidden || (state !== 'off' && state !== 'ios-home')) return null;
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Get reminders on this phone"
-      onPress={() => {
-        track('reminders_nudge_tapped');
-        router.push('/reminders');
-      }}
-      style={({ pressed }) => ({ flexDirection: 'row', gap: 12, alignItems: 'center', padding: 16, borderRadius: 10, backgroundColor: c.card, boxShadow: c.cardShadow, opacity: pressed ? 0.94 : 1, transform: [{ scale: pressed ? 0.985 : 1 }] })}>
-      <View style={{ width: 40, height: 40, borderRadius: 8, backgroundColor: c.tag, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name="bell" size={20} color={c.tagText} />
-      </View>
-      <View style={{ flex: 1, gap: 2 }}>
-        <T v="bodyStrong">Get reminders on this phone</T>
-        <T v="caption" c="textSecondary">
-          When to leave, packing and settling up. Only for your trips.
-        </T>
-      </View>
+    <View style={{ flexDirection: 'row', borderRadius: 10, backgroundColor: c.card, boxShadow: c.cardShadow }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Get reminders on this phone"
+        onPress={() => {
+          track('reminders_nudge_tapped');
+          router.push('/reminders');
+        }}
+        style={({ pressed }) => ({ flex: 1, flexDirection: 'row', gap: 12, alignItems: 'center', paddingVertical: 16, paddingLeft: 16, opacity: pressed ? 0.7 : 1 })}>
+        <View style={{ width: 40, height: 40, borderRadius: 8, backgroundColor: c.tag, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="bell" size={20} color={c.tagText} />
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <T v="bodyStrong">Get reminders on this phone</T>
+          <T v="caption" c="textSecondary">
+            When to leave, packing and settling up. Only for your trips.
+          </T>
+        </View>
+      </Pressable>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Hide this"
-        hitSlop={10}
         onPress={() => {
           try {
             localStorage.setItem(HIDE, '1');
@@ -55,9 +56,10 @@ export function RemindersCard() {
           }
           track('reminders_nudge_hidden');
           setHidden(true);
-        }}>
+        }}
+        style={({ pressed }) => ({ width: 48, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.5 : 1 })}>
         <Icon name="x" size={16} color={c.textSecondary} />
       </Pressable>
-    </Pressable>
+    </View>
   );
 }
