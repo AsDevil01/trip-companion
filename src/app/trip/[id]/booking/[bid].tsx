@@ -516,7 +516,7 @@ export default function BookingScreen() {
               <Icon name="external-link" size={20} color={c.onAction} />
               <View style={{ flex: 1, gap: 1 }}>
                 <T v="bodyStrong" c="onAction">{`Book on ${links[0].name}`}</T>
-                <T v="caption" c="rgba(255,255,255,0.86)">
+                <T v="caption" c="#FFFFFF">
                   {[isTravel ? `${placeName(from)} to ${placeName(to)}` : placeName(trip.destination), dateText, 'details copied for you'].filter(Boolean).join(', ')}
                 </T>
               </View>

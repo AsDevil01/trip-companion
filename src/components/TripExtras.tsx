@@ -59,7 +59,7 @@ export function MapCard({ trip, geo, bare }: { trip: Trip; geo: TripGeo | null; 
       {exact ? (
         <Row gap={4}>
           <T v="label" c="mute">
-            Spots from OpenStreetMap data ·
+            Spots from OpenStreetMap.
           </T>
           <Pressable accessibilityRole="link" onPress={() => Linking.openURL('https://www.geoapify.com/')}>
             <T v="label" c="link">

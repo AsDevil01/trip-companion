@@ -325,6 +325,8 @@ function Strip({ pages, index, label, dim, onPick }: { pages: Page[]; index: num
       ref={list}
       horizontal
       showsHorizontalScrollIndicator={false}
+      role="tablist"
+      aria-label="Places"
       onLayout={(e) => setWide(e.nativeEvent.layout.width)}
       style={{ marginHorizontal: -20, flexGrow: 0, opacity: dim ? 0.55 : 1 }}
       contentContainerStyle={{ paddingHorizontal: 20, alignItems: 'center' }}>

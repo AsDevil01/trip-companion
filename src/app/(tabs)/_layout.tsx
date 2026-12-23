@@ -48,6 +48,8 @@ function NavBar({ children, style: _style, ...rest }: TabListProps) {
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' }}>
       <View
         {...rest}
+        role="navigation"
+        aria-label="Main"
         style={[
           { flexDirection: 'row', alignItems: 'flex-start', width: '100%', maxWidth: 480, height: h, paddingHorizontal: 6 },
           web ? ({ filter: dark ? 'drop-shadow(0 -1px 0 rgba(255,255,255,0.09)) drop-shadow(0 -5px 12px rgba(0,0,0,0.45))' : 'drop-shadow(0 -1px 0 rgba(18,36,74,0.14)) drop-shadow(0 -4px 10px rgba(18,36,74,0.13))' } as object) : null,
@@ -90,8 +92,8 @@ function NavItem({ icon, label, isFocused, ref: _ref, ...props }: TabTriggerSlot
     <Pressable
       {...props}
       onPress={(e) => transitionPress(e, props.onPress as never, 'fade')}
-      accessibilityRole="tab"
-      aria-selected={!!isFocused}
+      role="link"
+      {...(web ? ({ 'aria-current': isFocused ? 'page' : undefined } as object) : { 'aria-selected': !!isFocused })}
       accessibilityLabel={label}
       style={[{ flex: 1, height: BAR, alignItems: 'center', justifyContent: 'center', gap: 4 }, web ? ({ cursor: 'pointer' } as object) : null]}>
       <Icon name={icon} size={22} color={col} strokeWidth={isFocused ? 2.2 : 1.8} />

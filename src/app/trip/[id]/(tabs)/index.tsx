@@ -95,7 +95,7 @@ export default function Overview() {
           days={Math.max(1, nightsBetween(trip.start_date, trip.end_date) + 1)}
           people={trip.travellers}
           spent={spent}
-          away={!over && (away.leave || away.home) ? [away.leave ? `Leave ${day(away.leave.date)}, ${away.leave.time}` : null, away.home ? `Back ${day(away.home.date)}, ${away.home.time}` : null].filter(Boolean).join(', ') : null}
+          away={!over && (away.leave || away.home) ? [away.leave ? `Leave ${day(away.leave.date)}, ${away.leave.time}` : null, away.home ? `Back ${day(away.home.date)}, ${away.home.time}` : null].filter(Boolean).join('. ') : null}
         />
       ) : null}
 

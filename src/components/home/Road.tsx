@@ -145,6 +145,8 @@ function Stone({ local, name, km }: { local?: string; name: string; km: number }
 
 /** A railway station board on its two posts. */
 function Board({ local, name, km }: { local?: string; name: string; km: number }) {
+  // The longest word has to fit on one line, with a little to spare for screens that space letters wider.
+  const size = Math.min(15, 147 / Math.max(...name.split(' ').map((x) => x.length)));
   return (
     <View style={{ width: 88, alignItems: 'center' }}>
       <View style={[{ width: 88, minHeight: 74, backgroundColor: '#FFD84A', borderRadius: 3, borderWidth: 2, borderColor: '#1A1A1A', alignItems: 'center', justifyContent: 'center', paddingVertical: 4, paddingHorizontal: 3 }, paper]}>
@@ -153,7 +155,7 @@ function Board({ local, name, km }: { local?: string; name: string; km: number }
             {local}
           </T>
         ) : null}
-        <T c="#1A1A1A" center lines={2} style={{ fontFamily: 'AnekTight_800', fontSize: name.length > 11 ? 13.5 : 15, lineHeight: 16 }}>
+        <T c="#1A1A1A" center lines={name.includes(' ') ? 2 : 1} style={{ fontFamily: 'AnekTight_800', fontSize: size, lineHeight: 16 }}>
           {name}
         </T>
         <T c="#1A1A1A" style={{ fontFamily: 'AnekTight_800', fontSize: 19, lineHeight: 22 }}>{`${km.toLocaleString('en-IN')} km`}</T>
