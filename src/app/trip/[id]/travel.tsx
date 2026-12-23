@@ -297,7 +297,7 @@ export default function Today() {
             </View>
             <Col gap={1} style={{ flex: 1 }}>
               <T v="bodyStrong" lines={1}>
-                {back.title}
+                {back.title.replace(' · ', ': ')}
               </T>
               <T v="caption" c="textSecondary">
                 {[backOpt?.depart_date || trip.end_date ? day(backOpt?.depart_date || trip.end_date) : null, backTicket?.depart || backOpt?.depart, back.status === 'booked' ? (backTicket ? 'ticket saved' : 'booked') : 'not booked yet'].filter(Boolean).join(', ')}
@@ -378,7 +378,7 @@ export default function Today() {
                   <Row gap={8}>
                     <Icon name={kindIcon[b.kind]} size={16} color={c.text} />
                     <T v="bodyStrong" style={{ flex: 1 }}>
-                      {b.title}
+                      {b.title.replace(' · ', ': ')}
                     </T>
                   </Row>
                   {tk ? (

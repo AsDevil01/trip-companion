@@ -294,7 +294,13 @@ export function tidyFacilities(list: string[]): string[] {
 
 export async function searchHotels(q: { query: string; checkin: string; checkout: string; adults: number; rooms?: number }): Promise<HotelSearch> {
   const t0 = Date.now();
-  const out = await fn<HotelSearch>('hotels', { action: 'search', ...q });
+  const ask = () => fn<HotelSearch>('hotels', { action: 'search', ...q });
+  // The hotel service sometimes stumbles for a second: ask once more before saying anything.
+  const out = await ask().catch(async (e: Error) => {
+    if (/switched on|signal|offline/i.test(e.message)) throw e;
+    await new Promise((r) => setTimeout(r, 900));
+    return ask();
+  });
   track('hotels_searched', { results: out.hotels.length, ms: Date.now() - t0, mode: out.mode });
   return { ...out, hotels: out.hotels.map((h) => ({ ...h, name: hotelName(h.name) })) };
 }

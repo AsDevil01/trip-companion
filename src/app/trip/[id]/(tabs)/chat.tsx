@@ -753,7 +753,7 @@ function PollCard({ m, me, who, nameOf, canVote, canClose, onDecide }: { m: Mess
             key={i}
             accessibilityRole="button"
             accessibilityState={{ selected: chosen, disabled: !canVote || p.closed }}
-            accessibilityLabel={`${o}, ${n} ${n === 1 ? 'vote' : 'votes'}`}
+            accessibilityLabel={`${o.replace(/ · /g, ', ')}, ${n} ${n === 1 ? 'vote' : 'votes'}`}
             disabled={!canVote || p.closed}
             onPress={() => vote(i)}
             style={{ borderRadius: 8, borderWidth: chosen ? 2 : 1, borderColor: chosen ? c.link : c.border, overflow: 'hidden' }}>
@@ -762,7 +762,7 @@ function PollCard({ m, me, who, nameOf, canVote, canClose, onDecide }: { m: Mess
               <Row gap={6} style={{ flex: 1 }}>
                 {chosen ? <Icon name="check" size={14} color={c.link} /> : null}
                 <T v="body" style={{ flex: 1 }}>
-                  {o}
+                  {o.replace(/ · /g, ', ')}
                 </T>
               </Row>
               <T v="caption" c="textSecondary">

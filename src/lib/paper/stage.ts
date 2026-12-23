@@ -124,7 +124,10 @@ export class Stage {
   private snow = false;
 
   constructor(private o: StageOptions) {
-    const gl = o.canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
+    // A picture that is drawn once has to stay on the canvas; Safari also shows an emptied canvas as black whenever it
+    // photographs the page (switching apps, sliding between screens).
+    const keep = !!o.still || 'GestureEvent' in window;
+    const gl = o.canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: keep });
     if (!gl) throw new Error('no webgl2');
     this.gl = gl;
     this.dpr = o.quality === 'high' ? Math.min(2, window.devicePixelRatio || 1) : Math.min(1.25, window.devicePixelRatio || 1);

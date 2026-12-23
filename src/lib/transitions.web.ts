@@ -6,7 +6,7 @@ import { router } from 'expo-router';
 
 export type TransitionKind = 'forward' | 'back' | 'fade';
 
-type VT = { finished: Promise<void> };
+type VT = { finished: Promise<void>; ready?: Promise<void> };
 type Doc = Document & { startViewTransition?: (cb: () => Promise<void>) => VT };
 
 let busy = false;
@@ -61,6 +61,8 @@ export function transition(update: () => void, kind: TransitionKind = 'fade'): v
     update();
     return;
   }
+  // Turning the phone or opening the keyboard mid-way cancels the movement; the screen still changes.
+  vt.ready?.catch(() => {});
   vt.finished
     .catch(() => {})
     .finally(() => {
