@@ -1335,6 +1335,19 @@ if (tripId && want('friend')) {
       await btn(b, "I'm in").click();
       check('I’m in without a name points to the name box', await b.getByText('Type your name first').waitFor({ timeout: 4000 }).then(() => true, () => false));
       await shot(b, 'B-join-needs-name');
+      // The picture is still there after the page has moved (an emptied canvas photographs as black).
+      const dark = await b.evaluate(async () => {
+        const c = [...document.querySelectorAll('[data-paper] canvas')].find((x) => x.clientWidth);
+        const g = c.getContext('webgl2');
+        const px = new Uint8Array(4 * 25);
+        let lit = 0;
+        for (let i = 0; i < 25; i++) {
+          g.readPixels(Math.floor(((i % 5) + 0.5) * (c.width / 5)), Math.floor((Math.floor(i / 5) + 0.5) * (c.height / 5)), 1, 1, g.RGBA, g.UNSIGNED_BYTE, px, i * 4);
+          if (px[i * 4] + px[i * 4 + 1] + px[i * 4 + 2] > 12) lit++;
+        }
+        return lit;
+      }).catch((e) => String(e));
+      check('the picture stays on an iPhone after a tap', typeof dark === 'number' && dark >= 15, `${dark} of 25 points lit`);
       const n = b.getByPlaceholder('Your name, so they know it’s you');
       if (await n.count()) await n.fill('QA Ben');
       await joinTrip(b);
