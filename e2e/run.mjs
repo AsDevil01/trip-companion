@@ -171,6 +171,19 @@ async function step(name, page, fn) {
 }
 
 const text = (page) => page.evaluate(() => document.body.innerText);
+/** Home is up when its box is there and its paper picture has been drawn. */
+async function homeUp(page) {
+  await page.getByLabel('Describe your trip').waitFor({ timeout: 40000 });
+  await page.locator('[data-paper="up"]').first().waitFor({ timeout: 25000 }).catch(() => note('Home: the picture was not up after 25 s'));
+}
+const picture = (page) => page.evaluate(() => { const e = [...document.querySelectorAll('[data-paper]')].find((x) => x.getBoundingClientRect().width > 0); if (!e) return null; const c = e.querySelector('canvas'); return { state: e.dataset.paper, place: e.dataset.place, w: c?.width ?? 0, h: c?.height ?? 0, op: Number(getComputedStyle(c).opacity), label: e.getAttribute('aria-label') }; });
+/** Share of the picture's canvas that isn't one flat colour: a blank or failed picture scores near zero. */
+async function pictureDetail(page) {
+  const box = await page.locator('[data-paper="up"]').first().boundingBox().catch(() => null);
+  if (!box) return 0;
+  const png = await page.screenshot({ clip: { x: Math.max(0, box.x), y: Math.max(0, box.y), width: Math.min(box.width, 400), height: Math.min(box.height, 400) }, type: 'jpeg', quality: 80 }).catch(() => null);
+  return png ? Math.round(png.length / 1024) : 0;
+}
 const btn = (page, name) => page.getByRole('button', { name, exact: true }).first();
 const byText = (page, t) => page.getByText(t, { exact: true }).locator('visible=true').first();
 const scrollMainToBottom = (page) => page.evaluate(() => document.querySelectorAll('div').forEach((d) => { const s = getComputedStyle(d); if (s.overflowY === 'auto' || s.overflowY === 'scroll') d.scrollTop = d.scrollHeight; }));
@@ -178,7 +191,7 @@ const scrollMainToBottom = (page) => page.evaluate(() => document.querySelectorA
 /** Opens a booking from the Bookings tab: its Open or View button sits on the same row as the title. */
 /** Joins from an invite: I'm in, then skips the optional questions until the trip opens. */
 async function joinTrip(page) {
-  const open = page.getByRole('button', { name: /^You're in this trip/ });
+  const open = page.getByRole('button', { name: /^You're in\. Open the trip/ });
   if (await open.count()) await open.first().click();
   else await btn(page, "I'm in").click();
   const deadline = Date.now() + 30000;
@@ -250,7 +263,7 @@ const TAB = { Overview: 'Plan', Timeline: 'Days', Bookings: 'Book', Expenses: 'M
 async function openTab(page, name) {
   if (name === 'Chat') {
     if (/\/chat(\?|$)/.test(page.url())) return;
-    await page.getByRole('button', { name: /^Chat( ·.*)?$/ }).first().click();
+    await page.getByRole('button', { name: /^Chat(,.*)?$/ }).first().click();
     await sleep(1500);
     return;
   }
@@ -316,9 +329,10 @@ async function speedStep(p) {
     });
     const t0 = Date.now();
     await S.page.goto(BASE, { waitUntil: 'domcontentloaded' });
-    await acceptConsent(S.page).catch(() => {});
-    await S.page.getByText(/Where (to )?next/).first().waitFor({ timeout: 60000 });
+    await S.page.getByLabel('Describe your trip').waitFor({ timeout: 60000 });
     const shown = Date.now() - t0;
+    await S.page.locator('[data-paper="up"]').first().waitFor({ timeout: 40000 }).catch(() => {});
+    const pictured = Date.now() - t0;
     await sleep(4000);
     const lcp = await S.page.evaluate(
       () =>
@@ -329,7 +343,7 @@ async function speedStep(p) {
         }),
     );
     const globe = await S.page.evaluate(() => [...document.querySelectorAll('canvas')].some((c) => c.width >= 300 && Number(getComputedStyle(c).opacity) > 0.5));
-    note(`slow 4G + 4x CPU: Home text shown in ${shown} ms, largest paint ${lcp} ms, about ${Math.round(bytes / 1024)} KB fetched (compressed sizes where reported), 3D drawn: ${globe}`);
+    note(`slow 4G + 4x CPU: Home shown in ${shown} ms, its picture in ${pictured} ms, largest paint ${lcp} ms, about ${Math.round(bytes / 1024)} KB fetched (compressed sizes where reported), 3D drawn: ${globe}`);
     note(`slow 4G biggest files: ${sizes.sort((a, b) => b[0] - a[0]).slice(0, 10).map(([k, u]) => `${k} KB ${u}`).join(' | ')}`);
     check('Home shows within 10 s on slow 4G and a slow phone', shown < 10000, `${shown} ms`);
     await shot(S.page, 'slow-4g-home');
@@ -347,53 +361,58 @@ if (want('plan')) {
   await step('open-site', p, async () => {
     const t0 = Date.now();
     await p.goto(BASE, { waitUntil: 'domcontentloaded' });
-    await acceptConsent(p).catch(async () => note('no consent sheet'));
-    await p.getByText(/Where (to )?next/).first().waitFor({ timeout: 30000 });
+    await homeUp(p);
+    await shot(p, 'first-look');
+    await acceptConsent(p).catch(async () => note('no consent slip'));
     check('home loads within 15s', Date.now() - t0 < 15000, `${Date.now() - t0} ms`);
     await sleep(2500);
-    const img = await images(p, 'discover');
-    check('discover shows place photos', img.loaded >= 3, JSON.stringify(img).slice(0, 300));
+    await images(p, 'discover');
     await scrollShots(p, 'discover', 5);
   });
 
   await step('design-and-motion', p, async () => {
     await p.goto(BASE, { waitUntil: 'domcontentloaded' });
-    await p.getByText(/Where (to )?next/).first().waitFor({ timeout: 30000 });
-    await sleep(3500);
-    const d = await p.evaluate(() => {
-      const canvases = [...document.querySelectorAll('canvas')].map((c) => ({ w: c.width, h: c.height, op: getComputedStyle(c).opacity }));
-      const icons = document.querySelectorAll('[data-m3d], img[src*="/3d/"], [style*="/3d/"]').length;
-      return {
-        canvases,
-        icons,
-        tilt: document.querySelectorAll('[data-tilt]').length,
-        cover: document.querySelectorAll('[data-cover]').length,
-        reveal: document.querySelectorAll('[data-reveal]').length,
-        screen: document.querySelectorAll('[data-screen]').length,
-        sda: CSS.supports('animation-timeline: view()'),
-      };
-    });
-    note(`design: ${JSON.stringify(d)}`);
-    check('Home draws the 3D island (WebGL canvas shown)', d.canvases.some((c) => c.w >= 300 && Number(c.op) > 0.5), JSON.stringify(d.canvases));
-    const world = await p.evaluate(() => document.querySelector('[data-world]')?.getAttribute('data-world') ?? 'missing');
-    check('the 3D island loaded', world === 'on', world);
-    await shot(p, 'island');
-    check('Home has the 3D icons', d.icons >= 4, `${d.icons}`);
-    check('photo cards tilt in 3D', d.tilt >= 3, `${d.tilt}`);
-    check('carousels lean like a cover flow', d.cover >= 4, `${d.cover}`);
-    // Lean a card with the pointer and photograph it mid-tilt.
-    const card = p.locator('[data-tilt]').first();
-    await card.scrollIntoViewIfNeeded();
-    const box = await card.boundingBox();
-    if (box) {
-      await p.mouse.move(box.x + box.width * 0.85, box.y + box.height * 0.2);
-      await p.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.15, { steps: 4 });
-      await sleep(300);
-      const tilt = await card.evaluate((el) => [el.style.getPropertyValue('--rx'), el.style.getPropertyValue('--ry')]);
-      check('the card leans toward the pointer', tilt.some((v) => v && v !== '0deg'), JSON.stringify(tilt));
-      await shot(p, 'card-tilted');
-      await p.mouse.move(2, 2);
+    await homeUp(p);
+    await sleep(1500);
+    const first = await picture(p);
+    check('Home draws its picture of the city', first?.state === 'up' && first.w >= 300 && first.op > 0.9, JSON.stringify(first));
+    const kb = await pictureDetail(p);
+    check('the picture has real detail (not blank)', kb >= 25, `${kb} KB for a 400px square`);
+    check('the name is real text too', /Where to\s*next/.test(await p.locator('h1[data-name]').first().innerText()), await p.locator('h1[data-name]').first().innerText());
+    const sky = await p.getByText(/\d{1,2}:\d{2} (am|pm)/).first().innerText().catch(() => '');
+    check('the clock and the real temperature show', /°/.test(sky), sky);
+    // Each place has its own picture.
+    const tabs = p.getByRole('tab');
+    const names = await tabs.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')).filter(Boolean));
+    const seen = new Set([first?.place]);
+    const picks = names.filter((n) => !/^(Home|Trips|Chats|You|Your trip|Your trip now|Bengaluru)$/.test(n));
+    note(`places on Home: ${names.join(', ')}`);
+    check('Home offers a mix of places', picks.length >= 5, picks.join(', '));
+    for (const n of picks.slice(0, 5)) {
+      await p.getByRole('tab', { name: n, exact: true }).first().click();
+      await sleep(1600);
+      const q = await picture(p);
+      seen.add(q?.place);
+      await shot(p, `page-${n.replace(/\W+/g, '-')}`);
     }
+    check('every place has a picture of its own', seen.size === Math.min(5, picks.length) + 1, [...seen].join(', '));
+    // Type a place and the world turns to it.
+    const box = p.getByLabel('Describe your trip');
+    await box.click();
+    await sleep(500);
+    check('the box offers ready examples', (await p.getByRole('button', { name: 'Hills with friends' }).count()) > 0);
+    await shot(p, 'box-examples');
+    await box.fill('6 of us to Munnar by train');
+    await p.waitForFunction(() => document.querySelector('[data-paper]')?.dataset.place === 'munnar', null, { timeout: 8000 }).catch(() => {});
+    await sleep(900);
+    const typed = await picture(p);
+    check('typing a place turns the picture to it', typed?.place === 'munnar', JSON.stringify(typed));
+    check('it says what it understood', /Got it: Munnar, 6 people, by train/.test(await text(p)), (await text(p)).slice(0, 400));
+    await shot(p, 'typed-munnar');
+    await box.fill('');
+    await p.keyboard.press('Escape').catch(() => {});
+    await box.blur();
+    await sleep(600);
     // Smoothness while scrolling Home: count frames for 2 s.
     const fps = await p.evaluate(async () => {
       const sc = [...document.querySelectorAll('div')].find((e) => e.scrollHeight > e.clientHeight + 400 && getComputedStyle(e).overflowY !== 'hidden');
@@ -416,32 +435,19 @@ if (want('plan')) {
     });
     note(`scroll smoothness on Home (test runner, no GPU): ${JSON.stringify(fps)}`);
     check('Home scrolls smoothly (30+ frames a second even on the test machine)', fps.fps >= 30, JSON.stringify(fps));
-    // The scroll story: pins and plays its scenes as you scroll.
-    const story = await p.evaluate(() => {
-      const st = document.querySelector('[data-story]');
-      if (!st) return null;
-      let sc = st.parentElement;
-      while (sc && !(/(auto|scroll)/.test(getComputedStyle(sc).overflowY) && sc.scrollHeight > sc.clientHeight)) sc = sc.parentElement;
-      window.__sc = sc;
-      return { top: st.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop, h: st.offsetHeight, vh: sc.clientHeight };
-    });
-    check('Home has the scroll story', !!story, JSON.stringify(story));
     const homeText = await text(p);
-    check('Home suggests trips for you', /Ideas to start with|Picked for you/.test(homeText), homeText.slice(0, 200));
-    check('Home shows a clear end of the page', /That.s everything for now/.test(homeText));
-    if (story) {
-      const pinTops = [];
-      for (const [k, f] of [['story-ask', 0.08], ['story-plan', 0.42], ['story-group', 0.62], ['story-end', 0.95]]) {
-        await p.evaluate((y) => (window.__sc.scrollTop = y), story.top + (story.h - story.vh) * f);
-        await sleep(700);
-        pinTops.push(await p.evaluate(() => Math.round(document.querySelector('[data-story-pin]').getBoundingClientRect().top)));
-        await shot(p, k);
-      }
-      check('the story frame stays pinned while scrolling', pinTops.every((t) => Math.abs(t - pinTops[0]) < 4), JSON.stringify(pinTops));
-      await p.evaluate(() => (window.__sc.scrollTop = 0));
-      await sleep(500);
-    }
-    // Tapping a photo card: the page changes inside a view transition.
+    check('Home suggests trips for you', /Ideas|Picked for you/.test(homeText), homeText.slice(0, 200));
+    check('Home shows a clear end of the page', /End of the road/.test(homeText), homeText.slice(-300));
+    const stops = await p.getByRole('button', { name: /^Plan a trip to / }).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
+    note(`stops on the road: ${stops.join(' | ')}`);
+    check('the road has near, far and abroad', stops.length >= 8 && stops.some((x) => /by (car|bus)|km away/.test(x)) && stops.some((x) => /by air/.test(x)), `${stops.length}`);
+    await scrollMainToBottom(p);
+    await sleep(2500);
+    const st = await p.evaluate(() => ({ up: document.querySelectorAll('[data-still="up"]').length, wait: document.querySelectorAll('[data-still="wait"]').length }));
+    note(`small pictures on Home: ${JSON.stringify(st)}`);
+    check('the small pictures on the road are drawn', st.up >= 4, JSON.stringify(st));
+    await shot(p, 'home-end');
+    // Going to another screen: the page changes inside a view transition.
     await p.evaluate(() => {
       window.__vt = 0;
       if (document.startViewTransition) {
@@ -452,18 +458,24 @@ if (want('plan')) {
         };
       }
     });
-    const idea = p.locator('[data-tilt]').first();
+    const idea = p.getByRole('button', { name: /^Plan a trip to / }).first();
     await idea.scrollIntoViewIfNeeded();
     await idea.click();
     await sleep(250);
     await shot(p, 'transition-mid');
     await sleep(1200);
     const vt = await p.evaluate(() => window.__vt);
-    check('opening a card animates the change of screen', vt >= 1, `${vt} transitions, now at ${p.url()}`);
+    check('opening a place slides a new page over', vt >= 1, `${vt} transitions, now at ${p.url()}`);
     await shot(p, 'transition-end');
-    await p.goto(BASE, { waitUntil: 'domcontentloaded' });
-    await p.getByText(/Where (to )?next/).first().waitFor({ timeout: 30000 });
+    // An address that doesn't exist.
+    await p.goto(`${BASE}/no-such-page`);
+    await p.locator('h1[data-name]').first().waitFor({ timeout: 20000 }).catch(() => {});
     await sleep(1500);
+    check('a wrong address says so and leads home', /Wrong turn/.test(await text(p)) && (await btn(p, 'Go home').count()) > 0, (await text(p)).slice(0, 200));
+    await shot(p, 'wrong-turn');
+    await p.goto(BASE, { waitUntil: 'domcontentloaded' });
+    await homeUp(p);
+    await sleep(800);
   });
 
   await speedStep(p);
@@ -520,9 +532,13 @@ if (want('plan')) {
     if (await name.count()) await name.fill('QA Asha');
     const t0 = Date.now();
     await p.getByRole('button', { name: 'Plan my trip' }).click();
-    await p.getByText('Building your plan…').waitFor({ timeout: 15000 });
-    await sleep(1500);
+    await p.waitForURL(/\/planning/, { timeout: 15000 });
+    await p.getByText(/Finding the way there|Looking for stays/).first().waitFor({ timeout: 15000 });
+    await p.locator('[data-paper="up"]').first().waitFor({ timeout: 20000 }).catch(() => {});
+    const pic = await picture(p);
+    check('while it plans, the place goes up', pic?.state === 'up' && pic.place === 'coorg', JSON.stringify(pic));
     await shot(p, 'planning');
+    await p.getByText(/Filling in the days|Adding up the costs/).first().waitFor({ timeout: 30000 }).then(() => shot(p, 'planning-later'), () => {});
     await p.waitForURL(/\/trip\/[0-9a-f-]{36}/, { timeout: 170000 });
     const secs = Math.round((Date.now() - t0) / 1000);
     check('plan ready within 90s', secs <= 90, `${secs}s`);
@@ -531,7 +547,33 @@ if (want('plan')) {
     await p.getByRole('tab', { name: 'Plan', exact: true }).waitFor({ timeout: 20000 });
     await sleep(3000);
     await images(p, 'overview');
+    const top = await picture(p);
+    check('the trip has its place at the top', top?.state === 'up' && top.place === 'coorg', JSON.stringify(top));
+    // The header folds to one line as you scroll, and stays folded when you change tab half-way down.
+    const room = () => p.evaluate(() => { const h = document.querySelector('[data-head]'); return h ? Math.round(h.getBoundingClientRect().bottom) : 0; });
+    const open = await room();
+    await p.evaluate(() => { const sc = [...document.querySelectorAll('div')].filter((e) => /(auto|scroll)/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 200 && e.clientHeight > 300)[0]; if (sc) sc.scrollTop = 420; });
+    await sleep(600);
+    const folded = await room();
+    check('the header folds as you scroll', open > 240 && folded < 130, `${open} → ${folded}`);
+    await shot(p, 'overview-folded');
+    await p.evaluate(() => document.querySelectorAll('div').forEach((d) => d.scrollTop && (d.scrollTop = 0)));
+    await sleep(500);
+    check('and opens again at the top', Math.abs((await room()) - open) < 4, `${await room()}`);
     await scrollShots(p, 'overview', 5);
+  });
+  await step('share-pictures', p, async () => {
+    for (const [sub, name] of [['card', 'the plan picture'], ['recap', 'the recap picture']]) {
+      await openTrip(p, `${BASE}/trip/${tripId}/${sub}`, null);
+      const src = await p.waitForFunction(() => { const i = [...document.images].find((x) => x.naturalWidth === 1080 && x.naturalHeight === 1350); return i ? i.src : null; }, null, { timeout: 40000 }).then((h) => h.jsonValue(), () => null);
+      check(`${name} is made at full size`, !!src);
+      if (src) {
+        const b64 = await p.evaluate(async (u) => { const b = await (await fetch(u)).arrayBuffer(); let o = ''; new Uint8Array(b).forEach((v) => (o += String.fromCharCode(v))); return btoa(o); }, src);
+        fs.writeFileSync(path.join(OUT, `share-${sub}.png`), Buffer.from(b64, 'base64'));
+        check(`${name} has the place in it`, b64.length > 500000, `${Math.round((b64.length * 0.75) / 1024)} KB`);
+      }
+      await shot(p, `share-${sub}`);
+    }
   });
 }
 
@@ -639,7 +681,7 @@ if (tripId && want('travel')) {
     await btn(p, 'Looks right').click();
     await sleep(2500);
     await shot(p, 'bus-booked');
-    check('bus marked booked', /Booked( by [^·]+)? ·/.test(await text(p)));
+    check('bus marked booked', /Booked( by [^,\n]+)?,/.test(await text(p)));
   });
 
   await step('ticket-photo-back', p, async () => {
@@ -671,7 +713,7 @@ if (tripId && want('stay')) {
     await sleep(2500); // the app asks once whether live hotel search works
     await shot(p, 'stay-booking');
     const bt = await text(p);
-    check('stay shows check-in to check-out', /\d{1,2} \w{3} → \w{3} \d{1,2} \w{3}/.test(bt) || / → /.test(bt), bt.slice(0, 400));
+    check('stay shows check-in to check-out', /\w{3} \d{1,2} \w{3} to \w{3} \d{1,2} \w{3}/.test(bt), bt.slice(0, 400));
     const [pop] = await Promise.all([p.context().waitForEvent('page', { timeout: 8000 }).catch(() => null), btn(p, 'Book on Booking.com').click()]);
     const u = pop ? decodeURIComponent(pop.url()) : '';
     const ci = /checkin=(\d{4}-\d{2}-\d{2})/.exec(u)?.[1];
@@ -1266,14 +1308,20 @@ if (tripId && want('friend')) {
     const b = B.page;
     await step('friend-joins-on-iphone', b, async () => {
       await b.goto(`${BASE}/join/${token}`);
-      await acceptConsent(b).catch(() => note('B: no consent sheet'));
-      await sleep(3500);
-      await images(b, 'B-join');
+      await b.locator('[data-paper="up"]').first().waitFor({ timeout: 30000 }).catch(() => note('B: the picture was not up after 30 s'));
+      await sleep(1500);
       await shot(b, 'B-join');
-      const n = b.getByPlaceholder('What friends call you');
+      const jt = await text(b);
+      check('the invite says who asked, where and when', /invited you/.test(jt) && /Coorg|Madikeri/.test(jt) && /Dec/.test(jt), jt.slice(0, 300));
+      check('nothing covers the invite', !/Welcome to the test/.test(jt));
+      await btn(b, "I'm in").click();
+      check('I’m in without a name points to the name box', await b.getByText('Type your name first').waitFor({ timeout: 4000 }).then(() => true, () => false));
+      await shot(b, 'B-join-needs-name');
+      const n = b.getByPlaceholder('Your name, so they know it’s you');
       if (await n.count()) await n.fill('QA Ben');
       await joinTrip(b);
       await b.waitForURL(/\/trip\/[0-9a-f-]{36}/, { timeout: 30000 });
+      await acceptConsent(b).catch(() => note('B: no consent slip'));
       await sleep(3000);
       await images(b, 'B-overview');
       await scrollShots(b, 'B-overview', 3);
@@ -1317,14 +1365,14 @@ if (tripId && want('friend')) {
       await sleep(2500);
       await b.getByPlaceholder('Message, or start with @trip').fill('See you at the bus stand');
       await b.getByRole('button', { name: 'Send' }).click();
-      const got = await p.getByRole('button', { name: /^Chat · \d+ new$/ }).first().waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
+      const got = await p.getByRole('button', { name: /^Chat, \d+ new$/ }).first().waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
       check('Chat button counts new messages', got);
       await shot(p, 'A-chat-count');
       await openTab(p, 'Chat');
       await sleep(1500);
       await openTrip(p, `${BASE}/trip/${tripId}/timeline`, null);
       await sleep(2500);
-      check('the count clears after reading the chat', (await p.getByRole('button', { name: /^Chat · \d+ new$/ }).count()) === 0);
+      check('the count clears after reading the chat', (await p.getByRole('button', { name: /^Chat, \d+ new$/ }).count()) === 0);
       await openTrip(p, `${BASE}/trip/${tripId}/chat`, null);
       await sleep(2000);
     });
@@ -1472,7 +1520,7 @@ if (tripId && want('privacy')) {
     if (!token) throw new Error('no invite token');
     await d.goto(`${BASE}/join/${token}`);
     await sleep(3000);
-    const n = d.getByPlaceholder('What friends call you');
+    const n = d.getByPlaceholder('Your name, so they know it’s you');
     if (await n.count()) await n.fill('QA Dee');
     await joinTrip(d);
     await d.waitForURL(/\/trip\/[0-9a-f-]{36}/, { timeout: 30000 });
@@ -1516,7 +1564,7 @@ if (want('you')) {
     await p.goto(`${BASE}/you`);
     await sleep(1500);
     await shot(p, 'you');
-    await btn(p, 'Edit').click().catch(() => note('no Edit on You'));
+    await btn(p, 'Edit name').click().catch(() => note('no Edit name on You'));
     await sleep(700);
     await shot(p, 'you-edit');
     await p.keyboard.press('Escape').catch(() => {});
@@ -1552,18 +1600,21 @@ if (want('more')) {
   await step('idea-card', p, async () => {
     await p.goto(BASE);
     await sleep(3000);
-    const card = p.getByRole('button', { name: 'Gokarna', exact: true }).first();
+    const card = p.getByRole('button', { name: /^Plan a trip to / }).first();
     await card.scrollIntoViewIfNeeded();
+    const label = await card.getAttribute('aria-label');
     await card.click();
     await p.getByText('Your trip').first().waitFor({ timeout: 15000 });
+    const place = /^Plan a trip to ([^.]+)\./.exec(label || '')?.[1] ?? '?';
+    check('a stop on the road opens the plan with that place', (await text(p)).includes(place), `${label}`);
     await sleep(2500);
     await shot(p, 'idea-review');
   });
   await step('long-weekend-card', p, async () => {
     await p.goto(BASE);
-    await p.getByText(/Where (to )?next/).first().waitFor({ timeout: 30000 });
+    await homeUp(p);
     await sleep(2500);
-    const lw = p.getByRole('button', { name: /long weekend$/ }).first();
+    const lw = p.getByRole('button', { name: /long weekend,/ }).first();
     await lw.scrollIntoViewIfNeeded();
     await lw.click();
     await sleep(2500);
@@ -1593,8 +1644,9 @@ if (want('more')) {
   });
   await step('pick-options', p, async () => {
     await p.goto(BASE);
-    await p.getByText(/Where (to )?next/).first().waitFor({ timeout: 30000 });
-    await p.getByText('Or pick it step by step').click();
+    await homeUp(p);
+    await p.getByLabel('Describe your trip').click();
+    await btn(p, 'Step by step').click();
     await sleep(2500);
     await scrollShots(p, 'pick-options', 2);
     await p.getByRole('button', { name: /^Who:/ }).click();
@@ -1605,14 +1657,16 @@ if (want('more')) {
   await step('cities', p, async () => {
     for (const city of ['Mumbai', 'Delhi', 'Hyderabad', 'Chennai', 'Pune', 'Kolkata', 'Bengaluru']) {
       await p.goto(BASE);
-      await p.getByText(/Where (to )?next/).first().waitFor({ timeout: 30000 });
+      await homeUp(p);
       await sleep(1000);
       await p.locator('[role="button"][aria-label]').filter({ hasText: /^(From )?(Bengaluru|Mumbai|Delhi|Hyderabad|Chennai|Pune|Kolkata|Ahmedabad|Kochi|Jaipur)$/ }).first().click();
       await sleep(700);
       await byText(p, city).click();
       await sleep(3500);
       if (city !== 'Bengaluru') {
-        await images(p, `discover-${city}`);
+        const pic = await picture(p);
+        check(`Home shows ${city} itself`, pic?.state === 'up' && pic.place === city.toLowerCase(), JSON.stringify(pic));
+        await shot(p, `home-${city}`);
         await p.evaluate(() => document.querySelectorAll('div').forEach((d) => { const s = getComputedStyle(d); if (s.overflowY === 'auto' || s.overflowY === 'scroll') d.scrollTop = 560; }));
         await sleep(1500);
         await shot(p, `city-${city}`);
