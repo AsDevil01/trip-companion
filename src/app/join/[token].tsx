@@ -134,9 +134,11 @@ export default function Join() {
   const inviter = p.owner_name || 'A friend';
   const place = p.destination ?? p.title;
   const dates = range(p.start_date, p.end_date);
-  const others = going.filter((n) => n && n !== inviter);
-  const names = [inviter, ...others].slice(0, 3).join(', ');
-  const rest = Math.max(0, count - Math.min(3, 1 + others.length));
+  // First names, the organiser's first: "Asha, Ben and 2 more are going."
+  const shown = going.filter((n) => n && n !== 'Guest').slice(0, 3);
+  const rest = count - shown.length;
+  const list = rest > 0 ? `${shown.join(', ')} and ${rest} more` : shown.length > 1 ? `${shown.slice(0, -1).join(', ')} and ${shown[shown.length - 1]}` : shown[0];
+  const whoGoes = shown.length ? `${list} ${count > 1 ? 'are' : 'is'} going.` : count > 1 ? `${count} people are going.` : '';
   // Once you say yes, there is one more person in the picture.
   const header = <PlaceHead place={place} theme={p.theme} hint={p.title} people={Math.max(1, going.length) + (step === 'answers' && !already ? 1 : 0)} title={step === 'answers' ? 'You’re in' : p.title} line={[step === 'answers' ? p.title : null, dates].filter(Boolean).join(', ')} />;
 
@@ -212,7 +214,7 @@ export default function Join() {
             <Row gap={10} style={{ marginTop: 2 }}>
               <Faces people={(going.length ? going : [inviter]).map((n, i) => ({ user_id: String(i), name: n }))} ring={ground} size={28} />
               <T c="#D5DEEE" style={{ flex: 1, fontSize: 15, lineHeight: 20 }}>
-                {`${dates ? `${dates}. ` : ''}${names}${rest ? ` and ${rest} more` : ''} ${count > 1 ? 'are' : 'is'} going.`}
+                {[dates, whoGoes].filter(Boolean).join('. ')}
               </T>
             </Row>
           </Col>

@@ -8,18 +8,23 @@ import { GroupCard } from '@/components/Group';
 import { RemindersCard } from '@/components/RemindersCard';
 import { PackingCard } from '@/components/PackingCard';
 import { MapCard, TripTools, useTripGeo, WeatherCard } from '@/components/TripExtras';
+import { Faces } from '@/components/TripHead';
 import { Button, Card, Col, Eyebrow, HeroCard, Notice, Row, Screen, SectionTitle, Sheet, T, useToast } from '@/components/ui';
 import { deleteTrip, removeMember } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { bookingStatus, kindIcon } from '@/lib/bookingMeta';
-import { addDays, awayTimes, day, inr, isoDay, nightsBetween } from '@/lib/format';
+import { addDays, day, firstName, inr, isoDay, nightsBetween, placeName } from '@/lib/format';
 import { inviteLink } from '@/lib/invite';
+import { awayTimes, inBy, partOfDay, phaseOf, ticketLine } from '@/lib/journey';
 import { whatsappShare } from '@/lib/partners';
 import { balances, myShare } from '@/lib/settle';
 import { nextIndex } from '@/lib/today';
 import { useTrip } from '@/lib/trip';
 import { sightPlace } from '@/lib/photos';
 import { useTheme } from '@/theme';
+
+/** What people can do in the trip, said only when it isn't the usual. */
+const ROLE: Record<string, string> = { owner: 'owner', planner: 'co-planner', viewer: 'can view' };
 
 export default function Overview() {
   const { trip, bookings, expenses, settlements, members, messages, me, canEdit, canPost, myRole, nameOf } = useTrip();
@@ -35,17 +40,21 @@ export default function Overview() {
   const done = bookings.filter((b) => b.status !== 'to_book').length;
   const next = todo[0];
   const today = isoDay(new Date());
-  const live = !!trip.start_date && !!trip.end_date && trip.start_date <= today && today <= trip.end_date;
-  const over = !!trip.end_date && trip.end_date < today;
+  // Travelling, from the day you leave (often the evening before day 1) until you're home.
+  const phase = phaseOf(trip, bookings);
+  const over = phase.k === 'over';
+  const live = !over && phase.k !== 'none' && phase.k !== 'ahead';
+  const ride = phase.k === 'leaving' || phase.k === 'going' || phase.k === 'home' ? phase.ride : null;
+  const unbooked = phase.k === 'leaving' && ride?.booking?.status === 'to_book' ? ride.booking : null;
   // On the trip: which day it is and what's next, for the card at the top.
   const todayNo = Math.max(0, (plan?.days ?? []).findIndex((d) => d.date === today));
   const todayItems = plan?.days?.[todayNo]?.items ?? [];
   const nowMins = new Date().getHours() * 60 + new Date().getMinutes();
-  const todayNext = live ? todayItems[nextIndex(todayItems, nowMins)] : undefined;
+  const todayNext = phase.k === 'there' ? todayItems[nextIndex(todayItems, nowMins)] : undefined;
   const spent = myShare(expenses, me);
   const link = inviteLink(trip);
   // Overnight journeys mean leaving before the first day or getting home after the last.
-  const away = awayTimes(plan, trip.start_date, trip.end_date);
+  const away = awayTimes(trip, bookings);
   const sights = Array.from(new Set((plan?.days ?? []).flatMap((d) => d.items.filter((i) => i.kind === 'sight' || i.kind === 'activity').map((i) => sightPlace(i))))).slice(0, 8);
 
   const invite = () => {
@@ -55,7 +64,18 @@ export default function Overview() {
 
   return (
     <Screen edges={[]}>
-      {live ? (
+      {ride ? (
+        <HeroCard
+          eyebrow={phase.k === 'leaving' ? `You leave ${partOfDay(ride.at)}` : phase.k === 'going' ? 'On the way' : 'On the way home'}
+          icon={kindIcon[ride.kind]}
+          title={phase.k === 'leaving' ? [ride.title, ride.time].filter(Boolean).join(', ') : `In ${placeName(phase.k === 'going' ? trip.destination : trip.start_city) || 'town'} ${inBy(ride) ? `by ${inBy(ride)}` : 'soon'}`}
+          sub={phase.k === 'leaving' ? (ticketLine(ride) ?? 'Today has your packing list and tomorrow’s plan.') : phase.k === 'going' ? [ride.title, ride.booking?.status === 'booked' ? ticketLine(ride) : null].filter(Boolean).join('. ') : 'Add the last spends while everyone remembers them.'}
+          action={unbooked ? 'Compare and book' : 'Open today'}
+          onAction={() => router.push(unbooked ? `${base}/booking/${unbooked.id}` : `${base}/travel`)}
+          secondary={unbooked ? 'Today' : phase.k === 'home' ? 'Settle up' : undefined}
+          onSecondary={() => router.push(unbooked ? `${base}/travel` : `${base}/settle`)}
+        />
+      ) : live ? (
         <HeroCard
           eyebrow={`Today, day ${todayNo + 1} of ${plan?.days.length ?? 1}`}
           icon="route"
@@ -95,7 +115,7 @@ export default function Overview() {
           days={Math.max(1, nightsBetween(trip.start_date, trip.end_date) + 1)}
           people={trip.travellers}
           spent={spent}
-          away={!over && (away.leave || away.home) ? [away.leave ? `Leave ${day(away.leave.date)}, ${away.leave.time}` : null, away.home ? `Back ${day(away.home.date)}, ${away.home.time}` : null].filter(Boolean).join('. ') : null}
+          away={!over && (away.leave || away.home) ? [away.leave ? `Leave ${[day(away.leave.date), away.leave.time].filter(Boolean).join(', ')}` : null, away.home ? `Back ${[day(away.home.inDate), away.home.inTime].filter(Boolean).join(', ')}` : null].filter(Boolean).join('. ') : null}
         />
       ) : null}
 
@@ -149,7 +169,7 @@ export default function Overview() {
       ) : null}
 
       <SectionTitle>{over ? 'Keep the memories' : live ? 'On the trip' : 'Get ready'}</SectionTitle>
-      {!live && !over ? <PackingCard trip={trip} me={me} solo={members.length <= 1} /> : null}
+      {!live && !over ? <PackingCard trip={trip} bookings={bookings} me={me} solo={members.length <= 1} /> : null}
       {!over && (live || (trip.start_date != null && trip.start_date <= addDays(today, 14))) ? <RemindersCard /> : null}
       {!over ? <WeatherCard trip={trip} geo={geo} /> : null}
       <TripTools trip={trip} link={link} canPost={canPost} over={over} />
@@ -184,16 +204,18 @@ export default function Overview() {
 
       <Notice icon="info">{`Planned by AI from ${trip.start_city ?? 'your city'}. Times and prices are estimates; check them on the booking site.`}</Notice>
 
-      <Row gap={6} wrap>
-        {members.map((m) => (
-          <View key={m.user_id} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.card, borderRadius: 8, paddingVertical: 6, paddingHorizontal: 12, borderWidth: 0.5, borderColor: c.hairline }}>
-            <T v="caption">{m.user_id === me ? 'You' : m.name}</T>
-            <T v="label" c="textSecondary">
-              {m.role}
+      <Card onPress={() => router.push(`${base}/invite`)}>
+        <Row gap={12}>
+          <Faces people={members} ring={c.card} size={30} />
+          <Col gap={1} style={{ flex: 1 }}>
+            <T v="bodyStrong">{members.length === 1 ? 'Just you so far' : `${members.length} in this trip`}</T>
+            <T v="caption" c="textSecondary">
+              {members.map((m) => `${m.user_id === me ? 'You' : firstName(m.name) || 'Guest'}${ROLE[m.role] ? ` (${ROLE[m.role]})` : ''}`).join(', ')}
             </T>
-          </View>
-        ))}
-      </Row>
+          </Col>
+          <Icon name="chevron-right" size={18} color={c.mute} />
+        </Row>
+      </Card>
 
       {myRole === 'owner' ? <Button label="Delete this trip" kind="ghost" icon="trash" grow={false} onPress={() => setConfirmDelete(true)} /> : null}
       {myRole && myRole !== 'owner' ? <Button label="Leave this trip" kind="ghost" icon="x" grow={false} onPress={() => setConfirmLeave(true)} /> : null}

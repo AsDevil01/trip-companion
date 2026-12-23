@@ -9,7 +9,8 @@ import { TripMap } from '@/components/TripMap';
 import { Button, Col, Empty, Row, Screen, Sheet, T } from '@/components/ui';
 import { track } from '@/lib/analytics';
 import { itemIcon } from '@/lib/bookingMeta';
-import { awayTimes, day, duration, inr, isoDay, shortDay } from '@/lib/format';
+import { day, duration, inr, isoDay, shortDay } from '@/lib/format';
+import { awayTimes } from '@/lib/journey';
 import { mapsSearch } from '@/lib/partners';
 import { dayRouteUrl, legLabel, stopPoints } from '@/lib/route';
 import { useTrip } from '@/lib/trip';
@@ -18,7 +19,7 @@ import { sightPlace } from '@/lib/photos';
 import { useTheme } from '@/theme';
 
 export default function Timeline() {
-  const { trip, messages } = useTrip();
+  const { trip, bookings, messages } = useTrip();
   const { c } = useTheme();
   const geo = useTripGeo(trip?.id, trip?.updated_at);
   const [showMap, setShowMap] = useState(true);
@@ -36,7 +37,7 @@ export default function Timeline() {
   const changedLines = recent.flatMap((m) => (m.payload?.changes ?? []) as string[]).filter((l) => l.startsWith(`Day ${sel + 1}`) || new RegExp(`Day ${sel + 1}\\b`).test(l));
   const justChanged = (title: string) => changedLines.some((l) => l.toLowerCase().includes(title.toLowerCase()));
   // Overnight journeys leave before the first day or get home after the last; say so on those days.
-  const away = awayTimes(trip.plan, trip.start_date, trip.end_date);
+  const away = awayTimes(trip, bookings);
   const from = trip.start_city || 'home';
   // Rough distances between stops that are on the map, and Google Maps for the real route.
   const stops = stopPoints(d?.items ?? [], dayPoints);
@@ -108,7 +109,7 @@ export default function Timeline() {
                 </T>
               </Pressable>
             ) : null}
-            {sel === 0 && away.leave ? <AwayNote icon="arrow-right" text={`You leave ${from} ${day(away.leave.date)}, ${away.leave.time}`} sub={away.leave.title} /> : null}
+            {sel === 0 && away.leave ? <AwayNote icon="arrow-right" text={`You leave ${from} ${[day(away.leave.date), away.leave.time].filter(Boolean).join(', ')}`} sub={away.leave.title} /> : null}
             <Col gap={0}>
               {(d?.items ?? []).map((it, i) => (
                 <Pressable
@@ -161,7 +162,7 @@ export default function Timeline() {
                 </Pressable>
               ))}
             </Col>
-            {sel === days.length - 1 && away.home ? <AwayNote icon="home" text={`Back in ${from} ${day(away.home.date)}, around ${away.home.time}`} sub={away.home.title} /> : null}
+            {sel === days.length - 1 && away.home ? <AwayNote icon="home" text={`Back in ${from} ${day(away.home.inDate)}${away.home.inTime ? `, around ${away.home.inTime}` : ''}`} sub={away.home.title} /> : null}
           </>
         )}
       </Screen>

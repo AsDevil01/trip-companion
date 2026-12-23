@@ -4,17 +4,17 @@ import { Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { T } from '@/components/ui';
-import { awayTimes } from '@/lib/format';
+import { awayTimes } from '@/lib/journey';
 import { daysToGo, packStats, usePacking } from '@/lib/packing';
-import type { Trip } from '@/lib/types';
+import type { Booking, Trip } from '@/lib/types';
 import { useTheme } from '@/theme';
 
 /** Shows from two weeks before you leave until the trip ends; `always` shows it whenever there's a list. */
-export function PackingCard({ trip, me, solo, always }: { trip: Trip; me: string; solo: boolean; always?: boolean }) {
+export function PackingCard({ trip, bookings, me, solo, always }: { trip: Trip; bookings: Booking[]; me: string; solo: boolean; always?: boolean }) {
   const { c } = useTheme();
   const { items, checks } = usePacking(trip.id);
   if (items === null) return null;
-  const away = awayTimes(trip.plan, trip.start_date, trip.end_date);
+  const away = awayTimes(trip, bookings);
   const toGo = daysToGo(trip, away.leave?.date);
   const soon = toGo != null && toGo <= 14;
   if (!items.length && !soon) return null;

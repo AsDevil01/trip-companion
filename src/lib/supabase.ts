@@ -6,7 +6,20 @@ import { Platform } from 'react-native';
 export const SUPABASE_URL = 'https://imoawrlstbhajrtdelsi.supabase.co';
 export const SUPABASE_KEY = 'sb_publishable_nyMgN4M4vAvx6ns5_RvYDQ_95qp1DNH';
 
+/** Hands over the guest account that public/index.html asked for while the app was downloading, if it did. */
+const quickFetch: typeof fetch = async (input, init) => {
+  const page = globalThis as { __guest?: Promise<Response> };
+  if (page.__guest && init?.method === 'POST' && String(input).endsWith('/auth/v1/signup')) {
+    const asked = page.__guest;
+    page.__guest = undefined;
+    const answer = await asked.catch(() => null);
+    if (answer?.ok) return answer;
+  }
+  return fetch(input, init);
+};
+
 export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
+  global: { fetch: quickFetch },
   auth: {
     storage: Platform.OS === 'web' ? undefined : AsyncStorage,
     persistSession: true,

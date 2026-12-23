@@ -11,6 +11,20 @@
 
     <!-- Fetched while the app's code is still on its way, so nothing waits for them afterwards -->
     <link rel="preconnect" href="https://imoawrlstbhajrtdelsi.supabase.co" crossorigin />
+    <script>
+      // Someone here for the first time gets a guest account. Ask for it now, while the app is downloading, so the first
+      // screen has no wait of its own; src/lib/supabase.ts picks up the answer. (Same public key as in that file.)
+      try {
+        if (!localStorage.getItem('sb-imoawrlstbhajrtdelsi-auth-token') && !/[?#&](code|access_token|token_hash|error)=/.test(location.search + location.hash)) {
+          window.__guest = fetch('https://imoawrlstbhajrtdelsi.supabase.co/auth/v1/signup', {
+            method: 'POST',
+            headers: { apikey: 'sb_publishable_nyMgN4M4vAvx6ns5_RvYDQ_95qp1DNH', 'Content-Type': 'application/json;charset=UTF-8', 'X-Supabase-Api-Version': '2024-01-01' },
+            body: '{"data":{},"gotrue_meta_security":{}}',
+          });
+          window.__guest.catch(function () {});
+        }
+      } catch (e) {}
+    </script>
     <link rel="preload" href="/fonts/anek-tight-800.1.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/anek-400.1.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/anek-500.1.woff2" as="font" type="font/woff2" crossorigin />

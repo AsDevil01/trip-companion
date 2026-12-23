@@ -57,6 +57,8 @@ export async function loadPrefs(tripId: string): Promise<MemberPrefs[]> {
   return (data ?? []) as MemberPrefs[];
 }
 
+const WANTS: Record<Pace, string> = { relaxed: 'relaxed days', balanced: 'a balanced pace', packed: 'to see it all' };
+
 /** What most of the group wants, in a few words, plus what the plan should keep in mind. */
 export function groupSummary(all: MemberPrefs[]) {
   const n = all.length;
@@ -69,9 +71,9 @@ export function groupSummary(all: MemberPrefs[]) {
   const [first, second] = paces;
   if (first[1]) {
     if (n === 1) lines.push(`${first[0].label} pace`);
-    else if (first[1] === n) lines.push(`Everyone: ${first[0].label.toLowerCase()}`);
+    else if (first[1] === n) lines.push(`Everyone wants ${WANTS[first[0].value]}`);
     else if (first[1] === second[1]) lines.push('Mixed on pace');
-    else lines.push(`${first[1]} of ${n}: ${first[0].label.toLowerCase()}`);
+    else lines.push(`${first[1]} of ${n} want ${WANTS[first[0].value]}`);
   }
   // The lowest budget anyone picked is the one the plan has to fit.
   const order: Budget[] = ['low', 'mid', 'high'];

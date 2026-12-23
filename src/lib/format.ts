@@ -122,27 +122,3 @@ export function clockMinutes(t?: string | null): number | null {
   if (!m) return null;
   return (Number(m[1]) % 12) * 60 + (m[3].toLowerCase() === 'pm' ? 720 : 0) + Number(m[2] ?? 0);
 }
-
-type Leg = { title: string; depart: string; arrive: string; depart_date?: string; best?: boolean } | undefined;
-
-/**
- * When the journey there leaves before the first day, or the way back gets home after the last day (overnight
- * buses and trains), so the trip can say so plainly. Each part is null when it falls on the trip's own days.
- */
-export function awayTimes(plan?: { start_date?: string; end_date?: string; getting_there?: Leg[]; getting_back?: Leg[] } | null, start?: string | null, end?: string | null) {
-  const s = start ?? plan?.start_date ?? null;
-  const e = end ?? plan?.end_date ?? null;
-  const pick = (l?: Leg[]) => (l ?? []).find((o) => o?.best) ?? l?.[0];
-  const there = pick(plan?.getting_there);
-  const back = pick(plan?.getting_back);
-  const leave = there?.depart_date && s && there.depart_date < s ? { date: there.depart_date, time: there.depart, title: there.title } : null;
-  let home: { date: string; time: string; title: string } | null = null;
-  if (back && e) {
-    const dep = clockMinutes(back.depart);
-    const arr = clockMinutes(back.arrive);
-    const left = back.depart_date ?? e;
-    const arrives = dep != null && arr != null && arr < dep ? addDays(left, 1) : left;
-    if (arrives > e) home = { date: arrives, time: back.arrive, title: back.title };
-  }
-  return { leave, home };
-}
