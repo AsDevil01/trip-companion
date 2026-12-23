@@ -40,7 +40,7 @@ export async function picture(ctx: CanvasRenderingContext2D, o: { place: string;
   const when = goldenHour(w.at[0], w.at[1], o.date);
   const light = lightAt(new Date(when), w.at[0], w.at[1]);
   const ground = css(groundColour(light));
-  const url = await still({ id: w.id, place: w.name, at: w.at, w: W / 2, h: o.height / 2, sharp: 2, name: o.place, local: w.local, people: o.people, mode: o.mode, lit: 1, when, roof: 0.95 });
+  const url = await still({ id: w.id, place: w.name, at: w.at, w: W / 2, h: o.height / 2, sharp: 2, name: w.say, local: w.local, people: o.people, mode: o.mode, lit: 1, when, roof: 0.95 });
   const img = url ? await loadImage(url) : null;
   if (img) ctx.drawImage(img, 0, 0, W, o.height);
   else {
@@ -52,7 +52,7 @@ export async function picture(ctx: CanvasRenderingContext2D, o: { place: string;
     ctx.fillRect(0, 0, W, o.height);
     ctx.fillStyle = css(light.text);
     ctx.font = `170px ${DISPLAY}`;
-    ctx.fillText(fit(ctx, o.place, W - 130), 64, o.height * 0.5);
+    ctx.fillText(fit(ctx, w.say, W - 130), 64, o.height * 0.5);
   }
   // Its ground runs on into whatever comes below.
   const g = ctx.createLinearGradient(0, o.height - 70, 0, o.height);

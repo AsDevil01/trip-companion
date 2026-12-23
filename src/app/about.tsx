@@ -33,7 +33,7 @@ export default function About() {
         {`Place photos come from Wikipedia and Wikimedia Commons, under their free licences.${hotelsOn ? ' Hotel photos and prices come from our hotel partner, Nuitée (liteAPI).' : ''}`}
       </T>
       <T v="caption" c="textSecondary">
-        The paper pictures are drawn by the app as you watch, in the light of that hour at that place. Lettering: Anek by Ek Type, and Noto by Google for the other scripts (SIL Open Font License).
+        The paper pictures are drawn by the app as you watch, in the light and weather of that place at that hour. Weather by Open-Meteo.com (CC BY 4.0). Lettering: Anek by Ek Type, and Noto by Google for the other scripts (SIL Open Font License).
       </T>
     </Screen>
   );

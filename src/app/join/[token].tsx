@@ -199,7 +199,7 @@ export default function Join() {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: ground }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
-        <PaperWorld id={where.id} place={where.name} name={place} local={where.local} at={where.at} people={Math.max(1, going.length)} height={picture} roof={1 - (insets.top + 24) / picture} label={`${place}, cut from paper, with everyone who is going`} />
+        <PaperWorld id={where.id} place={where.name} name={where.say} local={where.local} at={where.at} people={Math.max(1, going.length)} height={picture} roof={1 - (insets.top + 24) / picture} label={`${where.say}, cut from paper, with everyone who is going`} />
         <Seam colour={ground} />
         <View style={{ width: '100%', maxWidth: wide ? 520 : undefined, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 4, paddingBottom: 18 + insets.bottom, gap: 14 }}>
           <Col gap={6}>

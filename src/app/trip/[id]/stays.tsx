@@ -197,7 +197,7 @@ export default function Stays() {
           </Row>
           {!list.length && (res?.hotels.length ?? 0) > 0 ? (
             <Button
-              label={`Show all ${res?.hotels.length} places`}
+              label={res?.hotels.length === 1 ? 'Show the one place there is' : `Show all ${res?.hotels.length} places`}
               icon="x"
               kind="secondary"
               grow={false}
