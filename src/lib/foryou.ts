@@ -231,9 +231,6 @@ export function roadFrom(city: string, skip: string[] = [], max = 12): Stop[] {
   const all = SPOTS.map((s) => ({ ...s, ...way(city, s) }))
     .filter((s) => s.km > 45 && !skip.includes(s.place))
     .sort((a, b) => a.km - b.km);
-  const near = all.filter((s) => !s.abroad && (s.mode === 'car' || s.mode === 'bus'));
-  const far = all.filter((s) => !s.abroad && !near.includes(s));
-  const out = all.filter((s) => s.abroad);
   // Spread each group out, and never three of a kind in a row.
   const spread = (list: typeof all, n: number) => {
     if (list.length <= n) return list;
@@ -247,7 +244,13 @@ export function roadFrom(city: string, skip: string[] = [], max = 12): Stop[] {
     }
     return got;
   };
-  const a = spread(near, 5);
-  const b = spread(far, 4);
-  return [...a, ...b, ...spread(out, Math.max(0, max - a.length - b.length))].sort((x, y) => x.km - y.km);
+  // By car, then bus, then train; and only once the rails end does the plane take over, so the way there never flips
+  // back and forth as the distance grows.
+  const near = spread(all.filter((s) => s.mode === 'car' || s.mode === 'bus'), 5);
+  const rail = spread(all.filter((s) => s.mode === 'train'), 2);
+  const reach = Math.max(0, ...[...near, ...rail].map((s) => s.km));
+  const air = all.filter((s) => s.mode === 'flight' && s.km > reach);
+  const home = spread(air.filter((s) => !s.abroad), Math.max(2, 9 - near.length - rail.length));
+  const abroad = spread(air.filter((s) => s.abroad), Math.max(0, max - near.length - rail.length - home.length));
+  return [...near, ...rail, ...home, ...abroad].sort((x, y) => x.km - y.km);
 }

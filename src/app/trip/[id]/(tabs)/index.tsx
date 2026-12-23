@@ -13,6 +13,7 @@ import { deleteTrip, removeMember } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { bookingStatus, kindIcon } from '@/lib/bookingMeta';
 import { addDays, awayTimes, day, inr, isoDay, nightsBetween } from '@/lib/format';
+import { inviteLink } from '@/lib/invite';
 import { whatsappShare } from '@/lib/partners';
 import { balances, myShare } from '@/lib/settle';
 import { nextIndex } from '@/lib/today';
@@ -42,7 +43,7 @@ export default function Overview() {
   const nowMins = new Date().getHours() * 60 + new Date().getMinutes();
   const todayNext = live ? todayItems[nextIndex(todayItems, nowMins)] : undefined;
   const spent = myShare(expenses, me);
-  const link = `${typeof window !== 'undefined' ? window.location.origin : 'https://trip-companion.expo.app'}/join/${trip.invite_token}`;
+  const link = inviteLink(trip);
   // Overnight journeys mean leaving before the first day or getting home after the last.
   const away = awayTimes(plan, trip.start_date, trip.end_date);
   const sights = Array.from(new Set((plan?.days ?? []).flatMap((d) => d.items.filter((i) => i.kind === 'sight' || i.kind === 'activity').map((i) => sightPlace(i))))).slice(0, 8);

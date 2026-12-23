@@ -615,19 +615,23 @@ export const PLACES: Record<string, Place> = {
     faces: 170,
     moon: [-0.5, 0.55],
     birds: { n: 9, y: 0.58, z: 0.4, size: 0.017, speed: 0.026 },
-    layers: (o, W, V) => [
+    layers: (o, W, V) => {
+      // On a wide picture the palace stands to the right, clear of the name, and the hill moves to the left.
+      const P = V > 0.62 ? V * 0.36 : 0;
+      const hill = P ? -V * 0.62 : V * 0.75;
+      return [
       sky(0.56, 0.4),
-      ridge(0.1, PAINT.haze, 0.34, 0.02, 14, { mist: 0.6, top: 0.62, add: L.bump(V * 0.75, 0.3, 0.17), draw: (s, at) => B.gopuram(s, V * 0.75, at(V * 0.75) - 0.006, 0.06, 4, 0.7) }),
+      ridge(0.1, PAINT.haze, 0.34, 0.02, 14, { mist: 0.6, top: 0.62, add: L.bump(hill, 0.3, 0.17), draw: (s, at) => B.gopuram(s, hill, at(hill) - 0.006, 0.06, 4, 0.7) }),
       words(o, V),
       sheet(0.32, 0.44, PAINT.forest, (s) => {
         s.fill(rect(-W / 2, -0.2, W, 0.47), 0.4);
         for (let x = -W / 2; x < W / 2; x += 0.055) L.bush(s, x + s.rnd(-0.01, 0.01), 0.24, 0.044 + s.rnd(0, 0.016), 0.5 + s.rnd(-0.1, 0.1));
       }, { mist: [0.35, 0.36, 0.2] }),
-      sheet(0.5, 0.74, PAINT.palace, (s) => J.lightPalace(s, 0, 0.228, Math.min(1.02, V * 2 * 0.98), 0.58), { air: 0.45 }),
+      sheet(0.5, 0.74, PAINT.palace, (s) => J.lightPalace(s, P, 0.228, Math.min(1.02, V * 2 * 0.98), 0.58), { air: 0.45 }),
       sheet(0.64, 0.34, PAINT.tea, (s) => {
         s.fill(under(L.ridge(s, { y: 0.23, amp: 0.004, freq: 3, seed: 3 })), 0.62);
-        s.fill(poly([[-0.05, 0.234], [0.05, 0.234], [0.2, -0.2], [-0.2, -0.2]]), 0.98);
-        for (const sd of [-1, 1]) for (let i = 0; i < 5; i++) L.bush(s, sd * (0.13 + i * 0.08), 0.19, 0.022 + i * 0.003, 0.42);
+        s.fill(poly([[P - 0.05, 0.234], [P + 0.05, 0.234], [P + 0.2, -0.2], [P - 0.2, -0.2]]), 0.98);
+        for (const sd of [-1, 1]) for (let i = 0; i < 5; i++) L.bush(s, P + sd * (0.13 + i * 0.08), 0.19, 0.022 + i * 0.003, 0.42);
       }),
       sheet(0.78, 0.6, PAINT.ink, (s) => {
         // Lamp posts along the drive.
@@ -640,7 +644,8 @@ export const PLACES: Record<string, Place> = {
       }, { deep: 0.5 }),
       folks(o, V * 0.1, 0.105),
       frontLeaves(V, { h: 0.22 }),
-    ],
+      ];
+    },
   },
   mahabalipuram: {
     horizon: 0.37,

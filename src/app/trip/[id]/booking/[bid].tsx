@@ -13,6 +13,7 @@ import { bookingStatus, kindIcon, TRAVEL_KINDS } from '@/lib/bookingMeta';
 import { ago, day, duration, inr, niceDates, placeName } from '@/lib/format';
 import { cleanBoard, useHotelsAvailable } from '@/lib/hotels';
 import { pickTicketImage } from '@/lib/image';
+import { inviteLink } from '@/lib/invite';
 import { partnerLinks, whatsappTo } from '@/lib/partners';
 import { equalSplit } from '@/lib/settle';
 import { departDay } from '@/lib/travelDates';
@@ -159,13 +160,12 @@ export default function BookingScreen() {
     if (!concierge) return;
     const opt = chosen && 'depart' in chosen ? (chosen as TravelOption) : null;
     const stay = chosen && !('depart' in chosen) ? (chosen as StayOption) : null;
-    const origin = typeof window !== 'undefined' && window.location?.origin ? window.location.origin : 'https://trip-companion.expo.app';
     const text = [
       `Hi ${concierge.name}! Can you book this for our trip "${trip.title}"?`,
       isTravel ? `${b.title}: ${from ?? ''} to ${to ?? ''}` : `${b.title}${stay ? `: ${stay.name}, ${stay.area}` : ''}`,
       date ? `${day(date)}${opt ? `, ${opt.depart} to ${opt.arrive} (${opt.title})` : ''}${b.kind === 'stay' && trip.end_date ? ` to ${day(trip.end_date)}` : ''}` : null,
       `${trip.travellers} ${trip.travellers === 1 ? 'person' : 'people'}${opt ? `, about ${inr(opt.price_per_person)} each` : stay ? `, ${stay.rooms} room${stay.rooms === 1 ? '' : 's'}, about ${inr(stay.price_per_night)} a night` : ''}`,
-      `Trip: ${origin}/join/${trip.invite_token}`,
+      `Trip: ${inviteLink(trip)}`,
       `– ${realName(me) || 'a friend'}`,
     ]
       .filter(Boolean)

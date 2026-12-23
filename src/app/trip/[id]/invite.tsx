@@ -8,6 +8,7 @@ import { Avatar, Button, Card, Col, ListRow, Notice, Row, Screen, Sheet, T, useT
 import { removeMember, setRole } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { compactRange, inr, range } from '@/lib/format';
+import { inviteLink } from '@/lib/invite';
 import { whatsappShare } from '@/lib/partners';
 import { balances } from '@/lib/settle';
 import { useTrip } from '@/lib/trip';
@@ -30,8 +31,7 @@ export default function Invite() {
   };
   if (!trip) return null;
   const owed = edit ? (balances(expenses, settlements).get(edit.user_id) ?? 0) : 0;
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://trip-companion.expo.app';
-  const link = `${origin}/join/${trip.invite_token}`;
+  const link = inviteLink(trip);
   const message = `Join my trip "${trip.title}" (${range(trip.start_date, trip.end_date)}). See the plan, chat and split costs: ${link}`;
 
   return (

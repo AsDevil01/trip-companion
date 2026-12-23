@@ -38,6 +38,8 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname === '/sw.js') return;
+  // Invite links: small pages that go straight on to /join/… Never saved as if they were the app.
+  if (url.pathname.startsWith('/to/')) return;
 
   // Pages: the newest from the network when it answers in time, else the saved app.
   if (req.mode === 'navigate') {

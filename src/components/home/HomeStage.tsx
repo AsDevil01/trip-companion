@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/Icon';
 import { PaperWorld } from '@/components/PaperWorld';
+import { Seam } from '@/components/TripHead';
 import { T } from '@/components/ui';
 import { useChrome } from '@/lib/chrome';
 import { gpuTier } from '@/lib/gpu';
@@ -219,7 +220,7 @@ export function HomeStage({
         ) : null}
       </PaperWorld>
 
-      <View style={{ height: 3, marginTop: -2, backgroundColor: sky.ground }} />
+      <Seam colour={sky.ground} />
       <View style={{ width: '100%', maxWidth: wide ? 720 : undefined, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 3, paddingBottom: 34, gap: 12 }}>
         <View style={{ minHeight: 60, justifyContent: 'center' }}>
           {focus && !text.trim() ? (

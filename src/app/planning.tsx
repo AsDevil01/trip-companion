@@ -4,7 +4,7 @@ import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PaperWorld } from '@/components/PaperWorld';
-import { PaperButton, useSky } from '@/components/TripHead';
+import { PaperButton, Seam, useSky } from '@/components/TripHead';
 import { Button, Col, Lamps, T } from '@/components/ui';
 import { track } from '@/lib/analytics';
 import { planTrip } from '@/lib/api';
@@ -107,6 +107,7 @@ export default function Planning() {
           roof={1 - (insets.top + 58) / picture}
           label={`${place || 'Your trip'} going up piece by piece while the plan is made`}
         />
+        <Seam colour={ground} />
         <View style={{ position: 'absolute', top: insets.top + 12, left: 14 }}>
           <PaperButton icon="arrow-left" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/plan'))} />
         </View>

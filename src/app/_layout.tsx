@@ -14,11 +14,14 @@ import { AuthProvider, useAuth } from '@/lib/auth';
 import { setBaseChrome } from '@/lib/chrome';
 import { motionTag } from '@/lib/motion';
 import { startOfflineWorker } from '@/lib/offline';
+import { loadPaper } from '@/lib/paper/load';
 import { installTransitions } from '@/lib/transitions';
 import { getItem, setItem } from '@/lib/storage';
 import { ThemeProvider, useTheme } from '@/theme';
 
 installTransitions();
+// The first screens stand on a paper picture: fetch what draws it while the rest gets ready.
+if (Platform.OS === 'web' && typeof window !== 'undefined') void loadPaper().catch(() => {});
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -135,8 +138,8 @@ function ConsentGate() {
     let live = true;
     getItem<boolean | null>('consent.v1', null).then((ok) => {
       if (!live) return;
-      if (ok === true) setConsent(true);
-      else if (ok === null) setNeed(true);
+      setConsent(ok === true);
+      if (ok === null) setNeed(true);
     });
     return () => {
       live = false;

@@ -10,6 +10,7 @@ import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { cleanBoard, saveCheckout } from '@/lib/hotels';
 import { inr, range } from '@/lib/format';
+import { SITE } from '@/lib/invite';
 import { useTrip } from '@/lib/trip';
 import type { Prebook } from '@/lib/types';
 import { useTheme } from '@/theme';
@@ -230,7 +231,7 @@ export default function Checkout() {
           ) : (
             <Card gap={8}>
               <T v="body">Test bookings finish on the web version of the app for now.</T>
-              <Button label="Open on the web" icon="external-link" kind="secondary" grow={false} onPress={() => Linking.openURL(`https://trip-companion.expo.app/trip/${trip.id}/stays`)} />
+              <Button label="Open on the web" icon="external-link" kind="secondary" grow={false} onPress={() => Linking.openURL(`${SITE}/trip/${trip.id}/stays`)} />
             </Card>
           )}
           <Row gap={6}>
