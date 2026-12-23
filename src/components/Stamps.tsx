@@ -28,7 +28,7 @@ function One({ s, i, ink }: { s: Stamp; i: number; ink: string }) {
   const thin = { ...line, strokeWidth: 1 };
   const face = 'AnekTight_800';
   return (
-    <View accessible accessibilityLabel={`${s.place}, ${s.over ? 'been' : 'planned'}`} style={{ width: W, height: 82, marginLeft: i % 3 ? -4 : -2, marginTop: i > 2 ? -6 : 0, transform: [{ rotate: `${[-7, 5, -3, 8, -5, 4][i % 6]}deg` }], opacity: s.over ? 0.92 : 0.6, ...(Platform.OS === 'web' ? ({ mixBlendMode: 'var(--stamp, normal)' } as object) : null) }}>
+    <View accessible role="img" accessibilityLabel={`${s.place}, ${s.over ? 'been' : 'planned'}`} style={{ width: W, height: 82, marginLeft: i % 3 ? -4 : -2, marginTop: i > 2 ? -6 : 0, transform: [{ rotate: `${[-7, 5, -3, 8, -5, 4][i % 6]}deg` }], opacity: s.over ? 0.92 : 0.6, ...(Platform.OS === 'web' ? ({ mixBlendMode: 'var(--stamp, normal)' } as object) : null) }}>
       <Svg width={W} height={82} viewBox="0 0 116 88">
         <G>
           {kind === 0 ? (

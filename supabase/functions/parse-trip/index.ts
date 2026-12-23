@@ -2,6 +2,7 @@
 // the app can fill in, so they don't have to pick them again. They can also paste a link (a blog, a reel, a video)
 // or share a screenshot of a travel post: the place it is about becomes the destination and the spots it shows go
 // into "also" for the planner. Dates and people come only from what they typed.
+import { ahead, exactDates } from './dates.ts';
 import { askAI, caller, cors, fail, json, logCall, underQuota } from './shared.ts';
 
 type Parsed = {
@@ -105,9 +106,10 @@ function tidyPlace(s: string): string {
 }
 
 // ---------- quick backup reading, used when the AI is slow ----------
-function quickRead(text: string, today: string): Partial<Parsed> & { withMe?: boolean } {
+/** `typed` is only their own words: a date in a shared page's title isn't when they want to go. */
+function quickRead(text: string, today: string, typed = text): Partial<Parsed> & { withMe?: boolean; exact?: 'range' | 'start' } {
   const t = text.toLowerCase();
-  const out: Partial<Parsed> & { withMe?: boolean } = {};
+  const out: Partial<Parsed> & { withMe?: boolean; exact?: 'range' | 'start' } = {};
   // Well-known places, in the order they were typed: "Ooty or Kodaikanal" stays a choice of two.
   // A place after "from" is where they start, not where they go.
   const fromPlace = PLACES.find((p) => new RegExp(`\\b(?:from|leaving|starting at|starting from)\\s+${p}\\b`).test(t));
@@ -150,7 +152,10 @@ function quickRead(text: string, today: string): Partial<Parsed> & { withMe?: bo
   const HOLIDAY: [RegExp, string][] = [[/\bnew year|\bnye\b|\b31st\b/, 'New Year'], [/\bchristmas|\bxmas\b/, 'Christmas'], [/\brepublic day\b/, 'Republic Day'], [/\bgood friday|\beaster\b/, 'Good Friday'], [/\bindependence day\b/, 'Independence Day'], [/\bgandhi jayanti\b/, 'Gandhi Jayanti'], [/\bmay day\b/, 'May Day']];
   const holiday = HOLIDAY.find(([re]) => re.test(t))?.[1];
   const namedHoliday = holiday ? longWeekends(today).find((x) => x.label.startsWith(holiday)) : undefined;
-  if (namedHoliday) [out.start_date, out.end_date, out.date_label] = [namedHoliday.start, namedHoliday.end, namedHoliday.label];
+  // Plain dates beat everything else: "New Year, 30 Dec to 3 Jan" means 30 Dec to 3 Jan.
+  const exact = exactDates(typed, today, days);
+  if (exact) [out.start_date, out.end_date, out.date_label, out.exact] = [exact.start, exact.end, '', exact.range ? 'range' : 'start'];
+  else if (namedHoliday) [out.start_date, out.end_date, out.date_label] = [namedHoliday.start, namedHoliday.end, namedHoliday.label];
   else if (/long weekend/.test(t)) {
     const w = longWeekends(today)[0];
     if (w) [out.start_date, out.end_date, out.date_label] = [w.start, w.end, w.label];
@@ -314,7 +319,7 @@ Deno.serve(async (req) => {
   const today = /^\d{4}-\d{2}-\d{2}$/.test(body.today ?? '') ? body.today! : iso(new Date(Date.now() + 5.5 * 3600 * 1000));
   const from = String(body.home_city ?? 'Bengaluru').slice(0, 60);
   // The quick reading uses their words, plus the page's title for the place when there is one.
-  const quick = quickRead(page ? `${text} ${page.title}` : text, today);
+  const quick = quickRead(page ? `${text} ${page.title}` : text, today, text);
   const shared = !!image || !!page;
   const parts = shared
     ? [
@@ -349,8 +354,12 @@ Deno.serve(async (req) => {
   // Merge: the AI's reading first, the quick reading fills gaps.
   const pick = <K extends keyof Parsed>(k: K) => (ai[k] !== undefined && ai[k] !== '' && ai[k] !== 0 && !(Array.isArray(ai[k]) && !(ai[k] as unknown[]).length) ? ai[k] : quick[k]);
   const okDate = (s: unknown) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && s >= today;
+  // The AI sometimes puts a date in the year that's ending; the next one is always meant.
+  for (const k of ['start_date', 'end_date'] as const) if (typeof ai[k] === 'string' && ai[k]) ai[k] = ahead(ai[k]!, today);
   let start = pick('start_date') as string | undefined;
   let end = pick('end_date') as string | undefined;
+  // Dates they wrote out are taken as written; with only a first day, the AI may know how long they meant.
+  if (quick.exact === 'range' || (quick.exact === 'start' && start !== quick.start_date)) [start, end] = [quick.start_date, quick.end_date];
   if (!okDate(start)) start = undefined;
   if (!start) end = undefined;
   else if (!okDate(end) || end! < start) end = addDays(start, 2);
@@ -366,7 +375,7 @@ Deno.serve(async (req) => {
     start_city: String(pick('start_city') ?? '').slice(0, 60),
     start_date: start ?? null,
     end_date: end ?? null,
-    date_label: start ? String(pick('date_label') ?? '').slice(0, 60) : '',
+    date_label: start && !quick.exact ? String(pick('date_label') ?? '').slice(0, 60) : '',
     travellers: travellers || null,
     who: whoGoing || null,
     budget_per_person: Number(pick('budget_per_person')) > 0 ? Math.round(Number(pick('budget_per_person'))) : null,

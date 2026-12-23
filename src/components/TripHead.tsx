@@ -301,7 +301,7 @@ export function PageTabs({ children, style: _style, active = 0, count = 5, groun
   const inset = 12;
   const seg = w ? (w - inset * 2) / count : 0;
   return (
-    <View {...rest} onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ height: TABS, flexDirection: 'row', paddingHorizontal: inset, backgroundColor: ground, borderBottomWidth: 0, ...(wide ? { height: TABS + 12, paddingTop: 12 } : null) }}>
+    <View {...rest} role="tablist" onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ height: TABS, flexDirection: 'row', paddingHorizontal: inset, backgroundColor: ground, borderBottomWidth: 0, ...(wide ? { height: TABS + 12, paddingTop: 12 } : null) }}>
       {seg ? (
         <View pointerEvents="none" {...motionTag({ pill: '' })} style={{ position: 'absolute', left: inset, top: wide ? 16 : 4, bottom: 0, width: seg, transform: [{ translateX: active * seg }] }}>
           <View style={{ flex: 1, backgroundColor: c.page, borderTopLeftRadius: 9, borderTopRightRadius: 9 }} />

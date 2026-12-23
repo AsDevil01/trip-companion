@@ -67,7 +67,7 @@ export function Photo({
       style={[{ overflow: 'hidden', borderRadius: round }, style]}>
       <View style={[StyleSheet.absoluteFill, { backgroundColor: c.sunken }]}>
         {show ? (
-          <Image source={{ uri: src }} style={StyleSheet.absoluteFill} contentFit="cover" transition={220} cachePolicy="memory-disk" onError={() => setFailed(src)} accessible={false} />
+          <Image source={{ uri: src }} style={StyleSheet.absoluteFill} contentFit="cover" transition={220} cachePolicy="memory-disk" onError={() => setFailed(src)} accessible={false} alt="" />
         ) : found === null || failed ? (
           <PaperPlace place={place ?? near ?? ''} theme={theme} />
         ) : null}

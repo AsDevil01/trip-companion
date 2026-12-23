@@ -77,11 +77,13 @@ export default function Expenses() {
       <Screen edges={[]}>
         {expenses.length ? (
           <View style={{ backgroundColor: c.hero, borderRadius: 10, padding: 18, gap: 4, ...({ boxShadow: c.heroShadow } as ViewStyle) }}>
-            <T v="bodyStrong" c="heroSub">
-              {mine > 0.004 ? 'You get back' : mine < -0.004 ? 'You owe' : 'All square'}
-            </T>
+            {Math.abs(mine) > 0.004 ? (
+              <T v="bodyStrong" c="heroSub">
+                {mine > 0 ? 'You get back' : 'You owe'}
+              </T>
+            ) : null}
             <T v="hero" c="heroText" style={{ fontSize: 52, lineHeight: 54, fontVariant: ['tabular-nums'] }}>
-              {inr(Math.abs(mine))}
+              {Math.abs(mine) > 0.004 ? inr(Math.abs(mine)) : 'All square'}
             </T>
             <T v="caption" c="heroSub">
               {mine > 0.004 ? line(owedToMe, true) : mine < -0.004 ? line(iOwe, false) : 'Nobody owes you and you owe nobody right now.'}
@@ -129,7 +131,7 @@ export default function Expenses() {
                 <Icon name={CAT[e.category]?.icon ?? 'receipt'} size={20} color={catColor(c, e.category)} />
                 <Col gap={1} style={{ flex: 1 }}>
                   <T v="bodyStrong" mask>
-                    {e.title}
+                    {e.title.replace(' · ', ': ')}
                   </T>
                   <T v="caption" c="textSecondary">
                     {splitLabel(e)}
@@ -184,7 +186,7 @@ export default function Expenses() {
 
       <AskSheet visible={asking} onClose={() => setAsking(false)} rows={owedToMe.map((t) => ({ id: t.from, name: realName(t.from), amount: t.amount }))} trip={trip.title} myName={realName(me)} />
 
-      <Sheet visible={!!open} onClose={() => show(null)} title={open?.title}>
+      <Sheet visible={!!open} onClose={() => show(null)} title={open?.title.replace(' · ', ': ')}>
         {open ? (
           <Col gap={10}>
             <T v="body">{`${inr(open.amount)}, ${splitLabel(open)}`}</T>

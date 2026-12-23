@@ -348,7 +348,7 @@ export function Radio({ on }: { on: boolean }) {
 export function Seg<V extends string>({ items, value, onChange }: { items: { value: V; label: string }[]; value: V; onChange: (v: V) => void }) {
   const { c } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', backgroundColor: c.segTrack, borderRadius: 8, padding: 3, gap: 2 }}>
+    <View role="tablist" style={{ flexDirection: 'row', backgroundColor: c.segTrack, borderRadius: 8, padding: 3, gap: 2 }}>
       {items.map((it) => {
         const on = it.value === value;
         return (
