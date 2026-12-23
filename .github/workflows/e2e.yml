@@ -22,6 +22,9 @@ jobs:
     container:
       image: mcr.microsoft.com/playwright:v1.65.2-noble
       options: --ipc=host
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
 
@@ -42,9 +45,8 @@ jobs:
 
       - name: Go through the site
         continue-on-error: true
-        env:
-          OUT: ${{ github.workspace }}/results
         run: |
+          export OUT="$GITHUB_WORKSPACE/results"
           export ONLY="$(tr -d '\n' < e2e/only.txt 2>/dev/null || true)"
           mkdir -p results
           if grep -qx local e2e/target.txt 2>/dev/null; then
