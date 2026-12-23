@@ -49,7 +49,7 @@ jobs:
           export ONLY="$(tr -d '\n' < e2e/only.txt 2>/dev/null || true)"
           mkdir -p results
           if grep -qx local e2e/target.txt 2>/dev/null; then
-            npx --yes serve@14 -s dist -l 8081 > results/serve.txt 2>&1 &
+            node e2e/serve.mjs dist 8081 > results/serve.txt 2>&1 &
             for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:8081/ && break; sleep 1; done
             export BASE=http://localhost:8081
           fi
