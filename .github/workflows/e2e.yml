@@ -17,20 +17,19 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # The browsers and everything they need come in this image (same version as e2e/package.json); installing them
+    # with apt took anything from one to fifteen minutes.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      options: --ipc=host
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Install Playwright and browsers
+      - name: Install the test's packages
         working-directory: e2e
         run: |
           npm install --no-audit --no-fund
-          # A third-party apt source on the runner image sometimes breaks apt-get update; the browsers don't need it.
-          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft*.sources || true
-          npx playwright install --with-deps chromium webkit
+          node --version && ls /ms-playwright
 
       # e2e/target.txt says "local" to test this commit's own build (served here) instead of the
       # live site, for when the EAS Hosting deploy queue is slow. Anything else tests the live site.
