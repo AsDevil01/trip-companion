@@ -1,5 +1,6 @@
 // Builds a full trip plan with Gemini and saves it as a new trip owned by the caller.
 import { admin, askAI, caller, cors, fail, json, logCall, underQuota } from './shared.ts';
+import { useRealTrains } from './rail.ts';
 
 const THEMES = ['hills', 'beach', 'backwaters', 'desert', 'snow', 'heritage', 'city', 'plain'];
 const MODES = ['bus', 'train', 'flight', 'drive', 'cab'];
@@ -94,6 +95,8 @@ const schema = {
     },
     tips: { type: 'array', items: { type: 'string' } },
     watch: { type: 'array', items: { type: 'string' } },
+    rail_from_code: { type: 'string', description: 'Indian Railways code of the main station for the start city (e.g. SBC for Bengaluru), or empty if no trains' },
+    rail_to_code: { type: 'string', description: 'Indian Railways code of the station nearest the destination that trains reach (e.g. MAO for Goa), or empty' },
   },
   required: ['title', 'destination', 'theme', 'summary', 'start_date', 'end_date', 'nights', 'per_person', 'getting_there', 'getting_back', 'stays', 'days', 'checklist', 'tips', 'watch'],
 };
@@ -102,10 +105,12 @@ const SYSTEM = `You plan trips for an Indian travel app used by friends, couples
 Write plain, friendly English for Indian travellers. Money is in Indian rupees, per person, as whole numbers.
 Every price and time is an estimate of what is typical for that month; never claim live availability or exact fares.
 Plan door to door from the start city. Offer 6–8 realistic ways to get there and 6–8 ways back so people can compare. Cover every sensible mode, and give at least 2 options for each mode that makes sense on the route: 2–3 flights on different airlines or at different times when flying is sensible, 2 trains when trains run, 2–3 buses (e.g. an AC sleeper and a cheaper seater), and driving when it is under about 8 hours. Put the travellers' preferred modes first and mark the best one. Give fewer only when no other real option exists.
-Use real operators, trains or airlines only when they run that route today; never list airlines that have stopped flying (Go First, Jet Airways, Kingfisher). Don't make up flight or train numbers: write "IndiGo morning flight" unless you are sure of the number. When the place has no airport or railway station, name the nearest one in the title and include the last leg (e.g. "IndiGo to Goa (Dabolim) + 2.5h cab"), with its time and cost in the duration and price. Otherwise describe the option ("Overnight sleeper bus").
+Use real operators, trains or airlines only when they run that route today; never list airlines that have stopped flying (Go First, Jet Airways, Kingfisher). Don't make up flight or train numbers or train names (write "Overnight train to Madgaon" unless you are sure of the name): write "IndiGo morning flight" unless you are sure of the number. When the place has no airport or railway station, name the nearest one in the title and include the last leg (e.g. "IndiGo to Goa (Dabolim) + 2.5h cab"), with its time and cost in the duration and price. Otherwise describe the option ("Overnight sleeper bus"). For a train, say in its note which class the price is for (Sleeper, 3AC or 2AC) and that seats sell out early on holidays.
+Name a stay only when you are sure that property exists; otherwise describe it ("Beach-side homestay in Anjuna").
 Give 5 stay options near the plan across price levels (budget, mid-range, a nicer pick) and types (hotel, homestay, resort or hostel as fits), priced per room per night with the number of rooms needed for the group, and mark the best fit.
 Make one day entry per calendar day from start_date to end_date. Each day has 3–6 items with clock times like "9:30 AM", realistic travel time between places, and meals.
 When leave_after_work_friday is true, the trip is a normal Friday-to-Sunday weekend and people work that Friday: every way there leaves on the Friday evening (start_date) or overnight from it, so that Friday's day plan is only the evening departure, sightseeing starts on Saturday, and the way back leaves on the Sunday evening. Otherwise an overnight bus or train may leave the evening before start_date so the first day starts with the arrival, and the way back may leave on the last evening. Give every travel option its real depart_date.
+When the trip includes the night of 31 December, everyone is at the destination by the afternoon of 31 December and that evening is planned around New Year's Eve (a countdown, a party or a special dinner that suits the group); no way there travels through that night. The same goes for any festival the request names: be there for it.
 Respect food preferences (vegetarian means suggest vegetarian food) and pace (relaxed means fewer items and free time).
 Keep the total per person close to the budget when one is given, and say in watch if it does not fit.
 checklist lists only what should be booked ahead: getting there, the stay, getting back, and activities that need tickets or a jeep. Not meals or free sights.
@@ -444,6 +449,14 @@ Deno.serve(async (req) => {
   };
   for (const o of clean.getting_there) o.depart_date = departDay(clean.start_date, false, o);
   for (const o of clean.getting_back) o.depart_date = departDay(clean.end_date, true, o);
+
+  // Real trains, names, times and fares in place of the AI's, when the RailCore key is set up.
+  try {
+    const swapped = await useRealTrains(clean, ask.start_city, { from: str(plan.rail_from_code, 6), to: str(plan.rail_to_code, 6) });
+    if (swapped) console.log(`plan-trip: ${swapped} real trains`);
+  } catch (e) {
+    console.error(`plan-trip rail: ${String(e).slice(0, 200)}`);
+  }
 
   // ---- save ----
   const db = admin();

@@ -108,7 +108,8 @@ Rules for changes:
 - "I paid 1200 for dinner" means add_expense paid by the person asking. "Make it cheaper" or other vague asks: suggest 2–4 concrete options in "choices" instead of guessing.
 - Only fill the fields of the change you are making. Never rename the trip unless asked.
 - One message can hold several changes ("4 of us, by train, and veg food" is set_trip + set_travel). Make all of them.
-- For a planner, every change is made at once and can be undone. Deleting expenses, changing something already booked (the snapshot says which bookings are booked), and plan changes asked by a member (not a planner) are sent as a suggestion a planner applies with one tap: for those say "I've suggested …" and never claim it is done.
+- A question ("what should we drop?", "should we skip the fort?", "is day 2 too packed?") is not a go-ahead: answer it, and put the change you'd recommend in "changes". The app shows it as a suggestion to apply with one tap, so say "I'd suggest …" and never that it is done. Only a clear request ("drop the fort", "can you move lunch to 2 PM") is made at once.
+- For a planner, every change asked for plainly is made at once and can be undone. Deleting expenses, changing something already booked (the snapshot says which bookings are booked), and plan changes asked by a member (not a planner) are sent as a suggestion a planner applies with one tap: for those say "I've suggested …" and never claim it is done.
 - For change_place say you're making a new plan for the place; don't add other edits to the old days.
 - You can't change who is in the trip (Invite screen) or delete the trip.
 For questions, answer briefly and concretely in plain text from the plan first. For general facts (timings, fees, weather, distances) say they are typical and suggest checking. Never invent live prices or availability. Money is in rupees.
@@ -119,6 +120,14 @@ const str = (v: unknown, max = 200) =>
   String(v ?? '')
     .trim()
     .slice(0, max);
+/** A question asking for advice ("what should we drop?"), not a request to change something ("can you drop X?"). */
+export function isQuestion(text: string): boolean {
+  const t = text.trim().toLowerCase().replace(/^(hey|hi|ok|okay|so|hmm|also|and|btw)[,!.\s]+/, '');
+  if (/^(can|could|would|will) (you|u)\b|^pl(ea)?s(e)?\b|^pls\b|^let'?s\b|^go ahead\b|^do it\b|^yes\b|^yeah\b|^sure\b|^ok\b/.test(t)) return false;
+  if (/^(what|which|should|shall|is|are|was|do|does|did|how|why|where|when|who|any|anything|would it|will it|isn'?t|aren'?t|kya|kaun|kitna)\b/.test(t)) return true;
+  return /\?\s*$/.test(t) && !/\b(please|pls)\b/.test(t);
+}
+
 /** Same JSON regardless of key order, so what was written can be compared with what is there now. */
 const canon = (x: unknown): string =>
   x === null || typeof x !== 'object'
@@ -654,6 +663,9 @@ Deno.serve(async (req) => {
     return fail(msg.startsWith('quota') ? 'The free AI is busy right now. Try again in a minute.' : "Trip AI couldn't answer that. Try asking another way.", msg.startsWith('quota') ? 429 : 502);
   }
 
+  // A question asks for advice, not an edit: whatever the AI would change waits on a tap, even for a planner.
+  // "Can you / could you / please …" is a request, so it still goes straight in.
+  const asksOnly = isQuestion(text);
   const renameAsked = /\b(rename|name|title|call (it|the trip))\b/i.test(text);
   const ops = (Array.isArray(out.changes) ? out.changes : []).filter((o) => o && (OPS as readonly string[]).includes(o.op)).map((o) => (o.op === 'set_trip' && !renameAsked ? { ...o, trip_title: undefined } : o));
   let result = ops.length ? applyOps(state as never, ops, state.members, user.id) : null;
@@ -708,7 +720,7 @@ Deno.serve(async (req) => {
   if (missing.length) answer += `\n\nI couldn't find ${missing.map((m) => m.replace(/^(\w+) (there|back)$/, (_, mo, w) => `a ${mo === 'drive' ? 'road' : mo} option ${w === 'there' ? 'for getting there' : 'for the way back'}`)).join(' or ')} right now. Try "Show more ways to go" on the booking.`;
   const summary = str(result && result.changes.length > 1 ? `${result.changes[0]} + ${result.changes.length - 1} more` : (result?.changes[0] ?? ''), 160);
   if (result?.changes.length) {
-    const direct = (canEdit(me?.role) && !result.big) || (result.memberSafe && me?.role !== 'viewer');
+    const direct = !asksOnly && ((canEdit(me?.role) && !result.big) || (result.memberSafe && me?.role !== 'viewer'));
     if (direct) {
       opId = await commit(
         trip.id,
@@ -727,7 +739,7 @@ Deno.serve(async (req) => {
   // A new place: a planner's app plans the trip again right away; a member's ask becomes a suggestion.
   let replanLanding: 'now' | 'suggested' | null = null;
   if (replan && landing !== 'conflict') {
-    if (canEdit(me?.role)) replanLanding = 'now';
+    if (canEdit(me?.role) && !asksOnly) replanLanding = 'now';
     else if (me?.role !== 'viewer') {
       replanLanding = 'suggested';
       const where = replan.destination ?? `from ${replan.start_city}`;
@@ -752,8 +764,11 @@ Deno.serve(async (req) => {
     }
   }
   // The model may word a change that waits for a tap as done; say plainly what is lined up instead.
-  if (landing === 'suggested' && canEdit(me?.role) && !/suggest|apply|confirm/i.test(answer)) answer = `I've lined up the change below.`;
-  if (landing === 'suggested' && canEdit(me?.role)) answer += `\n\nTap Apply below to make this change${result?.why.length ? `: ${result.why.join(' and ')}, so I'm checking first` : ''}.`;
+  const bare: Record<string, string> = { removed: 'remove', dropped: 'drop', moved: 'move', added: 'add', changed: 'change', replaced: 'replace', swapped: 'swap', updated: 'update', cut: 'cut' };
+  if (landing === 'suggested' && asksOnly) answer = answer.replace(/\bI(?:'|’)ve (removed|dropped|moved|added|changed|replaced|swapped|updated|cut)\b/gi, (_m, v: string) => `I'd ${bare[v.toLowerCase()]}`);
+  if (landing === 'suggested' && canEdit(me?.role) && !asksOnly && !/suggest|apply|confirm/i.test(answer)) answer = `I've lined up the change below.`;
+  if (landing === 'suggested' && asksOnly) answer += `\n\nNothing has changed yet. ${canEdit(me?.role) ? 'Tap Apply below if you want this change.' : 'A planner can apply this with one tap.'}`;
+  else if (landing === 'suggested' && canEdit(me?.role)) answer += `\n\nTap Apply below to make this change${result?.why.length ? `: ${result.why.join(' and ')}, so I'm checking first` : ''}.`;
   else if (landing === 'suggested' && !/suggest/i.test(answer)) answer += '\n\nI’ve sent this to the planners as a suggestion.';
   if (landing === 'conflict') answer = 'Someone changed the plan while I was working on it. Ask me again and I’ll use the latest version.';
 

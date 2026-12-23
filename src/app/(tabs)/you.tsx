@@ -2,10 +2,13 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { TabHeader, TravelPass } from '@/components/Brand';
+import { EmailSignIn } from '@/components/EmailSignIn';
 import { Icon } from '@/components/Icon';
-import { Avatar, Button, Card, Chip, Col, Eyebrow, Field, ListRow, Notice, Row, Screen, Sheet, T, useToast } from '@/components/ui';
+import { Button, Card, Chip, Col, Eyebrow, Field, ListRow, Notice, Row, Screen, Sheet, T, useToast } from '@/components/ui';
 import { track } from '@/lib/analytics';
-import { type FeedbackCategory, sendFeedback } from '@/lib/api';
+import { type FeedbackCategory, myTrips, sendFeedback } from '@/lib/api';
+import { supabase } from '@/lib/supabase';
 import { type Taste, useAuth } from '@/lib/auth';
 import { inr } from '@/lib/format';
 import { offlineFiles } from '@/lib/offline';
@@ -25,8 +28,28 @@ export default function You() {
   // Whether the app's files are kept on this device for use without signal.
   const [saved, setSaved] = useState<number | null>(null);
   const [push, setPush] = useState<PushState | null>(null);
+  // What goes on the travel pass: trips, places and the people you've planned with.
+  const [mine, setMine] = useState<{ trips: number; places: number; people: number; stamps: { place: string; theme?: string | null }[] } | null>(null);
   useEffect(() => {
     let on = true;
+    myTrips()
+      .then(async (ts) => {
+        const seen = new Set<string>();
+        const stamps: { place: string; theme?: string | null }[] = [];
+        for (const t of ts) {
+          const place = (t.destination ?? t.title).trim();
+          if (!place || seen.has(place.toLowerCase())) continue;
+          seen.add(place.toLowerCase());
+          stamps.push({ place, theme: t.theme });
+        }
+        let people = 0;
+        if (ts.length) {
+          const { data } = await supabase.from('trip_members').select('user_id').in('trip_id', ts.map((t) => t.id));
+          people = new Set((data ?? []).map((m) => m.user_id).filter((x) => x && x !== user?.id)).size;
+        }
+        if (on) setMine({ trips: ts.length, places: seen.size, people, stamps });
+      })
+      .catch(() => {});
     offlineFiles().then((n) => on && setSaved(n));
     pushState()
       .then((p) => on && setPush(p))
@@ -34,7 +57,7 @@ export default function You() {
     return () => {
       on = false;
     };
-  }, []);
+  }, [user?.id]);
 
   const google = async () => {
     const err = await signInWithGoogle('/you');
@@ -43,20 +66,23 @@ export default function You() {
 
   return (
     <Screen nav>
-      <Col gap={2}>
-        <Eyebrow>Profile and settings</Eyebrow>
-        <T v="hero">You</T>
-      </Col>
-      <Row gap={14} style={{ backgroundColor: c.card, borderRadius: 20, padding: 16, ...({ boxShadow: c.cardShadow } as object) }}>
-        <Avatar name={profile?.name ?? (isGuest ? 'G' : user?.email)} size={56} />
-        <View style={{ flex: 1, gap: 1 }}>
-          <T v="bodyStrong">{profile?.name || (isGuest ? 'Guest' : user?.email)}</T>
-          <T v="caption" c="textSecondary">
-            {isGuest ? 'Guest · trips stay on this browser' : user?.email ?? 'Signed in'}
-          </T>
-        </View>
-        <Button label="Edit" kind="ghost" small grow={false} onPress={() => { setNameText(profile?.name ?? ''); setEditing(true); }} />
-      </Row>
+      <TabHeader eyebrow="Profile and settings" title="You" inset={16} />
+      <View style={{ marginTop: -22 }}>
+        <TravelPass
+          name={profile?.name || (isGuest ? 'Guest' : user?.email || 'You')}
+          line={isGuest ? 'Your trips stay on this browser' : user?.email ?? 'Signed in'}
+          trips={mine?.trips ?? 0}
+          places={mine?.places ?? 0}
+          people={mine?.people ?? 0}
+          stamps={mine?.stamps ?? []}
+          onEdit={() => {
+            setNameText(profile?.name ?? '');
+            setEditing(true);
+          }}
+        />
+      </View>
+
+      <EmailSignIn />
 
       {problem ? <Notice icon="alert" tone="warn">{problem}</Notice> : null}
 

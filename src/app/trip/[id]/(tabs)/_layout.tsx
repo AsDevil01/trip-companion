@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AskBar } from '@/components/AskBar';
 import { Glass, GlassIcon, Photo } from '@/components/photo';
 import { Back, Empty, Loading, MAX_W, Row, Screen, T } from '@/components/ui';
-import { range } from '@/lib/format';
+import { awayTimes, range } from '@/lib/format';
 import { savedAt } from '@/lib/offline';
 import { motionTag } from '@/lib/motion';
 import { useChatSeen } from '@/lib/seen';
@@ -19,7 +19,8 @@ import { useTheme } from '@/theme';
 const pointer = Platform.OS === 'web' ? ({ cursor: 'pointer' } as object) : null;
 
 export default function TripTabs() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // fresh: the trip was just planned, so the screen behind it is the plan form; Back skips it.
+  const { id, fresh: justPlanned } = useLocalSearchParams<{ id: string; fresh?: string }>();
   const { trip, loading, error, members, messages, me, offlineAt, here } = useTrip();
   const { c } = useTheme();
   const path = usePathname();
@@ -53,7 +54,10 @@ export default function TripTabs() {
                 icon="arrow-left"
                 label="Back to trips"
                 onPress={() => {
-                  if (router.canGoBack()) router.back();
+                  if (justPlanned) {
+                    if (router.canDismiss()) router.dismissAll();
+                    router.navigate('/trips');
+                  } else if (router.canGoBack()) router.back();
                   else router.replace('/trips');
                 }}
               />
@@ -73,7 +77,11 @@ export default function TripTabs() {
                 <T v="caption" c="rgba(255,255,255,0.92)" lines={1} style={{ flex: 1 }}>
                   {[
                     here.length ? `${here.length === 1 ? (members.find((m) => m.user_id === here[0])?.name?.split(' ')[0] ?? 'Someone') : `${here.length} people`} here now` : null,
-                    range(trip.start_date, trip.end_date),
+                    // Door to door: an overnight train that leaves the night before counts as part of the trip.
+                    (() => {
+                      const away = awayTimes(trip.plan, trip.start_date, trip.end_date);
+                      return range(away.leave?.date ?? trip.start_date, away.home?.date ?? trip.end_date);
+                    })(),
                     trip.travellers > members.length
                       ? `${trip.travellers} going · ${members.length} joined`
                       : `${members.length} ${members.length === 1 ? 'person' : 'people'}`,

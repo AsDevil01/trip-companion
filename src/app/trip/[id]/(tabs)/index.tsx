@@ -113,8 +113,9 @@ export default function Overview() {
       ) : null}
       <MapCard trip={trip} geo={geo} bare />
 
-      {!over ? <SectionTitle>Your group</SectionTitle> : null}
-      {!over && (trip.travellers > 1 || members.length > 1) ? <GroupCard trip={trip} members={members} me={me} canEdit={canEdit} version={`${messages.length}:${messages.filter((m) => (m.payload as { type?: string } | null)?.type === "prefs").map((m) => m.body).join("|")}`} /> : null}
+      {/* On the trip the group is settled: tastes, invites and date polls belong to planning. */}
+      {!over && !live ? <SectionTitle>Your group</SectionTitle> : null}
+      {!over && !live && (trip.travellers > 1 || members.length > 1) ? <GroupCard trip={trip} members={members} me={me} canEdit={canEdit} version={`${messages.length}:${messages.filter((m) => (m.payload as { type?: string } | null)?.type === "prefs").map((m) => m.body).join("|")}`} /> : null}
       {canEdit && !live && !over && trip.travellers > 1 && !bookings.some((b) => b.status === 'booked') && !messages.some((m) => m.kind === 'poll' && (m.payload as { type?: string } | null)?.type === 'dates') ? (
         <Card gap={8}>
           <Row gap={10}>
@@ -141,12 +142,12 @@ export default function Overview() {
       ) : null}
       {!over ? (
         <Row gap={8}>
-          <Button label="Invite friends" icon="whatsapp" kind="secondary" onPress={invite} />
+          {live ? <Button label="Today" icon="route" kind="secondary" onPress={() => router.push(`${base}/travel`)} /> : <Button label="Invite friends" icon="whatsapp" kind="secondary" onPress={invite} />}
           <Button label="Group chat" icon="message" kind="secondary" onPress={() => router.push(`${base}/chat` as never)} />
         </Row>
       ) : null}
 
-      <SectionTitle>{over ? 'Keep the memories' : 'Get ready'}</SectionTitle>
+      <SectionTitle>{over ? 'Keep the memories' : live ? 'On the trip' : 'Get ready'}</SectionTitle>
       {!live && !over ? <PackingCard trip={trip} me={me} solo={members.length <= 1} /> : null}
       {!over && (live || (trip.start_date != null && trip.start_date <= addDays(today, 14))) ? <RemindersCard /> : null}
       {!over ? <WeatherCard trip={trip} geo={geo} /> : null}

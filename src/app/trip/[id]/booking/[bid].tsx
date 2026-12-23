@@ -33,6 +33,16 @@ const FIELDS: [keyof TicketFields, string][] = [
   ['pnr', 'Booking ID'],
 ];
 
+/** Where an option's times and price come from, so nobody mistakes an estimate for a quote. */
+function priceLabel(t: TravelOption) {
+  if (t.rail) {
+    const when = new Date(t.rail.checked_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+    if (t.rail.ahead) return `Real train from RailCore's current timetable, ${when} · check again when bookings open`;
+    return t.rail.fare_real ? `Real train and fare from RailCore, ${when} · check seats on IRCTC` : `Real train from RailCore · fare estimated · check IRCTC`;
+  }
+  return t.mode === 'train' ? 'AI estimate · check seats on IRCTC' : t.mode === 'drive' ? 'Fuel and tolls, estimated' : 'AI estimate · check the live fare';
+}
+
 export default function BookingScreen() {
   const { bid } = useLocalSearchParams<{ bid: string }>();
   const { trip, bookings, members, me, nameOf, realName, canPost, refresh, messages } = useTrip();
@@ -375,9 +385,14 @@ export default function BookingScreen() {
                     </T>
                   ) : null}
                   <Row between>
-                    {t.best ? <Chip label="Best for your plan" icon="star" tag /> : <T v="label" c="textSecondary">AI estimate · check the live fare</T>}
+                    {t.best ? <Chip label="Best for your plan" icon="star" tag /> : <T v="label" c="textSecondary">{priceLabel(t)}</T>}
                     <T v="caption" c="textSecondary">{`${inr(t.price_per_person * Math.max(1, trip.travellers ?? 1))} for ${trip.travellers}`}</T>
                   </Row>
+                  {t.best ? (
+                    <T v="label" c="textSecondary" style={{ marginTop: -4 }}>
+                      {priceLabel(t)}
+                    </T>
+                  ) : null}
                   {sel ? (
                     <Row gap={4}>
                       <Icon name="check" size={14} color={c.link} />
@@ -411,7 +426,7 @@ export default function BookingScreen() {
               </Card>
             );
           })}
-          {canPost && (b.kind === 'stay' || mainLeg) && allOptions.length < 10 ? (
+          {canPost && (b.kind === 'stay' || mainLeg) && allOptions.length < 10 && !(modeFilter === 'train' && legs.some((o) => o.mode === 'train' && o.rail)) ? (
             <Button
               label={finding ? 'Finding more…' : b.kind === 'stay' ? 'Show more stays' : modeFilter ? `Show more ${(MODE_NAME[modeFilter] ?? modeFilter).toLowerCase()}` : 'Show more ways to go'}
               icon="sparkles"

@@ -4,8 +4,9 @@ import { RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
+import { Postcards, TabHeader } from '@/components/Brand';
 import { Photo, PressScale } from '@/components/photo';
-import { Button, Card, Col, Empty, Eyebrow, MAX_W, Row, Skeleton, T } from '@/components/ui';
+import { Card, Col, MAX_W, Row, Skeleton, T } from '@/components/ui';
 import { myTrips } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { ago, compactRange, firstName } from '@/lib/format';
@@ -18,7 +19,7 @@ type ChatRow = { trip: Trip; last: Message | null; who: string };
 /** Every trip's group chat in one list, the latest first. */
 export default function Chats() {
   const { c } = useTheme();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const [rows, setRows] = useState<ChatRow[] | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -60,13 +61,7 @@ export default function Chats() {
       <ScrollView
         contentContainerStyle={{ padding: 20, paddingBottom: 124, gap: 14, width: '100%', maxWidth: MAX_W, alignSelf: 'center' }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
-        <Col gap={2}>
-          <Eyebrow>Group chats</Eyebrow>
-          <T v="hero">Chats</T>
-        </Col>
-        <T v="caption" c="textSecondary">
-          Each trip has one chat for everyone going, with Trip AI in it. Ask it to move a day, change the stay or split a bill.
-        </T>
+        <TabHeader eyebrow="Group chats" title="Chats" sub="One chat per trip for everyone going, with Trip AI in it. Ask it to move a day, change the stay or split a bill." />
         {rows === null ? (
           <Col gap={10}>
             {[0, 1, 2].map((i) => (
@@ -77,7 +72,7 @@ export default function Chats() {
             ))}
           </Col>
         ) : rows.length === 0 ? (
-          <Empty icon="message" title="No chats yet" sub="Plan a trip and its group chat opens here." action={<Button label="Plan a trip" icon="sparkles" grow={false} onPress={() => router.push('/plan')} />} />
+          <Postcards city={profile?.home_city || 'Bengaluru'} title="No chats yet" sub="Plan a trip and its group chat opens here. Tap a postcard to start." />
         ) : (
           <Card pad={false} gap={0}>
             {rows.map((r, i) => (

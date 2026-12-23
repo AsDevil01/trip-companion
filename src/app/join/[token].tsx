@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { EMPTY_PREFS, PrefsForm, prefsReady } from '@/components/Group';
 import { Icon } from '@/components/Icon';
@@ -112,19 +112,48 @@ export default function Join() {
   };
 
   const going = people.names;
-  const header = (
-    <Hero place={p.destination ?? p.title} theme={p.theme} height={step === 'invite' ? 300 : 210}>
-      <T v="eyebrow" c="rgba(255,255,255,0.9)">
-        {already ? 'Your trip' : `${p.owner_name || 'A friend'} invited you`}
-      </T>
-      <T v="display" c="#FFFFFF" style={{ fontSize: 32, lineHeight: 37 }} lines={2}>
-        {p.title}
-      </T>
-      <T v="caption" c="rgba(255,255,255,0.92)" style={{ marginBottom: step === 'invite' ? 30 : 10 }}>
-        {[range(p.start_date, p.end_date), p.destination].filter(Boolean).join(' · ')}
-      </T>
-    </Hero>
-  );
+  const count = going.length + people.waiting;
+  const inviter = p.owner_name || 'A friend';
+  // The invite opens big: the place fills the screen, so the first look sells the trip.
+  const header =
+    step === 'invite' ? (
+      <Hero place={p.destination ?? p.title} theme={p.theme} height={500}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.18)', borderWidth: 0.5, borderColor: 'rgba(255,255,255,0.32)', borderRadius: 999, paddingVertical: 5, paddingLeft: 5, paddingRight: 12, marginBottom: 10, ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' } as object) : {}) }}>
+          <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: '#F4C77B', alignItems: 'center', justifyContent: 'center' }}>
+            <T v="label" c="#0F1B2E">
+              {inviter.charAt(0).toUpperCase()}
+            </T>
+          </View>
+          <T v="label" c="#FFFFFF">
+            {already ? 'Your trip' : `${inviter} invited you`}
+          </T>
+        </View>
+        <T v="hero" c="#FFFFFF" lines={3} style={[{ fontSize: 42, lineHeight: 46, letterSpacing: -1 }, Platform.OS === 'web' ? ({ textShadow: '0 2px 24px rgba(0,0,0,0.35)' } as object) : null]}>
+          {p.title}
+        </T>
+        <Row gap={6} wrap style={{ marginTop: 8, marginBottom: 44 }}>
+          {[range(p.start_date, p.end_date), p.destination, count > 1 ? `${count} going` : null].filter(Boolean).map((x) => (
+            <View key={String(x)} style={{ backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: 999, paddingVertical: 5, paddingHorizontal: 10 }}>
+              <T v="label" c="#FFFFFF">
+                {x}
+              </T>
+            </View>
+          ))}
+        </Row>
+      </Hero>
+    ) : (
+      <Hero place={p.destination ?? p.title} theme={p.theme} height={210}>
+        <T v="eyebrow" c="rgba(255,255,255,0.9)">
+          {already ? 'Your trip' : `${inviter} invited you`}
+        </T>
+        <T v="display" c="#FFFFFF" style={{ fontSize: 32, lineHeight: 37 }} lines={2}>
+          {p.title}
+        </T>
+        <T v="caption" c="rgba(255,255,255,0.92)" style={{ marginBottom: 10 }}>
+          {[range(p.start_date, p.end_date), p.destination].filter(Boolean).join(' · ')}
+        </T>
+      </Hero>
+    );
 
   if (step === 'declined')
     return (
@@ -184,7 +213,7 @@ export default function Join() {
     <Screen>
       {header}
       <Card gap={12} style={{ marginTop: -38, padding: 18, ...shadow(dark ? 0.4 : 0.12) }}>
-        <Eyebrow>{going.length + people.waiting > 1 ? `${going.length + people.waiting} going` : 'Who is going'}</Eyebrow>
+        <Eyebrow>{count > 1 ? `${count} going` : 'Who is going'}</Eyebrow>
         <Row gap={10}>
           <View style={{ flexDirection: 'row' }}>
             {going.slice(0, 5).map((n, i) => (
@@ -218,7 +247,7 @@ export default function Join() {
       <T v="caption" c="textSecondary" center>
         {googleEnabled
           ? 'No app to install and no sign-up. You can add Google later to use it on another phone.'
-          : 'No app to install and no sign-up. Come back in this same browser to find the trip again.'}
+          : 'No app to install and no sign-up.'}
       </T>
     </Screen>
   );

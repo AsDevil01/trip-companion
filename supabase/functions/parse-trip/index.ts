@@ -80,6 +80,8 @@ function longWeekends(today: string) {
       else if (wd === 6) [start, end] = [addDays(d, -1), addDays(d, 1)]; // a normal weekend that has the holiday
       else if (wd === 0) [start, end] = [addDays(d, -2), d];
       else continue; // Wednesday holidays don't make a long weekend
+      // New Year is celebrated on the night of 31 December, so its trip starts there by the 31st.
+      if (label === 'New Year' && start > `${yr - 1}-12-31`) start = `${yr - 1}-12-31`;
       if (start > today) out.push({ label: `${label} long weekend`, start, end });
     }
   }
@@ -141,10 +143,15 @@ function quickRead(text: string, today: string): Partial<Parsed> & { withMe?: bo
   const nm = /(\d{1,2})\s*nights?\b/.exec(t);
   const days = dm ? Number(dm[1]) : nm ? Number(nm[1]) + 1 : /\b(a|one|1)\s*week\b/.test(t) ? 7 : 0;
   // "may" is also an everyday word, so it only counts as a month after "in", "this", "next" and the like.
-  const named = MONTHS.findIndex((m, i) => new RegExp(`${m === 'may' ? '\\b(in|this|next|during|early|mid|late|end of)\\s+' : '\\b'}${m}(${FULL[i].slice(3)})?\\b`).test(t));
+  const namedMonth = MONTHS.findIndex((m, i) => new RegExp(`${m === 'may' ? '\\b(in|this|next|during|early|mid|late|end of)\\s+' : '\\b'}${m}(${FULL[i].slice(3)})?\\b`).test(t));
   // "next month" works like naming that month.
-  const month = named >= 0 ? named : /\bnext month\b/.test(t) ? Number(today.slice(5, 7)) % 12 : -1;
-  if (/long weekend/.test(t)) {
+  const month = namedMonth >= 0 ? namedMonth : /\bnext month\b/.test(t) ? Number(today.slice(5, 7)) % 12 : -1;
+  // A holiday they name picks its own long weekend ("republic day", "for new year"), not just the next one.
+  const HOLIDAY: [RegExp, string][] = [[/\bnew year|\bnye\b|\b31st\b/, 'New Year'], [/\bchristmas|\bxmas\b/, 'Christmas'], [/\brepublic day\b/, 'Republic Day'], [/\bgood friday|\beaster\b/, 'Good Friday'], [/\bindependence day\b/, 'Independence Day'], [/\bgandhi jayanti\b/, 'Gandhi Jayanti'], [/\bmay day\b/, 'May Day']];
+  const holiday = HOLIDAY.find(([re]) => re.test(t))?.[1];
+  const namedHoliday = holiday ? longWeekends(today).find((x) => x.label.startsWith(holiday)) : undefined;
+  if (namedHoliday) [out.start_date, out.end_date, out.date_label] = [namedHoliday.start, namedHoliday.end, namedHoliday.label];
+  else if (/long weekend/.test(t)) {
     const w = longWeekends(today)[0];
     if (w) [out.start_date, out.end_date, out.date_label] = [w.start, w.end, w.label];
   } else if (/(this|next|coming) weekend/.test(t)) {
@@ -268,7 +275,7 @@ const SYSTEM = (today: string, from: string) => {
   return `You read trip requests typed into an Indian travel app and pull out the details. Today is ${dayName(today)} (${today}). The person lives in ${from}.
 "This weekend" or "next weekend" means ${dayName(w.start)} to ${dayName(w.end)} (${w.start} to ${w.end}) unless they clearly mean the one after.
 Upcoming long weekends: ${lw.map((x) => `${x.label}: ${x.start} to ${x.end}`).join('; ') || 'none known'}.
-"Long weekend" with no other hint means the first one in that list. A month or festival they name decides the dates.
+"Long weekend" with no other hint means the first one in that list. A month or festival they name decides the dates. "For New Year" or "New Year's Eve" means being there on the night of 31 December, so the trip starts on 31 December at the latest (the New Year long weekend above already does).
 If they give a length ("4 days", "a week") but no dates, start on the next weekend's Friday. If they give no timing at all, leave the dates empty.
 Count everyone going: "3 of us" is 3, "me and my wife" is 2 (couple), "4 friends" means a group of 4, but "with 4 friends" or "me and 4 friends" is 5 (the person typing goes too), "family of 5" is 5. Leave travellers 0 if not said.
 Budgets are in rupees: "10k each" is 10000 per person; a group total is divided by the number of people.

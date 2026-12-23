@@ -50,7 +50,7 @@ export default function Planning() {
       .then(({ trip_id }) => {
         track('plan_ready', { seconds: Math.round((Date.now() - t0) / 1000) });
         haptic.success();
-        router.replace(`/trip/${trip_id}`);
+        router.replace(`/trip/${trip_id}?fresh=1`);
       })
       .catch((e) => {
         const msg = niceError(e);

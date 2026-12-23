@@ -374,10 +374,12 @@ export function Seg<V extends string>({ items, value, onChange }: { items: { val
   );
 }
 
-export function Back({ label, href }: { label: string; href?: string }) {
+/** Back to the screen it names. With `exact`, it always lands on `href`, even when you came from somewhere else. */
+export function Back({ label, href, exact }: { label: string; href?: string; exact?: boolean }) {
   const { c } = useTheme();
   const go = () => {
-    if (router.canGoBack()) router.back();
+    if (exact && href) router.navigate(href as never);
+    else if (router.canGoBack()) router.back();
     else router.replace((href ?? '/') as never);
   };
   return (

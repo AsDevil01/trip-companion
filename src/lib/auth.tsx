@@ -25,6 +25,12 @@ type AuthCtx = {
   /** What Trip AI remembers about how you like to travel (shown and edited in You). */
   setTaste: (taste: Taste) => Promise<void>;
   signInWithGoogle: (returnTo?: string) => Promise<string | null>;
+  /** Guest: puts an email on this account (Supabase emails a link and code), so the trips are kept and can be opened anywhere. */
+  saveWithEmail: (email: string) => Promise<string | null>;
+  /** Another phone or browser: emails a link and code that open the account already saved to this email. */
+  emailSignIn: (email: string) => Promise<string | null>;
+  /** Types the code from that email: 'save' for the first, 'signin' for the second. */
+  verifyEmailCode: (email: string, code: string, kind: 'save' | 'signin') => Promise<string | null>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 };
@@ -169,6 +175,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options });
         return error ? niceError(error) : null;
       },
+      saveWithEmail: async (email) => {
+        track('email_save_started');
+        const { error } = await supabase.auth.updateUser({ email: email.trim().toLowerCase() }, { emailRedirectTo: redirectTo('/you') });
+        if (error) track('email_failed', { step: 'save', reason: error.code ?? error.message.slice(0, 60) });
+        return error ? emailError(error.message, error.code) : null;
+      },
+      emailSignIn: async (email) => {
+        track('email_sign_in_started', { guest: !!user?.is_anonymous });
+        const { error } = await supabase.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: false, emailRedirectTo: redirectTo('/you') } });
+        if (error) track('email_failed', { step: 'signin', reason: error.code ?? error.message.slice(0, 60) });
+        return error ? emailError(error.message, error.code) : null;
+      },
+      verifyEmailCode: async (email, code, kind) => {
+        const { data, error } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code.replace(/\D/g, ''), type: kind === 'save' ? 'email_change' : 'email' });
+        if (error) return error.code === 'otp_expired' || /expired|invalid/i.test(error.message) ? 'That code didn’t work. It may have expired, so ask for a new email.' : emailError(error.message, error.code);
+        track(kind === 'save' ? 'email_saved' : 'email_signed_in');
+        if (data.session) {
+          setSession(data.session);
+          await loadProfile(data.session.user);
+        }
+        return null;
+      },
       signOut: async () => {
         track('signed_out');
         await clearSaved();
@@ -183,6 +211,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+/** Email errors from Supabase, in words people can act on. */
+function emailError(raw: string, code?: string): string {
+  if (code === 'email_address_invalid' || /email address .* is invalid/i.test(raw)) return 'That email address can’t get mail. Check the spelling and try again.';
+  if (code === 'otp_disabled' || /signups not allowed/i.test(raw)) return 'No trips are saved to that email yet. Check the spelling, or save this phone’s trips to it first.';
+  if (code === 'email_exists' || code === 'user_already_exists') return 'That email already has saved trips. Use “Sign in instead” to open them.';
+  if (code === 'over_email_send_rate_limit') return 'Too many emails just now. Wait a minute, then try again.';
+  if (code === 'email_address_not_authorized' || /not authorized/i.test(raw)) return 'Email sign-in isn’t open to everyone yet, so this address can’t get the email. Try again in a few days.';
+  if (/already (been )?registered|already exists|already in use/i.test(raw)) return 'That email already has saved trips. Use “Sign in instead” to open them.';
+  if (/signups not allowed|user not found|not found/i.test(raw)) return 'No trips are saved to that email yet. Check the spelling, or save this phone’s trips to it first.';
+  if (/rate limit|too many|seconds/i.test(raw)) return 'Too many emails just now. Wait a minute, then try again.';
+  if (/invalid.*email|valid email/i.test(raw)) return 'That doesn’t look like an email address.';
+  return niceError({ message: raw });
 }
 
 export function useAuth() {

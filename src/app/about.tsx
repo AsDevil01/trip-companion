@@ -28,7 +28,7 @@ export default function About() {
           </Card>
         ))}
       </Col>
-      <Notice icon="info">{`Prices in the plan are AI estimates; check the price on the partner's site before you pay.${hotelsOn ? ' Hotel prices in the app are live.' : ''}`}</Notice>
+      <Notice icon="info">{`Prices in the plan are AI estimates; check the price on the partner's site before you pay. Trains marked RailCore show the real timetable from RailCore, an independent service that isn't IRCTC.${hotelsOn ? ' Hotel prices in the app are live.' : ''}`}</Notice>
       <T v="caption" c="textSecondary">
         {`Place photos come from Wikipedia and Wikimedia Commons, under their free licences.${hotelsOn ? ' Hotel photos and prices come from our hotel partner, Nuitée (liteAPI).' : ''}`}
       </T>

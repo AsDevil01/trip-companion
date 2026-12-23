@@ -114,9 +114,13 @@ const named = (spot: Spot, text: string) => {
     .some((p) => p && t.includes(` ${p} `));
 };
 const short = (s: string) => (s.length > 26 ? `${s.slice(0, 24).trim()}…` : s);
-const kmText = (d: number) => `About ${d < 100 ? Math.max(10, Math.round(d / 10) * 10) : Math.round(d / 50) * 50} km away`;
+// Roads wind: about 1.3 times the straight line, so the number matches what Maps will say.
+const kmText = (line: number) => {
+  const d = line * 1.3;
+  return `About ${d < 100 ? Math.max(10, Math.round(d / 10) * 10) : Math.round(d / 50) * 50} km by road`;
+};
 
-type TripLike = { destination?: string | null; title?: string | null; theme?: string | null };
+type TripLike = { destination?: string | null; title?: string | null; theme?: string | null; end_date?: string | null };
 
 export function forYou(city: string, trips: TripLike[], seen: Interest[]): ForYou {
   const home = placeAt(city) ?? [12.97, 77.59];
@@ -182,7 +186,10 @@ export function forYou(city: string, trips: TripLike[], seen: Interest[]): ForYo
   for (const { s, near } of scored) {
     const trip = trips.find((t) => t.theme === s.theme && (t.destination || t.title));
     const search = searches.find((x) => x.theme === s.theme);
-    const reason = trip ? `Because you went to ${short(trip.destination ?? trip.title ?? '')}` : near[0] ? `Near ${near[0].place}` : search ? `Like your search “${short(search.text)}”` : 'Your kind of trip';
+    // Only a trip that is over was "went to"; one still ahead or under way is one you're planning.
+    const today = new Date().toISOString().slice(0, 10);
+    const over = !!trip?.end_date && trip.end_date < today;
+    const reason = trip ? `${over ? 'Because you went to' : 'Like your trip to'} ${short(trip.destination ?? trip.title ?? '')}` : near[0] ? `Near ${near[0].place}` : search ? `Like your search “${short(search.text)}”` : 'Your kind of trip';
     put(s, reason);
     if (picks.length >= 6) break;
   }

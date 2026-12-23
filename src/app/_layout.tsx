@@ -1,12 +1,13 @@
 import { useFonts } from 'expo-font';
 import { FONTS } from '@/lib/fonts';
+import { Splash, splashDone } from '@/components/Splash';
 import { ErrorBoundaryProps, Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, Text, useColorScheme, View } from 'react-native';
 
-import { Button, Col, Loading, Notice, Sheet, T, ToastProvider } from '@/components/ui';
+import { Button, Col, Notice, Sheet, T, ToastProvider } from '@/components/ui';
 import { initAnalytics, screen, setConsent, track } from '@/lib/analytics';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { startOfflineWorker } from '@/lib/offline';
@@ -23,6 +24,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   const dark = useColorScheme() === 'dark';
   const network = /Loading module|ChunkLoadError|AsyncRequireError|dynamically imported|Failed to fetch|NetworkError/i.test(String(error?.message ?? error));
   useEffect(() => {
+    splashDone();
     track('app_error', { network, message: String(error?.message ?? error).slice(0, 200) });
   }, [error, network]);
   const ink = dark ? '#F2F4F8' : '#16243B';
@@ -90,7 +92,11 @@ function Shell() {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', c.page);
   }, [c.page]);
 
-  if (!ready) return <Loading label="Getting things ready…" />;
+  useEffect(() => {
+    if (ready) splashDone();
+  }, [ready]);
+
+  if (!ready) return <Splash />;
   return (
     <>
       <StatusBar style={dark ? 'light' : 'dark'} />
