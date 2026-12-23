@@ -358,7 +358,8 @@ async function speedStep(p) {
     const globe = await S.page.evaluate(() => [...document.querySelectorAll('canvas')].some((c) => c.width >= 300 && Number(getComputedStyle(c).opacity) > 0.5));
     note(`slow 4G + 4x CPU: Home shown in ${shown} ms, its picture in ${pictured} ms, largest paint ${lcp} ms, about ${Math.round(bytes / 1024)} KB fetched (compressed sizes where reported), 3D drawn: ${globe}`);
     const ms = (t) => (t ? Math.round((t - zero) * 1000) : '-');
-    note(`slow 4G waterfall (asked, answered, done in ms): ${[...line.values()].filter((x) => !x.u.startsWith('data:')).slice(0, 45).map((x) => `${x.u} ${ms(x.s)}/${ms(x.r)}/${ms(x.f)} ${x.k ?? '?'}KB ${x.p ?? ''} ${x.enc ?? ''} ${x.c ?? ''}`.trim()).join(' | ')}`);
+    // The whole list goes to its own file: it is long, and only needed when the first load gets slower.
+    fs.appendFileSync(path.join(OUT, 'waterfall.txt'), `\n== Home shown ${shown} ms, picture ${pictured} ms\n${[...line.values()].filter((x) => !x.u.startsWith('data:')).slice(0, 70).map((x) => `${String(ms(x.s)).padStart(6)} ${String(ms(x.r)).padStart(6)} ${String(ms(x.f)).padStart(6)} ${String(x.k ?? '?').padStart(4)}KB ${x.p ?? ''} ${x.enc ?? ''} ${x.c ?? ''} ${x.u}`).join('\n')}\n`);
     note(`slow 4G biggest files: ${sizes.sort((a, b) => b[0] - a[0]).slice(0, 10).map(([k, u]) => `${k} KB ${u}`).join(' | ')}`);
     check('Home shows within 10 s on slow 4G and a slow phone', shown < 10000, `${shown} ms`);
     await shot(S.page, 'slow-4g-home');
