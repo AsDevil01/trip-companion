@@ -126,7 +126,8 @@ export class Stage {
   constructor(private o: StageOptions) {
     // A picture that is drawn once has to stay on the canvas; Safari also shows an emptied canvas as black whenever it
     // photographs the page (switching apps, sliding between screens).
-    const keep = !!o.still || 'GestureEvent' in window;
+    const ua = navigator.userAgent;
+    const keep = !!o.still || (/AppleWebKit\//.test(ua) && !/Chrome\/|Chromium\//.test(ua));
     const gl = o.canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: keep });
     if (!gl) throw new Error('no webgl2');
     this.gl = gl;
