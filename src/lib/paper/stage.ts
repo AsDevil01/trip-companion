@@ -121,6 +121,7 @@ export class Stage {
   /** How long one page turn takes, seconds. */
   private turn = 0.95;
   private rain = 0;
+  private snow = false;
 
   constructor(private o: StageOptions) {
     const gl = o.canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
@@ -369,6 +370,10 @@ export class Stage {
       this.show(cur.scene, 'cut');
     } else this.kick();
   }
+  /** Draw at a set sharpness whatever the screen, for pictures that will be saved. */
+  setSharp(dpr: number) {
+    this.dpr = dpr;
+  }
   /** Change the light, over a moment if asked. */
   setLight(l: Light, smooth = false) {
     if (smooth && this.light && !this.o.still) {
@@ -466,8 +471,11 @@ export class Stage {
     else this.hot(1500);
     this.kick();
   }
-  setRain(v: number) {
+  /** What's falling, over whatever the scene has of its own. */
+  setRain(v: number, snow = false) {
+    if (this.rain === v && this.snow === snow) return;
     this.rain = v;
+    this.snow = snow;
     this.kick();
   }
   setVisible(v: boolean) {
@@ -594,7 +602,8 @@ export class Stage {
     this.drawSky(top, t);
     for (const s of live) this.drawSet(s, t);
     if (top.scene.birds && top.born) this.drawBirds(top.scene.birds, t);
-    if (top.scene.snow || this.rain) this.drawWeather(t, !!top.scene.snow);
+    if (this.rain) this.drawWeather(t, false);
+    else if (top.scene.snow || this.snow) this.drawWeather(t, true);
     // Clear away sets that have finished folding down.
     const now = this.time();
     this.sets = this.sets.filter((s) => {
@@ -813,7 +822,7 @@ export class Stage {
     const H = this.half();
     const v: number[] = [];
     const L = this.light;
-    const n = snow ? 70 : Math.round(90 * this.rain);
+    const n = snow ? 70 : Math.round(60 + 190 * this.rain);
     for (let i = 0; i < n; i++) {
       const a = Math.abs(Math.sin(i * 91.7) * 43758.5) % 1;
       const b = Math.abs(Math.sin(i * 47.3) * 24634.6) % 1;
@@ -825,12 +834,13 @@ export class Stage {
         const c = [1, 1, 1, 0.75 * d];
         for (const [p, q, r] of [[[0, 1], [0.87, -0.5], [-0.87, -0.5]], [[0, -1], [0.87, 0.5], [-0.87, 0.5]]]) for (const k of [p, q, r]) v.push(x + k[0] * s, y + k[1] * s, ...c);
       } else {
-        const y = 1.1 - ((t * 1.15 * d + a) % 1.2);
-        const x = (b * 2 - 1) * (H + 0.2) + (1.1 - y) * 0.09;
-        const len = 0.035 * d;
-        const c = [mix(L.air[0], 1, 0.5), mix(L.air[1], 1, 0.5), mix(L.air[2], 1, 0.5), 0.34 * d];
-        const w = 0.0011;
-        v.push(x, y, ...c, x + w, y, ...c, x + len * 0.09, y - len, ...c);
+        // Slivers of pale paper, the near ones longer and quicker.
+        const y = 1.12 - ((t * (0.75 + 0.75 * this.rain) * d * d + a) % 1.24);
+        const x = (b * 2 - 1) * (H + 0.2) - (1.1 - y) * 0.12;
+        const len = (0.022 + 0.034 * this.rain) * d;
+        const c = [mix(L.air[0], 1, 0.62), mix(L.air[1], 1, 0.66), mix(L.air[2], 1, 0.72), 0.2 + 0.5 * d * d];
+        const w = 0.0016 + 0.0016 * d * d;
+        v.push(x, y, ...c, x + w, y - len * 0.75, ...c, x - len * 0.12, y - len, ...c);
       }
     }
     this.flat(v);

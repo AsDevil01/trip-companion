@@ -10,7 +10,7 @@ import { Back, Button, Card, Checkbox, Chip, Col, Empty, Field, Notice, Row, Scr
 import { addExpense, appConfig, moreOptions, postSystem, readTicket, updateBooking } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { bookingStatus, kindIcon, TRAVEL_KINDS } from '@/lib/bookingMeta';
-import { ago, day, duration, inr, placeName } from '@/lib/format';
+import { ago, day, duration, inr, niceDates, placeName } from '@/lib/format';
 import { cleanBoard, useHotelsAvailable } from '@/lib/hotels';
 import { pickTicketImage } from '@/lib/image';
 import { partnerLinks, whatsappTo } from '@/lib/partners';
@@ -122,7 +122,7 @@ export default function BookingScreen() {
   const travelOpt = isTravel && chosen && 'depart' in chosen ? (chosen as TravelOption) : null;
   // An overnight bus that arrives on the first morning leaves the evening before the trip starts.
   const date = travelOpt ? departDay(plan, trip.start_date, trip.end_date, isBack, travelOpt) : isBack ? trip.end_date : trip.start_date;
-  const when = travelOpt && date ? `${day(date)}, ${travelOpt.depart}` : b.details.when;
+  const when = travelOpt && date ? `${day(date)}, ${travelOpt.depart}` : b.kind === 'stay' && trip.start_date && trip.end_date && /^\d{4}-\d{2}-\d{2}$/.test(b.details.when ?? '') ? `${day(trip.start_date)} to ${day(trip.end_date)}` : niceDates(b.details.when);
   // A stay is check-in to check-out; a journey is the day it leaves.
   const dateText = b.kind === 'stay' && trip.start_date && trip.end_date ? `${day(trip.start_date)} to ${day(trip.end_date)}` : date ? day(date) : null;
   const links = partnerLinks(b.kind, { from, to, date, checkout: trip.end_date, people: trip.travellers, rooms: (chosen as StayOption | undefined)?.rooms, query: b.kind === 'stay' ? (chosen as StayOption | undefined)?.area || trip.destination : b.title });
@@ -271,7 +271,7 @@ export default function BookingScreen() {
           <View style={{ padding: 14, gap: 3 }}>
             <T v="bodyStrong">{b.details.hotel.name}</T>
             <T v="caption" c="textSecondary">
-              {[b.details.hotel.room, cleanBoard(b.details.hotel.board), b.details.when].filter(Boolean).join(', ')}
+              {[b.details.hotel.room, cleanBoard(b.details.hotel.board), niceDates(b.details.when)].filter(Boolean).join(', ')}
             </T>
             {b.details.hotel.bookingId ? (
               <T v="caption" c="textSecondary" mask>

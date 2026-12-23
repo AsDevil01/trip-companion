@@ -43,6 +43,10 @@ export const palette = {
     glass: 'rgba(255, 255, 255, 0.96)',
     glassBorder: 'rgba(15, 27, 46, 0.08)',
     cardShadow: '0 1px 0 rgba(18, 36, 74, 0.16), 0 4px 12px -3px rgba(18, 36, 74, 0.12)',
+    /** The same, for paper with a cut edge. */
+    billShadow: 'drop-shadow(0 1px 0 rgba(18, 36, 74, 0.18)) drop-shadow(0 4px 5px rgba(18, 36, 74, 0.1))',
+    /** The cut edge of a small white tile. */
+    edge: 'rgba(18, 36, 74, 0.16)',
     hairline: 'rgba(15, 27, 46, 0.12)',
     press: 'rgba(15, 27, 46, 0.04)',
     segTrack: '#DFE7E8',
@@ -92,6 +96,8 @@ export const palette = {
     glass: 'rgba(19, 31, 61, 0.97)',
     glassBorder: 'rgba(255, 255, 255, 0.08)',
     cardShadow: '0 1px 0 rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.05), 0 5px 16px -4px rgba(0, 0, 0, 0.5)',
+    billShadow: 'drop-shadow(0 1px 0 rgba(0, 0, 0, 0.6)) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.4))',
+    edge: 'rgba(255, 255, 255, 0.13)',
     hairline: 'rgba(255, 255, 255, 0.12)',
     press: 'rgba(255, 255, 255, 0.05)',
     segTrack: '#0E1833',

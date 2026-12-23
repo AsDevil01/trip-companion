@@ -5,6 +5,7 @@ import { Linking, Pressable, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { PackingCard } from '@/components/PackingCard';
 import { useTripGeo } from '@/components/TripExtras';
+import { PlaceHead } from '@/components/TripHead';
 import { Back, Button, Card, Chip, Col, Empty, Eyebrow, Row, Screen, Sheet, T, useToast } from '@/components/ui';
 import { askTrip, sendMessage, updatePlan } from '@/lib/api';
 import { track } from '@/lib/analytics';
@@ -163,25 +164,16 @@ export default function Today() {
 
   return (
     <Screen>
-      <Row between>
-        <Back label={trip.title} href={`/trip/${trip.id}`} exact />
-        {w && weather ? (
-          <Row gap={6}>
-            <Icon name={w.icon === 'storm' ? 'rain' : w.icon === 'fog' || w.icon === 'snow' ? 'cloud' : w.icon} size={16} color={c.sun} />
-            <T v="caption" c="textSecondary">{`${weather.max}° ${w.label}`}</T>
-          </Row>
-        ) : null}
-      </Row>
-      <Eyebrow c="sunText">{`${isToday ? 'Day' : 'Preview of day'} ${idx + 1} of ${days.length}, ${day(d.date)}`}</Eyebrow>
-      <T v="hero" style={{ fontSize: 31, lineHeight: 35 }}>
-        {!isToday
-          ? `Here’s how day ${idx + 1} will look.`
-          : next
-            ? next.title.length <= 32 && next.kind !== 'travel' && next.kind !== 'food'
-              ? `${greeting(now)} ${next.title} is next.`
-              : `${greeting(now)} Here’s your day.`
-            : `${greeting(now)} That’s the plan done for today.`}
-      </T>
+      <PlaceHead
+        place={trip.destination ?? trip.title}
+        theme={trip.theme}
+        hint={trip.title}
+        people={trip.travellers}
+        onBack={() => (router.canGoBack() ? router.back() : router.replace(`/trip/${trip.id}`))}
+        backLabel={`Back to ${trip.title}`}
+        title={!isToday ? `Day ${idx + 1} will look like this` : next ? greeting(now).replace(/\.$/, '') : 'That’s today done'}
+        line={[`${isToday ? 'Day' : 'Preview of day'} ${idx + 1} of ${days.length}, ${day(d.date)}`, w && weather ? `up to ${weather.max}°, ${w.label.toLowerCase()}` : null].filter(Boolean).join('. ').replace('. up', '. Up')}
+      />
 
       {undo ? (
         <Card gap={6} style={{ backgroundColor: c.successSoft, borderColor: c.successSoft }}>

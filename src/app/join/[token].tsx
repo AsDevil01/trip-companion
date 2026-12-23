@@ -1,16 +1,17 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EMPTY_PREFS, PrefsForm, prefsReady } from '@/components/Group';
 import { Icon } from '@/components/Icon';
 import { PaperWorld } from '@/components/PaperWorld';
-import { Faces, PlaceHead, useGround } from '@/components/TripHead';
+import { Faces, PlaceHead, useSky } from '@/components/TripHead';
 import { Button, Card, Chip, Col, Empty, Field, Loading, Row, Screen, T, useToast } from '@/components/ui';
 import { claimTripPerson, joinTrip, tripPreview } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
+import { useChrome } from '@/lib/chrome';
 import { range } from '@/lib/format';
 import { whereIs } from '@/lib/paper/where';
 import { declineInvite, previewPeople, type Prefs, savePrefs } from '@/lib/group';
@@ -40,6 +41,8 @@ export default function Join() {
   const [unclaimed, setUnclaimed] = useState<TripPerson[]>([]);
   const [isMe, setIsMe] = useState<string | null>(null);
   const [datePoll, setDatePoll] = useState(false);
+  const [ask, setAsk] = useState(false);
+  const nameBox = useRef<{ focus: () => void } | null>(null);
 
   useEffect(() => {
     tripPreview(String(token))
@@ -56,7 +59,8 @@ export default function Join() {
   }, [token, user]);
 
   const where = whereIs(p?.destination ?? p?.title ?? 'Trip', p?.theme, p?.title);
-  const ground = useGround(where.at);
+  const { ground, top } = useSky(where.at);
+  useChrome(p ? top : null);
 
   if (p === undefined) return <Loading label="Opening invite…" />;
   if (p === null)
@@ -66,7 +70,13 @@ export default function Join() {
       </Screen>
     );
 
+  // The buttons always answer: without a name they point to the box instead of standing there greyed out.
   const needName = !profile?.name && !name.trim();
+  const named = (go: () => void) => () => {
+    if (!needName) return go();
+    setAsk(true);
+    nameBox.current?.focus();
+  };
 
   const join = async () => {
     setBusy('in');
@@ -205,13 +215,22 @@ export default function Join() {
               </T>
             </Row>
           </Col>
-          {!already && !profile?.name ? <Field accessibilityLabel="Your name" value={name} onChangeText={setNameText} placeholder="Your name, so they know it’s you" maxLength={40} /> : null}
+          {!already && !profile?.name ? (
+            <Col gap={6}>
+              <Field ref={nameBox} accessibilityLabel="Your name" value={name} onChangeText={setNameText} placeholder="Your name, so they know it’s you" maxLength={40} autoComplete="given-name" returnKeyType="done" onSubmitEditing={named(join)} />
+              {ask && needName ? (
+                <T v="caption" c="#F4C56E">
+                  Type your name first, so the group knows who said yes.
+                </T>
+              ) : null}
+            </Col>
+          ) : null}
           {already ? (
             <Button label="You're in. Open the trip" kind="amber" grow={false} onPress={() => router.replace(`/trip/${p.trip_id}`)} />
           ) : (
             <Row gap={10}>
-              <Button label="I'm in" kind="amber" loading={busy === 'in'} disabled={needName || !!busy} onPress={join} />
-              <Button label="Can't make it" kind="secondary" loading={busy === 'out'} disabled={needName || !!busy} onPress={decline} />
+              <Button label="I'm in" kind="amber" loading={busy === 'in'} disabled={!!busy} onPress={named(join)} />
+              <Button label="Can't make it" kind="secondary" loading={busy === 'out'} disabled={!!busy} onPress={named(decline)} />
             </Row>
           )}
           <T v="caption" c="#A9B7D2">

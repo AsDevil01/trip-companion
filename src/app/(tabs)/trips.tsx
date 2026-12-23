@@ -6,11 +6,12 @@ import { EMAIL_SIGN_IN } from '@/components/EmailSignIn';
 import { Icon } from '@/components/Icon';
 import { PaperStill } from '@/components/PaperStill';
 import { EmptyWorld, TabPage, WordTabs } from '@/components/TabPage';
-import { tripMode, useGround } from '@/components/TripHead';
+import { useGround } from '@/components/TripHead';
 import { Button, Card, Col, Empty, Lamps, Row, Skeleton, T } from '@/components/ui';
 import { myTrips } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { compactRange, isoDay, parseDay } from '@/lib/format';
+import { tripMode } from '@/lib/mode';
 import { motionTag } from '@/lib/motion';
 import { whereIs } from '@/lib/paper/where';
 import { supabase } from '@/lib/supabase';
@@ -124,7 +125,7 @@ function TripCard({ t, p, known, today }: { t: Trip; p?: { done: number; total: 
   const { c } = useTheme();
   const place = t.destination ?? t.title;
   const w = useMemo(() => whereIs(place, t.theme, t.title), [place, t.theme, t.title]);
-  const ground = useGround(w.at);
+  const ground = useGround(w.at, false);
   const over = !!t.end_date && t.end_date < today;
   return (
     <Pressable

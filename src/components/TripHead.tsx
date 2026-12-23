@@ -10,10 +10,13 @@ import Svg, { Path } from 'react-native-svg';
 import { Icon, type IconName } from '@/components/Icon';
 import { PaperWorld } from '@/components/PaperWorld';
 import { T } from '@/components/ui';
+import { useChrome } from '@/lib/chrome';
 import { awayTimes, compactRange } from '@/lib/format';
+import { tripMode } from '@/lib/mode';
 import { motionTag } from '@/lib/motion';
 import type { Mode } from '@/lib/paper/kit';
-import { skyAt } from '@/lib/paper/sky';
+import { type Sky, skyAt } from '@/lib/paper/sky';
+import { useAir } from '@/lib/paper/weather';
 import { whereIs } from '@/lib/paper/where';
 import { shareTo, transitionPress } from '@/lib/transitions';
 import type { Booking, Member, Trip } from '@/lib/types';
@@ -26,13 +29,6 @@ const TITLE = 64;
 const TABS = 42;
 const BAR = 54;
 export const headHeights = (inset: number) => ({ room: PICTURE + TITLE + TABS + inset, tight: BAR + TABS + inset });
-
-/** How the trip gets there, for the picture. */
-export function tripMode(trip: Trip): Mode | null {
-  const legs = trip.plan?.getting_there ?? [];
-  const m = (legs.find((l) => l.best) ?? legs[0])?.mode;
-  return m === 'bus' || m === 'train' || m === 'flight' ? m : m ? 'car' : null;
-}
 
 type Props = {
   trip: Trip;
@@ -50,7 +46,9 @@ export function TripHead({ trip, members, bookings, here, fresh, inChat, onBack,
   const { room, tight } = headHeights(insets.top);
   const place = trip.destination ?? trip.title;
   const w = useMemo(() => whereIs(place, trip.theme, trip.title), [place, trip.theme, trip.title]);
-  const ground = useGround(w.at);
+  const { ground, top } = useSky(w.at);
+  const [folded, setFolded] = useState(false);
+  useChrome(folded ? ground : top);
   const done = bookings.filter((b) => b.status !== 'to_book').length;
   const head = useRef<HTMLElement | null>(null);
   const picture = useRef<HTMLElement | null>(null);
@@ -78,6 +76,7 @@ export function TripHead({ trip, members, bookings, here, fresh, inChat, onBack,
       set(name.current, `translate(${44 * p}px, ${16 * p}px) scale(${1 - (1 - 19 / size) * p})`);
       if (sub.current) sub.current.style.opacity = String(Math.max(0, 1 - p * 2.4));
       if (head.current) head.current.dataset.tight = p > 0.55 ? '1' : '';
+      setFolded(p > 0.55);
     };
     const isPage = (n: EventTarget | null): n is HTMLElement => n instanceof HTMLElement && n.scrollHeight > n.clientHeight && n.clientHeight > 220 && /(auto|scroll)/.test(getComputedStyle(n).overflowY);
     const on = (e: Event) => {
@@ -143,7 +142,8 @@ export function TripHead({ trip, members, bookings, here, fresh, inChat, onBack,
 export function PlaceHead({ place, theme, hint, people = 0, mode = null, lit = 1, title, line, onBack, backLabel = 'Back', right, picture = PICTURE, bleed = 20, children }: { place: string; theme?: string | null; hint?: string | null; people?: number; mode?: Mode | null; lit?: number; title: string; line?: string; onBack?: () => void; backLabel?: string; right?: ReactNode; picture?: number; bleed?: number; children?: ReactNode }) {
   const insets = useSafeAreaInsets();
   const w = useMemo(() => whereIs(place, theme, hint), [place, theme, hint]);
-  const ground = useGround(w.at);
+  const { ground, top } = useSky(w.at);
+  useChrome(top);
   return (
     <View style={{ marginHorizontal: -bleed, marginTop: bleed ? -16 : 0, backgroundColor: ground }}>
       <PaperWorld id={w.id} place={w.name} at={w.at} height={picture + insets.top} people={people} mode={mode} lit={lit} label={`${place}, cut from paper`} />
@@ -188,18 +188,19 @@ export function TripPoster({ trip, members, bookings, here, fresh, inChat, onBac
   );
 }
 
-/** The ground colour under a place's picture right now. */
-export function useGround(at: [number, number]): string {
+/** The colours around a place's living picture right now, kept in step with the clock and the clouds. */
+export function useSky(at: [number, number], live = true): Sky {
   const [lat, lon] = at;
-  const [ground, setGround] = useState(() => skyAt([lat, lon]).ground);
+  const [, tick] = useState(0);
   useEffect(() => {
-    const set = () => setGround(skyAt([lat, lon]).ground);
-    set();
-    const t = setInterval(set, 60_000);
+    const t = setInterval(() => tick((v) => v + 1), 60_000);
     return () => clearInterval(t);
-  }, [lat, lon]);
-  return ground;
+  }, []);
+  const air = useAir(live ? at : null);
+  return skyAt([lat, lon], new Date(), air?.grey ?? 0);
 }
+/** The ground colour under a place's picture right now. `live` is false for the small still pictures, which have no weather. */
+export const useGround = (at: [number, number], live = true): string => useSky(at, live).ground;
 
 function Tools({ onBack, id, fresh, inChat }: { onBack: () => void; id: string; fresh: number; inChat: boolean }) {
   return (
@@ -316,6 +317,7 @@ export function PageTabs({ children, style: _style, active = 0, count = 5, groun
 }
 
 export function PageTab({ label, hide, isFocused, ref: _ref, ...props }: TabTriggerSlotProps & { label: string; hide?: boolean }) {
+  const { dark } = useTheme();
   return (
     <Pressable
       {...props}
@@ -323,9 +325,13 @@ export function PageTab({ label, hide, isFocused, ref: _ref, ...props }: TabTrig
       accessibilityRole="tab"
       aria-selected={!!isFocused}
       style={({ pressed }) => [{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 3 }, hide && { display: 'none' }, pointer, pressed && !isFocused && { opacity: 0.7 }]}>
-      <T v="label" c={isFocused ? 'text' : '#BCC8DE'} style={{ fontSize: 15, lineHeight: 19, fontFamily: isFocused ? 'Anek_700' : 'Anek_600' }}>
-        {label}
-      </T>
+      <View>
+        <T v="label" c={isFocused ? 'text' : '#BCC8DE'} style={{ fontSize: 15, lineHeight: 19, fontFamily: isFocused ? 'Anek_700' : 'Anek_600' }}>
+          {label}
+        </T>
+        {/* At night the open page is nearly as dark as the ground; the line says which one it is. */}
+        {isFocused && dark ? <View style={{ position: 'absolute', left: 0, right: 0, bottom: -4, height: 2, backgroundColor: '#F0A63C' }} /> : null}
+      </View>
     </Pressable>
   );
 }

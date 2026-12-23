@@ -4,10 +4,11 @@ import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PaperWorld } from '@/components/PaperWorld';
-import { PaperButton, useGround } from '@/components/TripHead';
+import { PaperButton, useSky } from '@/components/TripHead';
 import { Button, Col, Lamps, T } from '@/components/ui';
 import { track } from '@/lib/analytics';
 import { planTrip } from '@/lib/api';
+import { useChrome } from '@/lib/chrome';
 import { compactRange } from '@/lib/format';
 import { way } from '@/lib/foryou';
 import { haptic } from '@/lib/haptics';
@@ -77,7 +78,8 @@ export default function Planning() {
     const m = sceneFor(typed);
     return whereIs(m.word ?? 'Somewhere good', null, typed);
   }, [place, typed]);
-  const ground = useGround(w.at);
+  const { ground, top } = useSky(w.at);
+  useChrome(top);
   if (!req) return null;
 
   const m = req.modes?.[0];

@@ -220,7 +220,7 @@ export function Button({
         grow && { flexGrow: 1, flexBasis: 0 },
         kind === 'primary' && !disabled && ({ boxShadow: pressed ? 'none' : '0 1px 0 rgba(6, 18, 48, 0.55), 0 5px 12px -4px rgba(18, 48, 110, 0.45)' } as ViewStyle),
         kind === 'amber' && ({ boxShadow: pressed ? 'none' : '0 2px 0 rgba(3, 8, 22, 0.6)' } as ViewStyle),
-        kind === 'secondary' && ({ boxShadow: pressed ? 'none' : c.cardShadow } as ViewStyle),
+        kind === 'secondary' && ({ boxShadow: pressed ? `0 0 0 1px ${c.edge}` : `0 0 0 1px ${c.edge}, 0 2px 0 ${c.edge}` } as ViewStyle),
         pointer,
         motion,
       ]}>
@@ -450,7 +450,7 @@ export function ListRow({
   );
 }
 
-export function Field({ label, style, ...props }: TextInputProps & { label?: string }) {
+export function Field({ label, style, ...props }: TextInputProps & { label?: string; ref?: React.Ref<unknown> }) {
   const { c } = useTheme();
   const [focus, setFocus] = useState(false);
   return (
@@ -463,7 +463,7 @@ export function Field({ label, style, ...props }: TextInputProps & { label?: str
       <TextInput
         placeholderTextColor={c.textSecondary}
         accessibilityLabel={label}
-        {...props}
+        {...(props as TextInputProps)}
         onFocus={(e) => {
           setFocus(true);
           props.onFocus?.(e);

@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { type ReactNode, useState } from 'react';
+import { Platform, Pressable, View, type ViewStyle } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { AskSheet, CAT, CAT_ORDER, catColor } from '@/components/Money';
-import { Button, Card, Chip, Col, Eyebrow, Row, Screen, Sheet, T, useToast } from '@/components/ui';
+import { Button, Card, Chip, Col, Row, Screen, Sheet, T, useToast } from '@/components/ui';
 import { claimTripPerson, deleteExpense } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { inr } from '@/lib/format';
@@ -12,6 +12,9 @@ import { balances, myTransfers } from '@/lib/settle';
 import { useTrip } from '@/lib/trip';
 import type { Expense } from '@/lib/types';
 import { useTheme } from '@/theme';
+import { radius } from '@/theme/tokens';
+
+const web = Platform.OS === 'web';
 
 export default function Expenses() {
   const { trip, expenses, settlements, me, nameOf, realName, canPost, canEdit, members, refresh, notJoined } = useTrip();
@@ -60,131 +63,48 @@ export default function Expenses() {
     if (n === 1) return e.split[0].user_id === e.paid_by ? `${who}, just ${e.paid_by === me ? 'you' : nameOf(e.paid_by)}` : `${who}, for ${e.split[0].user_id === me ? 'you' : nameOf(e.split[0].user_id)}`;
     return `${who}, split ${how}${left.length && left.length <= 2 ? `, ${left.join(' and ')} skipped` : ''}`;
   };
-  // Who owes me, or whom I owe, in one line: "Riya owes you ₹950 · Kabir owes you ₹500".
+  // Who owes me, or whom I owe, in one line: "Riya owes you ₹950, Kabir owes you ₹500".
   const line = (list: { from: string; to: string; amount: number }[], owed: boolean) => {
     const parts = list.slice(0, 2).map((t) => (owed ? `${realName(t.from)} owes you ${inr(t.amount)}` : `You owe ${realName(t.to)} ${inr(t.amount)}`));
     return parts.join(', ') + (list.length > 2 ? `, ${list.length - 2} more` : '');
   };
   const byCat = CAT_ORDER.map((k) => ({ k, v: expenses.filter((e) => e.category === k).reduce((s, e) => s + Number(e.amount), 0) })).filter((x) => x.v > 0);
   const scale = Math.max(total, planned);
+  const add = <Button label="Add a spend" icon="plus" grow={false} onPress={() => router.push(`${base}/add-expense`)} />;
 
   return (
     <View style={{ flex: 1 }}>
       <Screen edges={[]}>
-        {!expenses.length ? (
-          <Card gap={14}>
-            <Row gap={12}>
-              <View style={{ width: 44, height: 44, borderRadius: 10, backgroundColor: c.successSoft, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="wallet" size={21} color={c.success} />
-              </View>
-              <Col gap={1} style={{ flex: 1 }}>
-                <T v="title" style={{ fontSize: 19, lineHeight: 24 }}>
-                  No spends yet
-                </T>
-                <T v="caption" c="textSecondary">
-                  Add them as you go and the app keeps everyone square.
-                </T>
-              </Col>
-            </Row>
-            <View style={{ height: 1, backgroundColor: c.hairline }} />
-            {(
-              [
-                ['plus', 'Add a spend', 'Food, autos, tickets, in a few taps'],
-                ['users', 'Split it your way', 'Equally, by shares or exact amounts'],
-                ['check', 'Settle up', 'The fewest payments, by any UPI app'],
-              ] as const
-            ).map(([icon, title, sub], i) => (
-              <Row key={title} gap={12}>
-                <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: c.tag, alignItems: 'center', justifyContent: 'center' }}>
-                  <T v="label" c="tagText">
-                    {String(i + 1)}
-                  </T>
-                </View>
-                <Col gap={0} style={{ flex: 1 }}>
-                  <T v="bodyStrong">{title}</T>
-                  <T v="caption" c="textSecondary">
-                    {sub}
-                  </T>
-                </Col>
-                <Icon name={icon} size={16} color={c.textSecondary} />
-              </Row>
-            ))}
-          </Card>
-        ) : null}
         {expenses.length ? (
-        <View style={{ backgroundColor: c.hero, borderRadius: 10, padding: 20, gap: 8, overflow: 'hidden', ...({ boxShadow: c.heroShadow, backgroundImage: 'radial-gradient(120% 90% at 100% 0%, rgba(227, 168, 87, 0.10) 0%, rgba(227, 168, 87, 0) 55%), radial-gradient(90% 80% at 0% 100%, rgba(36, 87, 197, 0.18) 0%, rgba(36, 87, 197, 0) 60%)' } as object) }}>
-          <Eyebrow c="sun">{!expenses.length ? 'Money' : mine > 0.004 ? 'You get back' : mine < -0.004 ? 'You owe' : 'All square'}</Eyebrow>
-          {expenses.length ? (
-            <T v="hero" c="heroText" style={{ fontSize: 44, lineHeight: 50 }}>
+          <View style={{ backgroundColor: c.hero, borderRadius: 10, padding: 18, gap: 4, ...({ boxShadow: c.heroShadow } as ViewStyle) }}>
+            <T v="bodyStrong" c="heroSub">
+              {mine > 0.004 ? 'You get back' : mine < -0.004 ? 'You owe' : 'All square'}
+            </T>
+            <T v="hero" c="heroText" style={{ fontSize: 52, lineHeight: 54, fontVariant: ['tabular-nums'] }}>
               {inr(Math.abs(mine))}
             </T>
-          ) : (
-            <T v="title" c="heroText">
-              Add what you spend as you go
+            <T v="caption" c="heroSub">
+              {mine > 0.004 ? line(owedToMe, true) : mine < -0.004 ? line(iOwe, false) : 'Nobody owes you and you owe nobody right now.'}
             </T>
-          )}
-          <T v="caption" c="heroSub">
-            {!expenses.length
-              ? 'Food, autos, tickets: split each one equally, by shares or by exact amounts. Settle up works out the fewest payments.'
-              : mine > 0.004
-                ? line(owedToMe, true)
-                : mine < -0.004
-                  ? line(iOwe, false)
-                  : 'Nobody owes you and you owe nobody right now.'}
-          </T>
-          {expenses.length ? (
-            <Row gap={10} style={{ marginTop: 6 }}>
+            <Row gap={10} style={{ marginTop: 10 }}>
               {mine > 0.004 && owedToMe.length ? (
-                <Pressable accessibilityRole="button" onPress={() => { track('upi_ask_opened'); setAsking(true); }} style={({ pressed }) => [heroBtn(c.heroBtn), pressed && { opacity: 0.85 }]}>
-                  <Icon name="whatsapp" size={16} color={c.heroBtnText} />
-                  <T v="bodyStrong" c="heroBtnText">
-                    Ask with UPI
-                  </T>
-                </Pressable>
+                <Button
+                  label="Ask with UPI"
+                  icon="whatsapp"
+                  kind="amber"
+                  onPress={() => {
+                    track('upi_ask_opened');
+                    setAsking(true);
+                  }}
+                />
               ) : null}
-              <Pressable accessibilityRole="button" onPress={() => router.push(`${base}/settle`)} style={({ pressed }) => [mine > 0.004 ? heroGhost : heroBtn(c.heroBtn), pressed && { opacity: 0.85 }]}>
-                <T v="bodyStrong" c={mine > 0.004 ? 'heroText' : 'heroBtnText'}>
+              <Pressable accessibilityRole="button" onPress={() => router.push(`${base}/settle`)} style={({ pressed }) => [heroGhost, pressed && { opacity: 0.8 }]}>
+                <T v="bodyStrong" c="heroText">
                   {Math.abs(mine) > 0.004 ? 'Settle up' : 'See payments'}
                 </T>
               </Pressable>
             </Row>
-          ) : null}
-        </View>
-        ) : null}
-        {total || planned ? (
-          <Card gap={8}>
-            <Row between>
-              <T v="caption" c="textSecondary">
-                Spent so far
-              </T>
-              {planned ? (
-                <T v="label" c="mute">
-                  {`of about ${inr(planned)} planned`}
-                </T>
-              ) : null}
-            </Row>
-            <T v="amount" style={{ fontSize: 32, lineHeight: 38 }}>
-              {inr(total)}
-            </T>
-            {scale ? (
-              <View style={{ flexDirection: 'row', gap: 3, height: 8 }}>
-                {byCat.map((x) => (
-                  <View key={x.k} style={{ width: `${(x.v / scale) * 100}%`, minWidth: 6, borderRadius: 4, backgroundColor: catColor(c, x.k) }} />
-                ))}
-                <View style={{ flex: 1, borderRadius: 4, backgroundColor: c.segTrack }} />
-              </View>
-            ) : null}
-            {byCat.length ? (
-              <Row gap={12} wrap>
-                {byCat.map((x) => (
-                  <Row key={x.k} gap={5}>
-                    <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: catColor(c, x.k) }} />
-                    <T v="label" c="textSecondary">{`${CAT[x.k].label} ${inr(x.v)}`}</T>
-                  </Row>
-                ))}
-              </Row>
-            ) : null}
-          </Card>
+          </View>
         ) : null}
         {canPost && mineToClaim.length && !notMe ? (
           <Card gap={8}>
@@ -201,45 +121,66 @@ export default function Expenses() {
             {claimed ? <Button label={`Yes, I'm ${claimed.name}`} small grow={false} loading={claiming} onPress={doClaim} /> : null}
           </Card>
         ) : null}
-        {expenses.length === 0 ? (
-          null
-        ) : (
-          <Card gap={0} style={{ paddingVertical: 2 }}>
-            <View style={{ paddingTop: 14, paddingBottom: 2 }}>
-              <Eyebrow>Latest</Eyebrow>
-            </View>
-            {expenses.map((e, i) => (
-              <View key={e.id}>
-                <Pressable accessibilityRole="button" onPress={() => show(e)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11 }}>
-                  <View style={{ width: 40, height: 40, borderRadius: 8, backgroundColor: c.tint, alignItems: 'center', justifyContent: 'center' }}>
-                    <Icon name={CAT[e.category]?.icon ?? 'receipt'} size={19} color={catColor(c, e.category)} />
-                  </View>
-                  <Col gap={1} style={{ flex: 1 }}>
-                    <T v="bodyStrong" mask>
-                      {e.title}
-                    </T>
-                    <T v="caption" c="textSecondary">
-                      {splitLabel(e)}
-                    </T>
-                  </Col>
-                  <T v="bodyStrong">{inr(e.amount)}</T>
-                </Pressable>
-                {i < expenses.length - 1 ? <View style={{ height: 1, backgroundColor: c.hairline, marginLeft: 52 }} /> : null}
-              </View>
-            ))}
-          </Card>
-        )}
-      </Screen>
-      {canPost ? (
-        <View style={{ position: 'absolute', right: 20, bottom: 18 }}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Add a spend" onPress={() => router.push(`${base}/add-expense`)} style={({ pressed }) => [{ height: 54, paddingHorizontal: 22, borderRadius: 27, backgroundColor: c.action, flexDirection: 'row', alignItems: 'center', gap: 8, ...({ boxShadow: '0 6px 18px rgba(36, 87, 197, 0.28)', cursor: 'pointer' } as object) }, pressed && { opacity: 0.85 }]}>
-            <Icon name="plus" size={18} color={c.onAction} />
-            <T v="bodyStrong" c="onAction">
-              Add a spend
+        <Bill>
+          {expenses.length && canPost ? <View style={{ paddingTop: 6, paddingBottom: 8 }}>{add}</View> : null}
+          {expenses.length ? (
+            expenses.map((e) => (
+              <Pressable key={e.id} accessibilityRole="button" onPress={() => show(e)} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, ...({ cursor: 'pointer' } as object) }, pressed && { opacity: 0.7 }]}>
+                <Icon name={CAT[e.category]?.icon ?? 'receipt'} size={20} color={catColor(c, e.category)} />
+                <Col gap={1} style={{ flex: 1 }}>
+                  <T v="bodyStrong" mask>
+                    {e.title}
+                  </T>
+                  <T v="caption" c="textSecondary">
+                    {splitLabel(e)}
+                  </T>
+                </Col>
+                <T v="bodyStrong">{inr(e.amount)}</T>
+              </Pressable>
+            ))
+          ) : (
+            <Col gap={4} style={{ paddingTop: 6, paddingBottom: 12 }}>
+              <T v="title">No spends yet</T>
+              <T v="body" c="textSecondary">
+                Add food, autos and tickets as you go. The app splits each one the way you say, then works out the fewest payments to make everyone even.
+              </T>
+              {canPost ? <View style={{ marginTop: 10 }}>{add}</View> : null}
+            </Col>
+          )}
+          <Tear />
+          <Row between style={{ alignItems: 'baseline', paddingTop: 8 }}>
+            <T v="bodyStrong">Spent so far</T>
+            <T v="amount" style={{ fontSize: 32, lineHeight: 38 }}>
+              {inr(total)}
             </T>
-          </Pressable>
-        </View>
-      ) : null}
+          </Row>
+          {scale ? (
+            <Col gap={8} style={{ paddingTop: 4 }}>
+              <View style={{ flexDirection: 'row', gap: 2, height: 10 }}>
+                {byCat.map((x) => (
+                  <View key={x.k} style={{ width: `${(x.v / scale) * 100}%`, minWidth: 6, borderRadius: 2, backgroundColor: catColor(c, x.k) }} />
+                ))}
+                <View style={{ flex: 1, borderRadius: 2, backgroundColor: c.segTrack }} />
+              </View>
+              {byCat.length ? (
+                <Row gap={12} wrap>
+                  {byCat.map((x) => (
+                    <Row key={x.k} gap={5}>
+                      <View style={{ width: 9, height: 9, borderRadius: 2, backgroundColor: catColor(c, x.k) }} />
+                      <T v="label" c="textSecondary">{`${CAT[x.k].label} ${inr(x.v)}`}</T>
+                    </Row>
+                  ))}
+                </Row>
+              ) : null}
+              {planned ? (
+                <T v="caption" c="textSecondary">
+                  {`The plan expects about ${inr(planned)} for the whole group.`}
+                </T>
+              ) : null}
+            </Col>
+          ) : null}
+        </Bill>
+      </Screen>
 
       <AskSheet visible={asking} onClose={() => setAsking(false)} rows={owedToMe.map((t) => ({ id: t.from, name: realName(t.from), amount: t.amount }))} trip={trip.title} myName={realName(me)} />
 
@@ -282,5 +223,22 @@ export default function Expenses() {
   );
 }
 
-const heroBtn = (bg: string) => ({ flex: 1, height: 46, borderRadius: 10, backgroundColor: bg, flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const, gap: 6, ...({ cursor: 'pointer' } as object) });
-const heroGhost = { flex: 1, height: 46, borderRadius: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)', alignItems: 'center' as const, justifyContent: 'center' as const, ...({ cursor: 'pointer' } as object) };
+const heroGhost = { flex: 1, height: 48, borderRadius: radius.button, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.35)', alignItems: 'center' as const, justifyContent: 'center' as const, ...({ cursor: 'pointer' } as object) };
+
+/** The group's bill: one strip of paper, torn off at the foot. */
+function Bill({ children }: { children: ReactNode }) {
+  const { c } = useTheme();
+  const teeth = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='13' height='8'><path d='M0 0h13v1L6.5 8 0 1z' fill='${c.card}'/></svg>`)}") 50% 0 / 13px 8px repeat-x`;
+  return (
+    <View style={web ? ({ filter: c.billShadow } as object) : null}>
+      <View style={{ backgroundColor: c.card, borderTopLeftRadius: 6, borderTopRightRadius: 6, paddingHorizontal: 18, paddingTop: 10, paddingBottom: 14 }}>{children}</View>
+      <View style={[{ height: 8, marginTop: -0.5 }, web ? ({ background: teeth } as object) : { backgroundColor: c.card }]} />
+    </View>
+  );
+}
+
+/** The dashed line above a total. */
+function Tear() {
+  const { c } = useTheme();
+  return <View style={{ height: 0, borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: c.borderStrong, marginTop: 6 }} />;
+}

@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '@/components/Icon';
 import { PaperWorld } from '@/components/PaperWorld';
 import { T } from '@/components/ui';
+import { useChrome } from '@/lib/chrome';
 import { gpuTier } from '@/lib/gpu';
 import { useReduceMotion } from '@/lib/motion';
 import type { Mode } from '@/lib/paper/kit';
@@ -14,6 +15,7 @@ import { sceneFor } from '@/lib/paper/match';
 import { clockAt } from '@/lib/paper/names';
 import { modeIn, peopleIn } from '@/lib/paper/read';
 import { skyAt } from '@/lib/paper/sky';
+import { useAir, wantWeather } from '@/lib/paper/weather';
 import { whereIs } from '@/lib/paper/where';
 import { useTheme } from '@/theme';
 import { radius } from '@/theme/tokens';
@@ -133,7 +135,16 @@ export function HomeStage({
     return () => clearInterval(t);
   }, []);
   const [lat, lon] = world.at;
-  const sky = useMemo(() => skyAt([lat, lon], minute), [lat, lon, minute]);
+  const air = useAir(world.at);
+  const grey = air?.grey ?? 0;
+  const sky = useMemo(() => skyAt([lat, lon], minute, grey), [lat, lon, minute, grey]);
+  // The weather for every page, in one small request once the first view is up.
+  const everywhere = pages.map((p) => p.at.join()).join(';');
+  useEffect(() => {
+    const t = setTimeout(() => wantWeather(everywhere.split(';').map((s) => s.split(',').map(Number) as [number, number])), 480);
+    return () => clearTimeout(t);
+  }, [everywhere]);
+  useChrome(sky.top);
 
   // Left alone, it turns a few pages to show there is more, then comes back and waits.
   const [touched, setTouched] = useState(false);
@@ -197,7 +208,7 @@ export function HomeStage({
             <Icon name="chevron-down" size={15} color={sky.ink} strokeWidth={2.2} />
           </Pressable>
           <T v="bodyStrong" c={sky.ink} style={[{ fontSize: 15, lineHeight: 20, fontVariant: ['tabular-nums'] }, lift]}>
-            {away ? `${time} there` : time}
+            {[air ? `${air.word ? `${air.word}, ` : ''}${String(air.temp).replace('-', '−')}°` : null, away ? `${time} there` : time].filter(Boolean).join(', ')}
           </T>
         </View>
         {wide && !text.trim() ? (

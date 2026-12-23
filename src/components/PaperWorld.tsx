@@ -27,7 +27,6 @@ export type PaperWorldProps = {
   base?: number;
   /** Keeps the name below this, 0..1 up the picture, when buttons sit over the sky. */
   roof?: number;
-  rain?: number;
   /** The moment to show; now by default. */
   when?: Date;
   /** Called when someone swipes the picture sideways: 1 is onwards, -1 is back. */

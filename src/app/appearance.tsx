@@ -53,12 +53,12 @@ export default function Appearance() {
       <Card gap={12}>
         <Row gap={12} center={false}>
           <Col gap={2} style={{ flex: 1 }}>
-            <T v="bodyStrong">Theme each trip by its place</T>
+            <T v="bodyStrong">Colour each chat by its place</T>
             <T v="caption" c="textSecondary">
-              Header art, chat wallpaper and your chat bubbles follow the place. Buttons and text stay the same.
+              Your bubbles in a trip’s chat take the colour of where you’re going.
             </T>
           </Col>
-          <Toggle on={tripThemes} onChange={(v) => { setTripThemes(v); track('trip_themes_toggled', { on: v }); }} label="Theme each trip by its place" />
+          <Toggle on={tripThemes} onChange={(v) => { setTripThemes(v); track('trip_themes_toggled', { on: v }); }} label="Colour each chat by its place" />
         </Row>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 12 }}>
           {THEME_NAMES.map((t) => (

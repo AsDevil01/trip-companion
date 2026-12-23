@@ -128,6 +128,30 @@ export function mixLight(a: Light, b: Light, t: number): Light {
   if (a.moon === b.moon) out.sun = { x: mix(a.sun.x, b.sun.x, t), y: mix(a.sun.y, b.sun.y, t), r: mix(a.sun.r, b.sun.r, t) };
   return out as Light;
 }
+/** The same light on a grey day: colours washed out, the sun behind cloud, lamps on early. 0 is clear, 1 is a downpour. */
+export function cloudy(l: Light, g: number): Light {
+  if (!g) return l;
+  const wash = (c: RGB, amt: number, dim: number): RGB => {
+    const y = (c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11) * (1 - dim * g);
+    return mixC([c[0] * (1 - dim * g), c[1] * (1 - dim * g), c[2] * (1 - dim * g)], [y * 0.93, y * 0.99, y * 1.08], amt * g);
+  };
+  const hor = wash(l.hor, 0.8, 0.2);
+  return {
+    ...l,
+    top: wash(l.top, 0.75, 0.2),
+    mid: wash(l.mid, 0.8, 0.18),
+    hor,
+    near: mixC(wash(l.near, 0.8, 0.16), hor, 0.5 * g),
+    disc: mixC(l.disc, hor, 0.8 * g),
+    air: wash(l.air, 0.8, 0.16),
+    airAmt: Math.min(0.85, l.airAmt + 0.14 * g),
+    tint: mulC(wash(l.tint, 0.5, 0), mixC([1, 1, 1], [0.8, 0.85, 0.92], g)),
+    rim: wash(l.rim, 0.6, 0.2),
+    glow: l.glow * (1 - 0.75 * g),
+    stars: l.stars * (1 - g),
+    night: Math.max(l.night, 0.3 * g),
+  };
+}
 /** The colour of the dark ground at the very front, for the screen that carries on below the picture. */
 export function groundColour(l: Light): RGB {
   const r = lit([hex('#0A1630'), hex('#12244A'), hex('#27467A')], 1, l, { deep: 1.15 });

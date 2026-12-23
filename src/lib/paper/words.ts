@@ -57,7 +57,21 @@ export function fit(name: string, wide: number, maxSize: number) {
   return { ls, face, size };
 }
 
-export function wordsLayer(w: Words, o: { half: number; base?: number; roof?: number; z?: number; max?: number; pad?: number }): SheetLayer {
+export type Lay = {
+  lines: string[];
+  face: string;
+  /** Letter size, line height and the height of the local name, as shares of the picture's height. */
+  size: number;
+  step: number;
+  localSize: number;
+  /** Baseline of the last line, from the bottom, and the left edge, from the left. */
+  base: number;
+  left: number;
+  top: number;
+};
+
+/** Where a name stands in a picture that is `half` * 2 wide and 1 high. */
+export function layName(w: Words, o: { half: number; base?: number; roof?: number; max?: number; pad?: number }): Lay {
   const pad = o.pad ?? 0.05;
   let base = o.base ?? 0.655;
   const avail = Math.min(o.half * 2 - pad * 2, 1.5);
@@ -71,16 +85,19 @@ export function wordsLayer(w: Words, o: { half: number; base?: number; roof?: nu
     if (tall(f.size, f.ls.length) > room) f = fit(w.name, avail, ((o.max ?? 0.235) * room) / tall(f.size, f.ls.length));
     if (tall(f.size, f.ls.length) > room) f = { ...f, size: (f.size * room) / tall(f.size, f.ls.length) };
   }
-  const x = -o.half + pad;
-  const lh = f.size * 0.8;
-  const localSize = local(f.size);
-  const top = base + tall(f.size, f.ls.length);
+  return { lines: f.ls, face: f.face, size: f.size, step: f.size * 0.8, localSize: local(f.size), base, left: pad, top: base + tall(f.size, f.ls.length) };
+}
+
+export function wordsLayer(w: Words, o: { half: number; base?: number; roof?: number; z?: number; max?: number; pad?: number }): SheetLayer {
+  const f = layName(w, o);
+  const x = -o.half + f.left;
+  const last = f.lines.length - 1;
   return {
     kind: 'sheet',
     tag: 'words',
     z: o.z ?? 0.2,
-    y0: base - f.size * 0.3,
-    y1: top + 0.07,
+    y0: f.base - f.size * 0.3,
+    y1: f.top + 0.07,
     ramp: 'text',
     draw: (s: Sheet) => {
       const g = s.g;
@@ -94,8 +111,8 @@ export function wordsLayer(w: Words, o: { half: number; base?: number; roof?: nu
         g.fillText(text, 0, 0);
         g.restore();
       };
-      f.ls.forEach((l, i) => put(l, f.face, f.size, x - f.size * 0.03, base + lh * (f.ls.length - 1 - i)));
-      if (w.local) put(w.local, FACE.local, localSize, x, base + lh * (f.ls.length - 1) + f.size * 0.7 + localSize * 0.34);
+      f.lines.forEach((l, i) => put(l, f.face, f.size, x - f.size * 0.03, f.base + f.step * (last - i)));
+      if (w.local) put(w.local, FACE.local, f.localSize, x, f.base + f.step * last + f.size * 0.7 + f.localSize * 0.34);
     },
   };
 }

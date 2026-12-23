@@ -6,9 +6,11 @@ import { StyleSheet, View } from 'react-native';
 import { gpuTier } from '@/lib/gpu';
 import { useReduceMotion } from '@/lib/motion';
 import { letters } from '@/lib/paper/letters';
-import { css, groundColour, type Light, lightAt } from '@/lib/paper/light';
+import { cloudy, css, groundColour, type Light, lightAt } from '@/lib/paper/light';
 import { loadPaper } from '@/lib/paper/load';
 import type { Stage } from '@/lib/paper/stage';
+import { useAir } from '@/lib/paper/weather';
+import { type Lay, layName } from '@/lib/paper/words';
 
 import type { PaperWorldProps } from './PaperWorld';
 
@@ -17,7 +19,7 @@ export type { PaperWorldProps } from './PaperWorld';
 /** A plain sky in the right light, with the ground in place, for the moment before the paper goes up. */
 const sky = (l: Light) => `linear-gradient(0deg, ${css(groundColour(l))} 7%, transparent 7%), linear-gradient(180deg, ${css(l.top)} 0%, ${css(l.mid)} 46%, ${css(l.hor)} 74%)`;
 
-export function PaperWorld({ id, place, name, local, at, height, people = 4, mode = null, lit = 1, build = null, base, roof, rain = 0, when, onTurn, label, style, children }: PaperWorldProps) {
+export function PaperWorld({ id, place, name, local, at, height, people = 4, mode = null, lit = 1, build = null, base, roof, when, onTurn, label, style, children }: PaperWorldProps) {
   const box = useRef<HTMLDivElement | null>(null);
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const stage = useRef<Stage | null>(null);
@@ -33,15 +35,20 @@ export function PaperWorld({ id, place, name, local, at, height, people = 4, mod
     const every = setInterval(() => setTick((v) => v + 1), 60_000);
     return () => clearInterval(every);
   }, [t]);
+  // The weather there now. A picture of another moment has a clear sky.
+  const air = useAir(t ? null : at);
+  const grey = air?.grey ?? 0;
+  const rain = air?.rain ?? 0;
+  const snow = !!air?.snow;
   // eslint-disable-next-line react-hooks/exhaustive-deps -- tick: read the clock again each minute
-  const plain = useMemo(() => lightAt(t ? new Date(t) : new Date(), lat, lon), [t, lat, lon, tick]);
+  const plain = useMemo(() => cloudy(lightAt(t ? new Date(t) : new Date(), lat, lon), grey), [t, lat, lon, tick, grey]);
 
   // What the drawing code needs next; it reads this whenever it is ready.
-  const want = useRef({ id, place, name, local, at, people, mode, lit, build, base, roof, rain, t });
+  const want = useRef({ id, place, name, local, at, people, mode, lit, build, base, roof, rain, snow, grey, t });
   const shown = useRef<{ id: string; place: string; name?: string; people: number; mode: string | null } | null>(null);
   const apply = useRef<() => void>(() => {});
   useEffect(() => {
-    want.current = { id, place, name, local, at, people, mode, lit, build, base, roof, rain, t };
+    want.current = { id, place, name, local, at, people, mode, lit, build, base, roof, rain, snow, grey, t };
     apply.current();
   });
 
@@ -75,9 +82,11 @@ export function PaperWorld({ id, place, name, local, at, height, people = 4, mod
           const w = want.current;
           return k.scene(w.id, { words: w.name ? { name: w.name, local: w.local } : undefined, people: w.people, mode: w.mode, base: w.base, roof: w.roof }, w.place);
         };
+        let greyed = 0;
         const relight = (smooth: boolean, sc = make()) => {
           const w = want.current;
-          st.setLight(lightAt(w.t ? new Date(w.t) : new Date(), w.at[0], w.at[1], { horizon: sc.horizon, faces: sc.faces, moon: sc.moon, half: half() }), smooth);
+          greyed = w.grey;
+          st.setLight(cloudy(lightAt(w.t ? new Date(w.t) : new Date(), w.at[0], w.at[1], { horizon: sc.horizon, faces: sc.faces, moon: sc.moon, half: half() }), w.grey), smooth);
         };
         shown.current = null;
         let busy = false;
@@ -87,9 +96,13 @@ export function PaperWorld({ id, place, name, local, at, height, people = 4, mod
           const s = shown.current;
           st.setBuild(w.build);
           st.setLit(w.lit);
-          st.setRain(w.rain);
+          st.setRain(w.rain, w.snow);
           const same = s && s.id === w.id && s.place === w.place && s.name === w.name;
-          if (same && s.mode === w.mode && s.people === w.people) return;
+          if (same && s.mode === w.mode && s.people === w.people) {
+            // Clouds came over, or cleared.
+            if (w.grey !== greyed) relight(true);
+            return;
+          }
           if (!same && s) {
             // The new name's letters have to be here before it can be cut.
             busy = true;
@@ -185,6 +198,28 @@ export function PaperWorld({ id, place, name, local, at, height, people = 4, mod
     };
   }, [life, calm]);
 
+  const [lay, setLay] = useState<Lay | null>(null);
+  // The plain name only shows when the picture is taking its time, or isn't coming.
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setLate(true), gpuTier() === 'none' ? 0 : 1400);
+    return () => clearTimeout(t);
+  }, []);
+  useEffect(() => {
+    if (!name) return;
+    let on = true;
+    const put = () => {
+      const el = box.current;
+      if (on && el && el.clientHeight) setLay(layName({ name, local }, { half: el.clientWidth / el.clientHeight / 2, base, roof }));
+    };
+    void letters(name, local).then(put);
+    window.addEventListener('resize', put);
+    return () => {
+      on = false;
+      window.removeEventListener('resize', put);
+    };
+  }, [name, local, base, roof, height]);
+
   // Swipe sideways to turn the page; up and down still scrolls.
   const from = useRef<{ x: number; y: number; t: number } | null>(null);
   const touch = onTurn
@@ -220,9 +255,32 @@ export function PaperWorld({ id, place, name, local, at, height, people = 4, mod
         {/* Its ground fades into the plain ground colour, so whatever comes below joins without a seam. */}
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: -1, height: '9%', minHeight: 20, backgroundImage: `linear-gradient(0deg, ${css(groundColour(plain))} 12%, transparent)` }} />
       </div>
+      {name ? <Name name={name} local={local} lay={lay} height={height} ink={css(plain.text)} seen={!up && late} /> : null}
       <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
         {children}
       </View>
     </View>
+  );
+}
+
+/** The place's name as plain text, standing exactly where the paper letters will. Once they're up it is only there to be read out. */
+function Name({ name, local, lay, height, ink, seen }: { name: string; local?: string; lay: Lay | null; height: number; ink: string; seen: boolean }) {
+  const px = (v: number) => v * height;
+  const line = (size: number, base: number, left: number, face: string): React.CSSProperties => ({ position: 'absolute', left, bottom: base, fontFamily: `${face}, AnekTight_800, system-ui, sans-serif`, fontWeight: 400, fontSize: size, lineHeight: 1, whiteSpace: 'nowrap', transform: 'translateY(21%)' });
+  return (
+    <h1 data-name={seen ? 'text' : 'paper'} style={{ position: 'absolute', inset: 0, margin: 0, overflow: 'hidden', color: ink, opacity: seen && lay ? 1 : 0, pointerEvents: 'none', userSelect: 'none' }}>
+      {local && lay ? (
+        <span lang="und" aria-hidden style={line(px(lay.localSize), px(lay.base + lay.step * (lay.lines.length - 1) + lay.size * 0.7 + lay.localSize * 0.34), px(lay.left), 'AnekLocal')}>
+          {local}
+        </span>
+      ) : null}
+      {lay
+        ? lay.lines.map((l, i) => (
+            <span key={l} style={line(px(lay.size), px(lay.base + lay.step * (lay.lines.length - 1 - i)), px(lay.left - lay.size * 0.03), lay.face)}>
+              {l + (i < lay.lines.length - 1 ? ' ' : '')}
+            </span>
+          ))
+        : name}
+    </h1>
   );
 }

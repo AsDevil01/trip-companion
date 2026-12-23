@@ -41,7 +41,7 @@ export function PackingCard({ trip, me, solo, always }: { trip: Trip; me: string
       <View style={{ flex: 1, gap: 4 }}>
         {when ? (
           <T v="label" c="sunText">
-            {when.toUpperCase()}
+            {when}
           </T>
         ) : null}
         <T v="bodyStrong">{title}</T>
