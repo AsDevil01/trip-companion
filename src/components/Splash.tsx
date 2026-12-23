@@ -1,10 +1,8 @@
-// The first thing anyone sees while the app gets ready: a night sky, a rising sun, the sea, and the name.
-// It matches the splash in public/index.html, so the hand-over from the page to the app doesn't flash.
+// The first thing anyone sees in the phone apps while they get ready: Home's sky before its paper stands up, and the name.
+// On the web the page draws the same thing itself (public/index.html), before this code arrives.
 import { LinearGradient } from 'expo-linear-gradient';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-
-export const SPLASH = { ink: '#0F1B2E', sun: '#F4C77B', glow: '#E8935A', w1: '#2E4E78', w2: '#2A5FCC', w3: '#8EC5C2' };
 
 /** On the web, tells the page's own splash (public/index.html) to fade: the app has drawn its first screen. */
 export function splashDone() {
@@ -12,28 +10,22 @@ export function splashDone() {
 }
 
 export function Splash() {
-  const web = Platform.OS === 'web';
-  // On the web the page's own splash is already showing (same picture, drawn before the code arrived): keep it.
-  if (web && typeof document !== 'undefined' && document.getElementById('tc-splash')) return <View style={{ flex: 1 }} />;
+  // On the web the page's own splash is already showing: keep it.
+  if (Platform.OS === 'web' && typeof document !== 'undefined' && document.getElementById('tc-splash')) return <View style={{ flex: 1 }} />;
   return (
-    <View accessibilityLabel="Trip Companion is opening" style={{ flex: 1, backgroundColor: SPLASH.ink, overflow: 'hidden' }}>
-      <LinearGradient colors={['#0F1B2E', '#1D2A4A', '#6B3F4E', '#E8935A']} locations={[0, 0.45, 0.72, 1]} style={StyleSheet.absoluteFill} />
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: '30%', alignItems: 'center' }}>
-        <View
-          style={[
-            { width: 132, height: 132, borderRadius: 66, backgroundColor: SPLASH.sun },
-            web ? ({ boxShadow: '0 0 80px 30px rgba(244,199,123,0.45)', animation: 'tc-sunrise 1.6s cubic-bezier(.16,1,.3,1) both' } as object) : null,
-          ]}
-        />
+    <View accessibilityLabel="Trip Companion is opening" style={{ flex: 1, backgroundColor: '#122449' }}>
+      <View style={{ flex: 1, overflow: 'hidden' }}>
+        <LinearGradient colors={['#2F8AD6', '#7FC3EC', '#FBF1D8']} locations={[0, 0.46, 0.78]} style={StyleSheet.absoluteFill} />
+        <Text style={{ position: 'absolute', left: 18, right: 18, bottom: '50%', fontFamily: 'AnekTight_800', fontSize: 76, lineHeight: 70, color: '#0F1B2E' }}>{'Trip\nCompanion'}</Text>
+        <Svg width="100%" height="34%" viewBox="0 0 400 150" preserveAspectRatio="none" style={{ position: 'absolute', left: 0, bottom: -1 }}>
+          <Path fill="#A7A898" d="M0 92C26 78 44 40 66 34c18-5 30 26 48 28 22 2 34-52 62-58 26-5 42 58 66 60 18 2 28-24 48-26 26-3 38 40 60 42 20 2 34-14 50-16v86H0z" />
+        </Svg>
+        <Svg width="100%" height="21%" viewBox="0 0 400 100" preserveAspectRatio="none" style={{ position: 'absolute', left: 0, bottom: -1 }}>
+          <Path fill="#5D687E" d="M0 40c30-16 62-30 96-24 38 7 58 34 96 34 40 0 60-36 104-38 40-2 70 22 104 20v68H0z" />
+        </Svg>
       </View>
-      <Svg width="100%" height="38%" viewBox="0 0 400 240" preserveAspectRatio="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
-        <Path d="M0 40 C 90 0, 190 10, 260 40 S 360 70, 400 30 L400 240 L0 240 Z" fill={SPLASH.w1} />
-        <Path d="M0 95 C 110 60, 210 70, 290 100 S 370 120, 400 90 L400 240 L0 240 Z" fill={SPLASH.w2} />
-        <Path d="M0 160 C 100 130, 220 140, 300 165 S 380 180, 400 150 L400 240 L0 240 Z" fill={SPLASH.w3} />
-      </Svg>
-      <View style={{ position: 'absolute', top: '22%', left: 24, right: 24, alignItems: 'center', gap: 8 }}>
-        <Text style={{ fontFamily: 'Fraunces_500Medium', fontSize: 38, lineHeight: 44, color: '#FFFFFF', letterSpacing: -0.8, textAlign: 'center' }}>Trip Companion</Text>
-        <Text style={{ fontFamily: 'Manrope_500Medium', fontSize: 15, lineHeight: 21, color: 'rgba(255,255,255,0.78)', textAlign: 'center' }}>Trips with friends, planned in a minute</Text>
+      <View style={{ height: 326, paddingHorizontal: 20, paddingTop: 22 }}>
+        <Text style={{ fontFamily: 'Anek_400', fontSize: 16, lineHeight: 22, color: '#E6ECF7' }}>Trips with friends, planned in a minute.</Text>
       </View>
     </View>
   );

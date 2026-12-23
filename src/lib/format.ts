@@ -29,6 +29,9 @@ export function day(s?: string | null): string {
   return d ? `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}` : '';
 }
 
+/** Any 2027-01-01 inside a sentence, written the way people say it. */
+export const niceDates = (s?: string | null): string => (s ?? '').replace(/\b\d{4}-\d{2}-\d{2}\b/g, (d) => day(d) || d);
+
 export function shortDay(s?: string | null): string {
   const d = parseDay(s);
   return d ? `${DAYS[d.getDay()]} ${d.getDate()}` : '';

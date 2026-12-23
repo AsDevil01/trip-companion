@@ -1,9 +1,8 @@
-// Full font files for the phone apps.
+// One family for the whole app: Anek Latin by Ek Type (SIL Open Font License). Full files for the phone apps.
 export const FONTS = {
-  Fraunces_400Regular: require('@expo-google-fonts/fraunces/400Regular/Fraunces_400Regular.ttf'),
-  Fraunces_500Medium: require('@expo-google-fonts/fraunces/500Medium/Fraunces_500Medium.ttf'),
-  Manrope_400Regular: require('@expo-google-fonts/manrope/400Regular/Manrope_400Regular.ttf'),
-  Manrope_500Medium: require('@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ttf'),
-  Manrope_600SemiBold: require('@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.ttf'),
-  Manrope_700Bold: require('@expo-google-fonts/manrope/700Bold/Manrope_700Bold.ttf'),
+  Anek_400: require('../../assets/fonts/native/Anek_400.ttf'),
+  Anek_500: require('../../assets/fonts/native/Anek_500.ttf'),
+  Anek_600: require('../../assets/fonts/native/Anek_600.ttf'),
+  Anek_700: require('../../assets/fonts/native/Anek_700.ttf'),
+  AnekTight_800: require('../../assets/fonts/native/AnekTight_800.ttf'),
 };

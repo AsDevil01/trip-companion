@@ -1,6 +1,12 @@
 import { addDays, isoDay, parseDay } from './format';
 
-export type LongWeekend = { label: string; start: string; end: string };
+export type LongWeekend = {
+  label: string;
+  start: string;
+  end: string;
+  /** The holiday itself. */
+  day: string;
+};
 
 function easter(y: number) {
   const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
@@ -39,13 +45,23 @@ export function longWeekends(today = isoDay(new Date()), max = 6): LongWeekend[]
       else continue;
       // New Year is celebrated on the night of 31 December, so its trip starts there by the 31st.
       if (label === 'New Year' && start > `${yr - 1}-12-31`) start = `${yr - 1}-12-31`;
-      if (start > today) out.push({ label, start, end });
+      if (start > today) out.push({ label, start, end, day: d });
     }
   }
   return out
     .sort((a, b) => a.start.localeCompare(b.start))
     .filter((w) => w.start <= addDays(today, 200))
     .slice(0, max);
+}
+
+/** Each day of a long weekend, for a calendar: the holiday, days you'd need to take off, and the weekend. */
+export function weekendDays(w: LongWeekend): { date: string; kind: 'holiday' | 'weekend' | 'leave' }[] {
+  const out: { date: string; kind: 'holiday' | 'weekend' | 'leave' }[] = [];
+  for (let d = w.start; d <= w.end; d = addDays(d, 1)) {
+    const wd = weekday(d);
+    out.push({ date: d, kind: d === w.day ? 'holiday' : wd === 0 || wd === 6 ? 'weekend' : 'leave' });
+  }
+  return out;
 }
 
 /** Days in a trip, counting both ends ("3 days"). */

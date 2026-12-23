@@ -33,7 +33,7 @@ export default function About() {
         {`Place photos come from Wikipedia and Wikimedia Commons, under their free licences.${hotelsOn ? ' Hotel photos and prices come from our hotel partner, Nuitée (liteAPI).' : ''}`}
       </T>
       <T v="caption" c="textSecondary">
-        3D pictures: Fluent Emoji by Microsoft (MIT licence). Globe: COBE by Shu Ding (MIT licence).
+        The paper pictures are drawn by the app as you watch, in the light of that hour at that place. Lettering: Anek by Ek Type, and Noto by Google for the other scripts (SIL Open Font License).
       </T>
     </Screen>
   );

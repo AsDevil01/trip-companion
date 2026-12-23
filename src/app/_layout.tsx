@@ -5,11 +5,14 @@ import { ErrorBoundaryProps, Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, Text, useColorScheme, View } from 'react-native';
+import { Platform, Pressable, Text, useColorScheme, useWindowDimensions, View, type ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Col, Notice, Sheet, T, ToastProvider } from '@/components/ui';
+import { Button, T, ToastProvider } from '@/components/ui';
 import { initAnalytics, screen, setConsent, track } from '@/lib/analytics';
 import { AuthProvider, useAuth } from '@/lib/auth';
+import { setBaseChrome } from '@/lib/chrome';
+import { motionTag } from '@/lib/motion';
 import { startOfflineWorker } from '@/lib/offline';
 import { installTransitions } from '@/lib/transitions';
 import { getItem, setItem } from '@/lib/storage';
@@ -27,11 +30,11 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
     splashDone();
     track('app_error', { network, message: String(error?.message ?? error).slice(0, 200) });
   }, [error, network]);
-  const ink = dark ? '#F2F4F8' : '#16243B';
+  const ink = dark ? '#EEF2F8' : '#0F1B2E';
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12, backgroundColor: dark ? '#0E1626' : '#FBF8F3' }}>
-      <Text style={{ fontSize: 22, fontWeight: '600', color: ink, textAlign: 'center' }}>{network ? 'The connection dropped' : 'Something went wrong'}</Text>
-      <Text style={{ fontSize: 15, lineHeight: 21, color: ink, opacity: 0.75, textAlign: 'center', maxWidth: 320 }}>
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12, backgroundColor: dark ? '#0A1228' : '#F1F4F3' }}>
+      <Text style={{ fontFamily: 'AnekTight_800', fontSize: 30, lineHeight: 34, color: ink, textAlign: 'center' }}>{network ? 'The connection dropped' : 'Something went wrong'}</Text>
+      <Text style={{ fontFamily: 'Anek_400', fontSize: 16, lineHeight: 22, color: ink, opacity: 0.8, textAlign: 'center', maxWidth: 320 }}>
         {network ? 'Part of the app didn’t load. Reload to carry on.' : 'Sorry about that. Reload to carry on; your trips are saved.'}
       </Text>
       <Pressable
@@ -41,8 +44,8 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
           if (Platform.OS === 'web' && typeof window !== 'undefined') window.location.reload();
           else retry();
         }}
-        style={{ backgroundColor: '#2457C5', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 14 }}>
-        <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '600' }}>Reload</Text>
+        style={{ backgroundColor: '#1F5CC2', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 10 }}>
+        <Text style={{ fontFamily: 'Anek_700', color: '#FFFFFF', fontSize: 16 }}>Reload</Text>
       </Pressable>
     </View>
   );
@@ -89,7 +92,7 @@ function Shell() {
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
     document.body.style.backgroundColor = c.page;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', c.page);
+    setBaseChrome(c.page);
   }, [c.page]);
 
   useEffect(() => {
@@ -116,35 +119,65 @@ function ScreenTracker() {
   return null;
 }
 
+/**
+ * Asked once, on a slip at the foot of the first screen, so the first look stays clear and nothing has to be closed first.
+ * Going on without answering records nothing, and it is asked again next time.
+ */
 function ConsentGate() {
-  const [open, setOpen] = useState(false);
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const path = usePathname();
+  const [need, setNeed] = useState(false);
+  const [askedOn, setAskedOn] = useState<string | null>(null);
   useEffect(() => {
     // consent.v1: true = record use, false = don't, missing = not asked yet.
+    let live = true;
     getItem<boolean | null>('consent.v1', null).then((ok) => {
+      if (!live) return;
       if (ok === true) setConsent(true);
-      else if (ok === null) setOpen(true);
+      else if (ok === null) setNeed(true);
     });
+    return () => {
+      live = false;
+    };
   }, []);
+  // Never over an invite: that screen has its own question. It waits for the next one, for a clear first look, and
+  // for anyone who is in the middle of typing.
+  useEffect(() => {
+    if (!need || askedOn !== null || path.startsWith('/join/')) return;
+    const t = setInterval(() => {
+      const typing = typeof document !== 'undefined' && /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName ?? '');
+      if (!typing) setAskedOn(path);
+    }, 1200);
+    return () => clearInterval(t);
+  }, [need, askedOn, path]);
   const decide = (on: boolean) => {
     setItem('consent.v1', on);
     setConsent(on);
-    setOpen(false);
+    setNeed(false);
   };
+  if (!need || askedOn !== path) return null;
+  const wide = width >= 760;
   return (
-    // Closing the sheet without choosing records nothing; it shows again next time.
-    <Sheet visible={open} onClose={() => setOpen(false)} title="Welcome to the test">
-      <Col gap={10}>
-        <T v="body">This is an early version of the app, shared with a few friends. Plan a real trip, invite people, and tell us what feels off.</T>
-        <Notice icon="shield">To improve it we record how the app is used: screens, taps, and screen recordings with anything you type hidden.</Notice>
-        <Notice icon="sparkles" tone="ai">
-          The AI runs on a free plan, so Google may use what you type to improve its products. Don&apos;t share private details like ID or bank numbers.
-        </Notice>
-        <T v="caption" c="textSecondary">
-          Prices are estimates. You book on the partner&apos;s own site; this test never takes your money.
+    <View
+      role="dialog"
+      aria-label="Welcome to the test"
+      {...motionTag({ slip: '' })}
+      style={[
+        { position: 'absolute', bottom: (wide ? 20 : 8) + insets.bottom, left: wide ? 20 : 8, right: wide ? undefined : 8, width: wide ? 420 : undefined, zIndex: 40, backgroundColor: c.card, borderRadius: 12, padding: 16, gap: 12 },
+        { boxShadow: '0 1px 0 rgba(3, 8, 22, 0.35), 0 10px 30px -6px rgba(3, 8, 22, 0.55)' } as ViewStyle,
+      ]}>
+      <View style={{ gap: 3 }}>
+        <T v="title">Welcome to the test</T>
+        <T v="caption" c="textSecondary" style={{ lineHeight: 19 }}>
+          To improve the app we record screens and taps, with anything you type hidden. The AI is on a free plan, so Google may use what you type: keep ID and bank numbers out of it.
         </T>
-        <Button label="Got it, let's plan" onPress={() => decide(true)} grow={false} />
-        <Button label="Use it without recording" kind="ghost" onPress={() => decide(false)} grow={false} />
-      </Col>
-    </Sheet>
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <Button label="Got it, let's plan" small grow={false} onPress={() => decide(true)} />
+        <Button label="Use it without recording" small grow={false} kind="secondary" onPress={() => decide(false)} />
+      </View>
+    </View>
   );
 }

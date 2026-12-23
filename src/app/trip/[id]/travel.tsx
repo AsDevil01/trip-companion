@@ -5,6 +5,7 @@ import { Linking, Pressable, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { PackingCard } from '@/components/PackingCard';
 import { useTripGeo } from '@/components/TripExtras';
+import { PlaceHead } from '@/components/TripHead';
 import { Back, Button, Card, Chip, Col, Empty, Eyebrow, Row, Screen, Sheet, T, useToast } from '@/components/ui';
 import { askTrip, sendMessage, updatePlan } from '@/lib/api';
 import { track } from '@/lib/analytics';
@@ -76,8 +77,8 @@ export default function Today() {
     ? null
     : leaveAt != null
       ? leaveAt <= nowMins
-        ? `Leave now · ${how}`
-        : `Leave by ${clockText(leaveAt)} · ${how}`
+        ? `Leave now, ${how}`
+        : `Leave by ${clockText(leaveAt)}, ${how}`
       : nextMins != null && nextMins > nowMins
         ? `Starts ${inText(nextMins - nowMins)}`
         : null;
@@ -163,25 +164,16 @@ export default function Today() {
 
   return (
     <Screen>
-      <Row between>
-        <Back label={trip.title} href={`/trip/${trip.id}`} exact />
-        {w && weather ? (
-          <Row gap={6}>
-            <Icon name={w.icon === 'storm' ? 'rain' : w.icon === 'fog' || w.icon === 'snow' ? 'cloud' : w.icon} size={16} color={c.sun} />
-            <T v="caption" c="textSecondary">{`${weather.max}° ${w.label}`}</T>
-          </Row>
-        ) : null}
-      </Row>
-      <Eyebrow c="sunText">{`${isToday ? '' : 'Preview · '}Day ${idx + 1} of ${days.length} · ${day(d.date)}`}</Eyebrow>
-      <T v="hero" style={{ fontSize: 31, lineHeight: 35 }}>
-        {!isToday
-          ? `Here’s how day ${idx + 1} will look.`
-          : next
-            ? next.title.length <= 32 && next.kind !== 'travel' && next.kind !== 'food'
-              ? `${greeting(now)} ${next.title} is next.`
-              : `${greeting(now)} Here’s your day.`
-            : `${greeting(now)} That’s the plan done for today.`}
-      </T>
+      <PlaceHead
+        place={trip.destination ?? trip.title}
+        theme={trip.theme}
+        hint={trip.title}
+        people={trip.travellers}
+        onBack={() => (router.canGoBack() ? router.back() : router.replace(`/trip/${trip.id}`))}
+        backLabel={`Back to ${trip.title}`}
+        title={!isToday ? `Day ${idx + 1} will look like this` : next ? greeting(now).replace(/\.$/, '') : 'That’s today done'}
+        line={[`${isToday ? 'Day' : 'Preview of day'} ${idx + 1} of ${days.length}, ${day(d.date)}`, w && weather ? `up to ${weather.max}°, ${w.label.toLowerCase()}` : null].filter(Boolean).join('. ').replace('. up', '. Up')}
+      />
 
       {undo ? (
         <Card gap={6} style={{ backgroundColor: c.successSoft, borderColor: c.successSoft }}>
@@ -198,8 +190,8 @@ export default function Today() {
       ) : null}
 
       {next ? (
-        <View style={{ backgroundColor: c.hero, borderRadius: 24, padding: 20, gap: 10, ...({ boxShadow: '0 14px 34px rgba(15, 27, 46, 0.22)' } as object) }}>
-          <Eyebrow c="sun">{`${isToday ? 'Next stop' : 'Up first'}${next.time ? ` · ${next.time}` : ''}`}</Eyebrow>
+        <View style={{ backgroundColor: c.hero, borderRadius: 10, padding: 20, gap: 10, ...({ boxShadow: '0 14px 34px rgba(15, 27, 46, 0.22)' } as object) }}>
+          <Eyebrow c="sun">{`${isToday ? 'Next stop' : 'Up first'}${next.time ? `, ${next.time}` : ''}`}</Eyebrow>
           <Row gap={10} center={false}>
             <Icon name={itemIcon[next.kind] ?? 'map-pin'} size={22} color={c.heroSub} />
             <T v="display" c="heroText" style={{ flex: 1, fontSize: 26, lineHeight: 31 }}>
@@ -208,11 +200,11 @@ export default function Today() {
           </Row>
           {(next.place && next.place !== next.title) || next.note ? (
             <T v="caption" c="heroSub">
-              {[next.place && next.place !== next.title ? next.place : null, next.note].filter(Boolean).join(' · ')}
+              {[next.place && next.place !== next.title ? next.place : null, next.note].filter(Boolean).join(', ')}
             </T>
           ) : null}
           {leaveLine ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 8, paddingVertical: 10, paddingHorizontal: 12 }}>
               <Icon name="clock" size={17} color={c.sun} />
               <T v="bodyStrong" c="heroText" style={{ flex: 1 }}>
                 {leaveLine}
@@ -252,7 +244,7 @@ export default function Today() {
       )}
 
       {wet && outdoorLeft && canPost && !rainHidden ? (
-        <View style={{ backgroundColor: c.sunSoft, borderRadius: 20, padding: 16, gap: 10 }}>
+        <View style={{ backgroundColor: c.sunSoft, borderRadius: 10, padding: 16, gap: 10 }}>
           <Row gap={8} center={false}>
             <Icon name="rain" size={18} color={c.sunText} />
             <T v="body" style={{ flex: 1 }}>
@@ -300,7 +292,7 @@ export default function Today() {
       {back ? (
         <Card onPress={() => router.push(`/trip/${trip.id}/booking/${back.id}`)}>
           <Row gap={12}>
-            <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: back.status === 'booked' ? c.successSoft : c.sunSoft, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 40, height: 40, borderRadius: 8, backgroundColor: back.status === 'booked' ? c.successSoft : c.sunSoft, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name={kindIcon[back.kind]} size={20} color={back.status === 'booked' ? c.success : c.sunText} />
             </View>
             <Col gap={1} style={{ flex: 1 }}>
@@ -308,7 +300,7 @@ export default function Today() {
                 {back.title}
               </T>
               <T v="caption" c="textSecondary">
-                {[backOpt?.depart_date || trip.end_date ? day(backOpt?.depart_date || trip.end_date) : null, backTicket?.depart || backOpt?.depart, back.status === 'booked' ? (backTicket ? 'ticket saved' : 'booked') : 'not booked yet'].filter(Boolean).join(' · ')}
+                {[backOpt?.depart_date || trip.end_date ? day(backOpt?.depart_date || trip.end_date) : null, backTicket?.depart || backOpt?.depart, back.status === 'booked' ? (backTicket ? 'ticket saved' : 'booked') : 'not booked yet'].filter(Boolean).join(', ')}
               </T>
             </Col>
             <T v="label" c="link">
@@ -391,7 +383,7 @@ export default function Today() {
                   </Row>
                   {tk ? (
                     <T v="caption" c="textSecondary" mask>
-                      {[tk.depart && `Departs ${tk.depart}`, tk.seats && `Seats ${tk.seats}`, tk.pnr && `PNR ${tk.pnr}`].filter(Boolean).join(' · ')}
+                      {[tk.depart && `Departs ${tk.depart}`, tk.seats && `Seats ${tk.seats}`, tk.pnr && `PNR ${tk.pnr}`].filter(Boolean).join(', ')}
                     </T>
                   ) : null}
                   {b.paid_by === me ? (
@@ -408,5 +400,5 @@ export default function Today() {
   );
 }
 
-const heroBtn = (bg: string) => ({ flex: 1, height: 46, borderRadius: 14, backgroundColor: bg, flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const, gap: 6, ...({ cursor: 'pointer' } as object) });
-const heroGhost = { flex: 1, height: 46, borderRadius: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)', alignItems: 'center' as const, justifyContent: 'center' as const, ...({ cursor: 'pointer' } as object) };
+const heroBtn = (bg: string) => ({ flex: 1, height: 46, borderRadius: 10, backgroundColor: bg, flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const, gap: 6, ...({ cursor: 'pointer' } as object) });
+const heroGhost = { flex: 1, height: 46, borderRadius: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)', alignItems: 'center' as const, justifyContent: 'center' as const, ...({ cursor: 'pointer' } as object) };

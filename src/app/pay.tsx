@@ -52,8 +52,8 @@ export default function Pay() {
   return (
     <Screen>
       <Col gap={14} style={{ paddingTop: 24 }}>
-        <View style={{ backgroundColor: c.hero, borderRadius: 24, padding: 20, gap: 10 }}>
-          <Eyebrow c="sun">{note ? `UPI payment · ${note}` : 'UPI payment'}</Eyebrow>
+        <View style={{ backgroundColor: c.hero, borderRadius: 10, padding: 20, gap: 10 }}>
+          <Eyebrow c="sun">{note ? `UPI payment for ${note}` : 'UPI payment'}</Eyebrow>
           <T v="caption" c="heroSub">{`Pay ${name}`}</T>
           <T v="hero" c="heroText" style={{ fontSize: 44, lineHeight: 50 }}>
             {inr(amount)}

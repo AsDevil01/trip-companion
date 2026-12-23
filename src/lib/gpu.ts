@@ -45,7 +45,11 @@ export function whenIdle(fn: () => void, wait = 900): () => void {
  * fewer pixels, still moving), 'still' (software-drawn WebGL, e.g. test machines: one frame, moves only when touched),
  * or 'none' (no WebGL at all). Add ?fx=full to the address to force full detail.
  */
-export function gpuTier(): 'high' | 'low' | 'still' | 'none' {
+export type Tier = 'high' | 'low' | 'still' | 'none';
+let tier: Tier | null = null;
+export const gpuTier = (): Tier => (tier ??= readTier());
+
+function readTier(): Tier {
   if (typeof document === 'undefined') return 'none';
   try {
     if (typeof location !== 'undefined' && /[?&]fx=full\b/.test(location.search)) return 'high';

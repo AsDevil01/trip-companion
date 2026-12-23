@@ -28,20 +28,20 @@ export function PackingCard({ trip, me, solo, always }: { trip: Trip; me: string
     ? 'Tickets, ID and clothes for the weather, made from your plan in one tap.'
     : [`${st.mineDone} of ${st.mine} packed`, st.docsLeft ? `${st.docsLeft} ${st.docsLeft === 1 ? 'ticket or ID' : 'tickets and ID'} to check` : null, st.groupOpen ? `${st.groupOpen} group ${st.groupOpen === 1 ? 'thing needs' : 'things need'} someone` : null]
         .filter(Boolean)
-        .join(' · ');
+        .join(', ');
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`Packing: ${title}`}
       onPress={() => router.push(`/trip/${trip.id}/packing`)}
-      style={({ pressed }) => ({ flexDirection: 'row', gap: 12, alignItems: 'center', padding: 16, borderRadius: 20, backgroundColor: c.card, boxShadow: c.cardShadow, ...(st.groupOpen || (toGo != null && toGo <= 1 && pct < 1) ? { borderWidth: 1.5, borderColor: c.toBook } : {}), opacity: pressed ? 0.88 : 1 })}>
-      <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: pct === 1 ? c.successSoft : c.sunSoft, alignItems: 'center', justifyContent: 'center' }}>
+      style={({ pressed }) => ({ flexDirection: 'row', gap: 12, alignItems: 'center', padding: 16, borderRadius: 10, backgroundColor: c.card, boxShadow: c.cardShadow, ...(st.groupOpen || (toGo != null && toGo <= 1 && pct < 1) ? { borderWidth: 1.5, borderColor: c.toBook } : {}), opacity: pressed ? 0.88 : 1 })}>
+      <View style={{ width: 40, height: 40, borderRadius: 8, backgroundColor: pct === 1 ? c.successSoft : c.sunSoft, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name={pct === 1 ? 'check' : 'luggage'} size={20} color={pct === 1 ? c.success : c.sunText} />
       </View>
       <View style={{ flex: 1, gap: 4 }}>
         {when ? (
           <T v="label" c="sunText">
-            {when.toUpperCase()}
+            {when}
           </T>
         ) : null}
         <T v="bodyStrong">{title}</T>

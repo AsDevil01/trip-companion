@@ -1,33 +1,35 @@
 import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Globe } from '@/components/Globe';
-import { Icon } from '@/components/Icon';
-import { Icon3D, type Icon3DName } from '@/components/Icon3D';
-import { Hero, shadow } from '@/components/photo';
-import { Button, Card, Col, Row, Screen, T } from '@/components/ui';
-import { planTrip } from '@/lib/api';
-import { haptic } from '@/lib/haptics';
+import { PaperWorld } from '@/components/PaperWorld';
+import { PaperButton, useSky } from '@/components/TripHead';
+import { Button, Col, Lamps, T } from '@/components/ui';
 import { track } from '@/lib/analytics';
-import { range } from '@/lib/format';
-import { themeForPlace } from '@/lib/ideas';
-import { motionTag } from '@/lib/motion';
-import { placeAt, placeIn } from '@/lib/places';
+import { planTrip } from '@/lib/api';
+import { useChrome } from '@/lib/chrome';
+import { compactRange } from '@/lib/format';
+import { way } from '@/lib/foryou';
+import { haptic } from '@/lib/haptics';
+import type { Mode } from '@/lib/paper/kit';
+import { sceneFor } from '@/lib/paper/match';
+import { whereIs } from '@/lib/paper/where';
 import { takePendingPlan } from '@/lib/pending';
 import { niceError } from '@/lib/supabase';
 import type { PlanRequest } from '@/lib/types';
-import { useTheme } from '@/theme';
 
-const STEPS = ['Reading what you asked', 'Route from your city', 'Stays near the plan', 'Day-by-day plan', 'Costs and bookings'];
-const STEP_ICON: Icon3DName[] = ['compass', 'bus', 'hotel', 'calendar', 'money'];
+const STEPS = ['Reading what you asked', 'Finding the way there', 'Looking for stays', 'Filling in the days', 'Adding up the costs'];
 // When each step starts (seconds). Plans usually take 12–35 s, so the last step waits for the real answer.
 const AT = [0, 2, 7, 13, 22];
 
+/** The place goes up piece by piece while the plan is made; your group arrives last, when it's ready. */
 export default function Planning() {
-  const { c, dark } = useTheme();
+  const insets = useSafeAreaInsets();
+  const { height, width } = useWindowDimensions();
   const [req] = useState<PlanRequest | null>(() => takePendingPlan());
   const [step, setStep] = useState(0);
+  const [built, setBuilt] = useState(0.04);
   const [slow, setSlow] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -45,112 +47,100 @@ export default function Planning() {
     setSlow(false);
     const t0 = Date.now();
     const timers = [...AT.slice(1).map((sec, i) => setTimeout(() => setStep(i + 1), sec * 1000)), setTimeout(() => setSlow(true), 45_000)];
-    const timer = { clear: () => timers.forEach(clearTimeout) };
+    // Quick at first, then slower, and never quite finished until the plan is.
+    const rise = setInterval(() => setBuilt(0.04 + 0.86 * (1 - Math.exp(-(Date.now() - t0) / 11_000))), 600);
+    const stop = () => {
+      timers.forEach(clearTimeout);
+      clearInterval(rise);
+    };
     planTrip(req)
       .then(({ trip_id }) => {
         track('plan_ready', { seconds: Math.round((Date.now() - t0) / 1000) });
         haptic.success();
-        router.replace(`/trip/${trip_id}?fresh=1`);
+        // Everything stands up and the lamps are all lit, then the trip opens.
+        setStep(STEPS.length);
+        setBuilt(1);
+        setTimeout(() => router.replace(`/trip/${trip_id}?fresh=1`), 1150);
       })
       .catch((e) => {
         const msg = niceError(e);
         track('plan_failed', { reason: msg.slice(0, 80) });
         setError(msg);
       })
-      .finally(() => timer.clear());
-    return () => timer.clear();
+      .finally(stop);
+    return stop;
   }, [req, attempt]);
 
+  const place = req?.destination?.trim() || '';
+  const typed = req?.text ?? '';
+  const w = useMemo(() => {
+    if (place) return whereIs(place, null, typed);
+    const m = sceneFor(typed);
+    return whereIs(m.word ?? 'Somewhere good', null, typed);
+  }, [place, typed]);
+  const { ground, top } = useSky(w.at);
+  useChrome(top);
   if (!req) return null;
-  const from = placeAt(req.start_city);
-  const to = placeAt(req.destination) ?? placeIn(req.text);
-  const modeIcon: Icon3DName = req.modes?.[0] === 'train' ? 'train' : req.modes?.[0] === 'flight' ? 'airplane' : req.modes?.[0] === 'drive' ? 'car' : 'bus';
-  const progress = error ? 0 : Math.min(0.92, (step + 0.6) / STEPS.length);
-  const title = req.destination ? `${req.destination}` : req.text ? 'Your trip' : 'A trip for you';
+
+  const m = req.modes?.[0];
+  const mode: Mode = m === 'bus' || m === 'train' || m === 'flight' ? m : m ? 'car' : way(req.start_city, { place, at: w.at }).mode;
+  const panel = error ? 300 : 236;
+  const picture = Math.max(300, height - panel - insets.bottom);
+  const wide = width >= 760;
+  const done = step >= STEPS.length;
 
   return (
-    <Screen>
-      <Hero place={req.destination ?? null} theme={themeForPlace(req.destination ?? req.text ?? '')} height={250}>
-        <T v="label" c="rgba(255,255,255,0.85)">
-          {[range(req.start_date, req.end_date), `${req.travellers} ${req.travellers === 1 ? 'person' : 'people'}`, `from ${req.start_city}`].filter(Boolean).join(' · ')}
-        </T>
-        <T v="display" c="#FFFFFF" style={{ fontSize: 30, lineHeight: 36, marginBottom: 28 }}>
-          {title}
-        </T>
-      </Hero>
-      <Card gap={14} style={{ marginTop: -34, padding: 16, overflow: 'hidden', ...shadow(dark ? 0.4 : 0.12) }}>
-        <Row gap={10}>
-          <Icon3D name={error ? 'map' : 'sparkles'} size={30} float={error ? undefined : 0} pop />
-          <T v="title" style={{ flex: 1 }}>
-            {error ? 'That didn’t work' : 'Building your plan…'}
-          </T>
-        </Row>
-        {error ? null : (
-          // How far along it is: the bar grows with each step.
-          <View style={{ height: 4, borderRadius: 2, backgroundColor: c.segTrack, overflow: 'hidden' }}>
-            <View
-              style={[
-                { height: 4, width: '100%', borderRadius: 2, backgroundColor: c.action, transformOrigin: 'left' as never, transform: [{ scaleX: progress }] },
-                { transitionProperty: 'transform', transitionDuration: '900ms', transitionTimingFunction: 'var(--spring)' } as object,
-              ]}
-            />
-          </View>
-        )}
-        {error ? (
-          <Col gap={10}>
-            <T v="body">{error}</T>
-            <Button label="Try again" icon="refresh" grow={false} onPress={() => setAttempt((a) => a + 1)} />
-            <Button label="Change what I asked" kind="secondary" grow={false} onPress={() => router.back()} />
-          </Col>
-        ) : (
-          <Col gap={12}>
-            {STEPS.map((s, i) => {
-              const done = i < step;
-              const now = i === step;
-              return (
-                <Row key={s} gap={12} style={{ opacity: i > step ? 0.45 : 1 }}>
-                  <View style={{ width: 38, height: 38, alignItems: 'center', justifyContent: 'center' }}>
-                    {now ? <View {...motionTag({ breathe: '' })} style={{ position: 'absolute', width: 38, height: 38, borderRadius: 19, backgroundColor: c.ai }} /> : null}
-                    <Icon3D key={now ? 'now' : done ? 'done' : 'wait'} name={i === 1 ? modeIcon : STEP_ICON[i]} size={now ? 32 : 26} float={now ? 0 : undefined} pop={now} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <T v={now ? 'bodyStrong' : 'caption'} c={i <= step ? 'text' : 'textSecondary'}>
-                      {s}
-                    </T>
-                    {now ? (
-                      <T v="label" c="textSecondary">
-                        {detail(i, req)}
-                      </T>
-                    ) : null}
-                  </View>
-                  {done ? (
-                    <View {...motionTag({ check: '' })} style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: c.success, alignItems: 'center', justifyContent: 'center' }}>
-                      <Icon name="check" size={13} color="#FFFFFF" strokeWidth={3} />
-                    </View>
-                  ) : null}
-                </Row>
-              );
-            })}
-          </Col>
-        )}
-      </Card>
-      {!error ? (
-        <>
-          {from || to ? (
-            // The route on a real globe: from your city to where you're going.
-            <Card gap={4} style={{ alignItems: 'center', paddingVertical: 12, overflow: 'hidden' }}>
-              <Globe size={250} dark={dark} home={from} places={to ? [{ at: to }] : []} focus={to ?? from} spin={!to} />
-              <T v="label" c="textSecondary" center>
-                {[req.start_city, req.destination].filter(Boolean).join('  →  ')}
+    <View style={{ flex: 1, backgroundColor: ground }}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }}>
+        <PaperWorld
+          id={w.id}
+          place={place || w.name}
+          name={place || 'Somewhere good'}
+          local={place ? w.local : undefined}
+          at={w.at}
+          height={picture}
+          // They turn up one by one as the plan fills in.
+          people={done ? req.travellers : Math.min(req.travellers, Math.floor(req.travellers * Math.max(0, (built - 0.12) / 0.7)))}
+          mode={mode}
+          build={built}
+          lit={step / STEPS.length}
+          roof={1 - (insets.top + 58) / picture}
+          label={`${place || 'Your trip'} going up piece by piece while the plan is made`}
+        />
+        <View style={{ position: 'absolute', top: insets.top + 12, left: 14 }}>
+          <PaperButton icon="arrow-left" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/plan'))} />
+        </View>
+        <View style={{ width: '100%', maxWidth: wide ? 560 : undefined, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 6, paddingBottom: 20 + insets.bottom, gap: 14 }}>
+          {error ? (
+            <Col gap={12}>
+              <Col gap={3}>
+                <T v="title" c="#FFFFFF" style={{ fontSize: 24, lineHeight: 29 }}>
+                  That didn’t work
+                </T>
+                <T c="#D5DEEE">{error}</T>
+              </Col>
+              <Button label="Try again" icon="refresh" kind="amber" grow={false} onPress={() => setAttempt((a) => a + 1)} />
+              <Button label="Change what I asked" kind="secondary" grow={false} onPress={() => router.back()} />
+            </Col>
+          ) : (
+            <>
+              <Lamps done={step} total={STEPS.length} style={{ height: 18 }} />
+              <View accessibilityLiveRegion="polite" style={{ gap: 3, minHeight: 74 }}>
+                <T v="title" c="#FFFFFF" style={{ fontSize: 26, lineHeight: 31 }}>
+                  {done ? 'Your plan is ready' : STEPS[step]}
+                </T>
+                <T c="#D5DEEE" style={{ fontSize: 16, lineHeight: 21 }}>
+                  {done ? 'Opening it now' : detail(step, req)}
+                </T>
+              </View>
+              <T v="caption" c="#A9B7D2">
+                {slow ? 'The free AI is busy right now; it keeps trying for up to two minutes.' : `${[compactRange(req.start_date, req.end_date), `${req.travellers} ${req.travellers === 1 ? 'person' : 'people'}`, `from ${req.start_city}`].filter(Boolean).join(', ')}. Usually under a minute, and you can change anything after.`}
               </T>
-            </Card>
-          ) : null}
-          <T v="caption" c="textSecondary" center>
-            {slow ? 'The free AI is busy right now; it keeps trying for up to two minutes.' : 'Usually under a minute. You can change anything after.'}
-          </T>
-        </>
-      ) : null}
-    </Screen>
+            </>
+          )}
+        </View>
+      </ScrollView>
+    </View>
   );
 }
 
@@ -168,6 +158,6 @@ function detail(i: number, req: PlanRequest): string {
     case 3:
       return 'Times, meals and travel between places';
     default:
-      return 'Adding it up and making your booking checklist';
+      return 'And making your booking checklist';
   }
 }

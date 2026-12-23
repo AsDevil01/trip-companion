@@ -1,25 +1,30 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { RefreshControl, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useCallback, useMemo, useState } from 'react';
+import { Platform, Pressable, useWindowDimensions, View, ViewStyle } from 'react-native';
 
-import { Postcards, TabHeader } from '@/components/Brand';
 import { EMAIL_SIGN_IN } from '@/components/EmailSignIn';
 import { Icon } from '@/components/Icon';
-import { Glass, Photo, PressScale, shadow } from '@/components/photo';
-import { shareFrom } from '@/lib/transitions';
-import { Button, Card, Col, Empty, MAX_W, Row, Seg, Skeleton, T } from '@/components/ui';
+import { PaperStill } from '@/components/PaperStill';
+import { EmptyWorld, TabPage, WordTabs } from '@/components/TabPage';
+import { useGround } from '@/components/TripHead';
+import { Button, Card, Col, Empty, Lamps, Row, Skeleton, T } from '@/components/ui';
 import { myTrips } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { compactRange, isoDay, parseDay } from '@/lib/format';
+import { tripMode } from '@/lib/mode';
+import { motionTag } from '@/lib/motion';
+import { whereIs } from '@/lib/paper/where';
 import { supabase } from '@/lib/supabase';
+import { shareFrom } from '@/lib/transitions';
 import type { Trip } from '@/lib/types';
 import { useTheme } from '@/theme';
+import { radius } from '@/theme/tokens';
 
 type Progress = Record<string, { done: number; total: number }>;
+const pointer: ViewStyle = Platform.OS === 'web' ? ({ cursor: 'pointer' } as ViewStyle) : {};
 
 export default function MyTrips() {
-  const { c, dark } = useTheme();
+  const { c } = useTheme();
   const { profile, isGuest, user } = useAuth();
   const [trips, setTrips] = useState<Trip[] | null>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
@@ -52,101 +57,124 @@ export default function MyTrips() {
     }, [load]),
   );
 
+  const { width } = useWindowDimensions();
+  const wide = Platform.OS === 'web' && width >= 900;
   const today = isoDay(new Date());
   const list = (trips ?? []).filter((t) => (tab === 'upcoming' ? !t.end_date || t.end_date >= today : t.end_date && t.end_date < today));
 
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.page }}>
-      <ScrollView
-        contentContainerStyle={{ padding: 20, paddingBottom: 124, gap: 14, width: '100%', maxWidth: MAX_W, alignSelf: 'center' }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
-        <TabHeader eyebrow={trips?.length ? `${trips.length} ${trips.length === 1 ? 'trip' : 'trips'}` : 'Your trips'} title="Trips" />
-        <Seg items={[{ value: 'upcoming', label: 'Upcoming' }, { value: 'past', label: 'Past' }]} value={tab} onChange={setTab} />
-        {trips === null ? (
-          <Col gap={10}>
-            {[0, 1].map((i) => (
-              <Card key={i} gap={8}>
-                <Skeleton w="50%" h={14} />
-                <Skeleton w="80%" />
-              </Card>
-            ))}
-          </Col>
-        ) : list.length === 0 && tab === 'upcoming' ? (
-          <Postcards city={profile?.home_city || 'Bengaluru'} title="No trips yet" sub="Tap a postcard to plan it, or open an invite link a friend sent you." />
-        ) : list.length === 0 ? (
-          <Empty
-            icon="luggage"
-            title={tab === 'upcoming' ? 'No trips yet' : 'No past trips yet'}
-            sub={tab === 'upcoming' ? 'Plan one in a minute, or open an invite link a friend sent you.' : 'Trips show up here after they end.'}
-            action={tab === 'upcoming' ? <Button label="Plan a trip" icon="sparkles" grow={false} onPress={() => router.push('/plan')} /> : undefined}
-          />
-        ) : (
-          list.map((t) => {
-            const p = progress?.[t.id];
-            const pct = p && p.total ? p.done / p.total : 0;
-            return (
-              <PressScale key={t.id} label={t.title} onPress={() => {
-                const el = typeof document !== 'undefined' ? document.querySelector(`[data-share="${t.id}"]`) : null;
-                shareFrom(el, t.destination ?? t.title);
-                router.push(`/trip/${t.id}`);
-              }} style={[{ backgroundColor: c.card, borderRadius: 24, overflow: 'hidden', borderWidth: 0.5, borderColor: c.hairline }, dark ? null : shadow(0.1)]}>
-                <Photo shareId={t.id} place={t.destination ?? t.title} theme={t.theme} shade="bottom" style={{ height: 168 }}>
-                  <View style={{ position: 'absolute', top: 10, left: 10 }}>
-                    <Glass label={countdown(t.start_date, t.end_date, today)} icon="calendar" />
-                  </View>
-                  <View style={{ position: 'absolute', left: 14, right: 14, bottom: 10, gap: 1 }}>
-                    <T v="display" c="#FFFFFF" lines={1}>
-                      {t.title}
-                    </T>
-                    <T v="caption" c="rgba(255,255,255,0.88)" lines={1}>
-                      {[compactRange(t.start_date, t.end_date), t.destination, `${t.travellers} ${t.travellers === 1 ? 'person' : 'people'}`].filter(Boolean).join(' · ')}
-                    </T>
-                  </View>
-                </Photo>
-                <View style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 6 }}>
-                  <Row between>
-                    <T v="caption" c="textSecondary">
-                      {p && p.total ? `${p.done} of ${p.total} bookings done` : progress ? 'Nothing to book yet' : ' '}
-                    </T>
-                    <T v="label" c="link">
-                      Open
-                    </T>
-                  </Row>
-                  {p && p.total ? (
-                    <View style={{ height: 6, borderRadius: 3, backgroundColor: c.segTrack, overflow: 'hidden' }}>
-                      <View style={{ width: `${Math.round(pct * 100)}%`, height: 6, backgroundColor: pct >= 1 ? c.booked : c.sun, borderRadius: 3 }} />
-                    </View>
-                  ) : null}
-                </View>
-              </PressScale>
-            );
-          })
-        )}
-        {list.length ? <Button label="Plan a new trip" kind="secondary" icon="plus" grow={false} onPress={() => router.push('/plan')} /> : null}
-        {EMAIL_SIGN_IN && isGuest && trips?.length && !user?.new_email ? (
-          // A guest's trips live in this browser only, so say so where the trips are.
-          <PressScale label="Save your trips to your email" onPress={() => router.push('/you')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: c.sunSoft, borderRadius: 18, padding: 14 }}>
-            <Icon name="shield" size={18} color={c.sunText} />
-            <View style={{ flex: 1 }}>
-              <T v="label" c="sunText">
-                Your trips are only on this browser
-              </T>
-              <T v="caption" c="textSecondary">
-                Add your email on the You tab to keep them and open them on any phone.
-              </T>
+    <TabPage
+      title="Trips"
+      max={wide && list.length > 1 ? 960 : undefined}
+      refreshing={refreshing}
+      onRefresh={async () => {
+        setRefreshing(true);
+        await load();
+        setRefreshing(false);
+      }}
+      right={trips?.length ? <WordTabs items={[{ value: 'upcoming', label: 'Upcoming' }, { value: 'past', label: 'Past' }]} value={tab} onChange={setTab} /> : undefined}>
+      {trips === null ? (
+        <Col gap={14}>
+          {[0, 1].map((i) => (
+            <Card key={i} gap={8} style={{ height: 250, justifyContent: 'flex-end' }}>
+              <Skeleton w="50%" h={14} />
+              <Skeleton w="80%" />
+            </Card>
+          ))}
+        </Col>
+      ) : !trips.length ? (
+        <EmptyWorld city={profile?.home_city || 'Bengaluru'} words="No trips yet" line="Plan one in about a minute, or open an invite link a friend sent you." />
+      ) : !list.length ? (
+        <Empty
+          icon="luggage"
+          title={tab === 'upcoming' ? 'Nothing coming up' : 'No past trips yet'}
+          sub={tab === 'upcoming' ? 'Your finished trips are under Past.' : 'Trips move here after they end.'}
+          action={tab === 'upcoming' ? <Button label="Plan a trip" grow={false} onPress={() => router.push('/plan')} /> : undefined}
+        />
+      ) : (
+        <View style={wide ? { flexDirection: 'row', flexWrap: 'wrap', gap: 18 } : { gap: 16 }}>
+          {list.map((t) => (
+            <View key={t.id} style={wide ? { width: 'calc(50% - 9px)' as never } : undefined}>
+              <TripCard t={t} p={progress?.[t.id]} known={!!progress} today={today} />
             </View>
-            <Icon name="chevron-right" size={16} color={c.sunText} />
-          </PressScale>
+          ))}
+        </View>
+      )}
+      {list.length ? <Button label="Plan a new trip" kind="secondary" icon="plus" grow={false} onPress={() => router.push('/plan')} /> : null}
+      {EMAIL_SIGN_IN && isGuest && trips?.length && !user?.new_email ? (
+        // A guest's trips live in this browser only, so say so where the trips are.
+        <Pressable accessibilityRole="button" accessibilityLabel="Save your trips to your email" onPress={() => router.push('/you')} style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: c.sunSoft, borderRadius: radius.card, padding: 14 }, pointer]}>
+          <Icon name="shield" size={18} color={c.sunText} />
+          <View style={{ flex: 1 }}>
+            <T v="label" c="sunText">
+              Your trips are only on this browser
+            </T>
+            <T v="caption" c="textSecondary">
+              Add your email on the You tab to keep them and open them on any phone.
+            </T>
+          </View>
+          <Icon name="chevron-right" size={16} color={c.sunText} />
+        </Pressable>
+      ) : null}
+    </TabPage>
+  );
+}
+
+/** A trip as its place: your group standing in it, a lamp lit for each thing booked. */
+function TripCard({ t, p, known, today }: { t: Trip; p?: { done: number; total: number }; known: boolean; today: string }) {
+  const { c } = useTheme();
+  const place = t.destination ?? t.title;
+  const w = useMemo(() => whereIs(place, t.theme, t.title), [place, t.theme, t.title]);
+  const ground = useGround(w.at, false);
+  const over = !!t.end_date && t.end_date < today;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t.title}
+      onPress={() => {
+        const el = typeof document !== 'undefined' ? document.querySelector(`[data-share="${t.id}"]`) : null;
+        shareFrom(el, place);
+        router.push(`/trip/${t.id}`);
+      }}
+      style={({ pressed }) => [{ backgroundColor: ground, borderRadius: radius.card, overflow: 'hidden', transform: [{ translateY: pressed ? 1 : 0 }], ...({ boxShadow: pressed ? 'none' : c.heroShadow } as ViewStyle) }, pointer]}>
+      <View {...motionTag({ share: t.id })}>
+        <PaperStill id={w.id} place={w.name} name={place} local={w.local} at={w.at} people={t.travellers} mode={tripMode(t)} lit={over ? 1 : p?.total ? p.done / p.total : 0.4} roof={0.97} style={{ height: 206 }} />
+      </View>
+      <View style={{ position: 'absolute', top: 12, right: 12, backgroundColor: '#FFFFFF', borderRadius: 6, paddingVertical: 5, paddingHorizontal: 9, ...({ boxShadow: '0 1px 0 rgba(6, 18, 48, 0.5), 0 3px 8px -2px rgba(6, 18, 48, 0.4)' } as ViewStyle) }}>
+        <T v="label" c="#0F1B2E">
+          {countdown(t.start_date, t.end_date, today)}
+        </T>
+      </View>
+      <View style={{ paddingHorizontal: 16, paddingBottom: 15, paddingTop: 2, marginTop: -1, backgroundColor: ground, gap: 8 }}>
+        <View style={{ gap: 1 }}>
+          <T v="title" c="#FFFFFF" lines={1}>
+            {t.title}
+          </T>
+          <T v="caption" c="#C9D3E2" lines={1}>
+            {[compactRange(t.start_date, t.end_date), `${t.travellers} ${t.travellers === 1 ? 'person' : 'people'}`].filter(Boolean).join(', ')}
+          </T>
+        </View>
+        {p?.total ? (
+          <Row gap={12}>
+            <Lamps done={p.done} total={p.total} style={{ flex: 1 }} />
+            <T v="label" c="#C9D3E2">
+              {p.done === p.total ? 'All booked' : `${p.done} of ${p.total} booked`}
+            </T>
+          </Row>
+        ) : known && !over ? (
+          <T v="label" c="#C9D3E2">
+            Nothing to book yet
+          </T>
         ) : null}
-      </ScrollView>
-    </SafeAreaView>
+      </View>
+    </Pressable>
   );
 }
 
 function countdown(start: string | null, end: string | null, today: string) {
   const a = parseDay(start);
   const t = parseDay(today);
-  if (!a || !t) return 'Dates to pick';
+  if (!a || !t) return 'No dates yet';
   const days = Math.round((a.getTime() - t.getTime()) / 86_400_000);
   if (end && end < today) return 'Done';
   if (days <= 0) return 'Happening now';

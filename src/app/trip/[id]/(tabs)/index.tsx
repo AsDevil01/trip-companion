@@ -56,7 +56,7 @@ export default function Overview() {
     <Screen edges={[]}>
       {live ? (
         <HeroCard
-          eyebrow={`Day ${todayNo + 1} of ${plan?.days.length ?? 1} · today`}
+          eyebrow={`Today, day ${todayNo + 1} of ${plan?.days.length ?? 1}`}
           icon="route"
           title={todayNext ? `${todayNext.title}${todayNext.time ? ` at ${todayNext.time}` : ''}` : "That's the plan done for today"}
           sub={todayNext ? 'Next stop. Today shows when to leave, your tickets and what you have spent.' : 'Today shows your tickets and what you have spent.'}
@@ -71,7 +71,7 @@ export default function Overview() {
           icon={kindIcon[next.kind]}
           done={done}
           total={bookings.length}
-          title={next.title}
+          title={next.title.replace(' · ', ': ')}
           sub={bookingStatus(next, nameOf).label}
           action="Compare and book"
           onAction={() => router.push(`${base}/booking/${next.id}`)}
@@ -94,7 +94,7 @@ export default function Overview() {
           days={Math.max(1, nightsBetween(trip.start_date, trip.end_date) + 1)}
           people={trip.travellers}
           spent={spent}
-          away={!over && (away.leave || away.home) ? [away.leave ? `Leave ${day(away.leave.date)}, ${away.leave.time}` : null, away.home ? `Back ${day(away.home.date)}, ${away.home.time}` : null].filter(Boolean).join(' · ') : null}
+          away={!over && (away.leave || away.home) ? [away.leave ? `Leave ${day(away.leave.date)}, ${away.leave.time}` : null, away.home ? `Back ${day(away.home.date)}, ${away.home.time}` : null].filter(Boolean).join(', ') : null}
         />
       ) : null}
 
@@ -107,7 +107,7 @@ export default function Overview() {
       {sights.length ? (
         <Carousel itemWidth={156} gap={10}>
           {sights.map((s) => (
-            <PlaceCard key={s} place={s} near={trip.destination} theme={trip.theme} title={s.charAt(0).toUpperCase() + s.slice(1)} width={156} height={124} small onPress={() => router.push(`${base}/timeline`)} />
+            <PlaceCard key={s} place={s} near={trip.destination} theme={trip.theme} title={s.charAt(0).toUpperCase() + s.slice(1)} width={156} height={104} onPress={() => router.push(`${base}/timeline`)} />
           ))}
         </Carousel>
       ) : null}
@@ -119,7 +119,7 @@ export default function Overview() {
       {canEdit && !live && !over && trip.travellers > 1 && !bookings.some((b) => b.status === 'booked') && !messages.some((m) => m.kind === 'poll' && (m.payload as { type?: string } | null)?.type === 'dates') ? (
         <Card gap={8}>
           <Row gap={10}>
-            <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: c.tag, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 34, height: 34, borderRadius: 8, backgroundColor: c.tag, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name="calendar" size={17} color={c.tagText} />
             </View>
             <Col gap={1} style={{ flex: 1 }}>
@@ -159,7 +159,7 @@ export default function Overview() {
           <Card gap={12}>
             {(plan?.watch ?? []).map((w, i) => (
               <Row key={`w${i}`} gap={10} center={false}>
-                <View style={{ width: 22, height: 22, borderRadius: 7, backgroundColor: c.sunSoft, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
+                <View style={{ width: 22, height: 22, borderRadius: 6, backgroundColor: c.sunSoft, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
                   <Icon name="alert" size={13} color={c.sunText} />
                 </View>
                 <T v="caption" style={{ flex: 1, color: c.text }}>
@@ -169,7 +169,7 @@ export default function Overview() {
             ))}
             {(plan?.tips ?? []).map((w, i) => (
               <Row key={`t${i}`} gap={10} center={false}>
-                <View style={{ width: 22, height: 22, borderRadius: 7, backgroundColor: c.tag, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
+                <View style={{ width: 22, height: 22, borderRadius: 6, backgroundColor: c.tag, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
                   <Icon name="sparkles" size={13} color={c.tagText} />
                 </View>
                 <T v="caption" style={{ flex: 1, color: c.text }}>
@@ -185,7 +185,7 @@ export default function Overview() {
 
       <Row gap={6} wrap>
         {members.map((m) => (
-          <View key={m.user_id} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.card, borderRadius: 999, paddingVertical: 6, paddingHorizontal: 12, borderWidth: 0.5, borderColor: c.hairline }}>
+          <View key={m.user_id} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.card, borderRadius: 8, paddingVertical: 6, paddingHorizontal: 12, borderWidth: 0.5, borderColor: c.hairline }}>
             <T v="caption">{m.user_id === me ? 'You' : m.name}</T>
             <T v="label" c="textSecondary">
               {m.role}
@@ -302,7 +302,7 @@ function Glance({ total, parts, days, people, spent, away }: { total: number; pa
               <T v="caption" c="textSecondary">
                 {k}
               </T>
-              <T v="caption" style={{ fontFamily: 'Manrope_600SemiBold', marginLeft: 'auto', paddingRight: 14 }}>
+              <T v="caption" style={{ fontFamily: 'Anek_600', marginLeft: 'auto', paddingRight: 14 }}>
                 {inr(v)}
               </T>
             </Row>
@@ -326,7 +326,7 @@ function Glance({ total, parts, days, people, spent, away }: { total: number; pa
         </Row>
       ) : null}
       <T v="label" c="mute">
-        AI estimate · check prices when you book
+        AI estimate. Check prices when you book.
       </T>
     </Card>
   );

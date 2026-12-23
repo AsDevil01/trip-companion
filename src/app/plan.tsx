@@ -2,16 +2,15 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, TextInput, View } from 'react-native';
 
-import { Icon3D, type Icon3DName } from '@/components/Icon3D';
 import { Icon, IconName } from '@/components/Icon';
-import { GlassIcon, Hero, shadow } from '@/components/photo';
+import { PlaceHead } from '@/components/TripHead';
 import { Button, Card, Chip, Col, Field, Notice, Row, Screen, Seg, Sheet, Skeleton, T } from '@/components/ui';
 import { parseTrip } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { useDictation } from '@/lib/voice';
 import { longWeekends } from '@/lib/dates';
-import { addDays, day, inr, isoDay, nextWeekend, nightsBetween, parseDay, range } from '@/lib/format';
+import { addDays, compactRange, day, inr, isoDay, nextWeekend, nightsBetween, parseDay, range } from '@/lib/format';
 import { CITIES, ideasFrom, themeForPlace } from '@/lib/ideas';
 import { setPendingPlan, takePendingShot } from '@/lib/pending';
 import { pickTicketImage } from '@/lib/image';
@@ -51,7 +50,7 @@ const peopleLine = (d: Draft) =>
   d.who === 'solo' ? 'Just you' : d.who === 'couple' ? 'The two of you' : d.who === 'family' ? `Family of ${d.travellers}` : `${d.travellers} of you`;
 
 export default function Plan() {
-  const { c, dark } = useTheme();
+  const { c } = useTheme();
   const params = useLocalSearchParams<{ text?: string; destination?: string; length?: PlanRequest['length']; start?: string; end?: string; label?: string; shot?: string }>();
   const { profile, setName } = useAuth();
   const home = profile?.home_city || 'Bengaluru';
@@ -285,47 +284,40 @@ export default function Plan() {
   const choosing = choices.length >= 2 && choices.length <= 4;
 
   return (
-    <Screen keyboard footer={<Button label={reading ? 'Reading your trip…' : 'Plan my trip'} icon="sparkles" loading={reading} disabled={reading} onPress={submit} />}>
-      <Hero
-        place={choosing ? null : place || null}
+    <Screen keyboard footer={<Button label={reading ? 'Reading your trip…' : 'Plan my trip'} loading={reading} disabled={reading} onPress={submit} />}>
+      {/* The picture follows the details: change the place, the number of people or how you travel and it changes too. */}
+      <PlaceHead
+        place={choosing ? choices[0] : place || 'Somewhere good'}
         theme={themeForPlace(choosing ? choices[0] : place)}
-        height={230}
-        top={
-          <GlassIcon
-            icon="arrow-left"
-            label="Back"
-            onPress={() => {
-              if (router.canGoBack()) router.back();
-              else router.replace('/');
-            }}
-          />
-        }>
-        <T v="label" c="rgba(255,255,255,0.85)">
-          {reading ? 'Reading your trip…' : `From ${d.from}`}
-        </T>
-        <T v="display" c="#FFFFFF" style={{ fontSize: 30, lineHeight: 36, marginBottom: words.trim() ? 30 : 0 }} lines={2}>
-          {reading && !place ? 'Your trip' : place || 'Anywhere good'}
-        </T>
-      </Hero>
+        hint={words}
+        people={d.who === 'solo' ? 1 : d.who === 'couple' ? 2 : d.travellers}
+        mode={d.modes[0] === 'bus' || d.modes[0] === 'train' || d.modes[0] === 'flight' ? d.modes[0] : d.modes.length ? 'car' : null}
+        title={reading && !place ? 'Reading your trip…' : place || 'Anywhere good'}
+        line={reading ? 'One moment' : `From ${d.from}, ${compactRange(d.start, d.end)}, ${peopleLine(d).toLowerCase()}`}
+        onBack={() => {
+          if (router.canGoBack()) router.back();
+          else router.replace('/');
+        }}
+      />
 
       {words.trim() ? (
-        <Pressable onPress={() => { setDraftWords(words); setEditing('words'); }} accessibilityRole="button" accessibilityLabel="Change what you typed">
-          <Card gap={6} style={{ marginTop: -36, ...shadow(dark ? 0.4 : 0.12) }}>
-            <Row gap={8} center={false}>
-              <Icon name="message" size={16} color={c.aiIcon} />
-              <T v="body" style={{ flex: 1, fontStyle: 'italic' }} lines={3}>
-                {`“${words.trim()}”`}
-              </T>
-              <Icon name="pencil" size={15} color={c.textSecondary} />
-            </Row>
-          </Card>
+        <Pressable onPress={() => { setDraftWords(words); setEditing('words'); }} accessibilityRole="button" accessibilityLabel="Change what you typed" style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
+          <T c="textSecondary" style={{ flex: 1, fontSize: 17, lineHeight: 23 }} lines={3}>
+            {`“${words.trim()}”`}
+          </T>
+          <Row gap={4} style={{ paddingTop: 3 }}>
+            <Icon name="pencil" size={14} color={c.link} />
+            <T v="label" c="link">
+              Edit
+            </T>
+          </Row>
         </Pressable>
       ) : null}
 
       {shot ? (
-        <Card gap={8} style={!words.trim() ? { marginTop: -36, ...shadow(dark ? 0.4 : 0.12) } : undefined}>
+        <Card gap={8}>
           <Row gap={10}>
-            <Image source={{ uri: `data:${shot.mime};base64,${shot.data}` }} style={{ width: 56, height: 56, borderRadius: 10 }} accessibilityLabel="Your screenshot" />
+            <Image source={{ uri: `data:${shot.mime};base64,${shot.data}` }} style={{ width: 56, height: 56, borderRadius: 8 }} accessibilityLabel="Your screenshot" />
             <Col gap={2} style={{ flex: 1 }}>
               <T v="bodyStrong">Your screenshot</T>
               <T v="caption" c="textSecondary">
@@ -403,15 +395,15 @@ export default function Plan() {
           icon="calendar"
           label="When"
           loading={reading}
-          value={`${range(d.start, d.end)} · ${nights} night${nights === 1 ? '' : 's'}`}
+          value={`${range(d.start, d.end)}, ${nights} night${nights === 1 ? '' : 's'}`}
           sub={d.datesAssumed ? 'You didn’t say, so I picked the next weekend' : d.dateLabel ? dateLabel(d.dateLabel) : undefined}
           flag={d.datesAssumed}
           onPress={() => setEditing('when')}
         />
         <Line icon="users" label="Who" loading={reading} value={peopleLine(d)} sub={d.peopleAssumed ? 'You didn’t say how many, tap to change' : undefined} flag={d.peopleAssumed} onPress={() => setEditing('who')} />
         <Line icon="wallet" label="Budget" loading={reading} value={d.budget ? `About ${inr(d.budget)} each, all in` : 'Flexible'} onPress={() => setEditing('budget')} />
-        <Line icon="route" pic={({ train: 'train', flight: 'airplane', drive: 'car', bus: 'bus' } as Record<string, Icon3DName>)[d.modes[0] ?? ''] ?? 'compass'} label="Getting there" loading={reading} value={d.modes.length ? d.modes.map((m) => MODE_LABEL[m]?.[0] ?? m).join(' or ') : 'Whatever works best'} onPress={() => setEditing('modes')} />
-        <Line icon="leaf" label="Food and pace" loading={reading} value={`${d.food === 'veg' ? 'Vegetarian' : 'Any food'} · ${d.pace === 'packed' ? 'Packed days' : 'Relaxed'}`} onPress={() => setEditing('style')} />
+        <Line icon={d.modes[0] ? MODE_LABEL[d.modes[0]][1] : 'route'} label="Getting there" loading={reading} value={d.modes.length ? d.modes.map((m) => MODE_LABEL[m]?.[0] ?? m).join(' or ') : 'Whatever works best'} onPress={() => setEditing('modes')} />
+        <Line icon="leaf" label="Food and pace" loading={reading} value={`${d.food === 'veg' ? 'Vegetarian' : 'Any food'}, ${d.pace === 'packed' ? 'packed days' : 'relaxed days'}`} onPress={() => setEditing('style')} />
         <Line icon="heart" label="Also" loading={reading} value={d.wishes ? cap(d.wishes) : 'Anything else? (optional)'} muted={!d.wishes} onPress={() => setEditing('wishes')} last />
       </Card>
       {remembered ? (
@@ -430,7 +422,7 @@ export default function Plan() {
             Want to change something? Just type it
           </T>
         </Row>
-        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: c.sunken, borderRadius: 22, paddingLeft: 14, paddingRight: 4, minHeight: 44 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: c.tint, borderRadius: 10, paddingLeft: 14, paddingRight: 4, minHeight: 48 }}>
           <TextInput
             value={more}
             onChangeText={setMore}
@@ -440,7 +432,7 @@ export default function Plan() {
             returnKeyType="send"
             editable={!changing && !reading}
             accessibilityLabel="Type a change to the trip"
-            style={{ flex: 1, color: c.text, fontSize: 15, paddingVertical: 10 }}
+            style={{ flex: 1, color: c.text, fontFamily: 'Anek_400', fontSize: 16, paddingVertical: 10 }}
           />
           {dictation.available && !more.trim() ? (
             <Pressable accessibilityRole="button" accessibilityLabel={dictation.listening ? 'Stop listening' : 'Speak a change'} onPress={dictation.listening ? dictation.stop : dictation.start} style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}>
@@ -453,7 +445,7 @@ export default function Plan() {
               disabled={!more.trim() || changing || reading}
               onPress={() => followUp(more)}
               style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: more.trim() ? c.action : c.border, alignItems: 'center', justifyContent: 'center' }}>
-              {changing ? <ActivityIndicator size="small" color={c.onAction} /> : <Icon name="send" size={16} color={c.onAction} />}
+              {changing ? <ActivityIndicator size="small" color={c.onAction} /> : <Icon name="arrow-up" size={18} color={c.onAction} />}
             </Pressable>
           )}
         </View>
@@ -466,7 +458,7 @@ export default function Plan() {
             <Row gap={6} center={false}>
               <Icon name="check" size={14} color={c.success} />
               <T v="caption" c="textSecondary" style={{ flex: 1 }}>
-                {`Changed: ${lastChange.changed.join(' · ')}`}
+                {`Changed: ${lastChange.changed.join('; ')}`}
               </T>
             </Row>
           ) : (
@@ -535,7 +527,7 @@ export default function Plan() {
             </T>
             <Row gap={6} wrap>
               {weekends.map((w) => (
-                <Chip key={w.start} label={`${w.label} · ${range(w.start, w.end)}`} selected={d.start === w.start && d.end === w.end} onPress={() => change({ start: w.start, end: w.end, dateLabel: `${w.label} long weekend`, datesAssumed: false })} />
+                <Chip key={w.start} label={`${w.label}, ${compactRange(w.start, w.end)}`} selected={d.start === w.start && d.end === w.end} onPress={() => change({ start: w.start, end: w.end, dateLabel: `${w.label} long weekend`, datesAssumed: false })} />
               ))}
             </Row>
           </Col>
@@ -663,51 +655,29 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 /** "feb" -> "February", "next weekend" -> "Next weekend". */
 const dateLabel = (s: string) => MONTHS.find((m) => m.slice(0, 3).toLowerCase() === s.trim().toLowerCase().slice(0, 3) && s.trim().length <= m.length && m.toLowerCase().startsWith(s.trim().toLowerCase())) ?? cap(s);
 
-// The review rows use 3D pictures for each kind of detail.
-const LINE_3D: Partial<Record<IconName, Icon3DName>> = {
-  'map-pin': 'pin',
-  calendar: 'calendar',
-  users: 'people',
-  wallet: 'money',
-  route: 'bus',
-  leaf: 'food',
-  heart: 'sparkles',
-};
-
-function Line({ icon, pic, label, value, sub, onPress, loading, flag, muted, last }: { icon: IconName; pic?: Icon3DName; label: string; value: string; sub?: string; onPress: () => void; loading?: boolean; flag?: boolean; muted?: boolean; last?: boolean }) {
+function Line({ icon, label, value, sub, onPress, loading, flag, muted, last }: { icon: IconName; label: string; value: string; sub?: string; onPress: () => void; loading?: boolean; flag?: boolean; muted?: boolean; last?: boolean }) {
   const { c } = useTheme();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${value}${flag ? ', assumed' : ''}. Change`} onPress={onPress} disabled={loading} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: c.hairline }, pressed && { opacity: 0.6 }]}>
-      <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: flag ? c.ai : c.sunken, alignItems: 'center', justifyContent: 'center' }}>
-        {pic || LINE_3D[icon] ? <Icon3D name={pic ?? LINE_3D[icon]!} size={28} /> : <Icon name={icon} size={17} color={flag ? c.aiIcon : c.tagText} />}
-      </View>
-      <View style={{ flex: 1, gap: 2 }}>
-        <Row gap={6}>
-          <T v="label" c="textSecondary">
-            {label}
-          </T>
-          {flag && !loading ? (
-            <View style={{ backgroundColor: c.ai, borderRadius: 999, paddingHorizontal: 7, paddingVertical: 1 }}>
-              <T v="label" c="aiIcon" style={{ fontSize: 10.5, letterSpacing: 0.3 }}>
-                ASSUMED
-              </T>
-            </View>
-          ) : null}
-        </Row>
+    <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${value}${flag ? ', assumed' : ''}. Change`} onPress={onPress} disabled={loading} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 13, borderBottomWidth: last ? 0 : 1, borderBottomColor: c.border }, pressed && { opacity: 0.6 }]}>
+      <Icon name={icon} size={21} color={flag ? c.sunText : c.textSecondary} strokeWidth={1.8} />
+      <View style={{ flex: 1, gap: 1 }}>
+        <T v="caption" c="textSecondary" style={{ lineHeight: 17 }}>
+          {label}
+        </T>
         {loading ? (
-          <Skeleton w="70%" h={14} />
+          <Skeleton w="70%" h={16} />
         ) : (
-          <T v="bodyStrong" c={muted ? 'textSecondary' : 'text'} lines={2}>
+          <T v="bodyStrong" c={muted ? 'textSecondary' : 'text'} lines={2} style={{ fontSize: 17, lineHeight: 22 }}>
             {value}
           </T>
         )}
         {sub && !loading ? (
-          <T v="caption" c={flag ? 'aiIcon' : 'textSecondary'} lines={2}>
+          <T v="caption" c={flag ? 'sunText' : 'textSecondary'} lines={2}>
             {sub}
           </T>
         ) : null}
       </View>
-      <Icon name="chevron-right" size={16} color={c.textSecondary} />
+      <Icon name="chevron-right" size={16} color={c.mute} />
     </Pressable>
   );
 }

@@ -98,7 +98,7 @@ export default function Recap() {
           One picture of the whole trip for your group chat.
         </T>
       </Col>
-      <View style={{ width: '100%', aspectRatio: 1080 / 1350, borderRadius: 20, overflow: 'hidden', backgroundColor: c.sunken, borderWidth: 0.5, borderColor: c.hairline }}>
+      <View style={{ width: '100%', aspectRatio: 1080 / 1350, borderRadius: 10, overflow: 'hidden', backgroundColor: c.sunken, borderWidth: 0.5, borderColor: c.hairline }}>
         {pic ? (
           <Image source={{ uri: pic.url }} accessibilityLabel={`Recap picture for ${trip.title}`} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
         ) : failed ? (

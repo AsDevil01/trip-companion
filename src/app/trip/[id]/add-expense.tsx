@@ -223,7 +223,7 @@ export default function AddExpense() {
               <View key={m.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: c.hairline }}>
                 <Avatar name={m.name} size={26} />
                 {who}
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, borderWidth: 1, borderColor: c.borderStrong, borderRadius: 10, paddingHorizontal: 10, height: 40, width: 112 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, borderWidth: 1, borderColor: c.borderStrong, borderRadius: 8, paddingHorizontal: 10, height: 40, width: 112 }}>
                   <T v="body" c="textSecondary">
                     ₹
                   </T>
@@ -287,7 +287,7 @@ export default function AddExpense() {
                 : leftToAssign > 0
                   ? `${inr(leftToAssign)} still to give to someone`
                   : `${inr(-leftToAssign)} more than the total. Take some off.`
-              : `Rounded to the paisa · adds up to ${inr(amt)}`}
+              : `Rounded to the paisa, adds up to ${inr(amt)}`}
         </T>
       </Col>
     </Screen>

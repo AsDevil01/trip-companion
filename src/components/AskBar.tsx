@@ -3,18 +3,20 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Platform, Pressable, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
 import { track } from '@/lib/analytics';
 import { haptic } from '@/lib/haptics';
 import { useDictation } from '@/lib/voice';
 import { useTheme } from '@/theme';
-import { type } from '@/theme/tokens';
+import { radius, type } from '@/theme/tokens';
 
 const web = Platform.OS === 'web';
 
 export function AskBar({ tripId, hint }: { tripId: string; hint?: string }) {
   const { c } = useTheme();
+  const insets = useSafeAreaInsets();
   const [text, setText] = useState('');
   const [focus, setFocus] = useState(false);
   const dictation = useDictation((heard) => setText((t) => (t ? `${t} ${heard}` : heard)));
@@ -33,12 +35,8 @@ export function AskBar({ tripId, hint }: { tripId: string; hint?: string }) {
 
   const ready = text.trim().length > 0;
   return (
-    <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12, backgroundColor: c.page }}>
-      <View
-        style={[
-          { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.glass, borderRadius: 26, paddingLeft: 14, paddingRight: 6, minHeight: 52, borderWidth: focus ? 1.5 : 1, borderColor: focus ? c.accentBorder : c.glassBorder, boxShadow: c.cardShadow } as object,
-          web ? ({ backdropFilter: 'blur(18px) saturate(1.4)', WebkitBackdropFilter: 'blur(18px) saturate(1.4)' } as object) : null,
-        ]}>
+    <View style={[{ paddingHorizontal: 14, paddingTop: 10, paddingBottom: 12 + insets.bottom, backgroundColor: c.card }, web ? ({ boxShadow: '0 -1px 0 rgba(18, 36, 74, 0.12), 0 -5px 12px rgba(18, 36, 74, 0.08)', zIndex: 2 } as object) : null]}>
+      <View style={{ width: '100%', maxWidth: 620, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.tint, borderRadius: radius.button, paddingLeft: 13, paddingRight: 4, minHeight: 48, borderWidth: 1.5, borderColor: focus ? c.sun : 'transparent' }}>
         <Icon name="sparkles" size={18} color={c.aiIcon} />
         <TextInput
           value={text}
@@ -66,10 +64,10 @@ export function AskBar({ tripId, hint }: { tripId: string; hint?: string }) {
           accessibilityLabel={ready ? 'Send to Trip AI' : 'Open chat'}
           onPress={go}
           style={({ pressed }) => [
-            { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: ready ? c.action : c.sunken, transform: [{ scale: pressed ? 0.94 : 1 }] },
+            { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: ready ? c.action : 'transparent', transform: [{ translateY: pressed ? 1 : 0 }] },
             web ? ({ cursor: 'pointer' } as object) : null,
           ]}>
-          <Icon name={ready ? 'send' : 'message'} size={17} color={ready ? c.onAction : c.textSecondary} />
+          <Icon name={ready ? 'arrow-up' : 'message'} size={19} color={ready ? c.onAction : c.textSecondary} />
         </Pressable>
       </View>
     </View>

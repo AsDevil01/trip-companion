@@ -3,8 +3,9 @@ import { ComponentRef, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { Button, Chip, Col, Field, Row, Sheet, T, useToast } from '@/components/ui';
+import { Button, Chip, Col, Field, MAX_W, Row, Sheet, T, useToast } from '@/components/ui';
 import { haptic } from '@/lib/haptics';
+import { useHeadRoom } from '@/lib/head';
 import { applySuggestion, askTrip, postSystem, setTripDates, type Replan, replanTrip, sendFeedback, sendMessage, undoChange, updateBooking, updatePlan, updateProposal } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
@@ -19,6 +20,8 @@ import { useTheme } from '@/theme';
 import { type } from '@/theme/tokens';
 
 const pointer = Platform.OS === 'web' ? ({ cursor: 'pointer' } as object) : null;
+/** A slip of paper lying on the page. */
+const lift = (shadow: string) => ({ boxShadow: shadow }) as object;
 
 // Group messages that read like a change to the plan ("make it 4 people", "let's go by train", "Gokarna instead").
 const LOOKS_LIKE_CHANGE = /\b(change|make it|instead|switch|move|shift|add|remove|cancel|go by|by (bus|train|flight|car)|fly|people|of us|budget|cheaper|dates?|extend|another day|veg)\b/i;
@@ -34,6 +37,7 @@ function ChatScreen() {
   const { trip: loaded, members, messages, bookings, me, nameOf, canPost, canEdit, refresh } = useTrip();
   const trip = loaded!;
   const { profile } = useAuth();
+  const { tight, max } = useHeadRoom();
   const { c, trip: themeOf } = useTheme();
   const toast = useToast();
   const [text, setText] = useState(params.go ? '' : (params.q ?? ''));
@@ -239,10 +243,10 @@ function ChatScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.wall }}>
-      <ScrollView ref={scroll} contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: 20 }} onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: false })}>
+    <View style={{ flex: 1, backgroundColor: c.page, paddingTop: tight }}>
+      <ScrollView ref={scroll} contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: 20, width: '100%', maxWidth: max ?? MAX_W, alignSelf: 'center' }} onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: false })}>
         {messages.length === 0 ? (
-          <View style={{ backgroundColor: c.card, borderRadius: 16, padding: 14, gap: 6 }}>
+          <View style={{ backgroundColor: c.card, borderRadius: 10, padding: 14, gap: 6 }}>
             <Row gap={6}>
               <Icon name="sparkles" size={15} color={c.aiIcon} />
               <T v="bodyStrong">Your trip chat</T>
@@ -314,7 +318,7 @@ function ChatScreen() {
           ),
         )}
         {handOver && !thinking ? (
-          <View style={{ alignSelf: 'flex-start', maxWidth: '88%', backgroundColor: c.ai, borderRadius: 16, borderBottomLeftRadius: 4, padding: 12, gap: 8 }}>
+          <View style={{ alignSelf: 'flex-start', maxWidth: '88%', backgroundColor: c.ai, borderRadius: 10, borderBottomLeftRadius: 4, padding: 12, gap: 8 }}>
             <T v="body">That went to the group. Want Trip AI to make the change in the plan?</T>
             <Row gap={8}>
               <Button
@@ -333,7 +337,7 @@ function ChatScreen() {
           </View>
         ) : null}
         {replanning ? (
-          <Row gap={8} style={{ alignSelf: 'flex-start', maxWidth: '88%', backgroundColor: c.ai, borderRadius: 14, paddingVertical: 9, paddingHorizontal: 12 }}>
+          <Row gap={8} style={{ alignSelf: 'flex-start', maxWidth: '88%', backgroundColor: c.ai, borderRadius: 10, paddingVertical: 9, paddingHorizontal: 12 }}>
             <ActivityIndicator size="small" color={c.aiIcon} />
             <T v="caption" c="textSecondary" style={{ flexShrink: 1 }}>
               {`Making a new plan for ${replanning}: days, ways to travel and stays. This takes up to a minute.`}
@@ -341,14 +345,14 @@ function ChatScreen() {
           </Row>
         ) : null}
         {thinking ? (
-          <Row gap={8} style={{ alignSelf: 'flex-start', maxWidth: '88%', backgroundColor: c.ai, borderRadius: 14, paddingVertical: 9, paddingHorizontal: 12 }}>
+          <Row gap={8} style={{ alignSelf: 'flex-start', maxWidth: '88%', backgroundColor: c.ai, borderRadius: 10, paddingVertical: 9, paddingHorizontal: 12 }}>
             <ActivityIndicator size="small" color={c.aiIcon} />
             <T v="caption" c="textSecondary" style={{ flexShrink: 1 }}>
               {slow ? 'Still working on it. The free AI is busy right now, so this can take a minute.' : 'Trip AI is thinking…'}
             </T>
           </Row>
         ) : failed ? (
-          <View style={{ alignSelf: 'flex-start', maxWidth: '88%', backgroundColor: c.ai, borderRadius: 16, borderBottomLeftRadius: 4, padding: 12, gap: 8 }}>
+          <View style={{ alignSelf: 'flex-start', maxWidth: '88%', backgroundColor: c.ai, borderRadius: 10, borderBottomLeftRadius: 4, padding: 12, gap: 8 }}>
             <Row gap={5}>
               <Icon name="alert" size={13} color={c.aiIcon} />
               <T v="label" c="textSecondary">
@@ -364,7 +368,8 @@ function ChatScreen() {
       </ScrollView>
 
       {canPost ? (
-        <View style={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: 12, gap: 8, backgroundColor: c.page, borderTopWidth: 1, borderTopColor: c.hairline }}>
+        <View style={{ paddingHorizontal: 14, paddingTop: 10, paddingBottom: 12, gap: 8, backgroundColor: c.card, borderTopWidth: 1, borderTopColor: c.border, alignItems: 'center' }}>
+          <View style={{ width: '100%', maxWidth: 620, gap: 8 }}>
           {ai && !text.trim() && !thinking && !replanning && !sending && !lastHasChoices ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }} accessibilityLabel="Quick questions for Trip AI">
               {quick.map((q) => (
@@ -388,7 +393,7 @@ function ChatScreen() {
             </T>
           </Row>
           <Row gap={8}>
-            <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: c.card, borderRadius: 22, borderWidth: 1, borderColor: ai ? c.aiIcon : c.border, paddingHorizontal: 14 }}>
+            <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: c.tint, borderRadius: 10, borderWidth: 1.5, borderColor: ai ? c.sun : 'transparent', paddingHorizontal: 14 }}>
               <TextInput
                 value={text}
                 onChangeText={setText}
@@ -405,7 +410,7 @@ function ChatScreen() {
                   accessibilityLabel={dictation.listening ? 'Stop listening' : 'Speak your message'}
                   onPress={dictation.listening ? dictation.stop : dictation.start}
                   hitSlop={8}
-                  style={[{ padding: 4, borderRadius: 14, backgroundColor: dictation.listening ? c.selected : 'transparent' }, pointer]}>
+                  style={[{ padding: 4, borderRadius: 10, backgroundColor: dictation.listening ? c.selected : 'transparent' }, pointer]}>
                   <Icon name="microphone" size={18} color={dictation.listening ? c.onSelected : c.textSecondary} />
                 </Pressable>
               ) : null}
@@ -414,6 +419,7 @@ function ChatScreen() {
               <Icon name="arrow-up" size={20} color={text.trim() ? '#FFFFFF' : c.textSecondary} />
             </Pressable>
           </Row>
+          </View>
         </View>
       ) : (
         <View style={{ padding: 14, backgroundColor: c.page }}>
@@ -523,8 +529,8 @@ function NewDatePoll({ visible, trip, onClose, onMade }: { visible: boolean; tri
               aria-checked={on}
               accessibilityLabel={`${x.label}${x.note ? `, ${x.note}` : ''}`}
               onPress={() => toggle(k)}
-              style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 12, borderWidth: on ? 2 : 1, borderColor: on ? c.link : c.border, backgroundColor: c.card }, pointer]}>
-              <View style={{ width: 20, height: 20, borderRadius: 6, borderWidth: on ? 0 : 1.5, borderColor: c.borderStrong, backgroundColor: on ? c.link : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+              style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 8, borderWidth: on ? 2 : 1, borderColor: on ? c.link : c.border, backgroundColor: c.card }, pointer]}>
+              <View style={{ width: 20, height: 20, borderRadius: 4, borderWidth: on ? 0 : 1.5, borderColor: c.borderStrong, backgroundColor: on ? c.link : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
                 {on ? <Icon name="check" size={14} color={c.onSelected} /> : null}
               </View>
               <T v="body" style={{ flex: 1 }}>
@@ -610,10 +616,10 @@ function DatePollCard({ m, me, trip, members, who, nameOf, canVote, canEdit, can
     }
   };
   return (
-    <View style={{ backgroundColor: c.card, borderRadius: 16, padding: 12, gap: 8, maxWidth: '92%', borderWidth: 0.5, borderColor: c.hairline }}>
+    <View style={[{ backgroundColor: c.card, borderRadius: 10, padding: 13, gap: 8, maxWidth: '92%' }, lift(c.cardShadow)]}>
       <Row gap={6}>
         <Icon name="calendar" size={14} color={c.link} />
-        <T v="caption" c="textSecondary">{`${m.user_id === me ? 'You' : who} asked${p.closed ? ' · closed' : ''}`}</T>
+        <T v="caption" c="textSecondary">{`${m.user_id === me ? 'You' : who} asked${p.closed ? ', closed' : ''}`}</T>
       </Row>
       <T v="bodyStrong">{p.question}</T>
       {!p.closed && canVote ? (
@@ -636,9 +642,9 @@ function DatePollCard({ m, me, trip, members, who, nameOf, canVote, canEdit, can
             accessibilityLabel={`${o}, ${n} can make it`}
             disabled={!canVote || p.closed}
             onPress={() => toggle(i)}
-            style={{ borderRadius: 12, borderWidth: on || chosen ? 2 : 1, borderColor: chosen ? c.success : on ? c.link : c.border, paddingVertical: 9, paddingHorizontal: 12, gap: 3, backgroundColor: lead || chosen ? c.tag : 'transparent' }}>
+            style={{ borderRadius: 8, borderWidth: on || chosen ? 2 : 1, borderColor: chosen ? c.success : on ? c.link : c.border, paddingVertical: 9, paddingHorizontal: 12, gap: 3, backgroundColor: lead || chosen ? c.tag : 'transparent' }}>
             <Row gap={8}>
-              <View style={{ width: 18, height: 18, borderRadius: 5, borderWidth: on ? 0 : 1.5, borderColor: c.borderStrong, backgroundColor: on ? c.link : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ width: 18, height: 18, borderRadius: 4, borderWidth: on ? 0 : 1.5, borderColor: c.borderStrong, backgroundColor: on ? c.link : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
                 {on ? <Icon name="check" size={12} color={c.onSelected} /> : null}
               </View>
               <T v="body" style={{ flex: 1 }}>
@@ -650,7 +656,7 @@ function DatePollCard({ m, me, trip, members, who, nameOf, canVote, canEdit, can
             </Row>
             {chosen || lead || isCurrent(i) ? (
               <T v="label" c={chosen && isCurrent(i) ? 'success' : 'textSecondary'} style={{ marginLeft: 26 }}>
-                {[chosen ? (isCurrent(i) ? 'Trip moved to these dates' : 'Picked earlier') : lead ? 'Works for the most people' : null, isCurrent(i) && !chosen ? 'Current dates' : null].filter(Boolean).join(' · ')}
+                {[chosen ? (isCurrent(i) ? 'Trip moved to these dates' : 'Picked earlier') : lead ? 'Works for the most people' : null, isCurrent(i) && !chosen ? 'Current dates' : null].filter(Boolean).join(', ')}
               </T>
             ) : null}
             {names.length ? (
@@ -718,10 +724,10 @@ function PollCard({ m, me, who, nameOf, canVote, canClose, onDecide }: { m: Mess
     }
   };
   return (
-    <View style={{ backgroundColor: c.card, borderRadius: 16, padding: 12, gap: 8, maxWidth: '92%', borderWidth: 0.5, borderColor: c.hairline }}>
+    <View style={[{ backgroundColor: c.card, borderRadius: 10, padding: 13, gap: 8, maxWidth: '92%' }, lift(c.cardShadow)]}>
       <Row gap={6}>
         <Icon name="poll" size={14} color={c.link} />
-        <T v="caption" c="textSecondary">{`${m.user_id === me ? 'You' : who} asked${(p as { type?: string }).type === 'booking' ? ' the group to vote' : ''}${p.closed ? ' · closed' : ''}`}</T>
+        <T v="caption" c="textSecondary">{`${m.user_id === me ? 'You' : who} asked${(p as { type?: string }).type === 'booking' ? ' the group to vote' : ''}${p.closed ? ', closed' : ''}`}</T>
       </Row>
       <T v="bodyStrong">{p.question}</T>
       {p.options.map((o, i) => {
@@ -737,7 +743,7 @@ function PollCard({ m, me, who, nameOf, canVote, canClose, onDecide }: { m: Mess
             accessibilityLabel={`${o}, ${n} ${n === 1 ? 'vote' : 'votes'}`}
             disabled={!canVote || p.closed}
             onPress={() => vote(i)}
-            style={{ borderRadius: 12, borderWidth: chosen ? 2 : 1, borderColor: chosen ? c.link : c.border, overflow: 'hidden' }}>
+            style={{ borderRadius: 8, borderWidth: chosen ? 2 : 1, borderColor: chosen ? c.link : c.border, overflow: 'hidden' }}>
             <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${pct}%`, backgroundColor: (p as { decided?: number }).decided === i || ((p as { decided?: number }).decided == null && p.closed && n === top && n > 0) ? c.tag : c.sunken }} />
             <Row between style={{ paddingVertical: 9, paddingHorizontal: 12 }}>
               <Row gap={6} style={{ flex: 1 }}>
@@ -747,7 +753,7 @@ function PollCard({ m, me, who, nameOf, canVote, canClose, onDecide }: { m: Mess
                 </T>
               </Row>
               <T v="caption" c="textSecondary">
-                {votes.length ? `${n} · ${pct}%` : ''}
+                {votes.length ? `${n} (${pct}%)` : ''}
               </T>
             </Row>
             {names.length ? (
@@ -760,7 +766,7 @@ function PollCard({ m, me, who, nameOf, canVote, canClose, onDecide }: { m: Mess
       })}
       <Row between>
         <T v="label" c="textSecondary">
-          {votes.length ? `${votes.length} ${votes.length === 1 ? 'vote' : 'votes'}${!p.closed && canVote ? ' · tap again to take back' : ''}` : 'No votes yet'}
+          {votes.length ? `${votes.length} ${votes.length === 1 ? 'vote' : 'votes'}${!p.closed && canVote ? '. Tap again to take it back' : ''}` : 'No votes yet'}
         </T>
         {canClose && !p.closed ? (
           <Button
@@ -880,7 +886,7 @@ function ChangeCard({ m, me, who, canEdit, busy, onApply, onUndo, onDismiss, onV
   const done = m.kind === 'action' && p.status === 'applied';
   const mine = p.requested_by === me;
   return (
-    <View style={{ backgroundColor: c.card, borderRadius: 16, padding: 12, gap: 8, maxWidth: '92%', borderLeftWidth: 3, borderLeftColor: done ? c.success : pending ? c.aiIcon : c.border }}>
+    <View style={[{ backgroundColor: c.card, borderRadius: 10, padding: 13, gap: 8, maxWidth: '92%' }, lift(c.cardShadow)]}>
       <Row gap={5}>
         <Icon name={done ? 'check' : p.status === 'undone' ? 'undo' : 'sparkles'} size={13} color={done ? c.success : c.aiIcon} />
         <T v="caption" c="textSecondary">
@@ -923,7 +929,7 @@ function ChangeCard({ m, me, who, canEdit, busy, onApply, onUndo, onDismiss, onV
 function Toggle({ on, icon, label, onPress }: { on: boolean; icon: 'sparkles' | 'lock' | 'poll'; label: string; onPress: () => void }) {
   const { c } = useTheme();
   return (
-    <Pressable accessibilityRole="switch" aria-checked={on} accessibilityLabel={label} onPress={onPress} style={[{ flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 999, paddingVertical: 6, paddingHorizontal: 10, backgroundColor: on ? c.selected : c.card, borderWidth: on ? 0 : 1, borderColor: c.borderStrong }, pointer]}>
+    <Pressable accessibilityRole="switch" aria-checked={on} accessibilityLabel={label} onPress={onPress} style={[{ flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 8, paddingVertical: 6, paddingHorizontal: 10, backgroundColor: on ? c.selected : c.card, borderWidth: on ? 0 : 1, borderColor: c.borderStrong }, pointer]}>
       <Icon name={icon} size={13} color={on ? c.onSelected : icon === 'sparkles' ? c.aiIcon : c.text} />
       <T v="label" c={on ? 'onSelected' : 'text'}>
         {label}
@@ -944,7 +950,7 @@ function Bubble({ m, me, name, accent, canEdit, latest, onChoice, onApply, onDis
   if (m.kind === 'proposal') {
     const p = m.payload as Proposal;
     return (
-      <View style={{ backgroundColor: c.card, borderRadius: 16, padding: 12, gap: 8, maxWidth: '92%' }}>
+      <View style={[{ backgroundColor: c.card, borderRadius: 10, padding: 13, gap: 8, maxWidth: '92%' }, lift(c.cardShadow)]}>
         <Row gap={5}>
           <Icon name="sparkles" size={13} color={c.aiIcon} />
           <T v="caption" c="textSecondary">
@@ -953,7 +959,7 @@ function Bubble({ m, me, name, accent, canEdit, latest, onChoice, onApply, onDis
         </Row>
         <T v="bodyStrong">{p.summary}</T>
         <Row gap={8} center={false}>
-          <View style={{ flex: 1, backgroundColor: c.sunken, borderRadius: 10, padding: 8, gap: 3 }}>
+          <View style={{ flex: 1, backgroundColor: c.sunken, borderRadius: 8, padding: 8, gap: 3 }}>
             <T v="label" c="textSecondary">
               Before
             </T>
@@ -963,7 +969,7 @@ function Bubble({ m, me, name, accent, canEdit, latest, onChoice, onApply, onDis
               </T>
             ))}
           </View>
-          <View style={{ flex: 1, backgroundColor: c.tag, borderRadius: 10, padding: 8, gap: 3 }}>
+          <View style={{ flex: 1, backgroundColor: c.tag, borderRadius: 8, padding: 8, gap: 3 }}>
             <T v="label" c="tagText">
               After
             </T>
@@ -997,11 +1003,11 @@ function Bubble({ m, me, name, accent, canEdit, latest, onChoice, onApply, onDis
   if (m.kind === 'ai') {
     const basis = m.payload?.basis;
     return (
-      <View style={{ alignSelf: 'flex-start', maxWidth: '88%', backgroundColor: c.ai, borderRadius: 16, borderBottomLeftRadius: 4, padding: 12, gap: 6 }}>
+      <View style={{ alignSelf: 'flex-start', maxWidth: '88%', backgroundColor: c.ai, borderRadius: 10, borderBottomLeftRadius: 4, padding: 12, gap: 6 }}>
         <Row gap={5}>
           <Icon name="sparkles" size={13} color={c.aiIcon} />
           <T v="label" c="textSecondary">
-            {`Trip AI${m.visible_to ? ' · only you' : ''}`}
+            {`Trip AI${m.visible_to ? ', only you' : ''}`}
           </T>
         </Row>
         <T v="body" selectable mask>
@@ -1016,7 +1022,7 @@ function Bubble({ m, me, name, accent, canEdit, latest, onChoice, onApply, onDis
         ) : null}
         <Row gap={6}>
           <T v="caption" c="textSecondary">
-            {basis === 'plan' ? 'From your plan' : basis === 'mixed' ? 'From your plan and general knowledge' : 'General knowledge · check before you go'}
+            {basis === 'plan' ? 'From your plan' : basis === 'mixed' ? 'From your plan and general knowledge' : 'General knowledge. Check before you go.'}
           </T>
           <Pressable onPress={onFlag} style={pointer} accessibilityRole="button">
             <T v="caption" c="link">
@@ -1036,13 +1042,13 @@ function Bubble({ m, me, name, accent, canEdit, latest, onChoice, onApply, onDis
           {name}
         </T>
       ) : null}
-      <View style={{ backgroundColor: mine ? accent : c.card, borderRadius: 16, borderBottomRightRadius: mine ? 4 : 16, borderBottomLeftRadius: mine ? 16 : 4, paddingVertical: 9, paddingHorizontal: 12 }}>
+      <View style={{ backgroundColor: mine ? accent : c.card, borderRadius: 10, borderBottomRightRadius: mine ? 4 : 16, borderBottomLeftRadius: mine ? 16 : 4, paddingVertical: 9, paddingHorizontal: 12 }}>
         <T v="body" c={mine ? '#FFFFFF' : 'text'} selectable mask>
           {m.body}
         </T>
       </View>
       <T v="label" c="textSecondary" style={{ alignSelf: mine ? 'flex-end' : 'flex-start' }}>
-        {`${clock(m.created_at)}${m.visible_to ? ' · only you' : ''}`}
+        {`${clock(m.created_at)}${m.visible_to ? ', only you' : ''}`}
       </T>
     </Col>
   );

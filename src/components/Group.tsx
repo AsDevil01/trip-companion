@@ -92,7 +92,7 @@ export function GroupCard({ trip, members, me, canEdit, version }: { trip: Trip;
         </Row>
         {sum.lines.length ? (
           <T v="title" style={{ fontSize: 19, lineHeight: 25 }}>
-            {sum.lines.join(' · ')}
+            {sum.lines.join(', ')}
           </T>
         ) : (
           <T v="body" c="textSecondary">
@@ -113,14 +113,14 @@ export function GroupCard({ trip, members, me, canEdit, version }: { trip: Trip;
                   {p.user_id === me ? 'You' : m?.name || 'Guest'}
                 </T>
                 <T v="caption" c="textSecondary">
-                  {prefLabels(p).join(' · ')}
+                  {prefLabels(p).join(', ')}
                 </T>
               </View>
             </Row>
           );
         })}
         {askVeg ? (
-          <Row gap={8} style={{ backgroundColor: c.sunSoft, borderRadius: 14, padding: 10 }}>
+          <Row gap={8} style={{ backgroundColor: c.sunSoft, borderRadius: 10, padding: 10 }}>
             <Icon name="leaf" size={16} color={c.sunText} />
             <T v="caption" c="sunText" style={{ flex: 1 }}>
               {inTrip.length === 1 ? (mine ? 'You eat veg' : 'The one person who answered eats veg') : sum.vegCount === inTrip.length ? 'Everyone who answered eats veg' : `${sum.vegCount} of ${inTrip.length} who answered eat veg`}, and the plan isn&apos;t set to veg yet.

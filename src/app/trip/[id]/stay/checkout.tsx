@@ -167,9 +167,9 @@ export default function Checkout() {
             {p.name}
           </T>
           <T v="caption" c="textSecondary" lines={2}>
-            {[p.room, cleanBoard(p.board)].filter(Boolean).join(' · ')}
+            {[p.room, cleanBoard(p.board)].filter(Boolean).join(', ')}
           </T>
-          <T v="caption" c="textSecondary">{`${range(checkin, checkout)} · ${trip.travellers} guests · ${rooms} ${rooms === 1 ? 'room' : 'rooms'}`}</T>
+          <T v="caption" c="textSecondary">{`${range(checkin, checkout)}, ${trip.travellers} guests, ${rooms} ${rooms === 1 ? 'room' : 'rooms'}`}</T>
           <Row gap={4}>
             <Icon name={p.refundable === '1' ? 'undo' : 'lock'} size={13} color={p.refundable === '1' ? c.success : c.textSecondary} />
             <T v="caption" c={p.refundable === '1' ? 'success' : 'textSecondary'}>
@@ -185,7 +185,7 @@ export default function Checkout() {
           <T v="title">{inr(price)}</T>
         </Row>
         <T v="caption" c="textSecondary">
-          {`Taxes included · about ${inr(Math.round(price / Math.max(1, trip.travellers ?? 1)))} each if you split it`}
+          {`Taxes included, about ${inr(Math.round(price / Math.max(1, trip.travellers ?? 1)))} each if you split it`}
         </T>
         {pre && Math.abs(pre.price - total) > 1 ? (
           <T v="caption" c="alert">

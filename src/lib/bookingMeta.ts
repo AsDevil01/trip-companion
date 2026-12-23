@@ -32,12 +32,12 @@ export function bookingStatus(b: Booking, nameOf: (id?: string | null) => string
     if (how === 'from your ticket') how = 'from a ticket photo';
     if (/^added by /.test(how)) how = 'added by hand';
     const by = b.details?.booked_by ? nameOf(b.details.booked_by) : '';
-    return { kind: 'booked', label: by ? `Booked by ${by === 'You' ? 'you' : by} · ${how}` : `Booked · ${how}` };
+    return { kind: 'booked', label: by ? `Booked by ${by === 'You' ? 'you' : by}, ${how}` : `Booked, ${how}` };
   }
   if (b.status === 'not_needed') return { kind: 'neutral', label: 'Not needed' };
-  if (b.details?.requested) return { kind: 'elsewhere', label: `To book · asked ${b.details.requested.to} on WhatsApp` };
-  if (b.assignee) return { kind: 'toBook', label: `To book · ${nameOf(b.assignee) === 'You' ? "you're on it" : `${nameOf(b.assignee)} is on it`}` };
-  return { kind: 'toBook', label: 'To book · nobody yet' };
+  if (b.details?.requested) return { kind: 'elsewhere', label: `To book, asked ${b.details.requested.to} on WhatsApp` };
+  if (b.assignee) return { kind: 'toBook', label: `To book, ${nameOf(b.assignee) === 'You' ? "you're on it" : `${nameOf(b.assignee)} is on it`}` };
+  return { kind: 'toBook', label: 'To book, nobody yet' };
 }
 
 export const TRAVEL_KINDS: BookingKind[] = ['bus', 'train', 'flight', 'cab', 'drive'];

@@ -65,7 +65,7 @@ export default function TripMapTab() {
         geo?.centre && geo.points.length ? (
           <TripMap points={geo.points} centre={geo.centre} day={day} height={mapH} focus={focus} onPick={(p) => setFocus({ ...p })} />
         ) : (
-          <View style={{ height: mapH, borderRadius: 16, backgroundColor: c.sunken, alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+          <View style={{ height: mapH, borderRadius: 10, backgroundColor: c.sunken, alignItems: 'center', justifyContent: 'center', gap: 10 }}>
             {geo ? (
               <T v="caption" c="textSecondary">
                 {`Finding ${where}'s places on the map…`}
@@ -82,7 +82,7 @@ export default function TripMapTab() {
 
       <Row between>
         <T v="label" c="textSecondary">
-          {shown.length ? `${shown.length} ${shown.length === 1 ? 'place' : 'places'}${web && onMap < shown.length ? (finding ? ' · finding them on the map…' : ` · ${onMap} on the map`) : ''}` : 'No places for this day'}
+          {shown.length ? `${shown.length} ${shown.length === 1 ? 'place' : 'places'}${web && onMap < shown.length ? (finding ? ', finding them on the map…' : `, ${onMap} on the map`) : ''}` : 'No places for this day'}
         </T>
         {route ? (
           <Pressable accessibilityRole="link" hitSlop={8} onPress={() => (track('map_day_route'), Linking.openURL(route))}>
@@ -106,7 +106,7 @@ export default function TripMapTab() {
             accessibilityLabel={`${s.item.title}, day ${s.day}${s.point ? ', show on map' : ''}`}
             onPress={() => pick(s)}
             style={({ pressed }) => [
-              { flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: c.card, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 14, boxShadow: c.cardShadow } as object,
+              { flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: c.card, borderRadius: 10, paddingVertical: 12, paddingHorizontal: 14, boxShadow: c.cardShadow } as object,
               on && { borderWidth: 1.5, borderColor: c.accentBorder },
               pressed && { opacity: 0.9 },
               web ? ({ cursor: 'pointer' } as object) : null,
@@ -121,7 +121,7 @@ export default function TripMapTab() {
                 {s.item.title}
               </T>
               <T v="caption" c="textSecondary" lines={1}>
-                {[s.item.time, s.item.place && s.item.place !== s.item.title ? s.item.place : null, s.point ? (s.point.exact ? null : 'approximate spot') : web && !finding ? 'not on the map yet' : null].filter(Boolean).join(' · ')}
+                {[s.item.time, s.item.place && s.item.place !== s.item.title ? s.item.place : null, s.point ? (s.point.exact ? null : 'approximate spot') : web && !finding ? 'not on the map yet' : null].filter(Boolean).join(', ')}
               </T>
             </View>
             <Pressable

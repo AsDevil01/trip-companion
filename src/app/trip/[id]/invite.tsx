@@ -3,11 +3,11 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking } from 'react-native';
 
-import { GlassIcon, Hero } from '@/components/photo';
+import { PlaceHead } from '@/components/TripHead';
 import { Avatar, Button, Card, Col, ListRow, Notice, Row, Screen, Sheet, T, useToast } from '@/components/ui';
 import { removeMember, setRole } from '@/lib/api';
 import { track } from '@/lib/analytics';
-import { inr, range } from '@/lib/format';
+import { compactRange, inr, range } from '@/lib/format';
 import { whatsappShare } from '@/lib/partners';
 import { balances } from '@/lib/settle';
 import { useTrip } from '@/lib/trip';
@@ -36,18 +36,17 @@ export default function Invite() {
 
   return (
     <Screen>
-      <Hero
+      {/* Only the people who have joined stand in the picture, so there's a gap to fill. */}
+      <PlaceHead
         place={trip.destination ?? trip.title}
         theme={trip.theme}
-        height={210}
-        top={<GlassIcon icon="arrow-left" label={`Back to ${trip.title}`} onPress={() => (router.canGoBack() ? router.back() : router.replace(`/trip/${trip.id}`))} />}>
-        <T v="label" c="rgba(255,255,255,0.88)">
-          {`${trip.title} · ${range(trip.start_date, trip.end_date)}`}
-        </T>
-        <T v="display" c="#FFFFFF">
-          Invite friends
-        </T>
-      </Hero>
+        hint={trip.title}
+        people={members.length}
+        title="Invite friends"
+        line={`${trip.title}, ${compactRange(trip.start_date, trip.end_date)}. ${trip.travellers > members.length ? `${members.length} of ${trip.travellers} have joined.` : `${members.length} ${members.length === 1 ? 'person' : 'people'} in it.`}`}
+        backLabel={`Back to ${trip.title}`}
+        onBack={() => (router.canGoBack() ? router.back() : router.replace(`/trip/${trip.id}`))}
+      />
       <Button
         label="Share on WhatsApp"
         icon="whatsapp"
@@ -83,11 +82,6 @@ export default function Invite() {
           }}
         />
       </Row>
-      <T v="caption" c="textSecondary">
-        {trip.travellers > members.length
-          ? `${members.length} of ${trip.travellers} joined${notJoined.length ? '' : ` · ${trip.travellers - members.length} still to invite`}`
-          : `${members.length} ${members.length === 1 ? 'person' : 'people'}`}
-      </T>
       <Card gap={0} style={{ paddingVertical: 2 }}>
         {members.map((m, i) => (
           <ListRow

@@ -4,10 +4,16 @@
 // India, and a few abroad. Everything runs on the device from a fixed list of places; nothing is sent anywhere.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import type { Mode } from '@/lib/paper/kit';
 import { placeAt } from '@/lib/places';
 import type { TripThemeName } from '@/theme/tokens';
 
 export type Spot = { place: string; line: string; theme: TripThemeName; length: 'weekend' | 'short' | 'week'; at: [number, number]; abroad?: string };
+// No road or rail that anyone would take for a holiday.
+const BY_AIR = ['Andaman', 'Ladakh'];
+// The ones most people have on their list: these come first when we know nothing about someone.
+const WELL_KNOWN = 'Coorg Ooty Munnar Gokarna Pondicherry Goa Andaman Alleppey Hampi Udaipur Jaipur Agra Varanasi Jaisalmer Lonavala Mahabaleshwar Rishikesh Manali Ladakh Darjeeling Shillong Bali Phuket Bangkok Singapore Dubai Maldives Vietnam'.split(' ').concat('Sri Lanka');
+const known = (s: { place: string }) => WELL_KNOWN.includes(s.place);
 
 const IN = (place: string, line: string, theme: TripThemeName, length: Spot['length'], at: [number, number]): Spot => ({ place, line, theme, length, at });
 const OUT = (place: string, country: string, line: string, theme: TripThemeName, length: Spot['length'], at: [number, number]): Spot => ({ place, line, theme, length, at, abroad: country });
@@ -71,6 +77,23 @@ export function km(a: [number, number], b: [number, number]) {
   return 6371 * 2 * Math.asin(Math.sqrt(h));
 }
 
+/** How far a place is from your city, and the usual way there. */
+export function way(city: string, spot: { place: string; at: [number, number]; abroad?: string }): { km: number; mode: Mode; text: string } {
+  const home = placeAt(city) ?? [12.97, 77.59];
+  const line = km(home, spot.at);
+  const round = (d: number) => (d < 100 ? Math.max(10, Math.round(d / 10) * 10) : Math.round(d / 50) * 50);
+  // Roads wind: about 1.3 times the straight line, so the number matches what Maps will say.
+  // From Kolkata to the hills of Meghalaya the road goes all the way round Bangladesh.
+  const winding = spot.place === 'Shillong' && home[1] > 85 ? 2.2 : 1.3;
+  const road = round(line * winding);
+  const fly = !!spot.abroad || BY_AIR.includes(spot.place) || road > 1500;
+  const n = fly ? round(line) : road;
+  const mode: Mode = fly ? 'flight' : n > 750 ? 'train' : n > 350 ? 'bus' : 'car';
+  const far = n.toLocaleString('en-IN');
+  const text = mode === 'flight' ? `About ${far} km, by air` : mode === 'train' ? `About ${far} km, by train or a short flight` : mode === 'bus' ? `About ${far} km, an overnight bus` : n < 100 ? `About ${far} km away` : `About ${far} km by road`;
+  return { km: n, mode, text };
+}
+
 // ---- what you've looked for, kept on this device ----
 export type Interest = { kind: 'search' | 'view'; text: string; theme?: TripThemeName | null; t: number };
 const KEY = 'tc.interest';
@@ -102,8 +125,12 @@ export async function forget(): Promise<void> {
 }
 
 // ---- picking ----
-export type Pick = { spot: Spot; reason: string };
-export type ForYou = { title: string; sub: string; picks: Pick[]; personal: boolean };
+export type Choice = {
+  spot: Spot;
+  /** Why it was picked, when it's about you: "Because you went to Goa". */
+  why?: string;
+};
+export type ForYou = { title: string; picks: Choice[]; personal: boolean };
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z ]/g, ' ').trim();
 const named = (spot: Spot, text: string) => {
@@ -114,15 +141,9 @@ const named = (spot: Spot, text: string) => {
     .some((p) => p && t.includes(` ${p} `));
 };
 const short = (s: string) => (s.length > 26 ? `${s.slice(0, 24).trim()}…` : s);
-// Roads wind: about 1.3 times the straight line, so the number matches what Maps will say.
-const kmText = (line: number) => {
-  const d = line * 1.3;
-  return `About ${d < 100 ? Math.max(10, Math.round(d / 10) * 10) : Math.round(d / 50) * 50} km by road`;
-};
-
 type TripLike = { destination?: string | null; title?: string | null; theme?: string | null; end_date?: string | null };
 
-export function forYou(city: string, trips: TripLike[], seen: Interest[]): ForYou {
+export function forYou(city: string, trips: TripLike[], seen: Interest[], dayNo = 0): ForYou {
   const home = placeAt(city) ?? [12.97, 77.59];
   const dist = (s: Spot) => km(home, s.at);
   const isHome = (s: Spot) => dist(s) < 40;
@@ -134,9 +155,16 @@ export function forYou(city: string, trips: TripLike[], seen: Interest[]): ForYo
   const personal = done.length > 0 || seen.length > 0;
 
   if (!personal) {
-    const nearby = pool.filter((s) => !s.abroad && dist(s) <= 450).sort((a, b) => dist(a) - dist(b));
-    const india = pool.filter((s) => !s.abroad && dist(s) > 450).sort((a, b) => dist(a) - dist(b));
-    const abroad = pool.filter((s) => s.abroad).sort((a, b) => dist(a) - dist(b));
+    // Well-known places first, starting somewhere new each day.
+    const order = (list: Spot[]) => {
+      const byKm = list.sort((a, b) => dist(a) - dist(b));
+      const top = byKm.filter(known);
+      const from = top.length ? dayNo % top.length : 0;
+      return [...top.slice(from), ...top.slice(0, from), ...byKm.filter((s) => !known(s))];
+    };
+    const nearby = order(pool.filter((s) => !s.abroad && dist(s) <= 450));
+    const india = order(pool.filter((s) => !s.abroad && dist(s) > 450));
+    const abroad = order(pool.filter((s) => s.abroad));
     // Vary the kinds of trip within each group.
     const vary = (list: Spot[], n: number) => {
       const out: Spot[] = [];
@@ -145,15 +173,12 @@ export function forYou(city: string, trips: TripLike[], seen: Interest[]): ForYo
       return out;
     };
     const a = vary(nearby, 3);
-    const b = vary(india.slice(0, 14), 3);
-    const c = vary(abroad.slice(0, 7), 3);
-    const picks: Pick[] = [];
-    for (let i = 0; i < 3; i++) {
-      if (a[i]) picks.push({ spot: a[i], reason: kmText(dist(a[i])) });
-      if (b[i]) picks.push({ spot: b[i], reason: 'Across India' });
-      if (c[i]) picks.push({ spot: c[i], reason: `Abroad · ${c[i].abroad}` });
-    }
-    return { title: 'Ideas to start with', sub: `Close to ${city}, across India and abroad`, picks, personal: false };
+    const b = vary(india, 3);
+    const c = vary(abroad, 3);
+    const picks: Choice[] = [];
+    // One close by, one across India, one abroad, and round again.
+    for (let i = 0; i < 3; i++) for (const spot of [a[i], b[i], c[i]]) if (spot) picks.push({ spot });
+    return { title: 'Ideas', picks, personal: false };
   }
 
   // What kinds of trip you lean towards: trips count most, then searches, then places you opened.
@@ -165,12 +190,12 @@ export function forYou(city: string, trips: TripLike[], seen: Interest[]): ForYo
   seen.forEach((x) => add(x.theme, x.kind === 'search' ? 2 : 1));
   const liked = SPOTS.filter((s) => done.some((d) => named(s, d)) || seen.some((x) => named(s, x.text)));
 
-  const picks: Pick[] = [];
+  const picks: Choice[] = [];
   const used = new Set<string>();
-  const put = (spot: Spot, reason: string) => {
+  const put = (spot: Spot, why?: string) => {
     if (used.has(spot.place) || picks.length >= 9) return;
     used.add(spot.place);
-    picks.push({ spot, reason });
+    picks.push({ spot, why });
   };
   // 1. Places you searched for but haven't planned yet.
   for (const x of searches) for (const s of pool) if (named(s, x.text)) put(s, 'You searched for this');
@@ -189,14 +214,40 @@ export function forYou(city: string, trips: TripLike[], seen: Interest[]): ForYo
     // Only a trip that is over was "went to"; one still ahead or under way is one you're planning.
     const today = new Date().toISOString().slice(0, 10);
     const over = !!trip?.end_date && trip.end_date < today;
-    const reason = trip ? `${over ? 'Because you went to' : 'Like your trip to'} ${short(trip.destination ?? trip.title ?? '')}` : near[0] ? `Near ${near[0].place}` : search ? `Like your search “${short(search.text)}”` : 'Your kind of trip';
-    put(s, reason);
+    put(s, trip ? `${over ? 'Because you went to' : 'Like your trip to'} ${short(trip.destination ?? trip.title ?? '')}` : near[0] ? `Near ${near[0].place}, which you liked` : search ? `Like your search “${short(search.text)}”` : 'Your kind of trip');
     if (picks.length >= 6) break;
   }
   // 3. Keep it varied: one close by and one abroad.
   const close = pool.filter((s) => !s.abroad && !used.has(s.place)).sort((a, b) => dist(a) - dist(b))[0];
-  if (close) put(close, kmText(dist(close)));
+  if (close) put(close);
   const away = pool.filter((s) => s.abroad && !used.has(s.place)).sort((a, b) => (lean[b.theme] ?? 0) - (lean[a.theme] ?? 0) || dist(a) - dist(b))[0];
-  if (away) put(away, `Abroad · ${away.abroad}`);
-  return { title: 'Picked for you', sub: 'From your trips and searches', picks, personal: true };
+  if (away) put(away);
+  return { title: 'Picked for you', picks, personal: true };
+}
+
+/** Stops along the road out of your city, nearest first: a few close by, some across India, some abroad. */
+export type Stop = Spot & ReturnType<typeof way>;
+export function roadFrom(city: string, skip: string[] = [], max = 12): Stop[] {
+  const all = SPOTS.map((s) => ({ ...s, ...way(city, s) }))
+    .filter((s) => s.km > 45 && !skip.includes(s.place))
+    .sort((a, b) => a.km - b.km);
+  const near = all.filter((s) => !s.abroad && (s.mode === 'car' || s.mode === 'bus'));
+  const far = all.filter((s) => !s.abroad && !near.includes(s));
+  const out = all.filter((s) => s.abroad);
+  // Spread each group out, and never three of a kind in a row.
+  const spread = (list: typeof all, n: number) => {
+    if (list.length <= n) return list;
+    const got: typeof all = [];
+    for (let i = 0; i < n; i++) {
+      const from = Math.floor((i * list.length) / n);
+      const to = Math.floor(((i + 1) * list.length) / n);
+      const pool = list.slice(from, to);
+      const fresh = pool.filter((s) => !got.slice(-2).some((g) => g.theme === s.theme));
+      got.push(fresh.find(known) ?? pool.find(known) ?? fresh[0] ?? pool[0]);
+    }
+    return got;
+  };
+  const a = spread(near, 5);
+  const b = spread(far, 4);
+  return [...a, ...b, ...spread(out, Math.max(0, max - a.length - b.length))].sort((x, y) => x.km - y.km);
 }
