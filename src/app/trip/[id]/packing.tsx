@@ -11,7 +11,8 @@ import { Avatar, Back, Button, Card, Chip, Col, Eyebrow, Field, Loading, Notice,
 import { sendMessage } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { claimPacking, type PackingItem, packingList, removePacking, suggestPacking, tickPacking, tripWeather } from '@/lib/extras';
-import { awayTimes, day, firstName, placeName } from '@/lib/format';
+import { day, firstName, placeName } from '@/lib/format';
+import { awayTimes } from '@/lib/journey';
 import { savedAt } from '@/lib/offline';
 import { addRows, CATS, checkedMap, daysToGo, docsFor, isMine, isPacked, packStats, starterFor, usePacking } from '@/lib/packing';
 import { getItem, setItem } from '@/lib/storage';
@@ -51,7 +52,7 @@ export default function Packing() {
   const list = items ?? [];
   const solo = members.length <= 1;
   const st = packStats(list, checks, me, solo);
-  const away = awayTimes(trip.plan, trip.start_date, trip.end_date);
+  const away = awayTimes(trip, bookings);
   const toGo = daysToGo(trip, away.leave?.date);
   const newDocs = docsFor(bookings, trip).filter((r) => !list.some((i) => i.source === r.source) && !skipped.includes(r.source ?? ''));
   const group = list.filter((i) => i.shared);

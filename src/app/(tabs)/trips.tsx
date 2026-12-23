@@ -10,17 +10,18 @@ import { useGround } from '@/components/TripHead';
 import { Button, Card, Col, Empty, Lamps, Row, Skeleton, T } from '@/components/ui';
 import { myTrips } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { compactRange, isoDay, parseDay } from '@/lib/format';
+import { compactRange } from '@/lib/format';
+import { partOfDay, phaseOf, type Phase } from '@/lib/journey';
 import { tripMode } from '@/lib/mode';
 import { motionTag } from '@/lib/motion';
 import { whereIs } from '@/lib/paper/where';
 import { supabase } from '@/lib/supabase';
 import { shareFrom } from '@/lib/transitions';
-import type { Trip } from '@/lib/types';
+import type { Booking, Trip } from '@/lib/types';
 import { useTheme } from '@/theme';
 import { radius } from '@/theme/tokens';
 
-type Progress = Record<string, { done: number; total: number }>;
+type Progress = Record<string, Booking[]>;
 const pointer: ViewStyle = Platform.OS === 'web' ? ({ cursor: 'pointer' } as ViewStyle) : {};
 
 export default function MyTrips() {
@@ -37,13 +38,9 @@ export default function MyTrips() {
       setTrips(ts);
       if (!ts.length) setProgress({});
       if (ts.length) {
-        const { data } = await supabase.from('bookings').select('trip_id,status').in('trip_id', ts.map((t) => t.id));
+        const { data } = await supabase.from('bookings').select('trip_id, kind, title, status, details').in('trip_id', ts.map((t) => t.id));
         const p: Progress = {};
-        for (const b of data ?? []) {
-          p[b.trip_id] ??= { done: 0, total: 0 };
-          p[b.trip_id].total += 1;
-          if (b.status !== 'to_book') p[b.trip_id].done += 1;
-        }
+        for (const b of (data ?? []) as Booking[]) (p[b.trip_id] ??= []).push(b);
         setProgress(p);
       }
     } catch {
@@ -59,8 +56,7 @@ export default function MyTrips() {
 
   const { width } = useWindowDimensions();
   const wide = Platform.OS === 'web' && width >= 900;
-  const today = isoDay(new Date());
-  const list = (trips ?? []).filter((t) => (tab === 'upcoming' ? !t.end_date || t.end_date >= today : t.end_date && t.end_date < today));
+  const list = (trips ?? []).filter((t) => (phaseOf(t, progress?.[t.id]).k === 'over') === (tab === 'past'));
 
   return (
     <TabPage
@@ -95,7 +91,7 @@ export default function MyTrips() {
         <View style={wide ? { flexDirection: 'row', flexWrap: 'wrap', gap: 18 } : { gap: 16 }}>
           {list.map((t) => (
             <View key={t.id} style={wide ? { width: 'calc(50% - 9px)' as never } : undefined}>
-              <TripCard t={t} p={progress?.[t.id]} known={!!progress} today={today} />
+              <TripCard t={t} booked={progress?.[t.id] ?? []} known={!!progress} />
             </View>
           ))}
         </View>
@@ -121,12 +117,15 @@ export default function MyTrips() {
 }
 
 /** A trip as its place: your group standing in it, a lamp lit for each thing booked. */
-function TripCard({ t, p, known, today }: { t: Trip; p?: { done: number; total: number }; known: boolean; today: string }) {
+function TripCard({ t, booked, known }: { t: Trip; booked: Booking[]; known: boolean }) {
   const { c } = useTheme();
   const place = t.destination ?? t.title;
   const w = useMemo(() => whereIs(place, t.theme, t.title), [place, t.theme, t.title]);
   const ground = useGround(w.at, false);
-  const over = !!t.end_date && t.end_date < today;
+  const phase = phaseOf(t, booked);
+  const over = phase.k === 'over';
+  const total = booked.length;
+  const done = booked.filter((b) => b.status !== 'to_book').length;
   return (
     <Pressable
       accessibilityRole="button"
@@ -138,11 +137,11 @@ function TripCard({ t, p, known, today }: { t: Trip; p?: { done: number; total: 
       }}
       style={({ pressed }) => [{ backgroundColor: ground, borderRadius: radius.card, overflow: 'hidden', transform: [{ translateY: pressed ? 1 : 0 }], ...({ boxShadow: pressed ? 'none' : c.heroShadow } as ViewStyle) }, pointer]}>
       <View {...motionTag({ share: t.id })}>
-        <PaperStill id={w.id} place={w.name} name={w.say} local={w.local} at={w.at} people={t.travellers} mode={tripMode(t)} lit={over ? 1 : p?.total ? p.done / p.total : 0.4} roof={0.97} style={{ height: 206 }} />
+        <PaperStill id={w.id} place={w.name} name={w.say} local={w.local} at={w.at} people={t.travellers} mode={tripMode(t)} lit={over ? 1 : total ? done / total : 0.4} roof={0.97} style={{ height: 206 }} />
       </View>
       <View style={{ position: 'absolute', top: 12, right: 12, backgroundColor: '#FFFFFF', borderRadius: 6, paddingVertical: 5, paddingHorizontal: 9, ...({ boxShadow: '0 1px 0 rgba(6, 18, 48, 0.5), 0 3px 8px -2px rgba(6, 18, 48, 0.4)' } as ViewStyle) }}>
         <T v="label" c="#0F1B2E">
-          {countdown(t.start_date, t.end_date, today)}
+          {countdown(phase)}
         </T>
       </View>
       <View style={{ paddingHorizontal: 16, paddingBottom: 15, paddingTop: 2, marginTop: -1, backgroundColor: ground, gap: 8 }}>
@@ -154,11 +153,11 @@ function TripCard({ t, p, known, today }: { t: Trip; p?: { done: number; total: 
             {[compactRange(t.start_date, t.end_date), `${t.travellers} ${t.travellers === 1 ? 'person' : 'people'}`].filter(Boolean).join(', ')}
           </T>
         </View>
-        {p?.total ? (
+        {total ? (
           <Row gap={12}>
-            <Lamps done={p.done} total={p.total} style={{ flex: 1 }} />
+            <Lamps done={done} total={total} style={{ flex: 1 }} />
             <T v="label" c="#C9D3E2">
-              {p.done === p.total ? 'All booked' : `${p.done} of ${p.total} booked`}
+              {done === total ? 'All booked' : `${done} of ${total} booked`}
             </T>
           </Row>
         ) : known && !over ? (
@@ -171,14 +170,21 @@ function TripCard({ t, p, known, today }: { t: Trip; p?: { done: number; total: 
   );
 }
 
-function countdown(start: string | null, end: string | null, today: string) {
-  const a = parseDay(start);
-  const t = parseDay(today);
-  if (!a || !t) return 'No dates yet';
-  const days = Math.round((a.getTime() - t.getTime()) / 86_400_000);
-  if (end && end < today) return 'Done';
-  if (days <= 0) return 'Happening now';
-  if (days === 1) return 'Tomorrow';
-  if (days < 14) return `In ${days} days`;
-  return `In ${Math.round(days / 7)} weeks`;
+function countdown(p: Phase): string {
+  switch (p.k) {
+    case 'none':
+      return 'No dates yet';
+    case 'ahead':
+      return p.days === 1 ? 'You leave tomorrow' : p.days < 14 ? `In ${p.days} days` : `In ${Math.round(p.days / 7)} weeks`;
+    case 'leaving':
+      return `Leaving ${partOfDay(p.ride.at)}`;
+    case 'going':
+      return 'On the way';
+    case 'there':
+      return 'Happening now';
+    case 'home':
+      return 'On the way home';
+    case 'over':
+      return 'Done';
+  }
 }

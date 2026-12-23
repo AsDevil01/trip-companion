@@ -11,7 +11,7 @@ import { Icon, type IconName } from '@/components/Icon';
 import { PaperWorld } from '@/components/PaperWorld';
 import { T } from '@/components/ui';
 import { useChrome } from '@/lib/chrome';
-import { awayTimes, compactRange } from '@/lib/format';
+import { compactRange } from '@/lib/format';
 import { tripMode } from '@/lib/mode';
 import { motionTag } from '@/lib/motion';
 import type { Mode } from '@/lib/paper/kit';
@@ -249,9 +249,7 @@ export function PaperButton({ icon, label, word, count, onPress }: { icon: IconN
 }
 
 function WhoWhen({ trip, members, here, ring }: { trip: Trip; members: Member[]; here: string[]; ring: string }) {
-  // Door to door: an overnight train that leaves the night before counts as part of the trip.
-  const away = awayTimes(trip.plan, trip.start_date, trip.end_date);
-  const when = compactRange(away.leave?.date ?? trip.start_date, away.home?.date ?? trip.end_date);
+  const when = compactRange(trip.start_date, trip.end_date);
   const first = here.length === 1 ? (members.find((m) => m.user_id === here[0])?.name?.split(' ')[0] ?? 'Someone') : null;
   const who = trip.travellers > members.length ? `${trip.travellers} going, ${members.length} joined` : `${members.length} ${members.length === 1 ? 'person' : 'people'}`;
   const live = here.length ? `${first ?? `${here.length} people`} here now` : null;

@@ -11,15 +11,19 @@ import { askTrip, sendMessage, updatePlan } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { itemIcon, kindIcon, TRAVEL_KINDS } from '@/lib/bookingMeta';
 import { tripWeather, weatherLabel, type DayWeather } from '@/lib/extras';
-import { day, inr, isoDay } from '@/lib/format';
+import { addDays, compactRange, day, inr, isoDay, placeName } from '@/lib/format';
+import { inBy, partOfDay, phaseOf, rides, ticketLine } from '@/lib/journey';
+import { vehicle } from '@/lib/mode';
 import { mapsSearch } from '@/lib/partners';
 import { legMinutes, stopPoints } from '@/lib/route';
 import { clockText, greeting, inText, itemMinutes, nextIndex, shiftRest } from '@/lib/today';
 import { useTrip } from '@/lib/trip';
+import type { Ride } from '@/lib/journey';
 import type { TicketFields, TravelOption, TripPlan } from '@/lib/types';
 import { useTheme } from '@/theme';
 
 const LATE = [15, 30, 60];
+const VEHICLE: Record<string, string> = { bus: 'bus', train: 'train', flight: 'flight', cab: 'cab', drive: 'drive' };
 
 export default function Today() {
   const { trip, bookings, expenses, me, members, canEdit, canPost, showPlan } = useTrip();
@@ -66,6 +70,19 @@ export default function Today() {
   const nextMins = itemMinutes(next?.time);
   const area = trip.destination ?? '';
 
+  // The evening you leave, the night on the way, and the ride home: the ride is the day.
+  const phase = phaseOf(trip, bookings, now);
+  const ride = phase.k === 'leaving' || phase.k === 'going' || phase.k === 'home' ? phase.ride : null;
+  const leaving = phase.k === 'leaving';
+  const over = phase.k === 'over';
+  const homeCity = placeName(trip.start_city) || 'home';
+  const there = placeName(trip.destination) || 'there';
+  // The ride home gets the same card when it's the next thing on the last day: that's when the ticket matters.
+  const homeward = rides(trip, bookings).back;
+  const heading = phase.k === 'there' && next?.kind === 'travel' && homeward?.date === today && homeward.at != null && nextMins != null && Math.abs(nextMins - homeward.at) <= 45 ? { ...homeward, from: homeward.from ?? (next.place || null) } : null;
+  // What comes after the ride there: the rest of today, or day 1.
+  const after = !ride || phase.k === 'home' ? later : isToday ? items.slice(Math.max(0, ni)).filter((it) => !(it.kind === 'travel' && ride.at != null && Math.abs((itemMinutes(it.time) ?? -999) - ride.at) <= 45)) : items;
+
   // Leave by: from the last stop before this one that's on the map, if both are.
   const pts = stopPoints(items, (geo?.points ?? []).filter((p) => p.day === idx + 1));
   const prev = ni > 0 ? pts.slice(0, ni).reverse().find(Boolean) : null;
@@ -96,7 +113,7 @@ export default function Today() {
 
   const wet = !!weather && (weather.code >= 51 || weather.rain >= 2);
   const outdoorLeft = [next, ...later].filter((it) => it && (it.kind === 'sight' || it.kind === 'activity')).length;
-  const w = weather ? weatherLabel(weather.code) : null;
+  const w = isToday && !ride && weather ? weatherLabel(weather.code) : null;
 
   const hungry = async () => {
     setAsked(true);
@@ -109,7 +126,7 @@ export default function Today() {
   const tellGroup = async () => {
     setBusy(true);
     try {
-      await sendMessage(trip.id, me, `Running about ${lateBy === 60 ? 'an hour' : `${lateBy} min`} late${next ? ` for ${next.title}` : ''}.`);
+      await sendMessage(trip.id, me, `Running about ${lateBy === 60 ? 'an hour' : `${lateBy} min`} late${ride ? ` for the ${ride.time ?? ''} ${VEHICLE[ride.kind] ?? 'ride'}`.replace('  ', ' ') : next ? ` for ${next.title}` : ''}.`);
       track('running_late', { mins: lateBy, moved: false });
       toast('Told the group');
       setLate(false);
@@ -165,14 +182,14 @@ export default function Today() {
   return (
     <Screen>
       <PlaceHead
-        place={trip.destination ?? trip.title}
-        theme={trip.theme}
-        hint={trip.title}
+        // Leaving and coming home happen in your own city, so that's the picture, with the bus waiting.
+        {...(ride && phase.k !== 'going' && trip.start_city ? { place: trip.start_city, theme: 'city' } : { place: trip.destination ?? trip.title, theme: trip.theme, hint: trip.title })}
+        mode={ride ? vehicle(ride.kind) : null}
         people={trip.travellers}
         onBack={() => (router.canGoBack() ? router.back() : router.replace(`/trip/${trip.id}`))}
         backLabel={`Back to ${trip.title}`}
-        title={!isToday ? `Day ${idx + 1} will look like this` : next ? greeting(now).replace(/\.$/, '') : 'That’s today done'}
-        line={[`${isToday ? 'Day' : 'Preview of day'} ${idx + 1} of ${days.length}, ${day(d.date)}`, w && weather ? `up to ${weather.max}°, ${w.label.toLowerCase()}` : null].filter(Boolean).join('. ').replace('. up', '. Up')}
+        title={leaving ? `You leave ${partOfDay(ride!.at)}` : phase.k === 'going' ? `On the way to ${there}` : phase.k === 'home' ? 'On the way home' : over ? 'That’s a wrap' : !isToday ? `Day ${idx + 1} will look like this` : next ? greeting(now).replace(/\.$/, '') : 'That’s today done'}
+        line={over ? `${compactRange(trip.start_date, trip.end_date)}, ${members.length === 1 ? 'just you' : `${members.length} of you`}` : ride ? (leaving ? `${day(today)}, ${homeCity} to ${there}` : `${phase.k === 'going' ? there : homeCity} by ${inBy(ride, now) ?? 'morning'}`) : [`${isToday ? 'Day' : 'Preview of day'} ${idx + 1} of ${days.length}, ${day(d.date)}`, w && weather ? `up to ${weather.max}°, ${w.label.toLowerCase()}` : null].filter(Boolean).join('. ').replace('. up', '. Up')}
       />
 
       {undo ? (
@@ -189,7 +206,11 @@ export default function Today() {
         </Card>
       ) : null}
 
-      {next ? (
+      {ride ? (
+        <RideCard ride={ride} leaving={leaving} now={now} city={homeCity} onOpen={() => router.push(`/trip/${trip.id}/booking/${ride.booking?.id}`)} onLate={canPost && members.length > 1 ? () => setLate(true) : undefined} />
+      ) : heading ? (
+        <RideCard ride={heading} leaving now={now} city={there} onOpen={() => router.push(`/trip/${trip.id}/booking/${heading.booking?.id}`)} onLate={canPost ? () => setLate(true) : undefined} />
+      ) : over ? null : next ? (
         <View style={{ backgroundColor: c.hero, borderRadius: 10, padding: 20, gap: 10, ...({ boxShadow: '0 14px 34px rgba(15, 27, 46, 0.22)' } as object) }}>
           <Eyebrow c="sun">{`${isToday ? 'Next stop' : 'Up first'}${next.time ? `, ${next.time}` : ''}`}</Eyebrow>
           <Row gap={10} center={false}>
@@ -243,7 +264,7 @@ export default function Today() {
         </Card>
       )}
 
-      {wet && outdoorLeft && canPost && !rainHidden ? (
+      {wet && isToday && !ride && outdoorLeft && canPost && !rainHidden ? (
         <View style={{ backgroundColor: c.sunSoft, borderRadius: 10, padding: 16, gap: 10 }}>
           <Row gap={8} center={false}>
             <Icon name="rain" size={18} color={c.sunText} />
@@ -263,14 +284,29 @@ export default function Today() {
         </View>
       ) : null}
 
-      {isToday && idx === 0 ? <PackingCard trip={trip} me={me} solo={members.length <= 1} always /> : null}
+      {leaving || (isToday && idx === 0 && phase.k === 'there') ? <PackingCard trip={trip} bookings={bookings} me={me} solo={members.length <= 1} always /> : null}
 
-      {later.length ? (
+      {phase.k === 'home' || over ? (
+        <Card gap={10}>
+          <Col gap={2}>
+            <T v="bodyStrong">While everyone remembers</T>
+            <T v="caption" c="textSecondary">
+              Add the last spends, then see who owes whom.
+            </T>
+          </Col>
+          <Row gap={8} wrap>
+            <Button label="Settle up" small grow={false} onPress={() => router.push(`/trip/${trip.id}/settle`)} />
+            <Button label="Trip story" small kind="secondary" grow={false} onPress={() => router.push(`/trip/${trip.id}/story`)} />
+          </Row>
+        </Card>
+      ) : null}
+
+      {after.length && !over ? (
         <Card gap={0} style={{ paddingVertical: 4 }}>
           <T v="bodyStrong" style={{ paddingTop: 8, paddingBottom: 2 }}>
-            {isToday ? 'Later today' : 'Then'}
+            {isToday ? 'Later today' : !ride ? 'Then' : d.date === addDays(today, 1) ? 'Tomorrow, day 1' : `Day 1, ${day(d.date)}`}
           </T>
-          {later.slice(0, 5).map((it, i) => (
+          {after.slice(0, 5).map((it, i) => (
             <Row key={i} gap={12} style={{ paddingVertical: 10, borderTopWidth: 1, borderTopColor: c.hairline }}>
               <T v="label" c="textSecondary" style={{ width: 64 }}>
                 {it.time || ''}
@@ -281,7 +317,7 @@ export default function Today() {
               </T>
             </Row>
           ))}
-          {later.length > 5 ? (
+          {after.length > 5 ? (
             <Pressable accessibilityRole="button" onPress={() => router.push(`/trip/${trip.id}/timeline`)} style={{ paddingVertical: 10, borderTopWidth: 1, borderTopColor: c.hairline }}>
               <T v="label" c="link">{`See all ${items.length} for the day`}</T>
             </Pressable>
@@ -289,7 +325,7 @@ export default function Today() {
         </Card>
       ) : null}
 
-      {back ? (
+      {back && phase.k !== 'home' && !heading && !over ? (
         <Card onPress={() => router.push(`/trip/${trip.id}/booking/${back.id}`)}>
           <Row gap={12}>
             <View style={{ width: 40, height: 40, borderRadius: 8, backgroundColor: back.status === 'booked' ? c.successSoft : c.sunSoft, alignItems: 'center', justifyContent: 'center' }}>
@@ -315,7 +351,7 @@ export default function Today() {
           <T v="caption" c="textSecondary">
             Spent today
           </T>
-          {perDay ? <T v="label" c="mute">{`of about ${inr(perDay)} planned`}</T> : null}
+          {perDay && isToday ? <T v="label" c="mute">{`of about ${inr(perDay)} planned`}</T> : null}
         </Row>
         <Row between>
           <T v="display" style={{ fontSize: 26, lineHeight: 31 }}>
@@ -323,12 +359,12 @@ export default function Today() {
           </T>
           {canPost ? <Button label="Add a spend" icon="plus" small kind="secondary" grow={false} onPress={() => router.push(`/trip/${trip.id}/add-expense`)} /> : null}
         </Row>
-        {perDay ? (
+        {perDay && isToday ? (
           <View style={{ height: 6, borderRadius: 3, backgroundColor: c.sunken }}>
             <View style={{ width: `${Math.min(100, (spentToday / perDay) * 100)}%`, height: 6, borderRadius: 3, backgroundColor: spentToday > perDay ? c.alert : c.action }} />
           </View>
         ) : null}
-        {perDay ? (
+        {perDay && isToday ? (
           <T v="label" c="textSecondary">
             Food and getting around for the group, from the plan
           </T>
@@ -337,8 +373,8 @@ export default function Today() {
 
       <Row gap={6} wrap>
         <Chip label="Show tickets" icon="ticket" onPress={() => setTickets(true)} />
-        <Chip label={asked ? 'Asking…' : 'Hungry?'} icon="kitchen" onPress={asked ? undefined : hungry} />
-        <Chip label="Whole day" icon="route" onPress={() => router.push(`/trip/${trip.id}/timeline`)} />
+        {isToday && !ride ? <Chip label={asked ? 'Asking…' : 'Hungry?'} icon="kitchen" onPress={asked ? undefined : hungry} /> : null}
+        <Chip label={ride || over ? 'The whole plan' : 'Whole day'} icon="route" onPress={() => router.push(`/trip/${trip.id}/timeline`)} />
       </Row>
 
       <Sheet visible={late} onClose={() => setLate(false)} title="Running late?">
@@ -349,10 +385,10 @@ export default function Today() {
               <Chip key={m} label={m === 60 ? '1 hour' : `${m} min`} selected={lateBy === m} onPress={() => setLateBy(m)} />
             ))}
           </Row>
-          {canEdit ? <Button label={`Move the rest of today ${lateBy === 60 ? '1 hour' : `${lateBy} min`} later`} loading={busy} grow={false} onPress={moveRest} /> : null}
-          <Button label="Just tell the group" kind={canEdit ? 'secondary' : 'primary'} loading={busy && !canEdit} grow={false} onPress={tellGroup} />
+          {canEdit && !ride ? <Button label={`Move the rest of today ${lateBy === 60 ? '1 hour' : `${lateBy} min`} later`} loading={busy} grow={false} onPress={moveRest} /> : null}
+          <Button label={ride ? 'Tell the group' : 'Just tell the group'} kind={canEdit && !ride ? 'secondary' : 'primary'} loading={busy && (!canEdit || !!ride)} grow={false} onPress={tellGroup} />
           <T v="caption" c="textSecondary">
-            {canEdit ? 'Buses and trains keep their times, and you can undo the move.' : 'A planner can move the rest of the day.'}
+            {ride ? 'Goes to the group chat. The bus or train won’t wait, so call them too.' : canEdit ? 'Buses and trains keep their times, and you can undo the move.' : 'A planner can move the rest of the day.'}
           </T>
         </Col>
       </Sheet>
@@ -397,6 +433,76 @@ export default function Today() {
         )}
       </Sheet>
     </Screen>
+  );
+}
+
+/** The ride that is the day: when it goes, your seat, how long is left, and the way to the stop. */
+function RideCard({ ride, leaving, now, city, onOpen, onLate }: { ride: Ride; leaving: boolean; now: Date; city: string; onOpen: () => void; onLate?: () => void }) {
+  const { c } = useTheme();
+  const mins = now.getHours() * 60 + now.getMinutes();
+  const today = isoDay(now);
+  const booked = ride.booking?.status === 'booked';
+  const toBook = leaving && ride.booking?.status === 'to_book';
+  const left = leaving && ride.at != null ? ride.at - mins : null;
+  const toGo = !leaving && ride.inAt != null ? ride.inAt - mins + (Date.parse(ride.inDate) - Date.parse(today)) / 60_000 : null;
+  const clock = left != null ? (left <= 0 ? 'It should be leaving now' : `Leaves ${inText(left)}`) : toGo != null && toGo > 0 ? `About ${inText(toGo).slice(3)} to go` : null;
+  const ticket = leaving || booked ? ticketLine(ride) : null;
+  // A car leaves from your door; a bus, train or flight from somewhere you have to get to.
+  const stop = ride.from ?? ({ bus: 'bus stand', train: 'railway station', flight: 'airport' } as Record<string, string>)[ride.kind] ?? null;
+  const main = !leaving ? null : toBook ? 'book' : stop ? 'way' : null;
+  const more = booked ? 'ticket' : leaving && onLate ? 'late' : null;
+  return (
+    <View style={{ backgroundColor: c.hero, borderRadius: 10, padding: 20, gap: 10, ...({ boxShadow: c.heroShadow } as object) }}>
+      <Eyebrow c="sun">{leaving ? (ride.time ? `Leaves at ${ride.time}` : 'Leaves today') : `Gets in at ${inBy(ride, now) ?? 'its own time'}`}</Eyebrow>
+      <Row gap={10} center={false}>
+        <Icon name={kindIcon[ride.kind]} size={22} color={c.heroSub} />
+        <T v="display" c="heroText" style={{ flex: 1, fontSize: 26, lineHeight: 31 }}>
+          {ride.title}
+        </T>
+      </Row>
+      {ticket ? (
+        <T v="caption" c="heroSub" mask={!!ride.ticket}>
+          {ticket}
+        </T>
+      ) : null}
+      {clock ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 8, paddingVertical: 10, paddingHorizontal: 12 }}>
+          <Icon name="clock" size={17} color={c.sun} />
+          <T v="bodyStrong" c="heroText" style={{ flex: 1 }}>
+            {clock}
+          </T>
+        </View>
+      ) : null}
+      {main || more ? (
+        <Row gap={10} style={{ marginTop: 2 }}>
+          {main === 'book' ? <HeroButton label="Compare and book" onPress={onOpen} /> : null}
+          {main === 'way' ? (
+            <HeroButton
+              label="Directions"
+              icon="map-pin"
+              onPress={() => {
+                track('navigate_tapped');
+                Linking.openURL(mapsSearch(`${stop}, ${city}`));
+              }}
+            />
+          ) : null}
+          {more === 'ticket' ? <HeroButton label={ride.ticket ? 'Show ticket' : 'Open booking'} ghost={!!main} onPress={onOpen} /> : null}
+          {more === 'late' ? <HeroButton label="Running late" ghost onPress={onLate!} /> : null}
+        </Row>
+      ) : null}
+    </View>
+  );
+}
+
+function HeroButton({ label, icon, ghost, onPress }: { label: string; icon?: 'map-pin'; ghost?: boolean; onPress: () => void }) {
+  const { c } = useTheme();
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [ghost ? heroGhost : heroBtn(c.heroBtn), pressed && { opacity: 0.85 }]}>
+      {icon ? <Icon name={icon} size={16} color={c.heroBtnText} /> : null}
+      <T v="bodyStrong" c={ghost ? 'heroText' : 'heroBtnText'}>
+        {label}
+      </T>
+    </Pressable>
   );
 }
 

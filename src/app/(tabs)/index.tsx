@@ -13,11 +13,13 @@ import { track } from '@/lib/analytics';
 import { myTrips } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { longWeekends } from '@/lib/dates';
-import { compactRange, isoDay, parseDay } from '@/lib/format';
+import { compactRange, isoDay } from '@/lib/format';
 import { forYou, type Interest, interests, remember, roadFrom, way } from '@/lib/foryou';
 import { whenIdle } from '@/lib/gpu';
 import { CITIES, themeForPlace } from '@/lib/ideas';
 import { pickTicketImage } from '@/lib/image';
+import { leavingLine, partOfDay, phaseOf } from '@/lib/journey';
+import { tripMode } from '@/lib/mode';
 import { scrollToTop } from '@/lib/motion';
 import { sceneFor } from '@/lib/paper/match';
 import { skyAt } from '@/lib/paper/sky';
@@ -25,7 +27,7 @@ import { whereIs } from '@/lib/paper/where';
 import { setPendingShot } from '@/lib/pending';
 import { supabase } from '@/lib/supabase';
 import { nextIndex } from '@/lib/today';
-import type { Trip } from '@/lib/types';
+import type { Booking, Trip } from '@/lib/types';
 import { useDictation } from '@/lib/voice';
 import { useTheme } from '@/theme';
 import type { TripThemeName } from '@/theme/tokens';
@@ -53,7 +55,7 @@ export default function Home() {
   const [pickCity, setPickCity] = useState(false);
   const [trips, setTrips] = useState<Trip[]>([]);
   const [next, setNext] = useState<Trip | null>(null);
-  const [things, setThings] = useState<{ booked: number; left: number }>({ booked: 0, left: 0 });
+  const [things, setThings] = useState<Booking[]>([]);
   const [seen, setSeen] = useState<Interest[]>([]);
   const weekends = useMemo(() => longWeekends(isoDay(new Date()), 4), []);
   const [dayNo] = useState(() => Math.floor(Date.now() / 86_400_000));
@@ -62,17 +64,15 @@ export default function Home() {
 
   useFocusEffect(
     useCallback(() => {
-      const today = isoDay(new Date());
       interests().then(setSeen);
       myTrips()
         .then(async (ts) => {
           setTrips(ts);
-          const n = ts.find((t) => !t.end_date || t.end_date >= today) ?? null;
+          const n = ts.find((t) => phaseOf(t).k !== 'over') ?? null;
           setNext(n);
           if (!n) return;
-          const { data } = await supabase.from('bookings').select('status').eq('trip_id', n.id);
-          const left = (data ?? []).filter((b) => b.status === 'to_book').length;
-          setThings({ booked: (data ?? []).length - left, left });
+          const { data } = await supabase.from('bookings').select('id, kind, title, status, details').eq('trip_id', n.id);
+          setThings((data ?? []) as Booking[]);
         })
         .catch(() => {});
     }, []),
@@ -97,32 +97,44 @@ export default function Home() {
   const pages = useMemo<Page[]>(() => {
     const out: Page[] = [];
     if (next) {
-      const today = isoDay(new Date());
-      const w = whereIs(next.destination ?? next.title, next.theme, next.title);
-      const start = parseDay(next.start_date);
-      const daysAway = start ? Math.round((start.getTime() - parseDay(today)!.getTime()) / 86_400_000) : null;
-      const days = next.plan?.days ?? [];
-      const dayNow = days.findIndex((d) => d.date === today);
-      const onTrip = daysAway !== null && daysAway <= 0 && !!next.end_date && next.end_date >= today;
-      const items = days[dayNow]?.items ?? [];
       const now = new Date();
-      const upNext = onTrip ? items[nextIndex(items, now.getHours() * 60 + now.getMinutes())] : undefined;
-      const when = daysAway === null ? 'No dates yet.' : daysAway === 1 ? 'You leave tomorrow.' : `${compactRange(next.start_date, next.end_date)}, in ${daysAway} days.`;
-      const total = things.booked + things.left;
-      const left = total ? (things.left ? `${things.left} of ${total} things left to book.` : 'Everything is booked.') : 'Plan, bookings and chat in one place.';
+      const w = whereIs(next.destination ?? next.title, next.theme, next.title);
+      const phase = phaseOf(next, things, now);
+      const onTrip = phase.k !== 'ahead' && phase.k !== 'none';
+      const days = next.plan?.days ?? [];
+      const dayNow = days.findIndex((d) => d.date === isoDay(now));
+      const items = days[dayNow]?.items ?? [];
+      const upNext = phase.k === 'there' ? items[nextIndex(items, now.getHours() * 60 + now.getMinutes())] : undefined;
+      const total = things.length;
+      const open = things.filter((b) => b.status === 'to_book').length;
+      const left = total ? (open ? `${open} of ${total} things left to book.` : 'Everything is booked.') : 'Plan, bookings and chat in one place.';
+      const says = leavingLine(phase);
+      const line =
+        phase.k === 'there'
+          ? `${dayNow >= 0 ? `Day ${dayNow + 1} of ${days.length}. ` : 'You’re on your trip. '}${upNext ? `Next: ${upNext.title}${upNext.time ? `, ${upNext.time}` : ''}.` : 'Your day, tickets and spends are inside.'}`
+          : phase.k === 'leaving'
+            ? `${says}. Your ticket and packing list are inside.`
+            : phase.k === 'going'
+              ? `${says}. Your ticket and day 1 are inside.`
+              : phase.k === 'home'
+                ? `${says}. Add the last spends and settle up.`
+                : phase.k === 'ahead'
+                  ? `${phase.days === 1 ? says : `${compactRange(next.start_date, next.end_date)}, you leave in ${phase.days} days`}. ${left}`
+                  : `No dates yet. ${left}`;
       out.push({
         key: 'trip',
-        tag: onTrip ? 'Your trip now' : 'Your trip',
+        tag: phase.k === 'leaving' ? `Leaving ${partOfDay(phase.ride.at)}` : onTrip ? 'Your trip now' : 'Your trip',
         icon: 'luggage',
         name: w.say,
         local: w.local,
         id: w.id,
         at: w.at,
-        line: onTrip ? `${dayNow >= 0 ? `Day ${dayNow + 1} of ${days.length}. ` : 'You’re on your trip. '}${upNext ? `Next: ${upNext.title}${upNext.time ? `, ${upNext.time}` : ''}.` : 'Your day, tickets and spends are inside.'}` : `${when} ${left}`,
+        line,
         action: { label: onTrip ? 'Open today' : 'Open trip', long: `Open ${next.title}`, go: () => router.push(onTrip ? `/trip/${next.id}/travel` : `/trip/${next.id}`) },
         people: next.travellers ?? crew,
-        mode: null,
-        lit: total ? things.booked / total : 1,
+        // The bus stands there from the day you leave.
+        mode: phase.k === 'leaving' || phase.k === 'going' || phase.k === 'home' ? tripMode(next) : null,
+        lit: total ? (total - open) / total : 1,
       });
     }
     const h = whereIs(city, 'city');

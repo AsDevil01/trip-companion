@@ -4,16 +4,15 @@
 //  - {action:'run'}  the timer, every 15 minutes: sends what's due (needs the server's own run key)
 // Trip times are local times in India (the app is India-first), so "now" is worked out in IST.
 import * as webpush from 'jsr:@negrel/webpush@0.5.0';
+import { addDays, type Bk, clock, minutes, type Now, nudge, type Plan, rideOf } from './rides.ts';
 import { admin, caller, cors, fail, json } from './shared.ts';
 
 type Sub = { id: string; user_id: string; endpoint: string; p256dh: string; auth: string };
 type Msg = { title: string; body: string; url: string; tag: string };
-type Item = { time?: string; title: string; kind: string };
-type Plan = { days?: { date: string; items: Item[] }[]; getting_there?: { title: string; depart: string; depart_date?: string; best?: boolean }[] };
 type Trip = { id: string; title: string; destination: string | null; start_date: string | null; end_date: string | null; plan: Plan | null };
 type Prefs = { day: boolean; travel: boolean; packing: boolean; settle: boolean };
 
-const CONTACT = 'https://trip-companion.expo.app';
+const CONTACT = 'https://trip-companion-five.vercel.app';
 const IST = 330; // minutes ahead of UTC
 
 // ---------- keys ----------
@@ -56,26 +55,6 @@ function istNow(now = new Date()) {
   const t = new Date(now.getTime() + IST * 60_000);
   return { date: t.toISOString().slice(0, 10), mins: t.getUTCHours() * 60 + t.getUTCMinutes() };
 }
-function addDays(d: string, n: number): string {
-  const t = new Date(d + 'T00:00:00Z');
-  t.setUTCDate(t.getUTCDate() + n);
-  return t.toISOString().slice(0, 10);
-}
-function minutes(t?: string | null): number | null {
-  const m = /(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i.exec(t ?? '');
-  if (!m) return null;
-  let h = Number(m[1]);
-  const min = Number(m[2] ?? 0);
-  const ap = m[3]?.toLowerCase();
-  if (h > 23 || min > 59) return null;
-  if (ap === 'pm' && h < 12) h += 12;
-  if (ap === 'am' && h === 12) h = 0;
-  return h * 60 + min;
-}
-function clock(mins: number): string {
-  const h = Math.floor(mins / 60);
-  return `${h % 12 || 12}:${String(mins % 60).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
-}
 const place = (t: Trip) => (t.destination ?? t.title).split(',')[0].trim();
 const inr = (n: number) => '₹' + Math.round(n).toLocaleString('en-IN');
 
@@ -83,7 +62,7 @@ const inr = (n: number) => '₹' + Math.round(n).toLocaleString('en-IN');
 type Due = { user: string; trip: string; kind: keyof Prefs; ref: string; msg: Msg; urgent?: boolean };
 
 /** Reminders due right now for one trip and its members. A slot stays open for a while so a late timer still sends. */
-async function dueFor(trip: Trip, members: string[], now: { date: string; mins: number }): Promise<Due[]> {
+async function dueFor(trip: Trip, members: string[], bookings: Bk[], now: Now): Promise<Due[]> {
   const out: Due[] = [];
   const db = admin();
   const base = `/trip/${trip.id}`;
@@ -99,25 +78,26 @@ async function dueFor(trip: Trip, members: string[], now: { date: string; mins: 
     for (const u of members) out.push({ user: u, trip: trip.id, kind: 'day', ref: now.date, msg: { title: `Day ${di + 1} in ${place(trip)}`, body, url: base, tag: `day-${trip.id}` } });
   }
 
-  // Travel today: 45 minutes before a bus, train or flight leaves.
-  const legs: { title: string; at: number; ref: string }[] = [];
-  if (di >= 0) days[di].items.forEach((it, i) => {
-    const at = minutes(it.time);
-    if (it.kind === 'travel' && at != null) legs.push({ title: it.title, at, ref: `${now.date}-${i}` });
-  });
-  const there = (trip.plan?.getting_there ?? []).find((o) => o.best) ?? trip.plan?.getting_there?.[0];
-  if (there?.depart_date === now.date && trip.start_date && there.depart_date < trip.start_date) {
-    const at = minutes(there.depart);
-    if (at != null) legs.push({ title: there.title, at, ref: 'there' });
-  }
-  for (const l of legs) {
-    if (now.mins >= l.at - 45 && now.mins < l.at - 5)
-      for (const u of members)
-        out.push({ user: u, trip: trip.id, kind: 'travel', ref: l.ref, urgent: true, msg: { title: `${l.title} at ${clock(l.at)}`, body: `It leaves in about ${Math.max(5, l.at - now.mins)} min. Your ticket is on the trip.`, url: base, tag: `travel-${trip.id}` } });
+  // The ride there and the ride home: in time to get to the stop, and once more just before it leaves.
+  const there = rideOf(trip, bookings, false);
+  const back = rideOf(trip, bookings, true);
+  for (const [ref, r] of [['there', there], ['back', back]] as const) {
+    const n = r && nudge(r, now);
+    if (n) for (const u of members) out.push({ user: u, trip: trip.id, kind: 'travel', ref: n.slot === 'last' ? ref : `${ref}-${n.slot}`, urgent: n.slot !== 'eve', msg: { title: n.title, body: n.body, url: `${base}/travel`, tag: `travel-${trip.id}` } });
   }
 
+  // Shorter rides on the trip's own days, 45 minutes before. The two big ones above aren't said twice.
+  if (di >= 0)
+    days[di].items.forEach((it, i) => {
+      const at = minutes(it.time);
+      if (it.kind !== 'travel' || at == null || now.mins < at - 45 || now.mins >= at - 5) return;
+      if ([there, back].some((r) => r?.date === now.date && Math.abs(r.at - at) <= 45)) return;
+      for (const u of members)
+        out.push({ user: u, trip: trip.id, kind: 'travel', ref: `${now.date}-${i}`, urgent: true, msg: { title: `${it.title} at ${clock(at)}`, body: `In about ${Math.max(5, at - now.mins)} min. Times and tickets are on the trip.`, url: `${base}/travel`, tag: `travel-${trip.id}` } });
+    });
+
   // Packing: 6 PM two days before leaving, and 7 PM the evening before if it still isn't done.
-  const leave = there?.depart_date && trip.start_date && there.depart_date < trip.start_date ? there.depart_date : trip.start_date;
+  const leave = there && trip.start_date && there.date < trip.start_date ? there.date : trip.start_date;
   const packSlot = leave === addDays(now.date, 2) && within(1080, 240) ? 'd2' : leave === addDays(now.date, 1) && within(1140, 180) ? 'd1' : null;
   if (packSlot) {
     const [{ data: items }, { data: checks }] = await Promise.all([
@@ -131,7 +111,7 @@ async function dueFor(trip: Trip, members: string[], now: { date: string; mins: 
       if (mine.length && done >= mine.length) continue;
       const when = packSlot === 'd2' ? 'in 2 days' : 'tomorrow';
       const body = mine.length ? `${done} of ${mine.length} things packed. Tickets and ID are on the list.` : 'Make the packing list in one tap, from your plan and the weather.';
-      out.push({ user: u, trip: trip.id, kind: 'packing', ref: packSlot, msg: { title: `${place(trip)} ${when}`, body, url: `${base}/packing`, tag: `packing-${trip.id}` } });
+      out.push({ user: u, trip: trip.id, kind: 'packing', ref: packSlot, msg: { title: `You leave for ${place(trip)} ${when}`, body, url: `${base}/packing`, tag: `packing-${trip.id}` } });
     }
   }
 
@@ -172,9 +152,12 @@ async function run(): Promise<{ trips: number; due: number; sent: number }> {
     .gte('end_date', addDays(now.date, -1));
   let due: Due[] = [];
   for (const t of (trips ?? []) as Trip[]) {
-    const { data: m } = await db.from('trip_members').select('user_id').eq('trip_id', t.id);
+    const [{ data: m }, { data: b }] = await Promise.all([
+      db.from('trip_members').select('user_id').eq('trip_id', t.id),
+      db.from('bookings').select('kind, title, status, details').eq('trip_id', t.id),
+    ]);
     const members = (m ?? []).map((x) => x.user_id as string);
-    if (members.length) due = due.concat(await dueFor(t, members, now));
+    if (members.length) due = due.concat(await dueFor(t, members, (b ?? []) as Bk[], now));
   }
   if (!due.length) return { trips: trips?.length ?? 0, due: 0, sent: 0 };
 
