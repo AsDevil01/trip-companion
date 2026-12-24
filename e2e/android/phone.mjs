@@ -16,6 +16,7 @@ export class Phone {
     this.seq = 0;
     this.id = 0;
     this.waiting = new Map();
+    this.contexts = new Set();
     const [w, h] = sh('wm size').match(/(\d+)x(\d+)/g).pop().split('x').map(Number);
     this.w = w;
     this.h = h;
@@ -54,6 +55,9 @@ export class Phone {
       this.ws.on('error', fail);
       this.ws.on('message', (m) => {
         const d = JSON.parse(m);
+        if (d.method === 'Runtime.executionContextCreated') this.contexts.add(d.params.context.id);
+        if (d.method === 'Runtime.executionContextDestroyed') this.contexts.delete(d.params.executionContextId);
+        if (d.method === 'Runtime.executionContextsCleared') this.contexts.clear();
         if (d.id && this.waiting.has(d.id)) {
           const w = this.waiting.get(d.id);
           this.waiting.delete(d.id);
@@ -116,6 +120,31 @@ export class Phone {
     // The page reaches down to the glass's edge, so its top is found from the bottom (and stays put while the keyboard is up).
     if (!this.keyboardUp()) this.top = this.h - see * dpr;
     sh(`input tap ${Math.round((x - left) * dpr)} ${Math.round(this.top + (y - up) * dpr)}`);
+  }
+
+  /** Asks every frame on the page, also those from other sites (the card form), and gives the first answer. */
+  async inFrames(fn, ...args) {
+    const expression = `(${fn})(...${JSON.stringify(args)})`;
+    for (const contextId of [...this.contexts]) {
+      const v = await this.send('Runtime.evaluate', { expression, contextId, returnByValue: true }).then((x) => x.result?.value).catch(() => null);
+      if (v) return v;
+    }
+    const list = await fetch('http://127.0.0.1:9222/json').then((x) => x.json()).catch(() => []);
+    for (const t of list.filter((x) => x.type === 'iframe' && x.webSocketDebuggerUrl)) {
+      const v = await new Promise((done) => {
+        const ws = new WebSocket(t.webSocketDebuggerUrl, { perMessageDeflate: false });
+        const give = (x) => {
+          ws.close();
+          done(x);
+        };
+        ws.on('open', () => ws.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression, returnByValue: true } })));
+        ws.on('message', (m) => give(JSON.parse(m).result?.result?.value ?? null));
+        ws.on('error', () => done(null));
+        setTimeout(() => give(null), 8000);
+      });
+      if (v) return v;
+    }
+    return null;
   }
 
   /** Taps something on the page the way a finger does (so the keyboard comes up for a text box). */

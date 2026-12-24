@@ -341,6 +341,79 @@ await step('Stays', async () => {
   check('Stays: the app fills the screen', Math.abs(s.app - s.window) <= 1, `${s.app} of ${s.window}`);
 });
 
+await step('A stay, paid with the test card', async () => {
+  // Test bookings only: nothing is reserved and no money moves.
+  const hotel = await phone.until(() => [...document.querySelectorAll('[role="button"]')].find((b) => b.getAttribute('aria-label') && /\/night/.test(b.innerText))?.getAttribute('aria-label'), [], 40000);
+  await phone.press(hotel);
+  await phone.until(() => [...document.querySelectorAll('[role="button"]')].some((b) => b.innerText.trim() === 'Choose'), [], 50000);
+  await sleep(2500);
+  phone.shot('hotel');
+  await phone.press('Choose');
+  await phone.until(() => /Who's checking in/.test(document.body.innerText), [], 20000);
+  await sleep(1500);
+  await phone.eval(() => [...document.querySelectorAll('input')].forEach((e, i) => e.setAttribute('data-qa', String(i))));
+  const n = await phone.eval(() => document.querySelectorAll('input').length);
+  const fill = ['', 'Tester', 'qa.tester@example.com', '+919000000000'];
+  for (let i = n - 3; i < n; i++) {
+    await phone.eval((k) => document.querySelector(`[data-qa="${k}"]`).scrollIntoView({ block: 'center' }), String(i));
+    await sleep(900);
+    await phone.tap(`[data-qa="${i}"]`);
+    await sleep(1500);
+    await phone.type(fill[i - (n - 4)]);
+    await sleep(400);
+  }
+  phone.shot('checkout-keyboard');
+  const t = await phone.typing();
+  check('Checkout: the box stays in view over the keyboard', inView(t), `${t.top} to ${t.bottom} of ${t.see}`);
+  if (phone.keyboardUp()) sh('input keyevent 4');
+  await sleep(1500);
+  await phone.press('Continue to payment');
+  await phone.until(() => /Pay and confirm/.test(document.body.innerText), [], 60000);
+  const frame = await phone.until(() => {
+    const f = [...document.querySelectorAll('#tc-payment iframe')].find((x) => x.getBoundingClientRect().height > 80);
+    return f ? Math.round(f.getBoundingClientRect().width) : 0;
+  }, [], 60000);
+  await sleep(5000);
+  await phone.eval(() => document.getElementById('tc-payment').scrollIntoView({ block: 'start' }));
+  await sleep(1200);
+  phone.shot('card-form');
+  const wide = await phone.eval(() => Math.round(document.getElementById('tc-payment').getBoundingClientRect().width));
+  check('Card form: as wide as its card', frame >= wide * 0.9, `${frame} of ${wide}`);
+  const at = async (name) => {
+    const f = await phone.inFrames((k) => {
+      const e = document.querySelector(`input[name="${k}"]`);
+      const b = e?.getBoundingClientRect();
+      return b && b.width ? [b.left, b.top, b.width, b.height, innerWidth] : null;
+    }, name);
+    if (!f) return null;
+    const h = await phone.eval(() => {
+      const b = [...document.querySelectorAll('#tc-payment iframe')].find((x) => x.getBoundingClientRect().height > 80).getBoundingClientRect();
+      return [b.left, b.top, b.width];
+    });
+    return { x: h[0] + f[0] + f[2] / 2, y: h[1] + f[1] + f[3] / 2, w: Math.round(f[2]) };
+  };
+  const number = await at('number');
+  check('Card form: the card number box is wide enough to read', number && number.w >= 200, JSON.stringify(number));
+  for (const [name, digits] of [['number', '4242424242424242'], ['expiry', '1230'], ['cvc', '123'], ['postalCode', '560001']]) {
+    const spot = await at(name);
+    if (!spot) continue;
+    await phone.finger(spot.x, spot.y);
+    await sleep(1800);
+    sh(`input text ${digits}`);
+    await sleep(900);
+    if (name === 'number') phone.shot('card-keyboard');
+  }
+  if (phone.keyboardUp()) sh('input keyevent 4');
+  await sleep(1500);
+  phone.shot('card-filled');
+  await phone.press('/^Pay /');
+  await phone.until(() => location.pathname.includes('/stay/done') && /booking confirmed|Booked|go through/i.test(document.body.innerText), [], 120000);
+  await sleep(2500);
+  phone.shot('stay-booked');
+  const said = await phone.eval(() => document.body.innerText.slice(0, 260));
+  check('Stay: the test booking is confirmed on the phone', /booking confirmed|Booked/i.test(said) && !/didn.t go through/i.test(said), said.replace(/\s+/g, ' '));
+});
+
 save();
 const bad = report.checks.filter((c) => !c.ok).length;
 fs.writeFileSync(path.join(OUT, 'summary.md'), [`# Android phone: ${report.checks.length - bad}/${report.checks.length} checks, ${report.problems.length} steps failed`, '', '```', JSON.stringify(report.phone), '```', '', ...report.checks.map((c) => `- ${c.ok ? 'ok' : '**FAIL**'} ${c.name}${c.detail ? ` (${c.detail})` : ''}`), ...report.problems.map((p) => `- **step failed** ${p.step}: ${p.error}`)].join('\n'));
