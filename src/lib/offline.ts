@@ -90,7 +90,7 @@ export function offlineFiles(): Promise<number | null> {
 }
 
 /** Runs when someone comes back to the app after a while in another one, or with the phone locked. */
-export function onReturn(cb: () => void, away = 5000): () => void {
+export function onReturn(cb: () => void, away = 2000): () => void {
   let left = 0;
   const sub = AppState.addEventListener('change', (s) => {
     if (s !== 'active') left = left || Date.now();
