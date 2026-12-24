@@ -72,23 +72,27 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
     mine.current = { json: JSON.stringify(plan), until: Date.now() + 5000 };
     setData((d) => (d?.trip ? { ...d, trip: { ...d.trip, plan } } : d));
   }, []);
-  // Loads can overlap on a slow line and answer out of order. An older one never replaces a newer one, or something this
-  // person saved after it was asked for.
-  const asked = useRef(0);
-  const oldest = useRef(0);
-  const put = useCallback(<K extends keyof Rows>(what: K, row: Rows[K]) => {
-    oldest.current = asked.current + 1;
-    setData((d) => {
-      if (!d) return d;
-      if (what === 'bookings') return { ...d, bookings: upsertBy(d.bookings, row as Booking, (x) => x.id).sort((a, b) => a.sort - b.sort) };
-      if (what === 'expenses') return { ...d, expenses: upsertBy(d.expenses, row as Expense, (x) => x.id).sort((a, b) => b.created_at.localeCompare(a.created_at)) };
-      return { ...d, settlements: upsertBy(d.settlements, row as Settlement, (x) => x.id).sort((a, b) => a.created_at.localeCompare(b.created_at)) };
-    });
+  // Loading the trip takes a moment, and things happen meanwhile: friends write, someone books, this person saves
+  // something. Every change is numbered along with the loads, and put back on top of any answer that was asked for before
+  // it, so nothing that showed up disappears again.
+  const count = useRef(0);
+  const newest = useRef(0);
+  const changes = useRef<{ n: number; at: number; make: (d: Bundle) => Bundle }[]>([]);
+  const change = useCallback((make: (d: Bundle) => Bundle) => {
+    const at = Date.now();
+    changes.current = [...changes.current.filter((x) => at - x.at < 60_000), { n: ++count.current, at, make }];
+    setData((d) => (d ? make(d) : d));
   }, []);
-  const drop = useCallback((what: keyof Rows, id: string) => {
-    oldest.current = asked.current + 1;
-    setData((d) => (d ? { ...d, [what]: (d[what] as { id: string }[]).filter((x) => x.id !== id) } : d));
-  }, []);
+  const put = useCallback(
+    <K extends keyof Rows>(what: K, row: Rows[K]) =>
+      change((d) => {
+        if (what === 'bookings') return { ...d, bookings: upsertBy(d.bookings, row as Booking, (x) => x.id).sort((a, b) => a.sort - b.sort) };
+        if (what === 'expenses') return { ...d, expenses: upsertBy(d.expenses, row as Expense, (x) => x.id).sort((a, b) => b.created_at.localeCompare(a.created_at)) };
+        return { ...d, settlements: upsertBy(d.settlements, row as Settlement, (x) => x.id).sort((a, b) => a.created_at.localeCompare(b.created_at)) };
+      }),
+    [change],
+  );
+  const drop = useCallback((what: keyof Rows, id: string) => change((d) => ({ ...d, [what]: (d[what] as { id: string }[]).filter((x) => x.id !== id) })), [change]);
   // Bookings this person just changed stay as they left them for a moment: tapping one bus and then another, the answer
   // to the first tap arrives after the second.
   const held = useRef(new Map<string, { patch: Partial<Booking>; until: number }>());
@@ -106,23 +110,24 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
     held.current.set(id, { patch: { ...(h && Date.now() < h.until ? h.patch : {}), ...patch }, until: Date.now() + 2500 });
     setData((d) => (d ? { ...d, bookings: hold(d.bookings) } : d));
   }, []);
-  const putMember = useCallback((uid: string, patch: Partial<Member> | null) => {
-    oldest.current = asked.current + 1;
-    setData((d) => {
-      if (!d) return d;
-      if (patch) return { ...d, members: d.members.map((m) => (m.user_id === uid ? { ...m, ...patch } : m)) };
-      const name = d.members.find((m) => m.user_id === uid)?.name ?? '';
-      return { ...d, members: d.members.filter((m) => m.user_id !== uid), former: { ...d.former, [uid]: name } };
-    });
-  }, []);
-  // Messages this person just sent, until they come back in what the server sends everyone.
+  const putMember = useCallback(
+    (uid: string, patch: Partial<Member> | null) =>
+      change((d) => {
+        if (patch) return { ...d, members: d.members.map((m) => (m.user_id === uid ? { ...m, ...patch } : m)) };
+        const name = d.members.find((m) => m.user_id === uid)?.name ?? '';
+        return { ...d, members: d.members.filter((m) => m.user_id !== uid), former: { ...d.former, [uid]: name } };
+      }),
+    [change],
+  );
+  // Messages this person just sent, until a load brings them back: first as written here, then as the server has them.
   const sent = useRef(new Map<string, Message>());
   const putMessage = useCallback((m: Message) => {
     sent.current.set(m.id, m);
     setData((d) => (d ? { ...d, messages: upsertBy(d.messages, { ...m, pending: m.pending }, (x) => x.id).sort(inOrder) } : d));
   }, []);
   const dropMessage = useCallback((mid: string) => {
-    if (!sent.current.delete(mid)) return false;
+    if (!sent.current.get(mid)?.pending) return false;
+    sent.current.delete(mid);
     setData((d) => (d ? { ...d, messages: d.messages.filter((x) => x.id !== mid) } : d));
     return true;
   }, []);
@@ -132,26 +137,24 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
     return { ...t, plan: JSON.parse(m.json) as TripPlan };
   };
 
-  // What the server sent, with anything this person did a moment ago kept as they left it.
-  const take = useCallback(
-    (b: Bundle) => {
-      if (b.trip) saveTrip(id, b).catch(() => {});
-      if (!alive.current) return;
-      for (const m of b.messages) sent.current.delete(m.id);
-      const going = [...sent.current.values()];
-      setOfflineAt(null);
-      setData({ ...b, trip: keepMine(b.trip), bookings: hold(b.bookings), messages: going.length ? [...b.messages, ...going].sort(inOrder) : b.messages });
-      setError(b.trip ? null : 'You’re not in this trip any more, or it was deleted. Ask a friend in it for the invite link to join again.');
-    },
-    [id],
-  );
+  /** A loaded trip, with anything this person did a moment ago kept as they left it. */
+  const withMine = useCallback((b: Bundle): Bundle => {
+    for (const m of b.messages) sent.current.delete(m.id);
+    const going = [...sent.current.values()];
+    return { ...b, trip: keepMine(b.trip), bookings: hold(b.bookings), messages: going.length ? [...b.messages, ...going].sort(inOrder) : b.messages };
+  }, []);
   const load = useCallback(async () => {
-    const n = ++asked.current;
-    const b = await loadTripBundle(id);
-    if (n < oldest.current) return;
-    oldest.current = n;
-    take(b);
-  }, [id, take]);
+    const n = ++count.current;
+    const loaded = await loadTripBundle(id);
+    // On a slow line answers can come out of order: an older one never replaces a newer one.
+    if (!alive.current || n < newest.current) return;
+    newest.current = n;
+    const b = changes.current.filter((x) => x.n > n).reduce((d, x) => x.make(d), loaded);
+    if (b.trip) saveTrip(id, b).catch(() => {});
+    setOfflineAt(null);
+    setData(withMine(b));
+    setError(b.trip ? null : 'You’re not in this trip any more, or it was deleted. Ask a friend in it for the invite link to join again.');
+  }, [id, withMine]);
   const refresh = useCallback(async () => {
     try {
       await load();
@@ -160,14 +163,14 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
       const saved = isOffline(e) ? await savedTrip<Bundle>(id) : null;
       if (!alive.current) return;
       if (saved) {
-        setData(saved.data);
+        setData(withMine(saved.data));
         setOfflineAt(saved.at);
         setError(null);
       } else setError(niceError(e));
     } finally {
       if (alive.current) setLoading(false);
     }
-  }, [id, load]);
+  }, [id, load, withMine]);
   // The live updates stop while the phone keeps the app in the background, or when the signal drops. This fetches what was
   // missed; if that fails, what's on screen stays and it tries twice more.
   const catchUp = useCallback(async () => {
@@ -211,39 +214,32 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
     const ch = supabase
       .channel(`trip-${id}-${Math.random().toString(36).slice(2, 8)}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter }, (p) => {
-        sent.current.delete((p.new as Partial<Message>).id ?? '');
-        setData((d) => {
-          if (!d) return d;
-          if (p.eventType === 'DELETE') return { ...d, messages: d.messages.filter((m) => m.id !== (p.old as Message).id) };
-          return { ...d, messages: upsertBy(d.messages, { ...(p.new as Message), pending: false }, (m) => m.id).sort(inOrder) };
-        });
+        if (p.eventType === 'DELETE') return change((d) => ({ ...d, messages: d.messages.filter((m) => m.id !== (p.old as Message).id) }));
+        const m: Message = { ...(p.new as Message), pending: false };
+        if (sent.current.has(m.id)) sent.current.set(m.id, m);
+        change((d) => ({ ...d, messages: upsertBy(d.messages, m, (x) => x.id).sort(inOrder) }));
       })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings', filter }, (p) => {
-        setData((d) => {
-          if (!d) return d;
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings', filter }, (p) =>
+        change((d) => {
           if (p.eventType === 'DELETE') return { ...d, bookings: d.bookings.filter((b) => b.id !== (p.old as Booking).id) };
           return { ...d, bookings: hold(upsertBy(d.bookings, p.new as Booking, (b) => b.id).sort((a, b) => a.sort - b.sort)) };
-        });
-      })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'expenses', filter }, (p) => {
-        setData((d) => {
-          if (!d) return d;
+        }),
+      )
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'expenses', filter }, (p) =>
+        change((d) => {
           if (p.eventType === 'DELETE') return { ...d, expenses: d.expenses.filter((x) => x.id !== (p.old as Expense).id) };
           return { ...d, expenses: upsertBy(d.expenses, p.new as Expense, (x) => x.id).sort((a, b) => b.created_at.localeCompare(a.created_at)) };
-        });
-      })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'settlements', filter }, (p) => {
-        setData((d) => {
-          if (!d) return d;
+        }),
+      )
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'settlements', filter }, (p) =>
+        change((d) => {
           if (p.eventType === 'DELETE') return { ...d, settlements: d.settlements.filter((x) => x.id !== (p.old as Settlement).id) };
           return { ...d, settlements: upsertBy(d.settlements, p.new as Settlement, (x) => x.id) };
-        });
-      })
+        }),
+      )
       .on('postgres_changes', { event: '*', schema: 'public', table: 'trip_members', filter }, () => refresh())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'trip_people', filter }, () => refresh())
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'trips', filter: `id=eq.${id}` }, (p) => {
-        setData((d) => (d ? { ...d, trip: keepMine({ ...(d.trip as Trip), ...(p.new as Trip) }) } : d));
-      })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'trips', filter: `id=eq.${id}` }, (p) => change((d) => (d.trip ? { ...d, trip: keepMine({ ...d.trip, ...(p.new as Trip) }) } : d)))
       .subscribe((status) => {
         if (status !== 'SUBSCRIBED') return;
         // Connected again after the line dropped.
@@ -253,7 +249,7 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
     return () => {
       supabase.removeChannel(ch);
     };
-  }, [id, user, refresh, catchUp]);
+  }, [id, user, refresh, catchUp, change]);
 
   // Who else has the trip open right now (Supabase presence; nothing is stored).
   const [here, setHere] = useState<string[]>([]);
