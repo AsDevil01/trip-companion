@@ -2,7 +2,7 @@ import { track } from './analytics';
 import { newId } from './id';
 import { niceError, supabase } from './supabase';
 import { isOffline, savedTrips, saveTrips } from './offline';
-import type { Booking, Expense, HotelBooking, HotelDetails, HotelSearch, Member, Message, ParsedTrip, PlanRequest, Prebook, Settlement, TicketFields, Trip, TripPerson, TripPlan } from './types';
+import type { Booking, Expense, HotelBooking, HotelDetails, HotelSearch, Member, Message, ParsedTrip, PlanRequest, Prebook, RoomOffer, Settlement, TicketFields, Trip, TripPerson, TripPlan } from './types';
 
 const APP_VERSION = '2026.12.08';
 
@@ -288,7 +288,11 @@ let hotelsCheck: Promise<boolean> | null = null;
 export function hotelsAvailable(): Promise<boolean> {
   hotelsCheck ??= fn<{ ok?: boolean }>('hotels', { action: 'status' })
     .then((r) => r?.ok === true)
-    .catch(() => false);
+    .catch(() => {
+      // Only this time: a lost connection says nothing about the hotels.
+      hotelsCheck = null;
+      return false;
+    });
   return hotelsCheck;
 }
 
@@ -326,6 +330,11 @@ async function askTwice<T>(ask: () => Promise<T>, good: (x: T) => boolean): Prom
   });
 }
 
+// The room each hotel showed in the last search. If the hotel's own page comes back empty a moment later, that room is
+// still offered: its price is checked again before anyone pays.
+const listed = new Map<string, { at: number; room: RoomOffer }>();
+const stayKey = (id: string, q: { checkin: string; checkout: string; adults: number }, rooms = 0) => [id, q.checkin, q.checkout, q.adults, rooms].join('|');
+
 export async function searchHotels(q: { query: string; checkin: string; checkout: string; adults: number; rooms?: number; lat?: number; lon?: number }): Promise<HotelSearch> {
   const t0 = Date.now();
   const out = await askTwice(
@@ -333,6 +342,8 @@ export async function searchHotels(q: { query: string; checkin: string; checkout
     (x) => x.hotels.length > 0,
   );
   track('hotels_searched', { results: out.hotels.length, ms: Date.now() - t0, mode: out.mode });
+  listed.clear();
+  for (const h of out.hotels) listed.set(stayKey(h.id, q, out.occupancies.length), { at: Date.now(), room: { offerId: h.offerId, name: h.roomName || 'Room', board: h.board, total: h.total, perNight: h.perNight, currency: h.currency, refundable: h.refundable, cancelBy: null, photos: [] } });
   return { ...out, hotels: out.hotels.map((h) => ({ ...h, name: hotelName(h.name) })) };
 }
 
@@ -341,7 +352,9 @@ export async function hotelDetails(q: { hotelId: string; checkin: string; checko
     () => fn<HotelDetails>('hotels', { action: 'details', ...q }),
     (x) => x.rooms.length > 0,
   );
-  return { ...out, hotel: { ...out.hotel, name: hotelName(out.hotel.name), facilities: tidyFacilities(out.hotel.facilities ?? []) } };
+  const seen = out.rooms.length ? undefined : listed.get(stayKey(q.hotelId, q, q.rooms));
+  const rooms = seen && Date.now() - seen.at < 20 * 60_000 ? [seen.room] : out.rooms;
+  return { ...out, rooms, hotel: { ...out.hotel, name: hotelName(out.hotel.name), facilities: tidyFacilities(out.hotel.facilities ?? []) } };
 }
 
 export async function prebookHotel(offerId: string): Promise<Prebook> {
