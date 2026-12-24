@@ -1793,7 +1793,8 @@ if (want('more')) {
       await L.getByText(`KSRTC sleeper from Majestic, ${clock(goes)}`).first().waitFor({ timeout: 25000 });
       await shot(L, 'leaving-plan');
       await L.getByRole('button', { name: 'Open today' }).click();
-      await L.getByText(`You leave ${says}`).first().waitFor({ timeout: 25000 });
+      await L.waitForURL(/\/travel/, { timeout: 15000 });
+      await L.getByText('Tomorrow, day 1').first().waitFor({ timeout: 25000 });
       const t = await text(L);
       check('the evening you leave: Today is about the ride', /Leaves at/.test(t) && /Leaves in/.test(t) && /Tomorrow, day 1/.test(t) && /Directions/.test(t), t.slice(0, 300));
       await sleep(1500);
