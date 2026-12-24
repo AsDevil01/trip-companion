@@ -43,7 +43,7 @@ report.phone = {
 console.log(JSON.stringify(report.phone));
 
 const atBottom = (s) => Math.abs(s.menuBottom - s.window) <= 1;
-const ready = () => phone.until(() => document.body?.classList.contains('tc-ready') && !!document.querySelector('[role="navigation"][aria-label="Main"]'), [], 120000);
+const ready = () => phone.until(() => document.body?.classList.contains('tc-ready') && document.getElementById('root')?.children.length > 0, [], 120000);
 
 await step('Home opens', async () => {
   await phone.open(`${BASE}/`);
@@ -56,6 +56,7 @@ await step('Home opens', async () => {
   const s = await note('Home, address bar showing');
   phone.shot('home');
   check('The menu sits at the bottom edge when Home opens', atBottom(s), `${s.menuBottom} of ${s.window}`);
+  check('The menu leaves room for the gesture bar', Math.abs(s.menuBottom - s.menuTop - 62 - s.insetBottom) <= 1, `${s.menuBottom - s.menuTop} high, bar ${s.insetBottom}`);
 });
 
 await step('The address bar slides away', async () => {
@@ -63,7 +64,8 @@ await step('The address bar slides away', async () => {
   await sleep(3400);
   phone.shot('finger-still-down');
   await done;
-  await sleep(1500);
+  phone.swipe(0.75, 0.45, 400);
+  await sleep(2000);
   const s = await note('Scrolled down, address bar gone');
   phone.shot('bar-gone');
   check('Scrolling down hides the address bar', s.window > report.states[0].window + 20, `${report.states[0].window} then ${s.window}`);
@@ -105,6 +107,123 @@ await step('Other screens while the bar is away', async () => {
     check(`${name}: the menu is at the bottom edge`, atBottom(s), `${s.menuBottom} of ${s.window}`);
     check(`${name}: the app fills the screen`, Math.abs(s.app - s.window) <= 1, `${s.app} of ${s.window}`);
   }
+});
+
+const inView = (t) => t.top >= -1 && t.bottom <= t.see + 1;
+
+await step('Typing a trip on Home', async () => {
+  await phone.tap('[role="navigation"] [aria-label="Home"]');
+  await sleep(2500);
+  await phone.press('/^Back to /').catch(() => {});
+  await sleep(2500);
+  for (let i = 0; i < 3; i++) phone.swipe(0.3, 0.85, 200);
+  await sleep(2500);
+  phone.shot('home-again');
+  await phone.tap('[aria-label="Describe your trip"]');
+  await sleep(3500);
+  phone.shot('home-keyboard');
+  const t = await phone.typing();
+  check('The keyboard comes up on Home', phone.keyboardUp(), JSON.stringify(t));
+  check('The box you type in stays in view', inView(t), `${t.top} to ${t.bottom} of ${t.see}`);
+  await phone.type('Coorg from 12 to 14 February, 3 of us, veg food, bus is fine');
+  await sleep(1500);
+  phone.shot('home-typed');
+  await phone.press('Plan it');
+  await phone.until(() => location.pathname === '/plan', [], 30000);
+  await phone.until(() => !/Reading your trip/.test(document.body.innerText) && /Plan my trip/.test(document.body.innerText), [], 40000);
+  await sleep(2500);
+  phone.shot('plan');
+  await note('Plan form');
+  for (let i = 0; i < 2; i++) phone.swipe(0.75, 0.25, 350);
+  await sleep(1800);
+  phone.shot('plan-down');
+  const s = await note('Plan form, scrolled');
+  check('Plan: the app fills the screen', Math.abs(s.app - s.window) <= 1, `${s.app} of ${s.window}`);
+});
+
+let trip = '';
+await step('Planning', async () => {
+  const name = await phone.eval(() => !!document.querySelector('[placeholder="Your name"]'));
+  if (name) {
+    await phone.eval(() => document.querySelector('[placeholder="Your name"]').scrollIntoView({ block: 'center' }));
+    await phone.tap('[placeholder="Your name"]');
+    await sleep(2500);
+    const t = await phone.typing();
+    phone.shot('plan-name-keyboard');
+    check('Plan: the name box stays in view over the keyboard', inView(t), `${t.top} to ${t.bottom} of ${t.see}`);
+    await phone.type('QA Phone');
+    sh('input keyevent 111');
+    await sleep(1200);
+  }
+  await phone.press('Plan my trip');
+  await phone.until(() => location.pathname.startsWith('/planning'), [], 20000);
+  await sleep(9000);
+  phone.shot('planning');
+  await phone.until(() => /^\/trip\/[0-9a-f-]{36}/.test(location.pathname), [], 170000);
+  trip = await phone.eval(() => location.pathname.split('/')[2]);
+  report.trip = trip;
+  await sleep(7000);
+  phone.shot('trip');
+  const s = await note('Trip');
+  check('Trip: the app fills the screen', Math.abs(s.app - s.window) <= 1, `${s.app} of ${s.window}`);
+});
+
+const bottomOf = (label) => phone.eval((l) => {
+  const e = [...document.querySelectorAll('input,textarea')].find((x) => (x.getAttribute('aria-label') || x.placeholder || '').includes(l));
+  return e ? Math.round(e.getBoundingClientRect().bottom) : null;
+}, label);
+
+await step('A trip under your thumb', async () => {
+  const before = await bottomOf('Ask Trip AI');
+  const done = phone.swiping(0.7, 0.3, 4000);
+  await sleep(2600);
+  phone.shot('trip-finger-down');
+  await done;
+  await sleep(1500);
+  phone.shot('trip-down');
+  const s = await note('Trip, scrolled');
+  check('Trip: still fills the screen after scrolling', Math.abs(s.app - s.window) <= 1, `${s.app} of ${s.window}`);
+  check('Trip: the ask bar stays put', Math.abs((await bottomOf('Ask Trip AI')) - before) <= 60, `${before} then ${await bottomOf('Ask Trip AI')}`);
+  for (const t of ['Days', 'Book', 'Money']) {
+    await phone.press(t, 'tab');
+    await sleep(3500);
+    phone.shot(`trip-${t.toLowerCase()}`);
+  }
+});
+
+await step('Chat with the keyboard', async () => {
+  await phone.press('/^Chat(,.*)?$/');
+  await sleep(3500);
+  phone.shot('chat');
+  await phone.tap('[placeholder="Ask, or tell it what to change"], [placeholder="Message, or start with @trip"]');
+  await sleep(3500);
+  phone.shot('chat-keyboard');
+  const t = await phone.typing();
+  check('Chat: the box stays in view over the keyboard', inView(t), `${t.top} to ${t.bottom} of ${t.see}`);
+  await phone.type('What should we pack for Coorg in February?');
+  await sleep(1200);
+  phone.shot('chat-typed');
+  await phone.press('Send');
+  await sleep(16000);
+  phone.shot('chat-answer');
+  sh('input keyevent 111');
+  await sleep(1500);
+  phone.shot('chat-keyboard-gone');
+  const s = await note('Chat, keyboard gone');
+  check('Chat: the app fills the screen again', Math.abs(s.app - s.window) <= 1, `${s.app} of ${s.window}`);
+});
+
+await step('Stays', async () => {
+  await phone.send('Page.navigate', { url: `${BASE}/trip/${trip}/stays` });
+  await sleep(4000);
+  await ready().catch(() => {});
+  await sleep(9000);
+  phone.shot('stays');
+  for (let i = 0; i < 3; i++) phone.swipe(0.75, 0.25, 350);
+  await sleep(2500);
+  phone.shot('stays-down');
+  const s = await note('Stays, scrolled');
+  check('Stays: the app fills the screen', Math.abs(s.app - s.window) <= 1, `${s.app} of ${s.window}`);
 });
 
 save();

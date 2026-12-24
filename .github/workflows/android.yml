@@ -30,12 +30,6 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Look at the photos
-        continue-on-error: true
-        run: |
-          mkdir -p results
-          if [ -f e2e/android/others.txt ]; then OUT="$GITHUB_WORKSPACE/results" node e2e/android/photos.mjs 2>&1 | tee results/photos.txt; fi
-
       # e2e/android/target.txt says "local" to try this commit's own build before it goes live.
       - name: Build this commit (local target only)
         run: |

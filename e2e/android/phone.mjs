@@ -120,6 +120,46 @@ export class Phone {
     await this.send('Input.synthesizeTapGesture', { x: at[0], y: at[1] });
   }
 
+  /** Finds something to tap by its role and name, brings it on screen, and taps it with a finger. */
+  async press(name, role = 'button', which = 'first') {
+    const find = (want, role, which) => {
+      const re = want.startsWith('/') ? new RegExp(want.slice(1, -1)) : null;
+      const all = [...document.querySelectorAll(role === 'link' ? 'a,[role="link"]' : `[role="${role}"]${role === 'button' ? ',button' : ''}`)].filter((e) => {
+        const n = (e.getAttribute('aria-label') || e.innerText || '').trim();
+        const r = e.getBoundingClientRect();
+        return r.width && r.height && (re ? re.test(n) : n === want);
+      });
+      const e = which === 'last' ? all.at(-1) : all[0];
+      if (!e) return null;
+      const r0 = e.getBoundingClientRect();
+      if (r0.top < 110 || r0.bottom > innerHeight - 120) e.scrollIntoView({ block: 'center' });
+      const r = e.getBoundingClientRect();
+      return [r.left + r.width / 2, r.top + r.height / 2];
+    };
+    const at = await this.until(find, [name instanceof RegExp ? `/${name.source}/` : name, role, which], 20000);
+    await sleep(150);
+    await this.send('Input.synthesizeTapGesture', { x: at[0], y: at[1] });
+  }
+
+  async type(text) {
+    await this.send('Input.insertText', { text });
+  }
+
+  /** With the keyboard up: is the box you're typing in on the part of the page you can still see? */
+  typing() {
+    return this.eval(() => {
+      const e = document.activeElement;
+      const r = e?.getBoundingClientRect();
+      const v = visualViewport;
+      const n = (x) => Math.round(x * 10) / 10;
+      return { box: e?.getAttribute('aria-label') || e?.getAttribute('placeholder') || e?.tagName, top: n(r.top - v.offsetTop), bottom: n(r.bottom - v.offsetTop), see: n(v.height), window: innerHeight, offset: n(v.offsetTop) };
+    });
+  }
+
+  keyboardUp() {
+    return /mInputShown=true/.test(sh('dumpsys input_method | grep mInputShown || true'));
+  }
+
   /** What the page believes about its own size, and where the menu really is. */
   state() {
     return this.eval(() => {
