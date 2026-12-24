@@ -351,15 +351,19 @@ await step('A stay, paid with the test card', async () => {
   await phone.press('Choose');
   await phone.until(() => /Who's checking in/.test(document.body.innerText), [], 20000);
   await sleep(1500);
-  await phone.eval(() => [...document.querySelectorAll('input')].forEach((e, i) => e.setAttribute('data-qa', String(i))));
-  const n = await phone.eval(() => document.querySelectorAll('input').length);
-  const fill = ['', 'Tester', 'qa.tester@example.com', '+919000000000'];
-  for (let i = n - 3; i < n; i++) {
-    await phone.eval((k) => document.querySelector(`[data-qa="${k}"]`).scrollIntoView({ block: 'center' }), String(i));
+  for (const [label, words] of [['Last name', 'Tester'], ['Email for the confirmation', 'qa.tester@example.com'], ['Mobile number', '+919000000000']]) {
+    const there = await phone.eval((l) => {
+      const e = document.evaluate(`//div[normalize-space(.)="${l}"]/following::input[1]`, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue;
+      document.querySelectorAll('[data-qa]').forEach((x) => x.removeAttribute('data-qa'));
+      e?.setAttribute('data-qa', 'now');
+      e?.scrollIntoView({ block: 'center' });
+      return !!e;
+    }, label);
+    if (!there) throw new Error(`No box for ${label}`);
     await sleep(900);
-    await phone.tap(`[data-qa="${i}"]`);
+    await phone.tap('[data-qa="now"]');
     await sleep(1500);
-    await phone.type(fill[i - (n - 4)]);
+    await phone.type(words);
     await sleep(400);
   }
   phone.shot('checkout-keyboard');
