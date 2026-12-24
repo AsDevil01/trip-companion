@@ -262,8 +262,9 @@ export default function Plan() {
   const fridays = useMemo(() => [0, 1, 2, 3].map((w) => addDays(wkStart, w * 7)), [wkStart]);
   const ideas = ideasFrom(d.from);
 
-  const submit = async () => {
-    if (name.trim() && name.trim() !== profile?.name) await setName(name);
+  const submit = () => {
+    // Saved on the side: on a slow connection the button would seem dead while it went through.
+    if (name.trim() && name.trim() !== profile?.name) setName(name).catch(() => {});
     const req: PlanRequest = {
       // Their words add colour; the planner follows the details below where the two differ.
       text: words.replace(LINK, ' ').replace(/\s+/g, ' ').trim() || undefined,

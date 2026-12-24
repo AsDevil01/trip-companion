@@ -6,6 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { gpuTier } from '@/lib/gpu';
 import { useReduceMotion } from '@/lib/motion';
 import { letters } from '@/lib/paper/letters';
+import type { Mode } from '@/lib/paper/kit';
 import { cloudy, css, groundColour, type Light, lightAt } from '@/lib/paper/light';
 import { loadPaper } from '@/lib/paper/load';
 import type { Stage } from '@/lib/paper/stage';
@@ -44,11 +45,11 @@ export function PaperWorld({ id, place, name, local, at, height, people = 4, mod
   const plain = useMemo(() => cloudy(lightAt(t ? new Date(t) : new Date(), lat, lon), grey), [t, lat, lon, tick, grey]);
 
   // What the drawing code needs next; it reads this whenever it is ready.
-  const want = useRef({ id, place, name, local, at, people, mode, lit, build, base, roof, rain, snow, grey, t });
-  const shown = useRef<{ id: string; place: string; name?: string; people: number; mode: string | null } | null>(null);
+  const want = useRef({ id, place, name, local, at, people, mode, lit, build, base, roof, height, rain, snow, grey, t });
+  const shown = useRef<{ id: string; place: string; name?: string; local?: string; people: number; mode: Mode | null } | null>(null);
   const apply = useRef<() => void>(() => {});
   useEffect(() => {
-    want.current = { id, place, name, local, at, people, mode, lit, build, base, roof, rain, snow, grey, t };
+    want.current = { id, place, name, local, at, people, mode, lit, build, base, roof, height, rain, snow, grey, t };
     apply.current();
   });
 
@@ -78,9 +79,10 @@ export function PaperWorld({ id, place, name, local, at, height, people = 4, mod
         });
         stage.current = st;
         const half = () => el.clientWidth / Math.max(1, el.clientHeight) / 2;
-        const make = () => {
-          const w = want.current;
-          return k.scene(w.id, { words: w.name ? { name: w.name, local: w.local } : undefined, people: w.people, mode: w.mode, base: w.base, roof: w.roof }, w.place);
+        const make = (w = want.current) => {
+          // The room kept for the buttons over the sky is so many pixels, whatever the picture's height has become.
+          const roof = w.roof === undefined ? undefined : 1 - ((1 - w.roof) * w.height) / Math.max(1, el.clientHeight);
+          return k.scene(w.id, { words: w.name ? { name: w.name, local: w.local } : undefined, people: w.people, mode: w.mode, base: w.base, roof }, w.place);
         };
         let greyed = 0;
         const relight = (smooth: boolean, sc = make()) => {
@@ -111,7 +113,7 @@ export function PaperWorld({ id, place, name, local, at, height, people = 4, mod
             if (!live) return;
           }
           const now = want.current;
-          shown.current = { id: now.id, place: now.place, name: now.name, people: now.people, mode: now.mode };
+          shown.current = { id: now.id, place: now.place, name: now.name, local: now.local, people: now.people, mode: now.mode };
           const sc = make();
           if (same && s && s.mode === now.mode) {
             st.redraw('people', sc);
@@ -128,7 +130,8 @@ export function PaperWorld({ id, place, name, local, at, height, people = 4, mod
         void update();
 
         const size = new ResizeObserver(() => {
-          st.resize(el.clientWidth, el.clientHeight);
+          // The same picture, with its lettering fitted to the new height.
+          st.resize(el.clientWidth, el.clientHeight, shown.current ? () => make({ ...want.current, ...shown.current }) : undefined);
           relight(false);
         });
         size.observe(el);

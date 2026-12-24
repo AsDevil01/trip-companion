@@ -357,7 +357,8 @@ export class Stage {
   }
 
   // ---------- what you can do with it ----------
-  resize(w: number, h: number) {
+  /** A new size. `again` makes the scene for it, where something in it (the lettering) depends on the height. */
+  resize(w: number, h: number, again?: () => Scene) {
     if (w < 2 || h < 2) return;
     const was = this.half();
     const same = this.w === w && this.h === h;
@@ -372,7 +373,7 @@ export class Stage {
       this.sets.forEach((s) => this.free(s));
       this.queue = [];
       this.sets = [];
-      this.show(cur.scene, 'cut');
+      this.show(again?.() ?? cur.scene, 'cut');
     } else {
       this.draw();
       this.kick();
