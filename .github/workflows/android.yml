@@ -48,14 +48,15 @@ jobs:
         run: |
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          mkdir -p results
+          export ANDROID_USER_HOME="$HOME/.android" ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p results "$ANDROID_AVD_HOME"
           sdkmanager --list 2>/dev/null | grep -oE 'system-images;android-[0-9.]+[^ ]*;google_apis[^ ;]*;x86_64' | sort -uV > results/images.txt
           IMAGE="$(cat e2e/android/image.txt 2>/dev/null || true)"
           [ -n "$IMAGE" ] || IMAGE="$(grep -E ';google_apis;x86_64$' results/images.txt | tail -1)"
           echo "Phone image: $IMAGE" | tee results/image.txt
           yes 2>/dev/null | sdkmanager --install emulator "$IMAGE" > /dev/null || true
           echo no | avdmanager create avd -n phone -k "$IMAGE" -d pixel_7 --force
-          printf 'hw.ramSize=4096\nhw.keyboard=no\ndisk.dataPartition.size=6G\n' >> ~/.android/avd/phone.avd/config.ini
+          printf 'hw.ramSize=4096\nhw.keyboard=no\ndisk.dataPartition.size=6G\n' >> "$ANDROID_AVD_HOME/phone.avd/config.ini"
           nohup emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > results/emulator.txt 2>&1 &
           timeout 300 adb wait-for-device
           for i in $(seq 1 150); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
