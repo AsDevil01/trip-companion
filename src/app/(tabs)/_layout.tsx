@@ -7,6 +7,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { Icon, IconName } from '@/components/Icon';
 import { T } from '@/components/ui';
+import { motionTag } from '@/lib/motion';
 import { useTheme } from '@/theme';
 
 const web = Platform.OS === 'web';
@@ -45,7 +46,7 @@ function NavBar({ children, style: _style, ...rest }: TabListProps) {
   const h = BAR + insets.bottom;
   const wide = useWindowDimensions().width > 500;
   return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' }}>
+    <View pointerEvents="box-none" {...motionTag({ nav: '' })} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' }}>
       <View
         {...rest}
         role="navigation"

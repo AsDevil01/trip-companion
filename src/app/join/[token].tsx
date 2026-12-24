@@ -1,13 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, useWindowDimensions, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EMPTY_PREFS, PrefsForm, prefsReady } from '@/components/Group';
 import { Icon } from '@/components/Icon';
 import { PaperWorld } from '@/components/PaperWorld';
 import { Faces, PlaceHead, Seam, useSky } from '@/components/TripHead';
-import { Button, Card, Chip, Col, Empty, Field, Loading, Row, Screen, T, useToast } from '@/components/ui';
+import { Button, Card, Chip, Col, Empty, Field, Loading, Row, Screen, T, UnderClock, useToast } from '@/components/ui';
 import { claimTripPerson, joinTrip, tripPreview } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
@@ -17,6 +17,7 @@ import { whereIs } from '@/lib/paper/where';
 import { declineInvite, previewPeople, type Prefs, savePrefs } from '@/lib/group';
 import { supabase } from '@/lib/supabase';
 import type { TripPerson } from '@/lib/types';
+import { useSteadyWindow } from '@/lib/window';
 import { useTheme } from '@/theme';
 
 type Preview = Awaited<ReturnType<typeof tripPreview>>;
@@ -27,7 +28,7 @@ export default function Join() {
   const { profile, setName, googleEnabled, user } = useAuth();
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useSteadyWindow();
   const toast = useToast();
   const [p, setP] = useState<Preview | null | undefined>(undefined);
   const [people, setPeople] = useState<{ names: string[]; waiting: number }>({ names: [], waiting: 0 });
@@ -144,7 +145,7 @@ export default function Join() {
 
   if (step === 'declined')
     return (
-      <Screen>
+      <Screen bleed>
         {header}
         <Card gap={8} style={{ padding: 18 }}>
           <T v="title">Got it, the group knows</T>
@@ -159,7 +160,7 @@ export default function Join() {
 
   if (step === 'answers')
     return (
-      <Screen>
+      <Screen bleed>
         {header}
         <Card gap={14} style={{ padding: 18 }}>
           <Col gap={4}>
@@ -201,6 +202,7 @@ export default function Join() {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: ground }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
+        <UnderClock />
         <PaperWorld id={where.id} place={where.name} name={where.say} local={where.local} at={where.at} people={Math.max(1, going.length)} height={picture} roof={1 - (insets.top + 24) / picture} label={`${where.say}, cut from paper, with everyone who is going`} />
         <Seam colour={ground} />
         <View style={{ width: '100%', maxWidth: wide ? 520 : undefined, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 4, paddingBottom: 18 + insets.bottom, gap: 14 }}>

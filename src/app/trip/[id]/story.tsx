@@ -37,7 +37,7 @@ export default function Story() {
   };
 
   return (
-    <Screen>
+    <Screen bleed>
       <PlaceHead
         place={trip.destination ?? trip.title}
         theme={trip.theme}

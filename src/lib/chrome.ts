@@ -8,7 +8,10 @@ let over: { colour: string }[] = [];
 function paint() {
   if (typeof document === 'undefined') return;
   const colour = over.at(-1)?.colour ?? base;
-  if (colour) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', colour);
+  if (!colour) return;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', colour);
+  // For a page that scrolls under the phone's clock (components/ui.tsx, UnderClock).
+  document.documentElement.style.setProperty('--bar', colour);
 }
 
 /** The colour for screens that don't ask for one. */

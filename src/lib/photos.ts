@@ -8,15 +8,15 @@ export type Photo = { url: string; page: string };
 
 const API = 'https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*';
 const SIZE = 960;
-const STORE = 'tc.photos.v4';
+const STORE = 'tc.photos.v5';
 
 // Short names people type, mapped to Wikipedia articles whose lead photo shows the place well.
 const ALIAS: Record<string, string[]> = {
   coorg: ['Kodagu district', 'Madikeri', 'Abbey Falls'],
   kodagu: ['Kodagu district', 'Abbey Falls'],
   madikeri: ['Madikeri', 'Kodagu district'],
-  chikmagalur: ['Baba Budangiri', 'Kudremukha', 'Chikmagalur'],
-  chikkamagaluru: ['Baba Budangiri', 'Kudremukha', 'Chikmagalur'],
+  chikmagalur: ['Kudremukha', 'Baba Budangiri', 'Chikmagalur'],
+  chikkamagaluru: ['Kudremukha', 'Baba Budangiri', 'Chikmagalur'],
   gokarna: ['Gokarna, Karnataka', 'Om Beach'],
   hampi: ['Hampi', 'Virupaksha Temple, Hampi'],
   pondicherry: ['Promenade Beach', 'Puducherry'],
@@ -26,13 +26,13 @@ const ALIAS: Record<string, string[]> = {
   alleppey: ['Kerala backwaters', 'Alappuzha'],
   alappuzha: ['Kerala backwaters', 'Alappuzha'],
   'alleppey and munnar': ['Kerala backwaters', 'Munnar'],
-  munnar: ['Munnar'],
-  goa: ['Agonda', 'Calangute', 'Palolem Beach', 'Goa'],
-  lonavala: ['Lonavala', 'Rajmachi'],
-  alibaug: ['Alibag', 'Kolaba Fort'],
-  alibag: ['Alibag', 'Kolaba Fort'],
+  munnar: ['Kolukkumalai', 'Anamudi', 'Munnar'],
+  goa: ['Palolem Beach', 'Anjuna', 'Calangute', 'Goa'],
+  lonavala: ['Rajmachi', 'Pavana Lake', 'Lonavala'],
+  alibaug: ['Murud-Janjira', 'Alibag', 'Kolaba Fort'],
+  alibag: ['Murud-Janjira', 'Alibag', 'Kolaba Fort'],
   igatpuri: ['Igatpuri'],
-  udaipur: ['Lake Pichola', 'Udaipur', 'City Palace, Udaipur'],
+  udaipur: ['Lake Palace', 'City Palace, Udaipur', 'Lake Pichola', 'Udaipur'],
   rishikesh: ['Lakshman Jhula', 'Rishikesh'],
   jaipur: ['Hawa Mahal', 'Amber Fort', 'Jaipur'],
   mussoorie: ['Mussoorie'],
@@ -44,22 +44,22 @@ const ALIAS: Record<string, string[]> = {
   mamallapuram: ['Shore Temple', 'Mamallapuram'],
   yercaud: ['Yercaud'],
   mahabaleshwar: ['Mahabaleshwar'],
-  darjeeling: ['Tiger Hill, Darjeeling', 'Darjeeling'],
+  darjeeling: ['Darjeeling', 'Batasia Loop', 'Tiger Hill, Darjeeling'],
   shantiniketan: ['Santiniketan'],
   santiniketan: ['Santiniketan'],
   puri: ['Puri Beach', 'Jagannath Temple, Puri', 'Puri'],
   ooty: ['Ooty', 'Nilgiri Mountain Railway'],
   kodaikanal: ['Kodaikanal', 'Kodaikanal Lake'],
-  varkala: ['Varkala', 'Varkala Beach'],
+  varkala: ['Varkala Beach', 'Varkala'],
   mysuru: ['Mysore Palace', 'Mysore'],
   mysore: ['Mysore Palace', 'Mysore'],
   kochi: ['Kochi', 'Chinese fishing nets'],
-  ladakh: ['Leh', 'Ladakh'],
+  ladakh: ['Zanskar', 'Tso Moriri', 'Leh'],
   leh: ['Leh', 'Ladakh'],
   spiti: ['Spiti Valley', 'Spiti', 'Key Monastery'],
-  andaman: ['Radhanagar Beach', 'Andaman Islands'],
-  'andaman islands': ['Radhanagar Beach', 'Andaman Islands'],
-  varanasi: ['Varanasi', 'Ghats in Varanasi'],
+  andaman: ['Swaraj Dweep', 'Shaheed Dweep', 'Radhanagar Beach'],
+  'andaman islands': ['Swaraj Dweep', 'Shaheed Dweep', 'Radhanagar Beach'],
+  varanasi: ['Ghats in Varanasi', 'Assi Ghat', 'Varanasi'],
   jaisalmer: ['Jaisalmer Fort', 'Jaisalmer'],
   kasol: ['Kasol', 'Parvati Valley'],
   nainital: ['Nainital', 'Naini Lake'],
@@ -72,6 +72,25 @@ const ALIAS: Record<string, string[]> = {
   chennai: ['Marina Beach', 'Chennai'],
   kolkata: ['Victoria Memorial, Kolkata', 'Kolkata'],
   pune: ['Shaniwar Wada', 'Pune'],
+  gangtok: ['Tsomgo Lake', 'Rumtek Monastery', 'Gangtok'],
+  cherrapunji: ['Living root bridge', 'Umiam Lake'],
+  kashmir: ['Dal Lake', 'Gulmarg'],
+  srinagar: ['Dal Lake', 'Srinagar'],
+  chopta: ['Tungnath', 'Chopta'],
+  bali: ['Pura Ulun Danu Bratan', 'Tanah Lot'],
+  phuket: ['Ko Phi Phi Le', 'Khao Phing Kan', 'Phuket Big Buddha'],
+  bangkok: ['Wat Arun', 'Wat Phra Kaew', 'Bangkok'],
+  thailand: ['Wat Arun', 'Ko Phi Phi Le'],
+  singapore: ['Gardens by the Bay', 'Marina Bay, Singapore'],
+  'sri lanka': ['Sigiriya', 'Temple of the Tooth', 'Mirissa'],
+  maldives: ['Tourism in the Maldives', 'Malé'],
+  'kathmandu and pokhara': ['Phewa Lake', 'Swayambhunath'],
+  nepal: ['Phewa Lake', 'Swayambhunath'],
+  pokhara: ['Phewa Lake', 'Pokhara'],
+  bhutan: ['Paro Taktsang', 'Punakha Dzong'],
+  vietnam: ['Ha Long Bay', 'Hoàn Kiếm Lake'],
+  almaty: ['Big Almaty Lake', 'Almaty'],
+  langkawi: ['Langkawi Sky Bridge', 'Langkawi'],
 };
 
 // Lead images that are maps, flags or seals don't make good trip photos.
@@ -82,6 +101,8 @@ const mem = new Map<string, Photo | null>();
 function loadStore(): Record<string, Photo | 0> {
   if (Platform.OS !== 'web' || typeof localStorage === 'undefined') return {};
   try {
+    // Lists kept by earlier versions of the app.
+    for (const k of Object.keys(localStorage)) if (k.startsWith('tc.photos.') && k !== STORE) localStorage.removeItem(k);
     return JSON.parse(localStorage.getItem(STORE) ?? '{}') ?? {};
   } catch {
     return {};

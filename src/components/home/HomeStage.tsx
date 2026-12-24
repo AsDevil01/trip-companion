@@ -1,7 +1,7 @@
 // The top of Home: one paper picture of a place, and the box where you say what trip you want.
 // Swipe to turn the page to the next place. Type one, and the world turns to it.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, type ScrollViewInstance, TextInput, useWindowDimensions, View, ViewStyle } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, type ScrollViewInstance, TextInput, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/Icon';
@@ -18,6 +18,7 @@ import { modeIn, peopleIn } from '@/lib/paper/read';
 import { skyAt } from '@/lib/paper/sky';
 import { useAir, wantWeather } from '@/lib/paper/weather';
 import { whereIs } from '@/lib/paper/where';
+import { useSteadyWindow } from '@/lib/window';
 import { useTheme } from '@/theme';
 import { radius } from '@/theme/tokens';
 
@@ -52,14 +53,6 @@ const EXAMPLES = [
   { label: 'Couple getaway', text: 'Me and my partner, relaxed trip, New Year long weekend, nice stay' },
   { label: 'Family by train', text: 'Family of 4 with kids, 4 days in January, by train, not too much walking' },
 ];
-
-/** The window's height, kept steady while a phone's address bar slides away. */
-function useSteadyWindow() {
-  const { width, height } = useWindowDimensions();
-  const [kept, setKept] = useState({ width, height });
-  if (kept.width !== width || Math.abs(kept.height - height) > 180) setKept({ width, height });
-  return kept;
-}
 
 function useLater<V>(value: V, ms: number): V {
   const [v, setV] = useState(value);
@@ -180,7 +173,7 @@ export function HomeStage({
     onIndex((index + step + pages.length) % pages.length, by);
   };
 
-  const picture = Math.round(Math.min(wide ? 700 : 600, Math.max(wide ? 380 : 330, height - NAV - PANEL)));
+  const picture = Math.round(Math.min(wide ? 700 : 600, Math.max(wide ? 380 : 330, height - NAV - insets.bottom - PANEL)));
   const got = read ? [read.place?.name, read.people ? (read.people === 1 ? 'just you' : `${read.people} people`) : null, read.mode ? (read.mode === 'flight' ? 'by air' : `by ${read.mode}`) : null].filter(Boolean) : [];
   const line = text.trim() ? (got.length ? `Got it: ${got.join(', ')}. Add dates, budget or food if you like.` : 'Say where, when and how many of you. Rough is fine.') : page.line;
   // Pale words need an edge where a cloud drifts behind them.

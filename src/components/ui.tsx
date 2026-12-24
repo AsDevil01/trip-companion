@@ -17,7 +17,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { haptic } from '@/lib/haptics';
 import { useHeadRoom } from '@/lib/head';
@@ -90,6 +90,16 @@ export function Col({ gap = 8, style, children }: { gap?: number; style?: StyleP
   return <View style={[{ gap }, style]}>{children}</View>;
 }
 
+/**
+ * A page whose picture runs up behind the phone's clock scrolls on under it: this keeps the clock on the colour of the sky.
+ * Only when the app is on the home screen; a browser keeps its own bar there.
+ */
+export function UnderClock({ style }: { style?: ViewStyle }) {
+  const insets = useSafeAreaInsets();
+  if (!web || !insets.top) return null;
+  return <View pointerEvents="none" style={[{ position: 'sticky', top: 0, height: insets.top, marginBottom: -insets.top, zIndex: 3, backgroundImage: 'linear-gradient(180deg, var(--bar) 62%, transparent)' } as unknown as ViewStyle, style]} />;
+}
+
 export function Screen({
   children,
   scroll = true,
@@ -101,6 +111,7 @@ export function Screen({
   contentStyle,
   keyboard,
   nav,
+  bleed,
 }: {
   children: ReactNode;
   scroll?: boolean;
@@ -113,14 +124,21 @@ export function Screen({
   keyboard?: boolean;
   /** Leaves room at the bottom for the tab bar. */
   nav?: boolean;
+  /** Opens with a picture that runs up behind the phone's clock (PlaceHead). */
+  bleed?: boolean;
 }) {
   const { c } = useTheme();
+  const insets = useSafeAreaInsets();
   // Inside a trip, the shared header lies over the top of the screen.
   const { room, max } = useHeadRoom();
   const over = edges.length ? 0 : room;
-  const pad: ViewStyle = padded ? { paddingHorizontal: 20, paddingTop: 16 + over, paddingBottom: nav ? 104 : 28 } : { ...(nav ? { paddingBottom: 104 } : null), ...(over ? { paddingTop: over } : null) };
+  // Room for the phone's gesture bar, under whatever comes last. Inside a trip, the ask bar below the screen leaves it.
+  const bar = edges.length ? insets.bottom : 0;
+  const below = (nav ? 104 : padded ? 28 : 0) + (footer ? 0 : bar);
+  const pad: ViewStyle = padded ? { paddingHorizontal: 20, paddingTop: 16 + over, paddingBottom: below } : { ...(below ? { paddingBottom: below } : null), ...(over ? { paddingTop: over } : null) };
   const body = scroll ? (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={[{ gap: 16 }, pad, contentStyle]} keyboardShouldPersistTaps="handled">
+      {bleed ? <UnderClock style={{ marginTop: -16, marginHorizontal: -20 }} /> : null}
       {children}
     </ScrollView>
   ) : (
@@ -130,11 +148,11 @@ export function Screen({
     <View style={{ flex: 1, width: '100%', maxWidth: max ?? MAX_W, alignSelf: 'center' }}>
       {top}
       {body}
-      {footer ? <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 14 }}>{footer}</View> : null}
+      {footer ? <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 14 + bar }}>{footer}</View> : null}
     </View>
   );
   return (
-    <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: bg ?? c.page }}>
+    <SafeAreaView edges={bleed ? [] : edges} style={{ flex: 1, backgroundColor: bg ?? c.page }}>
       {keyboard ? (
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           {inner}
@@ -571,12 +589,13 @@ export function Notice({ icon = 'info', children, tone = 'tag' }: { icon?: IconN
 // ---------- bottom sheet ----------
 export function Sheet({ visible, onClose, children, title }: { visible: boolean; onClose: () => void; children: ReactNode; title?: string }) {
   const { c } = useTheme();
+  const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: c.scrim }}>
           <Pressable accessibilityRole="button" accessibilityLabel="Close" style={{ flex: 1 }} onPress={onClose} />
-          <View style={{ width: '100%', maxWidth: MAX_W, alignSelf: 'center', backgroundColor: c.card, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 26, gap: 12, maxHeight: '88%' }}>
+          <View style={{ width: '100%', maxWidth: MAX_W, alignSelf: 'center', backgroundColor: c.card, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingHorizontal: 20, paddingTop: 10, paddingBottom: Math.max(26, insets.bottom + 14), gap: 12, maxHeight: '88%' }}>
             <View style={{ alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: c.sunken }} />
             {title ? <T v="title">{title}</T> : null}
             <ScrollView contentContainerStyle={{ gap: 12 }} keyboardShouldPersistTaps="handled">
@@ -596,6 +615,7 @@ export const useToast = () => useContext(ToastCtx);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const { c } = useTheme();
+  const insets = useSafeAreaInsets();
   const [msg, setMsg] = useState<ToastMsg | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const show = useCallback((m: ToastMsg | string) => {
@@ -608,7 +628,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastCtx.Provider value={show}>
       {children}
       {msg ? (
-        <View pointerEvents="box-none" accessibilityLiveRegion="polite" style={{ position: 'absolute', left: 0, right: 0, bottom: 112, alignItems: 'center', paddingHorizontal: 16 }}>
+        <View pointerEvents="box-none" accessibilityLiveRegion="polite" style={{ position: 'absolute', left: 0, right: 0, bottom: 112 + insets.bottom, alignItems: 'center', paddingHorizontal: 16 }}>
           <View style={{ width: '100%', maxWidth: MAX_W - 32, backgroundColor: c.selected, borderRadius: radius.button, paddingVertical: 12, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 12, ...({ boxShadow: c.heroShadow } as ViewStyle) }}>
             <T v="caption" c="onSelected" style={{ flex: 1 }}>
               {msg.text}

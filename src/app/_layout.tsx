@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { Platform, Pressable, Text, useColorScheme, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Edges } from '@/components/Edges';
 import { Button, T, ToastProvider } from '@/components/ui';
 import { initAnalytics, screen, setConsent, track } from '@/lib/analytics';
 import { AuthProvider, useAuth } from '@/lib/auth';
@@ -77,13 +78,15 @@ export default function RootLayout() {
 
   if (!show) return null;
   return (
-    <ThemeProvider>
-      <ToastProvider>
-        <AuthProvider>
-          <Shell />
-        </AuthProvider>
-      </ToastProvider>
-    </ThemeProvider>
+    <Edges>
+      <ThemeProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <Shell />
+          </AuthProvider>
+        </ToastProvider>
+      </ThemeProvider>
+    </Edges>
   );
 }
 

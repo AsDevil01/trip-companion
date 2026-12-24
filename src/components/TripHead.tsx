@@ -55,6 +55,7 @@ export function TripHead({ trip, members, bookings, here, fresh, inChat, onBack,
   const name = useRef<HTMLElement | null>(null);
   const sub = useRef<HTMLElement | null>(null);
   const tools = useRef<HTMLElement | null>(null);
+  const lid = useRef<HTMLElement | null>(null);
   const size = trip.title.length <= 21 ? 29 : trip.title.length <= 28 ? 24 : 20;
 
   // Folds with the scroll of whichever tab is showing, straight on the elements so it never waits for a render.
@@ -82,6 +83,7 @@ export function TripHead({ trip, members, bookings, here, fresh, inChat, onBack,
         name.current.style.width = p ? `${Math.round(all + (Math.min(all, (all + 40 - 64 - right) / small) - all) * p)}px` : '';
       }
       if (sub.current) sub.current.style.opacity = String(Math.max(0, 1 - p * 2.4));
+      if (lid.current) lid.current.style.opacity = String(Math.max(0, p * 2 - 1));
       if (head.current) head.current.dataset.tight = p > 0.55 ? '1' : '';
       setFolded(p > 0.55);
     };
@@ -119,6 +121,8 @@ export function TripHead({ trip, members, bookings, here, fresh, inChat, onBack,
         <View ref={picture as never} {...motionTag({ move: '' })}>
           <PaperWorld id={w.id} place={w.name} at={w.at} height={PICTURE + insets.top} people={trip.travellers} mode={tripMode(trip)} lit={bookings.length ? done / bookings.length : 1} label={`${place}, cut from paper, with ${trip.travellers} ${trip.travellers === 1 ? 'person' : 'people'}`} />
         </View>
+        {/* Folded, what's left of the picture lies behind the phone's clock: the ground covers it. */}
+        {web && insets.top ? <View ref={lid as never} pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: insets.top, backgroundColor: ground, opacity: 0 }} /> : null}
       </View>
       <View style={{ height: TITLE, marginTop: -1, backgroundColor: ground, paddingHorizontal: 20, paddingTop: 2 }}>
         <View ref={name as never} {...motionTag({ move: '' })} style={{ transformOrigin: 'left center' } as ViewStyle}>

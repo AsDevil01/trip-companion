@@ -124,7 +124,7 @@ export default function Stays() {
   };
 
   return (
-    <Screen>
+    <Screen bleed>
       <PlaceHead
         place={trip.destination ?? where}
         theme={trip.theme}

@@ -1,6 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, useWindowDimensions, View, ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
 import { HomeStage, type Page } from '@/components/home/HomeStage';
@@ -8,7 +9,7 @@ import { Road } from '@/components/home/Road';
 import { Weekends } from '@/components/home/Weekends';
 import { PaperStill } from '@/components/PaperStill';
 import { Seam } from '@/components/TripHead';
-import { Button, Card, Chip, Row, Sheet, T, useToast } from '@/components/ui';
+import { Button, Card, Chip, Row, Sheet, T, UnderClock, useToast } from '@/components/ui';
 import { track } from '@/lib/analytics';
 import { myTrips } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -46,6 +47,7 @@ function themeOf(text: string): TripThemeName {
 
 export default function Home() {
   const { c } = useTheme();
+  const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const wide = width >= 760;
   const gutter = 20;
@@ -229,6 +231,7 @@ export default function Home() {
   return (
     <View style={{ flex: 1, backgroundColor: ground }}>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ backgroundColor: c.page }} keyboardShouldPersistTaps="handled">
+        <UnderClock />
         <HomeStage
           pages={pages}
           index={index}
@@ -315,7 +318,7 @@ export default function Home() {
         {/* Home again: the page stands on its own ground, so there is nothing below it to look for. */}
         <PaperStill id={here.id} place={city} at={here.at} people={crew} style={{ height: wide ? 320 : 236 }} />
         <Seam colour={ground} />
-        <View style={{ backgroundColor: ground, paddingHorizontal: gutter, paddingTop: 2, paddingBottom: 92, alignItems: 'center' }}>
+        <View style={{ backgroundColor: ground, paddingHorizontal: gutter, paddingTop: 2, paddingBottom: 92 + insets.bottom, alignItems: 'center' }}>
           <View ref={end as never} />
           <T v="caption" c="#B6C3DC" center>
             Photos from Wikipedia. Prices are estimates until you book.

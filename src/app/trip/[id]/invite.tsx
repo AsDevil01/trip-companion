@@ -35,7 +35,7 @@ export default function Invite() {
   const message = `Join my trip "${trip.title}" (${range(trip.start_date, trip.end_date)}). See the plan, chat and split costs: ${link}`;
 
   return (
-    <Screen>
+    <Screen bleed>
       {/* Only the people who have joined stand in the picture, so there's a gap to fill. */}
       <PlaceHead
         place={trip.destination ?? trip.title}
