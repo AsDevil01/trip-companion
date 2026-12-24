@@ -1,1 +1,1 @@
-local
+https://trip-companion-five.vercel.app
