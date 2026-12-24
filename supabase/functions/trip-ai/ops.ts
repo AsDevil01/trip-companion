@@ -1,7 +1,9 @@
 // Trip AI's edits: the operations it may ask for, checked and applied to a working copy of the trip, with a
 // plain-English line per change. Pure functions (no database), so they are easy to test.
+import { cleanItem, dayName, daysBetween, equalSplit, inr, iso, type Item, itemChange, minutes, niceTime, shift, str } from './words.ts';
 
-export const ITEM_KINDS = ['travel', 'stay', 'food', 'sight', 'activity', 'free'] as const;
+export { equalSplit, type Item, itemChange, ITEM_KINDS, minutes, niceTime } from './words.ts';
+
 export const OPS = ['add_item', 'update_item', 'move_item', 'remove_item', 'replace_day', 'set_trip', 'choose_option', 'set_booking', 'add_expense', 'remove_expense', 'set_travel', 'set_stay_filters', 'change_place'] as const;
 export type OpName = (typeof OPS)[number];
 
@@ -49,15 +51,6 @@ export type Op = {
   start_city?: string;
 };
 
-export type Item = {
-  time: string;
-  title: string;
-  kind: string;
-  place?: string;
-  duration?: string;
-  cost_per_person?: number;
-  note?: string;
-};
 type Day = { date: string; label: string; items: Item[] };
 type Option = {
   mode?: string;
@@ -132,6 +125,8 @@ export type Outcome = {
   /** Only expense adds by the person themself: fine for any member to apply. */
   memberSafe: boolean;
   problems: string[];
+  /** How many edits asked for what the plan already says. */
+  unchanged: number;
   /** Ways to travel by a mode the plan has no option for yet: fetch some, then apply again. */
   needMore: { which: 'there' | 'back'; mode: string }[];
   /** A new place or starting city: the trip is planned again. */
@@ -148,64 +143,8 @@ const MODE_WORD: Record<string, string> = {
 };
 
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
-const inr = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 
-/** Minutes after midnight for "9:30 AM", "21:15" or "9 pm"; null if not a time. */
-export function minutes(t?: string): number | null {
-  if (!t) return null;
-  const m = /(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i.exec(t);
-  if (!m) return null;
-  let h = Number(m[1]);
-  const min = Number(m[2] ?? 0);
-  if (m[3]) h = (h % 12) + (m[3].toLowerCase() === 'pm' ? 12 : 0);
-  if (h > 23 || min > 59) return null;
-  return h * 60 + min;
-}
-/** "14:00" or "2 pm" → "2:00 PM". Text that isn't a time ("Evening") is kept. */
-export function niceTime(t?: string): string {
-  const m = minutes(t);
-  if (m == null) return String(t ?? '').slice(0, 20);
-  const h = Math.floor(m / 60);
-  return `${((h + 11) % 12) + 1}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
-}
 const sortDay = (d: Day) => d.items.sort((a, b) => (minutes(a.time) ?? 9999) - (minutes(b.time) ?? 9999));
-const str = (v: unknown, n = 120) =>
-  String(v ?? '')
-    .trim()
-    .slice(0, n);
-
-function cleanItem(x: Partial<Item>): Item {
-  const out: Item = {
-    time: niceTime(x.time) || '',
-    title: str(x.title, 120),
-    kind: (ITEM_KINDS as readonly string[]).includes(String(x.kind)) ? String(x.kind) : 'sight',
-  };
-  if (x.place) out.place = str(x.place, 120);
-  if (x.duration) out.duration = str(x.duration, 30);
-  if (x.cost_per_person && Number(x.cost_per_person) > 0) out.cost_per_person = Math.round(Number(x.cost_per_person));
-  if (x.note) out.note = str(x.note, 240);
-  return out;
-}
-
-const iso = (s?: string) => (s && /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : null);
-const shift = (d: string, n: number) => {
-  const x = new Date(`${d}T00:00:00Z`);
-  x.setUTCDate(x.getUTCDate() + n);
-  return x.toISOString().slice(0, 10);
-};
-const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
-const dayName = (d?: string) => {
-  if (!d) return '';
-  const x = new Date(`${d}T00:00:00Z`);
-  return Number.isNaN(x.getTime())
-    ? d
-    : x.toLocaleDateString('en-IN', {
-        weekday: 'short',
-        day: 'numeric',
-        month: 'short',
-        timeZone: 'UTC',
-      });
-};
 
 /** The text snapshot the model sees, with the refs it uses for edits. */
 export function snapshot(s: { trip: TripRow; bookings: BookingRow[]; expenses: ExpenseRow[]; members: Member[]; me: string; destination?: string | null; startCity?: string | null }) {
@@ -239,25 +178,6 @@ export function snapshot(s: { trip: TripRow; bookings: BookingRow[]; expenses: E
   return lines.join('\n');
 }
 
-/** Equal split in paise, extra paise going to the payer first. */
-export function equalSplit(amount: number, people: string[], payer?: string) {
-  if (!people.length) return [];
-  const paise = Math.round(amount * 100);
-  const base = Math.floor(paise / people.length);
-  let left = paise - base * people.length;
-  const order = payer && people.includes(payer) ? [payer, ...people.filter((p) => p !== payer)] : people;
-  const extra = new Map<string, number>();
-  for (const p of order) {
-    if (left <= 0) break;
-    extra.set(p, 1);
-    left -= 1;
-  }
-  return people.map((p) => ({
-    user_id: p,
-    share: (base + (extra.get(p) ?? 0)) / 100,
-  }));
-}
-
 /** Applies the model's edits to a copy of the trip. Edits it can't use are skipped and listed in `problems`. */
 export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, ops: Op[], members: Member[], me: string): Outcome {
   const state: State = {
@@ -271,6 +191,8 @@ export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, o
   plan.days ??= [];
   const changes: string[] = [];
   const problems: string[] = [];
+  // Edits that ask for what the plan already says.
+  let unchanged = 0;
   let big = false;
   const why: string[] = [];
   const confirm = (reason: string) => {
@@ -376,7 +298,7 @@ export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, o
           problems.push(`couldn't find ${op.item}`);
           break;
         }
-        const before = `${r.item.time} ${r.item.title}`;
+        const was = { ...r.item };
         const next = cleanItem({
           ...r.item,
           ...Object.fromEntries(
@@ -394,8 +316,9 @@ export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, o
         Object.keys(r.item).forEach((k) => delete (r.item as Record<string, unknown>)[k]);
         Object.assign(r.item, next);
         sortDay(r.day);
-        const sameTitle = before.endsWith(` ${r.item.title}`);
-        changes.push(sameTitle && !before.startsWith(`${r.item.time} `) ? `${label(r.n)}: ${r.item.title} moved to ${r.item.time}` : `${label(r.n)}: ${before} → ${r.item.time} ${r.item.title}`);
+        const said = itemChange(was, r.item);
+        if (said) changes.push(`${label(r.n)}: ${said}`);
+        else unchanged++;
         break;
       }
       case 'move_item': {
@@ -660,6 +583,7 @@ export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, o
     why,
     memberSafe: memberSafe && changes.length > 0,
     problems,
+    unchanged,
     needMore,
     replan,
   };

@@ -4,6 +4,7 @@
 // members wait for a planner's tap.
 import { admin, askAI, caller, cors, fail, json, logCall, underQuota } from './shared.ts';
 import { applyOps, type BookingRow, type ExpenseRow, ITEM_KINDS, type Member, type Op, OPS, snapshot, type State, type TripRow } from './ops.ts';
+import { isQuestion } from './words.ts';
 
 const itemSchema = {
   type: 'object',
@@ -108,7 +109,7 @@ Rules for changes:
 - "I paid 1200 for dinner" means add_expense paid by the person asking. "Make it cheaper" or other vague asks: suggest 2–4 concrete options in "choices" instead of guessing.
 - Only fill the fields of the change you are making. Never rename the trip unless asked.
 - One message can hold several changes ("4 of us, by train, and veg food" is set_trip + set_travel). Make all of them.
-- A question ("what should we drop?", "should we skip the fort?", "is day 2 too packed?") is not a go-ahead: answer it, and put the change you'd recommend in "changes". The app shows it as a suggestion to apply with one tap, so say "I'd suggest …" and never that it is done. Only a clear request ("drop the fort", "can you move lunch to 2 PM") is made at once.
+- A question or an ask for ideas ("what should we drop?", "should we skip the fort?", "suggest a lunch place near the falls") is not a go-ahead: answer it, and put the change you'd recommend in "changes". The app shows it as a suggestion to apply with one tap, so say "I'd suggest …" and never that it is done. Only a clear request ("drop the fort", "can you move lunch to 2 PM") is made at once.
 - For a planner, every change asked for plainly is made at once and can be undone. Deleting expenses, changing something already booked (the snapshot says which bookings are booked), and plan changes asked by a member (not a planner) are sent as a suggestion a planner applies with one tap: for those say "I've suggested …" and never claim it is done.
 - For change_place say you're making a new plan for the place; don't add other edits to the old days.
 - You can't change who is in the trip (Invite screen) or delete the trip.
@@ -120,14 +121,6 @@ const str = (v: unknown, max = 200) =>
   String(v ?? '')
     .trim()
     .slice(0, max);
-/** A question asking for advice ("what should we drop?"), not a request to change something ("can you drop X?"). */
-export function isQuestion(text: string): boolean {
-  const t = text.trim().toLowerCase().replace(/^(hey|hi|ok|okay|so|hmm|also|and|btw)[,!.\s]+/, '');
-  if (/^(can|could|would|will) (you|u)\b|^pl(ea)?s(e)?\b|^pls\b|^let'?s\b|^go ahead\b|^do it\b|^yes\b|^yeah\b|^sure\b|^ok\b/.test(t)) return false;
-  if (/^(what|which|should|shall|is|are|was|do|does|did|how|why|where|when|who|any|anything|would it|will it|isn'?t|aren'?t|kya|kaun|kitna)\b/.test(t)) return true;
-  return /\?\s*$/.test(t) && !/\b(please|pls)\b/.test(t);
-}
-
 /** Same JSON regardless of key order, so what was written can be compared with what is there now. */
 const canon = (x: unknown): string =>
   x === null || typeof x !== 'object'
@@ -733,7 +726,7 @@ Deno.serve(async (req) => {
       );
       landing = opId === null ? 'conflict' : 'applied';
     } else landing = 'suggested';
-  } else if (ops.length && !replan && !missing.length) {
+  } else if (ops.length && !replan && !missing.length && !result?.unchanged) {
     answer += "\n\n(I couldn't make that change in the plan. Try saying which day and item.)";
   }
   // A new place: a planner's app plans the trip again right away; a member's ask becomes a suggestion.

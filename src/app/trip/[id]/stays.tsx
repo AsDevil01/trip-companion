@@ -225,7 +225,7 @@ export default function Stays() {
           </Row>
           {priced !== rooms || far ? (
             <T v="caption" c="textSecondary">
-              {[priced !== rooms ? `Nobody has a room for three, so these are for ${priced} rooms.` : '', far ? `${town} has few places free, so some up to 30 km away are here too.` : ''].filter(Boolean).join(' ')}
+              {[priced !== rooms ? `${people > rooms * 2 ? 'Nobody has a room for three' : `Nobody has ${rooms} ${rooms === 1 ? 'room' : 'rooms'} for ${people} free`}, so these prices are for ${priced} rooms.` : '', far ? `${town} has few places free, so some up to 30 km away are here too.` : ''].filter(Boolean).join(' ')}
             </T>
           ) : null}
           {!list.length && (res?.hotels.length ?? 0) > 0 ? (
