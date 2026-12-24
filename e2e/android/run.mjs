@@ -371,6 +371,7 @@ await step('A stay, paid with the test card', async () => {
   check('Checkout: the box stays in view over the keyboard', inView(t), `${t.top} to ${t.bottom} of ${t.see}`);
   if (phone.keyboardUp()) sh('input keyevent 4');
   await sleep(1500);
+  phone.shot('checkout-filled');
   await phone.press('Continue to payment');
   await phone.until(() => /Pay and confirm/.test(document.body.innerText), [], 60000);
   const frame = await phone.until(() => {

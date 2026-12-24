@@ -116,10 +116,21 @@ export class Phone {
 
   /** A real touch on the glass, at a spot given in the page's own measure. */
   async finger(x, y) {
-    const [see, up, left, dpr] = await this.eval(() => [visualViewport.height, visualViewport.offsetTop, visualViewport.offsetLeft, devicePixelRatio]);
-    // The page reaches down to the glass's edge, so its top is found from the bottom (and stays put while the keyboard is up).
-    if (!this.keyboardUp()) this.top = this.h - see * dpr;
-    sh(`input tap ${Math.round((x - left) * dpr)} ${Math.round(this.top + (y - up) * dpr)}`);
+    const [up, left, dpr, now, tall] = await this.eval(() => {
+      const size = (v) => {
+        const d = document.createElement('div');
+        d.style.cssText = `position:fixed;visibility:hidden;left:0;top:0;width:0;height:${v}`;
+        document.body.append(d);
+        const h = d.getBoundingClientRect().height;
+        d.remove();
+        return h;
+      };
+      return [visualViewport.offsetTop, visualViewport.offsetLeft, devicePixelRatio, size('100dvh'), size('100lvh')];
+    });
+    // Above the page is the phone's status bar, and the address bar when it's showing. The page reaches down to the
+    // glass's edge, which gives the first; how much shorter it is now than at its tallest gives the second.
+    if (this.status === undefined || !this.keyboardUp()) this.status = this.h - tall * dpr;
+    sh(`input tap ${Math.round((x - left) * dpr)} ${Math.round(this.status + (tall - now) * dpr + (y - up) * dpr)}`);
   }
 
   /** Asks every frame on the page, also those from other sites (the card form), and gives the first answer. */
