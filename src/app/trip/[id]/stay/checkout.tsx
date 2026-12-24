@@ -29,7 +29,7 @@ function payStyles(accent: string) {
     #tc-payment > *, #tc-payment form, #tc-payment form > *, #tc-payment div:not([class*="Stripe"]) { width: 100% !important; min-width: 0 !important; max-width: 100% !important; }
     #tc-payment form { margin: 0 !important; padding: 0 !important; box-shadow: none !important; border: 0 !important; }
     /* The frames stick out 4px on each side on purpose, so their boxes line up with the card. */
-    #tc-payment iframe { max-width: calc(100% + 8px) !important; border-radius: 12px; }
+    #tc-payment iframe { max-width: calc(100% + 8px) !important; }
     #tc-payment button { display: block; width: 100%; min-height: 48px; margin: 16px 0 0; padding: 0 16px; border: 0; border-radius: 14px;
       background: ${accent}; color: #fff; font: 600 15px/1.2 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; cursor: pointer; }
     #tc-payment button:disabled { opacity: 0.55; cursor: default; }
@@ -54,7 +54,7 @@ export default function Checkout() {
   const p = useLocalSearchParams<{ hid: string; offerId: string; room: string; board?: string; total: string; currency?: string; refundable?: string; name: string; photo?: string; rooms?: string; bid?: string }>();
   const { trip } = useTrip();
   const { profile } = useAuth();
-  const { c, dark } = useTheme();
+  const { c } = useTheme();
   const parts = (profile?.name ?? '').trim().split(/\s+/);
   const [first, setFirst] = useState(parts[0] ?? '');
   const [last, setLast] = useState(parts.slice(1).join(' '));
@@ -104,7 +104,8 @@ export default function Checkout() {
           secretKey: pre.secretKey,
           returnUrl,
           targetElement: '#tc-payment',
-          appearance: { theme: dark ? 'night' : 'flat', variables: { colorPrimary: c.accentBorder, colorDanger: c.danger, borderRadius: '10px', ...(dark ? { colorBackground: c.sunken, colorText: c.text } : {}) } },
+          // The provider draws its form in its own light colours whatever is asked here (tried: Stripe's dark theme).
+          appearance: { theme: 'flat' },
           options: { business: { name: 'Trip Companion' } },
           submitButton: { text: `Pay ${inr(pre.price || total)}` },
         }).handlePayment();
@@ -114,7 +115,7 @@ export default function Checkout() {
         clearInterval(watch.current);
         setForm('failed');
       });
-  }, [pre, web, trip, c, dark, total, attempt]);
+  }, [pre, web, trip, c.accentBorder, total, attempt]);
 
   if (!trip) return null;
   const checkin = trip.start_date ?? '';

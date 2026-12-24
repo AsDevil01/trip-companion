@@ -350,7 +350,7 @@ export default function Home() {
               label={cty}
               selected={cty === city}
               onPress={() => {
-                setHomeCity(cty);
+                setHomeCity(cty).catch((e: Error) => toast(e.message));
                 setPickCity(false);
                 setAt('home');
                 track('home_city_set', { city: cty });

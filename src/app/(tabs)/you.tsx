@@ -184,9 +184,9 @@ export default function You() {
             label="Save"
             grow={false}
             disabled={!name.trim()}
-            onPress={async () => {
-              await setName(name);
+            onPress={() => {
               setEditing(false);
+              setName(name).catch((e: Error) => toast(e.message));
             }}
           />
         </Col>

@@ -60,10 +60,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const started = useRef(false);
   const [googleEnabled, setGoogleEnabled] = useState(false);
 
+  // What was changed here since the app opened: it shows at once, and a slow answer from the server doesn't undo it.
+  const changed = useRef<Partial<Profile>>({});
   const loadProfile = useCallback(async (u: User | null) => {
     if (!u) return setProfile(null);
+    const mineOver = (p: Profile): Profile => (changed.current.id === p.id ? { ...p, ...changed.current } : p);
     const { data, error } = await supabase.from('profiles').select('id,name,home_city,taste').eq('id', u.id).maybeSingle();
-    if (data) setProfile(data as Profile);
+    if (data) setProfile(mineOver(data as Profile));
     // No answer (no signal): keep what we have, here or saved on this device, rather than a blank profile.
     else if (error) {
       const mine = await getItem<Profile | null>(PROFILE, null);
@@ -71,7 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } else {
       const name = (u.user_metadata?.full_name as string) ?? (u.user_metadata?.name as string) ?? null;
       const { data: made } = await supabase.from('profiles').upsert({ id: u.id, name }).select('id,name,home_city,taste').single();
-      setProfile((made as Profile) ?? { id: u.id, name, home_city: null, taste: {} });
+      setProfile(mineOver((made as Profile) ?? { id: u.id, name, home_city: null, taste: {} }));
     }
   }, []);
 
@@ -156,6 +159,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const user = session?.user ?? null;
 
+  /** Shows a change to the profile at once and saves it behind that; if it can't be saved, it goes back and says why. */
+  const change = useCallback(
+    async (patch: Partial<Profile>) => {
+      if (!user) return;
+      const before = profile;
+      changed.current = { ...(changed.current.id === user.id ? changed.current : {}), ...patch, id: user.id };
+      setProfile((p) => ({ ...(p ?? { id: user.id, name: null, home_city: null, taste: {} }), ...patch }));
+      const { error } = await supabase.from('profiles').update(patch).eq('id', user.id);
+      if (!error) return;
+      const back = Object.fromEntries(Object.keys(patch).map((k) => [k, before?.[k as keyof Profile] ?? (k === 'taste' ? {} : null)])) as Partial<Profile>;
+      changed.current = { ...changed.current, ...back };
+      setProfile((p) => (p ? { ...p, ...back } : p));
+      throw new Error(niceError(error));
+    },
+    [user, profile],
+  );
+
   const value = useMemo<AuthCtx>(
     () => ({
       ready,
@@ -167,22 +187,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       googleEnabled,
       refreshProfile: () => loadProfile(user),
       setName: async (name) => {
-        if (!user) return;
-        const clean = name.trim().slice(0, 60);
-        await supabase.from('profiles').update({ name: clean }).eq('id', user.id);
-        setProfile((p) => (p ? { ...p, name: clean } : p));
+        await change({ name: name.trim().slice(0, 60) });
         track('name_set');
       },
-      setHomeCity: async (city) => {
-        if (!user) return;
-        await supabase.from('profiles').update({ home_city: city }).eq('id', user.id);
-        setProfile((p) => (p ? { ...p, home_city: city } : p));
-      },
+      setHomeCity: (city) => change({ home_city: city }),
       setTaste: async (taste) => {
-        if (!user) return;
-        const { error } = await supabase.from('profiles').update({ taste }).eq('id', user.id);
-        if (error) throw new Error(niceError(error));
-        setProfile((p) => (p ? { ...p, taste } : p));
+        await change({ taste });
         track('ai_memory_saved', { keys: Object.keys(taste).filter((k) => taste[k as keyof Taste] != null && taste[k as keyof Taste] !== '').length });
       },
       signInWithGoogle: async (returnTo) => {
@@ -229,7 +239,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await loadProfile(data.session?.user ?? null);
       },
     }),
-    [ready, user, session, profile, problem, googleEnabled, loadProfile],
+    [ready, user, session, profile, problem, googleEnabled, loadProfile, change],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
