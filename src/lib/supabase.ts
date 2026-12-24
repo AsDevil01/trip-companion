@@ -32,6 +32,7 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
 /** Turns Supabase and function errors into one short sentence people can act on. */
 export function niceError(e: unknown): string {
   const raw = (e as { message?: string })?.message ?? String(e ?? '');
+  if (/invalid input syntax for type uuid/i.test(raw)) return 'This link is missing a piece. Ask for it again, or open the trip from Trips.';
   if (/fetch|network|Failed to fetch/i.test(raw)) return "Can't reach the server. Check your connection and try again.";
   if (/quota|429|limit/i.test(raw)) return 'The AI is busy right now. Try again in a minute.';
   if (/JWT|session|auth/i.test(raw)) return 'Your session expired. Reload the page and try again.';

@@ -1,7 +1,7 @@
 // The top of Home: one paper picture of a place, and the box where you say what trip you want.
 // Swipe to turn the page to the next place. Type one, and the world turns to it.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, type ScrollViewInstance, TextInput, View, ViewStyle } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, type ScrollViewInstance, TextInput, useWindowDimensions, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/Icon';
@@ -27,6 +27,8 @@ const pointer: ViewStyle = web ? ({ cursor: 'pointer' } as ViewStyle) : {};
 /** The tab bar, and everything between the picture and it. */
 const NAV = 64;
 const PANEL = 262;
+/** Between the picture and the box: the line of words, and the gaps round it. */
+const WORDS = 75;
 
 export type Page = {
   key: string;
@@ -109,6 +111,25 @@ export function HomeStage({
   const calm = useReduceMotion();
   const [focus, setFocus] = useState(false);
   const page = pages[Math.min(index, pages.length - 1)];
+  // Typing on a phone, the keyboard covers the lower half: the picture makes room for the whole box, send button and all.
+  const seen = useWindowDimensions().height;
+  const typing = web && focus && !wide && seen < 600;
+  const [boxH, setBoxH] = useState(112);
+  const card = useRef<View | null>(null);
+  useEffect(() => {
+    if (!typing || typeof window === 'undefined') return;
+    // If the page was part-way down when the keyboard came up, bring the foot of the box into what's left of the screen.
+    const t = setTimeout(() => {
+      const el = card.current as unknown as HTMLElement | null;
+      const v = window.visualViewport;
+      if (!el || !v) return;
+      const under = el.getBoundingClientRect().bottom + 10 - (v.offsetTop + v.height);
+      let n = el.parentElement;
+      while (n && !(/(auto|scroll)/.test(getComputedStyle(n).overflowY) && n.scrollHeight > n.clientHeight)) n = n.parentElement;
+      if (n && under > 0) n.scrollTop += under;
+    }, 120);
+    return () => clearTimeout(t);
+  }, [typing, seen, boxH]);
 
   // What they're typing, read a moment after they pause.
   const typed = useLater(text, 380);
@@ -173,7 +194,7 @@ export function HomeStage({
     onIndex((index + step + pages.length) % pages.length, by);
   };
 
-  const picture = Math.round(Math.min(wide ? 700 : 600, Math.max(wide ? 380 : 330, height - NAV - insets.bottom - PANEL)));
+  const picture = typing ? Math.round(Math.min(330, Math.max(160, seen - WORDS - boxH - 12))) : Math.round(Math.min(wide ? 700 : 600, Math.max(wide ? 380 : 330, height - NAV - insets.bottom - PANEL)));
   const got = read ? [read.place?.name, read.people ? (read.people === 1 ? 'just you' : `${read.people} people`) : null, read.mode ? (read.mode === 'flight' ? 'by air' : `by ${read.mode}`) : null].filter(Boolean) : [];
   const line = text.trim() ? (got.length ? `Got it: ${got.join(', ')}. Add dates, budget or food if you like.` : 'Say where, when and how many of you. Rough is fine.') : page.line;
   // Pale words need an edge where a cloud drifts behind them.
@@ -253,7 +274,7 @@ export function HomeStage({
           )}
         </View>
 
-        <View style={{ backgroundColor: c.card, borderRadius: radius.card, paddingTop: 12, paddingBottom: 6, paddingHorizontal: 14, ...({ boxShadow: focus ? '0 0 0 2px #F0A63C, 0 2px 0 2px rgba(3, 8, 22, 0.6)' : '0 2px 0 rgba(3, 8, 22, 0.6), 0 12px 24px -10px rgba(3, 8, 22, 0.7)' } as ViewStyle) }}>
+        <View ref={card as never} onLayout={(e) => setBoxH(Math.round(e.nativeEvent.layout.height))} style={{ backgroundColor: c.card, borderRadius: radius.card, paddingTop: 12, paddingBottom: 6, paddingHorizontal: 14, ...({ boxShadow: focus ? '0 0 0 2px #F0A63C, 0 2px 0 2px rgba(3, 8, 22, 0.6)' : '0 2px 0 rgba(3, 8, 22, 0.6), 0 12px 24px -10px rgba(3, 8, 22, 0.7)' } as ViewStyle) }}>
           <TextInput
             ref={inputRef as never}
             value={text}
@@ -264,6 +285,7 @@ export function HomeStage({
             }}
             onBlur={() => setFocus(false)}
             multiline
+            enterKeyHint="go"
             accessibilityLabel="Describe your trip"
             placeholder="4 of us, hills, Christmas long weekend, veg food, bus is fine"
             placeholderTextColor={c.mute}

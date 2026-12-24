@@ -120,15 +120,13 @@ export function sceneFor(text: string | null | undefined, theme?: string | null)
   // The place named first in what they typed wins, but where they're coming from doesn't count.
   const goal = t.replace(/ (?:from|leaving|starting in) (?:new delhi|navi mumbai|fort kochi|[a-z]+)(?= )/g, ' ');
   let best: { id: string; at: number; word: string } | null = null;
-  for (const src of goal.trim() ? [goal, t] : []) {
-    for (const [re, id] of ALSO) {
-      const m = re.exec(src);
-      if (m && (!best || m.index < best.at)) best = { id, at: m.index, word: m[0].trim() };
-    }
-    if (best) return { id: best.id, known: true, word: best.word };
+  for (const [re, id] of ALSO) {
+    const m = re.exec(goal);
+    if (m && (!best || m.index < best.at)) best = { id, at: m.index, word: m[0].trim() };
   }
+  if (best) return { id: best.id, known: true, word: best.word };
   for (const [re, id] of [...REGION, ...KIND]) {
-    const m = re.exec(goal) ?? re.exec(t);
+    const m = re.exec(goal);
     if (m) return { id, known: false, word: m[0].trim() };
   }
   if (theme && KINDS.includes(theme)) return { id: `any:${theme}`, known: false };
