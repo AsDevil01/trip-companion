@@ -23,6 +23,8 @@ type TripCtx = Bundle & {
   putExpense: (e: Expense) => void;
   /** null lets go of it again, when it couldn't be saved. */
   putBooking: (id: string, patch: Partial<Booking> | null) => void;
+  /** Shows someone's new role at once; null takes them out of the list (their name stays on what they spent and wrote). */
+  putMember: (userId: string, patch: Partial<Member> | null) => void;
   /** Shows a chat message at once, while it's on its way, and then the server's copy of it. */
   putMessage: (m: Message) => void;
   /** Takes it back when it couldn't be sent. False when it had reached the server after all, so it stays. */
@@ -85,6 +87,14 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
     const h = held.current.get(id);
     held.current.set(id, { patch: { ...(h && Date.now() < h.until ? h.patch : {}), ...patch }, until: Date.now() + 2500 });
     setData((d) => (d ? { ...d, bookings: hold(d.bookings) } : d));
+  }, []);
+  const putMember = useCallback((uid: string, patch: Partial<Member> | null) => {
+    setData((d) => {
+      if (!d) return d;
+      if (patch) return { ...d, members: d.members.map((m) => (m.user_id === uid ? { ...m, ...patch } : m)) };
+      const name = d.members.find((m) => m.user_id === uid)?.name ?? '';
+      return { ...d, members: d.members.filter((m) => m.user_id !== uid), former: { ...d.former, [uid]: name } };
+    });
   }, []);
   // Messages this person just sent, until they come back in what the server sends everyone.
   const sent = useRef(new Map<string, Message>());
@@ -255,6 +265,7 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
       showPlan,
       putExpense,
       putBooking,
+      putMember,
       putMessage,
       dropMessage,
       me,
@@ -268,7 +279,7 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
       isNotJoined: (uid: string) => b.people.some((p) => p.id === uid && !p.claimed_by),
       here: here.filter((uid) => names.has(uid)),
     };
-  }, [data, loading, error, refresh, offlineAt, showPlan, putExpense, putBooking, putMessage, dropMessage, user, here]);
+  }, [data, loading, error, refresh, offlineAt, showPlan, putExpense, putBooking, putMember, putMessage, dropMessage, user, here]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -21,10 +21,11 @@ const ROLES: [Role, string, string][] = [
 ];
 
 export default function Invite() {
-  const { trip, members, me, myRole, refresh, expenses, settlements, notJoined } = useTrip();
+  const { trip, members, me, myRole, refresh, putMember, expenses, settlements, notJoined } = useTrip();
   const toast = useToast();
   const [edit, setEditRaw] = useState<Member | null>(null);
   const [sure, setSure] = useState(false);
+  const [busy, setBusy] = useState(false);
   const setEdit = (m: Member | null) => {
     setSure(false);
     setEditRaw(m);
@@ -107,6 +108,7 @@ export default function Invite() {
               <Card key={r} accent={edit.role === r} onPress={async () => {
                 try {
                   await setRole(trip.id, edit.user_id, r);
+                  putMember(edit.user_id, { role: r });
                   setEdit(null);
                   refresh();
                 } catch (e) {
@@ -130,14 +132,19 @@ export default function Invite() {
                   label="Yes, remove"
                   kind="danger"
                   grow={false}
+                  loading={busy}
                   onPress={async () => {
+                    setBusy(true);
                     try {
                       await removeMember(trip.id, edit.user_id);
                       track('member_removed', { owed: Math.abs(owed) > 0.004 });
+                      putMember(edit.user_id, null);
                       setEdit(null);
                       refresh();
                     } catch (e) {
                       toast((e as Error).message);
+                    } finally {
+                      setBusy(false);
                     }
                   }}
                 />
