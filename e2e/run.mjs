@@ -634,8 +634,31 @@ if (tripId && want('look')) {
 if (tripId && want('travel')) {
   await step('book-bus-there', p, async () => {
     await openTrip(p, `${BASE}/trip/${tripId}/bookings`, null);
+    await sleep(1200);
+    const rupees = (x) => Number(String(x ?? '').replace(/[^\d]/g, ''));
+    const each = (x) => rupees(/About ₹([\d,]+) each/.exec(x)?.[1]);
+    const before = each(await text(p));
     await openBooking(p, /^Getting there/);
     await scrollShots(p, 'booking-there', 5);
+    // Another option picked by hand: the list and the cost per person follow it.
+    const cards = p.getByRole('button').filter({ hasText: /each/ }).filter({ hasText: /Check|estimate|RailCore/ });
+    const seen = await cards.evaluateAll((els) => els.map((e) => ({ name: e.innerText.split('\n')[0].trim(), cost: Number((/₹([\d,]+)\s*each/.exec(e.innerText.replace(/\n/g, ' '))?.[1] ?? '0').replace(/,/g, '')), mine: /Your pick/.test(e.innerText) })));
+    const mine = seen.find((x) => x.mine);
+    const other = seen.find((x) => !x.mine && mine && x.name !== mine.name && x.cost !== mine.cost);
+    if (mine && other) {
+      await cards.filter({ hasText: other.name }).first().click();
+      await sleep(1500);
+      await openTrip(p, `${BASE}/trip/${tripId}/bookings`, null);
+      await sleep(1500);
+      const lt = await text(p);
+      await shot(p, 'picked-by-hand');
+      check('the list names the bus picked by hand', lt.includes(other.name), `${other.name} | ${lt.slice(0, 300)}`);
+      check('the cost per person follows the pick', Math.abs(each(lt) - before - (other.cost - mine.cost)) <= 1, `${before} → ${each(lt)}, bus ${mine.cost} → ${other.cost}`);
+      await openBooking(p, /^Getting there/);
+      await sleep(1200);
+      await cards.filter({ hasText: mine.name }).first().click();
+      await sleep(1500);
+    } else note(`picking by hand not tried: ${JSON.stringify(seen).slice(0, 300)}`);
     const bt = await text(p);
     const when = /(Mon|Tue|Wed|Thu|Fri|Sat|Sun),? (\d{1,2}) Feb,? (\d{1,2}:\d{2}\s?(AM|PM))/.exec(bt);
     note(`getting there shows: ${when ? when[0] : 'no date'}`);
@@ -701,6 +724,16 @@ if (tripId && want('travel')) {
     await sleep(2500);
     await shot(p, 'bus-booked');
     check('bus marked booked', /Booked( by [^,\n]+)?,/.test(await text(p)));
+    // Taken back by mistake, and undone.
+    await btn(p, 'Not booked').click();
+    await p.getByText(/Back on the list/).waitFor({ timeout: 8000 }).catch(() => {});
+    const off = await text(p);
+    check('Not booked says the cost is still in Money', /₹2,340 is still in Money/.test(off), off.slice(-300));
+    await shot(p, 'not-booked');
+    await p.getByRole('button', { name: 'Undo' }).last().click();
+    await sleep(2000);
+    const on = await text(p);
+    check('Undo books it again with its ticket', /KA24009911/.test(on) && /₹2,340, paid by you/.test(on), on.slice(0, 400));
   });
 
   await step('ticket-photo-back', p, async () => {
@@ -714,6 +747,7 @@ if (tripId && want('travel')) {
     const t0 = Date.now();
     await p.getByText('Check your ticket').waitFor({ timeout: 90000 });
     check('ticket read within 30s', Date.now() - t0 < 30000, `${Date.now() - t0} ms`);
+    check('a ticket for another date is pointed out', /This one is for .*Is it the right ticket\?/.test((await text(p)).replace(/\n/g, ' ')), (await text(p)).slice(0, 500));
     await scrollShots(p, 'ticket-read', 3);
     const vals = await p.locator('input').evaluateAll((els) => els.map((e) => e.value).filter(Boolean));
     check('ticket fields filled (PNR, fare)', vals.some((v) => /KA24123456/.test(v)) && vals.some((v) => /2,?340/.test(v)), vals.join(' | ').slice(0, 300));
@@ -721,6 +755,19 @@ if (tripId && want('travel')) {
     await btn(p, 'Looks right').click();
     await sleep(2500);
     await shot(p, 'back-booked');
+    check('the saved ticket still says so', /This one is for/.test(await text(p)));
+    // A clearer photo later: it can be read again, without paying twice.
+    const [again] = await Promise.all([p.waitForEvent('filechooser', { timeout: 10000 }), btn(p, 'Add another photo').click()]);
+    await again.setFiles(path.resolve('e2e/fixtures/ticket.png'));
+    const read = await p.getByText('Check your ticket').waitFor({ timeout: 60000 }).then(() => true, () => false);
+    check('a second photo of a booked ticket is shown to check', read && /Save ticket/.test(await text(p)) && !/Total paid/.test(await text(p)));
+    if (read) {
+      await scrollMainToBottom(p);
+      await btn(p, 'Save ticket').click();
+      await p.getByText('Ticket saved').waitFor({ timeout: 10000 }).catch(() => {});
+      await sleep(1000);
+      check('its cost is kept', /₹2,340, paid by you/.test(await text(p)));
+    }
   });
 }
 
@@ -941,9 +988,11 @@ if (tripId && want('stay')) {
       await sleep(2000);
       await shot(p, 'stay-done');
       check('stay booking confirmed', /booking confirmed|Booked/i.test(await text(p)), (await text(p)).slice(0, 300));
+      const hotel = /([^\n]+)\s*\n+\s*Test booking confirmed/.exec(await text(p))?.[1]?.trim();
       await btn(p, 'Back to the trip').click();
       await sleep(2500);
       await shot(p, 'bookings-after-stay');
+      check('the list names the hotel that was booked', !!hotel && (await text(p)).includes(hotel), `${hotel} | ${(await text(p)).slice(0, 400)}`);
     });
   } else note('in-app hotel booking skipped: live hotel search is off');
 }
@@ -1067,6 +1116,10 @@ if (tripId && want('chat')) {
     await shot(p, 'change-made');
     const card = await text(p);
     check('change card says what changed', /Trip AI changed the plan/.test(card) && /Day 2/.test(card), card.slice(-400));
+    const said = card.slice(card.lastIndexOf('add a coffee estate walk before it.'));
+    const reply = said.slice(0, said.indexOf('Trip AI changed the plan'));
+    check('it answers the latest message only', !/umbrella|rain ?coat|wool|jacket|shoes|\bpack(ing)?\b/i.test(reply), reply.slice(0, 500));
+    check('an idea nobody approved stays out of the plan', /moved to 2:00 PM/.test(said), said.slice(0, 700));
     await undo.click();
     await p.getByText('Change undone').last().waitFor({ timeout: 20000 }).catch(() => {});
     check('Undo puts the plan back', /Change undone/.test(await text(p)));
@@ -1121,6 +1174,7 @@ if (tripId && want('chat')) {
     await shot(p, 'bookings-after-train');
     check('bookings: the way back is a train now', /Getting back\s*\n\s*[^\n]*(Express|Exp|Train|train|Mail|Shatabdi|Intercity|Vande)/i.test(b), b.slice(0, 600));
     check('header: 5 going', /5 (travellers|going)/.test(b), b.slice(0, 200));
+    check('the train is not paid for yet', /To book, nobody yet(?!\s*\n+\s*₹)/.test(b.split(/Getting back\s*\n/)[1] ?? ''), b.slice(0, 700));
   });
   await step('ai-stay-filters', p, async () => {
     await openTab(p, 'Chat');
@@ -1163,7 +1217,13 @@ if (tripId && want('chat')) {
     await shot(p, 'chat-new-place');
     const t = await text(p);
     check('card: place changed to Gokarna', /Place: .*Coorg.* → .*Gokarna/.test(t), t.slice(-700));
-    check('card: keeps what is already booked', /Kept what's already booked/.test(t), t.slice(-700));
+    check('card: says what was booked for the old place', /Booked for (Madikeri|Coorg): .*Cancel what you don't need/.test(t), t.slice(-700));
+    await openTab(p, 'Bookings');
+    await sleep(2500);
+    const nb = await text(p);
+    await scrollShots(p, 'bookings-new-place', 2);
+    check('Book: the new place starts unbooked', /0 of \d booked/.test(nb), nb.slice(0, 300));
+    check('Book: the old bookings are kept apart, to cancel', /Booked for (Madikeri|Coorg)\s/.test(nb) && /The plan changed after these were booked/.test(nb), nb.slice(-900));
     await openTab(p, 'Overview');
     await sleep(2500);
     const o = await text(p);
@@ -1179,12 +1239,20 @@ if (tripId && want('chat')) {
     await openTab(p, 'Overview');
     const back = await p.getByText(/Coorg|Madikeri/).locator('visible=true').first().waitFor({ timeout: 15000 }).then(() => true).catch(() => false);
     check('Undo brings back Coorg', back, (await text(p)).slice(0, 200));
+    await openTab(p, 'Bookings');
+    await sleep(2500);
+    const ub = await text(p);
+    check('Undo brings its bookings back too', !/Booked for /.test(ub) && !/0 of \d booked/.test(ub), ub.slice(0, 500));
   });
   await step('map-and-weather', p, async () => {
     await openTrip(p, `${BASE}/trip/${tripId}`, null);
     await sleep(2500);
     const weather = await p.getByText('Weather', { exact: true }).waitFor({ timeout: 25000 }).then(() => true).catch(() => false);
     check('overview shows the weather for the trip dates', weather);
+    if (weather) {
+      const wt = (await text(p)).split(/\nWeather\n/)[1]?.slice(0, 90) ?? '';
+      check("the weather is for the trip's own days", /Fri 12[\s\S]*Sat 13[\s\S]*Sun 14/.test(wt), wt.replace(/\n/g, ' / '));
+    }
     const map = await p.getByLabel("Map of the trip's places").first().waitFor({ timeout: 60000 }).then(() => true).catch(() => false);
     check('overview shows a map of the places', map);
     if (map) {
@@ -1288,8 +1356,11 @@ if (tripId && want('chat')) {
     await scrollMainToBottom(p);
     await shot(p, 'chat-private-answer');
     check('private answer is marked only you', /only you/.test(await text(p)));
+    const own = (await text(p)).split('my own shopping there?').pop() ?? '';
+    check('it answers for the trip as it is now, not the plan that was undone', !/Gokarna/.test(own), own.slice(0, 500));
     await tapLowest(p, 'Only me');
-  });  await step('ask-bar', p, async () => {
+  });
+  await step('ask-bar', p, async () => {
     // Every trip tab has an ask bar; sending opens the chat and Trip AI answers there.
     await openTrip(p, `${BASE}/trip/${tripId}/bookings`, null);
     await sleep(2500);
@@ -1344,7 +1415,25 @@ if (tripId && want('friend')) {
       await b.waitForURL(/\/join\//, { timeout: 20000 }).catch(() => {});
       check('the link opens the invite', /\/join\//.test(b.url()), b.url());
       await b.locator('[data-paper="up"]').first().waitFor({ timeout: 30000 }).catch(() => note('B: the picture was not up after 30 s'));
-      await sleep(1500);
+      // Watch it for a few seconds: a wiped canvas would be empty for a moment.
+      const least = await b.evaluate(async () => {
+        const c = [...document.querySelectorAll('[data-paper] canvas')].find((x) => x.clientWidth);
+        if (!c) return 'no canvas';
+        const g = c.getContext('webgl2');
+        const px = new Uint8Array(4);
+        let min = 99;
+        for (let k = 0; k < 40; k++) {
+          await new Promise((r) => setTimeout(r, 90));
+          let lit = 0;
+          for (let i = 0; i < 25; i++) {
+            g.readPixels(Math.floor(((i % 5) + 0.5) * (c.width / 5)), Math.floor((Math.floor(i / 5) + 0.5) * (c.height / 5)), 1, 1, g.RGBA, g.UNSIGNED_BYTE, px);
+            if (px[0] + px[1] + px[2] > 12) lit++;
+          }
+          min = Math.min(min, lit);
+        }
+        return min;
+      }).catch((e) => String(e));
+      check('the invite picture never goes empty', typeof least === 'number' && least >= 15, `at least ${least} of 25 points lit`);
       await shot(b, 'B-join');
       const jt = await text(b);
       check('the invite says who asked, where and when', /invited you/.test(jt) && /Coorg|Madikeri/.test(jt) && /Feb/.test(jt), jt.slice(0, 300));
@@ -1858,6 +1947,8 @@ if (want('desktop')) {
   await D.browser.close();
 }
 
+const wide = report.notes.filter((n) => /wider than the screen/.test(n));
+check('no page is wider than the screen', !wide.length, wide.join(' | '));
 report.finished = new Date().toISOString();
 const failed = report.steps.filter((s) => s.ok === false);
 const badChecks = report.checks.filter((c) => !c.ok);
