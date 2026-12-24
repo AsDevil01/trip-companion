@@ -253,7 +253,7 @@ export default function BookingScreen() {
 
   const ticketButtons = canPost ? (
     <Row gap={8}>
-      {b.details.hotel?.bookingId ? null : <Button label={stage === 'reading' ? 'Reading…' : tk ? 'Add another photo' : 'Add ticket photo'} icon="scan" kind="secondary" small loading={stage === 'reading'} onPress={addPhoto} />}
+      {b.details.hotel?.bookingId ? null : <Button label={stage === 'reading' ? 'Reading…' : tk ? 'Scan again' : 'Add ticket photo'} icon="scan" kind="secondary" small loading={stage === 'reading'} onPress={addPhoto} />}
       <Button label="Not booked" kind="ghost" small onPress={unbook} />
     </Row>
   ) : null;
