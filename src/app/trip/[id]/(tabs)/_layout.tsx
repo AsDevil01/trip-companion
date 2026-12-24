@@ -31,7 +31,7 @@ export default function TripTabs() {
   const inChat = path.endsWith('/chat');
   // New messages since you last opened the chat (not your own, not private notes to someone else).
   const { seen, mark } = useChatSeen(trip?.id);
-  const newest = messages[messages.length - 1]?.created_at ?? '';
+  const newest = messages.filter((m) => !m.pending).pop()?.created_at ?? '';
   useEffect(() => {
     if (inChat && newest) mark(newest);
   }, [inChat, newest, mark]);

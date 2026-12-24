@@ -205,6 +205,8 @@ export type Message = {
   payload: (Partial<Proposal> & Partial<Omit<Change, 'status'>> & { basis?: string; asked?: string; private?: boolean; model?: string; choices?: string[] }) | null;
   visible_to: string | null;
   created_at: string;
+  /** Only on this device: written here and still on its way to the server. */
+  pending?: boolean;
 };
 
 export type Booking = {

@@ -1,4 +1,5 @@
 import { track } from './analytics';
+import { newId } from './id';
 import { niceError, supabase } from './supabase';
 import { isOffline, savedTrips, saveTrips } from './offline';
 import type { Booking, Expense, HotelBooking, HotelDetails, HotelSearch, Member, Message, ParsedTrip, PlanRequest, Prebook, Settlement, TicketFields, Trip, TripPerson, TripPlan } from './types';
@@ -161,9 +162,23 @@ export async function joinTrip(token: string, name?: string): Promise<string> {
 }
 
 // ---------- chat ----------
-export async function sendMessage(tripId: string, userId: string, body: string, privateTo?: string | null, id?: string) {
-  const { error } = await supabase.from('messages').insert({ ...(id ? { id } : {}), trip_id: tripId, user_id: userId, kind: 'user', body, visible_to: privateTo ?? null });
-  if (error) throw new Error(niceError(error));
+/** Sends a chat message and gives back the server's copy of it. On a weak signal it tries three times. */
+export async function sendMessage(tripId: string, userId: string, body: string, privateTo?: string | null, id = newId()): Promise<Message> {
+  for (let go = 1; ; go++) {
+    const { data, error } = await supabase
+      .from('messages')
+      .insert({ id, trip_id: tripId, user_id: userId, kind: 'user', body, visible_to: privateTo ?? null })
+      .select('*')
+      .single();
+    if (!error) return data as Message;
+    // The id is taken: an earlier try did get there, and only the answer was lost.
+    if (error.code === '23505') {
+      const { data: there } = await supabase.from('messages').select('*').eq('id', id).maybeSingle();
+      if (there) return there as Message;
+    }
+    if (go === 3 || !isOffline(error)) throw new Error(niceError(error));
+    await new Promise((r) => setTimeout(r, 1500 * go));
+  }
 }
 
 export async function postSystem(tripId: string, userId: string, body: string) {
