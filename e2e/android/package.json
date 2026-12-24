@@ -1,0 +1,9 @@
+{
+  "name": "trip-companion-android",
+  "private": true,
+  "type": "module",
+  "description": "Checks in Chrome on an emulated Android phone, with its real address bar, gestures and keyboard",
+  "dependencies": {
+    "ws": "8.18.3"
+  }
+}

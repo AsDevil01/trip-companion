@@ -1,0 +1,156 @@
+// A small driver for Chrome on an Android phone: real swipes and screenshots through adb, questions to the page
+// through the browser's own debugging port.
+import { execFileSync, spawn } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import WebSocket from 'ws';
+
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+export const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', timeout: 90000, maxBuffer: 1 << 28 });
+export const sh = (c) => adb('shell', c);
+const CHROME = 'com.android.chrome';
+
+export class Phone {
+  constructor(out) {
+    this.out = out;
+    this.seq = 0;
+    this.id = 0;
+    this.waiting = new Map();
+    const [w, h] = sh('wm size').match(/(\d+)x(\d+)/g).pop().split('x').map(Number);
+    this.w = w;
+    this.h = h;
+    this.dpi = Number(sh('wm density').match(/\d+/g).pop());
+  }
+
+  async open(url) {
+    sh(`am force-stop ${CHROME}`);
+    sh(`echo "chrome --disable-fre --no-first-run --no-default-browser-check --disable-features=Translate" > /data/local/tmp/chrome-command-line`);
+    sh(`am set-debug-app --persistent ${CHROME}`);
+    sh(`am start -W -a android.intent.action.VIEW -d '${url}' ${CHROME}`);
+    adb('forward', 'tcp:9222', 'localabstract:chrome_devtools_remote');
+    const want = new URL(url).host;
+    for (let i = 0; i < 90; i++) {
+      const list = await fetch('http://127.0.0.1:9222/json').then((r) => r.json()).catch(() => []);
+      const page = list.find((t) => t.type === 'page' && t.url.includes(want));
+      if (page) {
+        await this.attach(page.webSocketDebuggerUrl);
+        return;
+      }
+      await sleep(1000);
+    }
+    throw new Error('Chrome never opened the page');
+  }
+
+  attach(address) {
+    return new Promise((done, fail) => {
+      this.ws = new WebSocket(address, { perMessageDeflate: false });
+      this.ws.on('open', async () => {
+        await this.send('Runtime.enable');
+        await this.send('Page.enable');
+        done();
+      });
+      this.ws.on('error', fail);
+      this.ws.on('message', (m) => {
+        const d = JSON.parse(m);
+        if (d.id && this.waiting.has(d.id)) {
+          const w = this.waiting.get(d.id);
+          this.waiting.delete(d.id);
+          if (d.error) w.fail(new Error(d.error.message));
+          else w.done(d.result);
+        }
+      });
+    });
+  }
+
+  send(method, params = {}) {
+    const id = ++this.id;
+    return new Promise((done, fail) => {
+      this.waiting.set(id, { done, fail });
+      this.ws.send(JSON.stringify({ id, method, params }));
+      setTimeout(() => {
+        if (this.waiting.delete(id)) fail(new Error(`${method} took too long`));
+      }, 60000);
+    });
+  }
+
+  async eval(fn, ...args) {
+    const expression = typeof fn === 'string' ? fn : `(${fn})(...${JSON.stringify(args)})`;
+    const r = await this.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true });
+    if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
+    return r.result.value;
+  }
+
+  async until(fn, args = [], ms = 60000) {
+    const end = Date.now() + ms;
+    for (;;) {
+      const v = await this.eval(fn, ...args).catch(() => null);
+      if (v) return v;
+      if (Date.now() > end) throw new Error(`Never happened: ${String(fn).slice(0, 120)}`);
+      await sleep(500);
+    }
+  }
+
+  /** A finger moving from one height on the screen to another (parts of the screen's height). */
+  swipe(from, to, ms = 500, x = 0.7) {
+    sh(`input swipe ${Math.round(this.w * x)} ${Math.round(this.h * from)} ${Math.round(this.w * x)} ${Math.round(this.h * to)} ${ms}`);
+  }
+
+  /** The same, but comes back at once, so the screen can be photographed with the finger still on it. */
+  swiping(from, to, ms, x = 0.7) {
+    const p = spawn('adb', ['shell', `input swipe ${Math.round(this.w * x)} ${Math.round(this.h * from)} ${Math.round(this.w * x)} ${Math.round(this.h * to)} ${ms}`]);
+    return new Promise((r) => p.on('exit', r));
+  }
+
+  shot(name) {
+    const file = `${String(++this.seq).padStart(2, '0')}-${name}.png`;
+    const png = execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28, timeout: 60000 });
+    fs.writeFileSync(path.join(this.out, file), png);
+    return file;
+  }
+
+  /** Taps something on the page the way a finger does (so the keyboard comes up for a text box). */
+  async tap(selector) {
+    const at = await this.eval((s) => {
+      const e = document.querySelector(s);
+      if (!e) return null;
+      const r = e.getBoundingClientRect();
+      return [r.left + r.width / 2, r.top + r.height / 2];
+    }, selector);
+    if (!at) throw new Error(`Nothing at ${selector}`);
+    await this.send('Input.synthesizeTapGesture', { x: at[0], y: at[1] });
+  }
+
+  /** What the page believes about its own size, and where the menu really is. */
+  state() {
+    return this.eval(() => {
+      const size = (v) => {
+        const d = document.createElement('div');
+        d.style.cssText = `position:fixed;visibility:hidden;left:0;top:0;width:0;height:${v}`;
+        document.body.append(d);
+        const h = d.getBoundingClientRect().height;
+        d.remove();
+        return Math.round(h * 10) / 10;
+      };
+      const bar = document.querySelector('[role="navigation"][aria-label="Main"]');
+      const r = bar?.getBoundingClientRect();
+      const s = [...document.querySelectorAll('*')].filter((e) => /(auto|scroll)/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 4 && e.clientHeight > 200 && e.clientWidth)[0];
+      const n = (x) => (x === undefined ? x : Math.round(x * 10) / 10);
+      return {
+        path: location.pathname,
+        window: innerHeight,
+        visual: n(visualViewport.height),
+        app: n(document.getElementById('root').getBoundingClientRect().height),
+        menuTop: n(r?.top),
+        menuBottom: n(r?.bottom),
+        small: size('100svh'),
+        dynamic: size('100dvh'),
+        large: size('100lvh'),
+        insetBottom: size('env(safe-area-inset-bottom, 0px)'),
+        insetMax: size('env(safe-area-max-inset-bottom, 0px)'),
+        insetTop: size('env(safe-area-inset-top, 0px)'),
+        scrolled: n(s?.scrollTop),
+        dpr: devicePixelRatio,
+      };
+    });
+  }
+}

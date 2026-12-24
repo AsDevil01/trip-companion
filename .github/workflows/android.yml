@@ -1,0 +1,105 @@
+# Opens the site in Chrome on an emulated Android phone, where the address bar, the gesture bar and the keyboard are
+# real. Runs when something in e2e/android changes on the qa branch; results go to the qa-android branch.
+name: Android phone
+
+on:
+  push:
+    branches: [qa]
+    paths: ['e2e/android/**', '.github/workflows/android.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android
+  cancel-in-progress: true
+
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Let the emulator use the machine's own processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Look at the photos
+        continue-on-error: true
+        run: |
+          mkdir -p results
+          if [ -f e2e/android/others.txt ]; then OUT="$GITHUB_WORKSPACE/results" node e2e/android/photos.mjs 2>&1 | tee results/photos.txt; fi
+
+      # e2e/android/target.txt says "local" to try this commit's own build before it goes live.
+      - name: Build this commit (local target only)
+        run: |
+          if grep -qx local e2e/android/target.txt; then
+            npm ci --no-audit --no-fund
+            npx expo export -p web
+          fi
+
+      - name: Start the phone
+        run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          mkdir -p results
+          sdkmanager --list 2>/dev/null | grep -oE 'system-images;android-[0-9.]+[^ ]*;google_apis[^ ;]*;x86_64' | sort -uV > results/images.txt
+          IMAGE="$(cat e2e/android/image.txt 2>/dev/null || true)"
+          [ -n "$IMAGE" ] || IMAGE="$(grep -E ';google_apis;x86_64$' results/images.txt | tail -1)"
+          echo "Phone image: $IMAGE" | tee results/image.txt
+          yes 2>/dev/null | sdkmanager --install emulator "$IMAGE" > /dev/null || true
+          echo no | avdmanager create avd -n phone -k "$IMAGE" -d pixel_7 --force
+          printf 'hw.ramSize=4096\nhw.keyboard=no\ndisk.dataPartition.size=6G\n' >> ~/.android/avd/phone.avd/config.ini
+          nohup emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > results/emulator.txt 2>&1 &
+          timeout 300 adb wait-for-device
+          for i in $(seq 1 150); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
+          adb shell getprop sys.boot_completed
+          sleep 15
+          adb shell svc power stayon true
+          adb shell input keyevent 82
+          adb shell settings put secure show_ime_with_hard_keyboard 1
+          adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural || true
+          adb shell cmd uimode night yes || true
+
+      - name: Go through the site
+        continue-on-error: true
+        run: |
+          (cd e2e/android && npm install --no-audit --no-fund)
+          export OUT="$GITHUB_WORKSPACE/results"
+          if grep -qx local e2e/android/target.txt; then
+            node e2e/serve.mjs dist 8081 > results/serve.txt 2>&1 &
+            for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:8081/ && break; sleep 1; done
+            adb reverse tcp:8081 tcp:8081
+            export BASE=http://localhost:8081
+          else
+            export BASE="$(head -1 e2e/android/target.txt | tr -d '[:space:]')"
+          fi
+          timeout 1500 node e2e/android/run.mjs 2>&1 | tee results/log.txt
+
+      - name: Publish results to the qa-android branch
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p results
+          cd results
+          pip install --quiet --break-system-packages pillow || pip install --quiet pillow || true
+          python3 - <<'PY' || true
+          import glob
+          from PIL import Image
+          for f in glob.glob('*.png'):
+              im = Image.open(f).convert('RGB'); im.resize((im.width * 2 // 3, im.height * 2 // 3), Image.LANCZOS).save(f[:-4] + '.jpg', quality=82)
+          PY
+          ls *.jpg >/dev/null 2>&1 && rm -f *.png
+          git init -q -b qa-android
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Android results for ${GITHUB_SHA::7} (run ${GITHUB_RUN_ID})" || true
+          git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:qa-android
