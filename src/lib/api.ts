@@ -310,21 +310,37 @@ export function tidyFacilities(list: string[]): string[] {
   return [...out.values()];
 }
 
+/** The hotel service sometimes stumbles for a second, or says "no rooms" for a place that has them: asks once more before believing it. */
+async function askTwice<T>(ask: () => Promise<T>, good: (x: T) => boolean): Promise<T> {
+  let first: T | null = null;
+  try {
+    first = await ask();
+    if (good(first)) return first;
+  } catch (e) {
+    if (/switched on|signal|offline/i.test((e as Error).message)) throw e;
+  }
+  await new Promise((r) => setTimeout(r, 1200));
+  return ask().catch((e) => {
+    if (first) return first;
+    throw e;
+  });
+}
+
 export async function searchHotels(q: { query: string; checkin: string; checkout: string; adults: number; rooms?: number; lat?: number; lon?: number }): Promise<HotelSearch> {
   const t0 = Date.now();
-  const ask = () => fn<HotelSearch>('hotels', { action: 'search', ...q });
-  // The hotel service sometimes stumbles for a second: ask once more before saying anything.
-  const out = await ask().catch(async (e: Error) => {
-    if (/switched on|signal|offline/i.test(e.message)) throw e;
-    await new Promise((r) => setTimeout(r, 900));
-    return ask();
-  });
+  const out = await askTwice(
+    () => fn<HotelSearch>('hotels', { action: 'search', ...q }),
+    (x) => x.hotels.length > 0,
+  );
   track('hotels_searched', { results: out.hotels.length, ms: Date.now() - t0, mode: out.mode });
   return { ...out, hotels: out.hotels.map((h) => ({ ...h, name: hotelName(h.name) })) };
 }
 
 export async function hotelDetails(q: { hotelId: string; checkin: string; checkout: string; adults: number; rooms?: number }): Promise<HotelDetails> {
-  const out = await fn<HotelDetails>('hotels', { action: 'details', ...q });
+  const out = await askTwice(
+    () => fn<HotelDetails>('hotels', { action: 'details', ...q }),
+    (x) => x.rooms.length > 0,
+  );
   return { ...out, hotel: { ...out.hotel, name: hotelName(out.hotel.name), facilities: tidyFacilities(out.hotel.facilities ?? []) } };
 }
 
