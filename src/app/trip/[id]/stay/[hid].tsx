@@ -89,7 +89,7 @@ export default function Hotel() {
                 </Row>
               ) : null}
               {h.address ? (
-                <Pressable onPress={() => Linking.openURL(mapsSearch(`${h.name}, ${h.address}`))} style={{ flexDirection: 'row', gap: 4, alignItems: 'flex-start' }}>
+                <Pressable accessibilityRole="link" onPress={() => Linking.openURL(mapsSearch(`${h.name}, ${h.address}`))} style={{ flexDirection: 'row', gap: 4, alignItems: 'flex-start' }}>
                   <Icon name="map-pin" size={14} color={c.link} />
                   <T v="caption" c="link" style={{ flex: 1 }}>
                     {h.address}
@@ -189,7 +189,7 @@ export default function Hotel() {
             <T v="body" lines={more ? undefined : 5}>
               {h.description}
             </T>
-            <Pressable onPress={() => setMore((m) => !m)} style={{ alignSelf: 'flex-start' }}>
+            <Pressable accessibilityRole="button" onPress={() => setMore((m) => !m)} style={{ alignSelf: 'flex-start' }}>
               <T v="label" c="link">
                 {more ? 'Show less' : 'Read more'}
               </T>

@@ -241,7 +241,7 @@ export default function AddExpense() {
             );
           const on = people.includes(m.id);
           return (
-            <Pressable key={m.id} onPress={() => setLeft((l) => (on ? [...l, m.id] : l.filter((x) => x !== m.id)))} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: c.hairline }}>
+            <Pressable key={m.id} accessibilityRole="checkbox" aria-checked={on} accessibilityLabel={m.name} onPress={() => setLeft((l) => (on ? [...l, m.id] : l.filter((x) => x !== m.id)))} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: c.hairline }}>
               <Checkbox on={on} />
               <Avatar name={m.name} size={26} />
               <View style={{ flex: 1 }}>

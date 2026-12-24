@@ -19,7 +19,7 @@ import { legMinutes, stopPoints } from '@/lib/route';
 import { clockText, greeting, inText, itemMinutes, nextIndex, shiftRest } from '@/lib/today';
 import { useTrip } from '@/lib/trip';
 import type { Ride } from '@/lib/journey';
-import type { TicketFields, TravelOption, TripPlan } from '@/lib/types';
+import type { TicketFields, TripPlan } from '@/lib/types';
 import { useTheme } from '@/theme';
 
 const LATE = [15, 30, 60];
@@ -103,7 +103,7 @@ export default function Today() {
   // The journey home: the ticket matters most on the trip.
   const travel = bookings.filter((b) => TRAVEL_KINDS.includes(b.kind));
   const back = travel.find((b) => /back|return|home/i.test(b.title)) ?? travel[travel.length - 1];
-  const backOpt = back?.details.option as TravelOption | undefined;
+  const home = homeward?.booking?.id === back?.id ? homeward : null;
   const backTicket = back?.details.ticket as TicketFields | undefined;
 
   // Spent today against what the plan set aside for food and getting around each day.
@@ -336,7 +336,7 @@ export default function Today() {
                 {back.title.replace(' · ', ': ')}
               </T>
               <T v="caption" c="textSecondary">
-                {[backOpt?.depart_date || trip.end_date ? day(backOpt?.depart_date || trip.end_date) : null, backTicket?.depart || backOpt?.depart, back.status === 'booked' ? (backTicket ? 'ticket saved' : 'booked') : 'not booked yet'].filter(Boolean).join(', ')}
+                {[home?.date || trip.end_date ? day(home?.date ?? trip.end_date) : null, home?.time ?? backTicket?.depart, back.status === 'booked' ? (backTicket ? 'ticket saved' : 'booked') : 'not booked yet'].filter(Boolean).join(', ')}
               </T>
             </Col>
             <T v="label" c="link">

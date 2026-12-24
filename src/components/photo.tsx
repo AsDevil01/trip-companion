@@ -120,7 +120,8 @@ export function PhotoPager({ photos, height, round = 0, theme, children, onPress
           onScroll={(e) => setI(Math.round(e.nativeEvent.contentOffset.x / Math.max(1, w)))}
           style={{ width: w, height }}>
           {list.map((u, k) => (
-            <Pressable key={k} onPress={onPress} disabled={!onPress} style={{ width: w, height }}>
+            // The card's own button says the same thing to a screen reader, so the photos stay out of its way.
+            <Pressable key={k} onPress={onPress} disabled={!onPress} focusable={false} aria-hidden style={{ width: w, height }}>
               <Photo uri={u || null} theme={theme} style={{ width: w, height }} />
             </Pressable>
           ))}

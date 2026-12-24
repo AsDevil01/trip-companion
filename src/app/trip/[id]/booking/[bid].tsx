@@ -140,7 +140,8 @@ export default function BookingScreen() {
   const save = async (patch: Partial<Booking>) => {
     try {
       await updateBooking(b.id, patch);
-      refresh();
+      // So the screen has changed by the time anything is said about it.
+      await refresh();
     } catch (e) {
       toast((e as Error).message);
     }
@@ -253,7 +254,7 @@ export default function BookingScreen() {
 
   const ticketButtons = canPost ? (
     <Row gap={8}>
-      {b.details.hotel?.bookingId ? null : <Button label={stage === 'reading' ? 'Reading…' : tk ? 'Add another photo' : 'Add ticket photo'} icon="scan" kind="secondary" small loading={stage === 'reading'} onPress={addPhoto} />}
+      {b.details.hotel?.bookingId ? null : <Button label={stage === 'reading' ? 'Reading…' : tk ? 'Scan again' : 'Add ticket photo'} icon="scan" kind="secondary" small loading={stage === 'reading'} onPress={addPhoto} />}
       <Button label="Not booked" kind="ghost" small onPress={unbook} />
     </Row>
   ) : null;
