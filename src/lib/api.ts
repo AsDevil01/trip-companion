@@ -271,10 +271,11 @@ export async function deleteExpense(id: string) {
   if (error) throw new Error(niceError(error));
 }
 
-export async function markPaid(tripId: string, from: string, to: string, amount: number) {
-  const { error } = await supabase.from('settlements').insert({ trip_id: tripId, from_user: from, to_user: to, amount });
+export async function markPaid(tripId: string, from: string, to: string, amount: number): Promise<Settlement> {
+  const { data, error } = await supabase.from('settlements').insert({ trip_id: tripId, from_user: from, to_user: to, amount }).select('*').single();
   if (error) throw new Error(niceError(error));
   track('payment_marked');
+  return data as Settlement;
 }
 
 export async function undoPaid(id: string) {

@@ -211,6 +211,25 @@ export function Button({
   testID?: string;
 }) {
   const { c, dark } = useTheme();
+  // While what it started is still going on, a second tap does nothing (or a payment gets marked twice on a slow line),
+  // and a spinner shows if it takes more than a moment.
+  const going = useRef(false);
+  const [waiting, setWaiting] = useState(false);
+  const press = () => {
+    if (going.current) return;
+    const work = onPress?.() as unknown;
+    if (!(work instanceof Promise)) return;
+    going.current = true;
+    const show = setTimeout(() => setWaiting(true), 250);
+    const done = () => {
+      clearTimeout(show);
+      clearTimeout(enough);
+      going.current = false;
+      setWaiting(false);
+    };
+    const enough = setTimeout(done, 20_000);
+    work.then(done, done);
+  };
   const bg = kind === 'primary' ? c.action : kind === 'amber' ? '#F0A63C' : kind === 'secondary' ? (dark ? c.sunken : c.card) : 'transparent';
   const fg = kind === 'primary' ? c.onAction : kind === 'amber' ? '#0F1B2E' : kind === 'danger' ? c.danger : kind === 'ghost' ? c.link : c.text;
   return (
@@ -218,8 +237,8 @@ export function Button({
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
-      disabled={disabled || loading}
-      onPress={onPress}
+      disabled={disabled || loading || waiting}
+      onPress={press}
       style={({ pressed }) => [
         {
           backgroundColor: bg,
@@ -242,7 +261,7 @@ export function Button({
         pointer,
         motion,
       ]}>
-      {loading ? <ActivityIndicator color={fg} size="small" /> : icon ? <Icon name={icon} size={16} color={fg} /> : null}
+      {loading || waiting ? <ActivityIndicator color={fg} size="small" /> : icon ? <Icon name={icon} size={16} color={fg} /> : null}
       <T v="bodyStrong" c={fg}>
         {label}
       </T>

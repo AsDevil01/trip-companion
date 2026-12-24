@@ -31,7 +31,7 @@ const CATS: [Expense['category'], string][] = [
 ];
 
 export default function AddExpense() {
-  const { trip, members, me, nameOf, refresh, putExpense, notJoined } = useTrip();
+  const { trip, members, me, nameOf, refresh, put, notJoined } = useTrip();
   const { c } = useTheme();
   const toast = useToast();
   const [amount, setAmount] = useState('');
@@ -111,7 +111,7 @@ export default function AddExpense() {
     try {
       const saved = await addExpense({ trip_id: trip.id, title: title.trim() || (CATS.find(([k]) => k === cat)?.[1] ?? 'Expense'), category: cat, amount: amt, paid_by: payer, split, split_kind: kind });
       // It's in the list before that screen shows; everything else catches up behind it.
-      putExpense(saved);
+      put('expenses', saved);
       refresh();
       toast(`Added ${inr(amt)}`);
       close();
