@@ -111,33 +111,73 @@ function priceOf(roomType: any) {
   return { total, currency, refundable, cancelBy, roomName: String(rate?.name ?? ''), board: String(rate?.boardName ?? '') };
 }
 
+type Spot = { lat: number; lon: number };
+type Rates = { data: any[]; hotels: any[] };
+const FEW = 8; // fewer places than this in the town itself, and we look around it too
+const AROUND = 30_000; // metres
+
+/** One way of asking for rates. "No availability" is an answer, not a failure. */
+async function ratesFor(ask: Record<string, unknown>): Promise<Rates> {
+  try {
+    const r = await lite(`${API}/hotels/rates`, { method: 'POST', body: JSON.stringify(ask) }, 30_000);
+    return { data: r?.data ?? [], hotels: r?.hotels ?? [] };
+  } catch (e) {
+    if (/no availability|no (hotels|results|rates)/i.test((e as Error).message)) return { data: [], hotels: [] };
+    throw e;
+  }
+}
+const at = (h: any): Spot | null => {
+  const lat = n(h?.latitude ?? h?.location?.latitude), lon = n(h?.longitude ?? h?.location?.longitude);
+  return lat && lon ? { lat, lon } : null;
+};
+function kmBetween(a: Spot, b: Spot) {
+  const r = Math.PI / 180;
+  const h = Math.sin(((b.lat - a.lat) * r) / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(((b.lon - a.lon) * r) / 2) ** 2;
+  return 12_742 * Math.asin(Math.sqrt(h));
+}
+/** Where the town is: what the app sent, or the middle of the hotels found in it. */
+function centreOf(body: any, hotels: any[]): Spot | null {
+  const lat = n(body.lat), lon = n(body.lon);
+  if (lat && lon && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) return { lat, lon };
+  const spots = hotels.map(at).filter((x): x is Spot => !!x);
+  return spots.length ? { lat: spots.reduce((s, x) => s + x.lat, 0) / spots.length, lon: spots.reduce((s, x) => s + x.lon, 0) / spots.length } : null;
+}
+/** Adds places not in the first list. Says whether there were any. */
+function join(a: Rates, b: Rates): boolean {
+  const have = new Set(a.data.map((o) => String(o.hotelId)));
+  const fresh = b.data.filter((o) => !have.has(String(o.hotelId)));
+  a.data.push(...fresh);
+  a.hotels.push(...b.hotels);
+  return fresh.length > 0;
+}
+
 async function search(body: any) {
   const checkin = body.checkin, checkout = body.checkout;
   if (!isoOk(checkin) || !isoOk(checkout)) throw new Error('dates');
   const people = Math.max(1, Math.min(16, Math.round(n(body.adults) || 2)));
-  const occ = occupancies(people, n(body.rooms));
+  let occ = occupancies(people, n(body.rooms));
   const place = body.placeId ? { placeId: String(body.placeId), name: String(body.query ?? '') } : await placeFor(String(body.query ?? ''));
   if (!place) return { place: null, hotels: [], occupancies: occ, mode: mode() };
 
-  const rates = await lite(`${API}/hotels/rates`, {
-    method: 'POST',
-    body: JSON.stringify({
-      placeId: place.placeId,
-      checkin,
-      checkout,
-      currency: 'INR',
-      guestNationality: 'IN',
-      occupancies: occ,
-      maxRatesPerHotel: 1,
-      includeHotelData: true,
-      limit: 80,
-      timeout: 10,
-    }),
-  }, 30_000);
+  const common = { checkin, checkout, currency: 'INR', guestNationality: 'IN', maxRatesPerHotel: 1, includeHotelData: true, limit: 80 };
+  const around = (c: Spot) => ratesFor({ latitude: c.lat, longitude: c.lon, radius: AROUND, ...common, occupancies: occ, timeout: 8 });
 
-  const offers: any[] = rates?.data ?? [];
+  const rates = await ratesFor({ placeId: place.placeId, ...common, occupancies: occ, timeout: 10 });
+  const centre = centreOf(body, rates.hotels);
+  // Hill towns and beaches often have a handful of hotels: look at the villages around them too.
+  let wide = false;
+  if (centre && rates.data.length < FEW) wide = join(rates, await around(centre).catch(() => ({ data: [], hotels: [] })));
+  // Few places sleep three to a room. If nobody has one, ask for two to a room.
+  if (!rates.data.length && occ.some((o) => o.adults > 2)) {
+    occ = occupancies(people, Math.ceil(people / 2));
+    join(rates, await (centre ? around(centre) : ratesFor({ placeId: place.placeId, ...common, occupancies: occ, timeout: 8 })));
+    wide = !!centre;
+  }
+  console.log(`hotels search: ${rates.data.length} places, ${occ.length} rooms${wide ? ', looked around too' : ''}`);
+
+  const offers = rates.data;
   const info = new Map<string, any>();
-  for (const h of rates?.hotels ?? []) info.set(String(h.id), h);
+  for (const h of rates.hotels) info.set(String(h.id), h);
 
   // Older responses carry no hotel data: fetch it for the hotels we have prices for.
   const missing = offers.map((o) => String(o.hotelId)).filter((id) => !info.has(id)).slice(0, 15);
@@ -171,14 +211,15 @@ async function search(body: any) {
         refundable: p.refundable,
         roomName: p.roomName,
         board: p.board,
-        lat: n(h.latitude ?? h.location?.latitude) || null,
-        lng: n(h.longitude ?? h.location?.longitude) || null,
+        lat: at(h)?.lat ?? null,
+        lng: at(h)?.lon ?? null,
+        km: centre && at(h) ? Math.round(kmBetween(centre, at(h)!)) : null,
       };
     })
     .filter((h) => h.offerId && h.total > 0)
     .slice(0, 40);
 
-  return { place, nights, occupancies: occ, hotels, mode: mode() };
+  return { place, nights, occupancies: occ, hotels, wide, mode: mode() };
 }
 
 async function details(body: any) {

@@ -292,7 +292,7 @@ export function tidyFacilities(list: string[]): string[] {
   return [...out.values()];
 }
 
-export async function searchHotels(q: { query: string; checkin: string; checkout: string; adults: number; rooms?: number }): Promise<HotelSearch> {
+export async function searchHotels(q: { query: string; checkin: string; checkout: string; adults: number; rooms?: number; lat?: number; lon?: number }): Promise<HotelSearch> {
   const t0 = Date.now();
   const ask = () => fn<HotelSearch>('hotels', { action: 'search', ...q });
   // The hotel service sometimes stumbles for a second: ask once more before saying anything.

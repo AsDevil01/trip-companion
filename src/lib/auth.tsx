@@ -64,9 +64,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!u) return setProfile(null);
     const { data, error } = await supabase.from('profiles').select('id,name,home_city,taste').eq('id', u.id).maybeSingle();
     if (data) setProfile(data as Profile);
-    // No answer (no signal): keep what we have rather than writing a blank profile over the real one.
-    else if (error) setProfile((p) => p ?? { id: u.id, name: (u.user_metadata?.name as string) ?? null, home_city: null, taste: {} });
-    else {
+    // No answer (no signal): keep what we have, here or saved on this device, rather than a blank profile.
+    else if (error) {
+      const mine = await getItem<Profile | null>(PROFILE, null);
+      setProfile((p) => p ?? (mine?.id === u.id ? mine : { id: u.id, name: (u.user_metadata?.name as string) ?? null, home_city: null, taste: {} }));
+    } else {
       const name = (u.user_metadata?.full_name as string) ?? (u.user_metadata?.name as string) ?? null;
       const { data: made } = await supabase.from('profiles').upsert({ id: u.id, name }).select('id,name,home_city,taste').single();
       setProfile((made as Profile) ?? { id: u.id, name, home_city: null, taste: {} });

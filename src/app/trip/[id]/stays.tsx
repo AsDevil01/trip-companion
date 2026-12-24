@@ -11,6 +11,7 @@ import { track } from '@/lib/analytics';
 import { cleanBoard, ratingText, roomsFor } from '@/lib/hotels';
 import { inr, nightsBetween, placeName, range } from '@/lib/format';
 import { partnerLinks } from '@/lib/partners';
+import { placeAt } from '@/lib/places';
 import { useTrip } from '@/lib/trip';
 import type { HotelResult, HotelSearch } from '@/lib/types';
 import { useTheme } from '@/theme';
@@ -68,7 +69,8 @@ export default function Stays() {
     hotelsAvailable()
       .then((on) => {
         if (!on) throw new Error('switched on');
-        return searchHotels({ query: where.trim(), checkin, checkout, adults: people, rooms });
+        const spot = placeAt(where);
+        return searchHotels({ query: where.trim(), checkin, checkout, adults: people, rooms, ...(spot ? { lat: spot[0], lon: spot[1] } : {}) });
       })
       .then((r) => {
         if (!live) return;
@@ -98,8 +100,8 @@ export default function Stays() {
     if (sort === 'price') h.sort((a, b) => a.perNight - b.perNight);
     if (sort === 'rating') h.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
     if (sort === 'top' && budgetNight) {
-      // Top picks: well-rated places that fit the plan's stay budget first, then the rest by price.
-      const fits = (x: HotelResult) => x.perNight <= budgetNight * 1.25;
+      // Top picks: well-rated places in town that fit the plan's stay budget first, then the rest by price.
+      const fits = (x: HotelResult) => x.perNight <= budgetNight * 1.25 && (x.km ?? 0) <= 12;
       h.sort((a, b) => Number(fits(b)) - Number(fits(a)) || (fits(a) ? (b.rating ?? 0) - (a.rating ?? 0) : a.perNight - b.perNight));
     }
     return h;
@@ -107,12 +109,17 @@ export default function Stays() {
 
   if (!trip) return null;
   const nights = nightsBetween(checkin, checkout);
-  const summary = [range(checkin, checkout), `${people} ${people === 1 ? 'guest' : 'guests'}`, `${rooms} ${rooms === 1 ? 'room' : 'rooms'}`].join(', ');
+  const town = placeName(where || trip.destination) || 'town';
+  // The search splits the group two to a room when nobody has one for three, so the prices can be for more rooms.
+  const priced = (state === 'ready' && res?.occupancies.length) || rooms;
+  const far = state === 'ready' && !!res?.wide && res.hotels.some((h) => (h.km ?? 0) > 6);
+  const none = state === 'ready' && !res?.hotels.length;
+  const summary = [range(checkin, checkout), `${people} ${people === 1 ? 'guest' : 'guests'}`, `${priced} ${priced === 1 ? 'room' : 'rooms'}`].join(', ');
   const links = partnerLinks('stay', { to: trip.destination, date: checkin, checkout, people, rooms, query: where });
 
   const open = (h: HotelResult) => {
     track('hotel_opened', { rank: list.indexOf(h) + 1, refundable: h.refundable, sort });
-    router.push({ pathname: '/trip/[id]/stay/[hid]', params: { id: trip.id, hid: h.id, ...(bid ? { bid } : {}), rooms: String(rooms) } } as never);
+    router.push({ pathname: '/trip/[id]/stay/[hid]', params: { id: trip.id, hid: h.id, ...(bid ? { bid } : {}), rooms: String(priced) } } as never);
   };
 
   return (
@@ -123,7 +130,7 @@ export default function Stays() {
         hint={trip.title}
         people={people}
         picture={132}
-        title={`Stays in ${placeName(where || trip.destination) || 'town'}`}
+        title={`Stays in ${town}`}
         line={summary}
         onBack={() => (router.canGoBack() ? router.back() : router.replace(`/trip/${trip.id}/bookings`))}
         right={
@@ -147,7 +154,7 @@ export default function Stays() {
 
       {!checkin || !checkout ? <Empty icon="calendar" title="Pick the trip dates first" sub="Hotels need check-in and check-out dates." /> : null}
 
-      {state === 'ready' || state === 'loading' ? (
+      {(state === 'ready' && !none) || state === 'loading' ? (
         <Row gap={6} wrap>
           <Chip label="Top picks" selected={sort === 'top'} onPress={() => setSort('top')} />
           <Chip label="Lowest price" selected={sort === 'price'} onPress={() => setSort('price')} />
@@ -179,7 +186,28 @@ export default function Stays() {
           ))
         : null}
 
-      {state === 'ready' ? (
+      {none ? (
+        <Card gap={10}>
+          <Col gap={2}>
+            <T v="bodyStrong">{`No rooms around ${town} for these dates`}</T>
+            <T v="caption" c="textSecondary">
+              Try another town or more rooms, or book on the sites below.
+            </T>
+          </Col>
+          <Button
+            label="Change the search"
+            icon="pencil"
+            small
+            grow={false}
+            onPress={() => {
+              setWhereDraft(where);
+              setEditing(true);
+            }}
+          />
+        </Card>
+      ) : null}
+
+      {state === 'ready' && !none ? (
         <>
           <Row between>
             <T v="caption" c="textSecondary" style={{ flex: 1 }}>
@@ -195,6 +223,11 @@ export default function Stays() {
               </Row>
             </Pressable>
           </Row>
+          {priced !== rooms || far ? (
+            <T v="caption" c="textSecondary">
+              {[priced !== rooms ? `Nobody has a room for three, so these are for ${priced} rooms.` : '', far ? `${town} has few places free, so some up to 30 km away are here too.` : ''].filter(Boolean).join(' ')}
+            </T>
+          ) : null}
           {!list.length && (res?.hotels.length ?? 0) > 0 ? (
             <Button
               label={res?.hotels.length === 1 ? 'Show the one place there is' : `Show all ${res?.hotels.length} places`}
@@ -205,7 +238,7 @@ export default function Stays() {
             />
           ) : null}
           {list.map((h) => (
-            <HotelCard key={h.id} h={h} nights={nights} rooms={rooms} theme={trip.theme} onPress={() => open(h)} dark={dark} />
+            <HotelCard key={h.id} h={h} nights={nights} rooms={priced} town={town} theme={trip.theme} onPress={() => open(h)} dark={dark} />
           ))}
         </>
       ) : null}
@@ -220,10 +253,10 @@ export default function Stays() {
         </Card>
       ) : null}
 
-      {state === 'off' || state === 'error' ? (
+      {state === 'off' || state === 'error' || none ? (
         <>
           <T v="caption" c="textSecondary">
-            {state === 'off' ? 'Stays the AI picked for your group and budget. Compare live prices and book on the sites below.' : 'Meanwhile, the AI’s picks for this trip:'}
+            {none ? 'The AI’s picks for this trip:' : state === 'off' ? 'Stays the AI picked for your group and budget. Compare live prices and book on the sites below.' : 'Meanwhile, the AI’s picks for this trip:'}
           </T>
           {(trip.plan?.stays ?? []).map((s) => (
             <Card key={s.name} gap={3}>
@@ -290,7 +323,7 @@ export default function Stays() {
   );
 }
 
-function HotelCard({ h, nights, rooms, theme, onPress, dark }: { h: HotelResult; nights: number; rooms: number; theme?: string | null; onPress: () => void; dark: boolean }) {
+function HotelCard({ h, nights, rooms, town, theme, onPress, dark }: { h: HotelResult; nights: number; rooms: number; town: string; theme?: string | null; onPress: () => void; dark: boolean }) {
   const { c } = useTheme();
   const board = cleanBoard(h.board);
   return (
@@ -317,11 +350,11 @@ function HotelCard({ h, nights, rooms, theme, onPress, dark }: { h: HotelResult;
             </T>
           </Row>
         ) : null}
-        {h.address || h.area ? (
+        {h.address || h.area || (h.km ?? 0) >= 4 ? (
           <Row gap={4}>
             <Icon name="map-pin" size={13} color={c.textSecondary} />
             <T v="caption" c="textSecondary" lines={1} style={{ flex: 1 }}>
-              {h.address || h.area}
+              {[(h.km ?? 0) >= 4 ? `${h.km} km from ${town}` : '', h.address || h.area].filter(Boolean).join(', ')}
             </T>
           </Row>
         ) : null}
