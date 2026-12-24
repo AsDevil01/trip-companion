@@ -1,0 +1,910 @@
+[
+ {
+  "name": "other Ha Long Bay",
+  "title": "Ha Long Bay",
+  "page": "Hạ Long Bay",
+  "file": "960px-Ha_Long_Bay_in_2019.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Ha_Long_Bay_in_2019.jpg/960px-Ha_Long_Bay_in_2019.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Ha-Long-Bay.jpg"
+ },
+ {
+  "name": "other Ko Phi Phi Le",
+  "title": "Ko Phi Phi Le",
+  "page": "Ko Phi Phi Le",
+  "file": "960px-Maya_Bay,_Thailand_by_Mike_Clegg_Photography.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Maya_Bay%2C_Thailand_by_Mike_Clegg_Photography.jpg/960px-Maya_Bay%2C_Thailand_by_Mike_Clegg_Photography.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Ko-Phi-Phi-Le.jpg"
+ },
+ {
+  "name": "other Kashid, Raigad",
+  "title": "Kashid, Raigad",
+  "none": true
+ },
+ {
+  "name": "other Kashid",
+  "title": "Kashid",
+  "page": "Kashid",
+  "file": "960px-Kashid_Beach_1.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Kashid_Beach_1.jpg/960px-Kashid_Beach_1.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Kashid.jpg"
+ },
+ {
+  "name": "other Revdanda",
+  "title": "Revdanda",
+  "none": true
+ },
+ {
+  "name": "other Mandwa, Alibag",
+  "title": "Mandwa, Alibag",
+  "none": true
+ },
+ {
+  "name": "other Nagaon",
+  "title": "Nagaon",
+  "page": "Nagaon",
+  "file": "960px-Nagaon_clock_tower.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Nagaon_clock_tower.jpg/960px-Nagaon_clock_tower.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Nagaon.jpg"
+ },
+ {
+  "name": "other Diveagar",
+  "title": "Diveagar",
+  "page": "Diveagar",
+  "file": "960px-Diveagar_beach_another_view.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Diveagar_beach_another_view.jpg/960px-Diveagar_beach_another_view.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Diveagar.jpg"
+ },
+ {
+  "name": "other Murud, Raigad",
+  "title": "Murud, Raigad",
+  "none": true
+ },
+ {
+  "name": "other Korlai Fort",
+  "title": "Korlai Fort",
+  "page": "Korlai Fort",
+  "file": "960px-Portuguese_church_of_Korlai_fort.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Portuguese_church_of_Korlai_fort.jpg/960px-Portuguese_church_of_Korlai_fort.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Korlai-Fort.jpg"
+ },
+ {
+  "name": "other Tso Moriri",
+  "title": "Tso Moriri",
+  "page": "Tso Moriri",
+  "file": "960px-Tso_Moriri,_Ladakh_(34855616204).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Tso_Moriri%2C_Ladakh_%2834855616204%29.jpg/960px-Tso_Moriri%2C_Ladakh_%2834855616204%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Tso-Moriri.jpg"
+ },
+ {
+  "name": "other Khardung La",
+  "title": "Khardung La",
+  "none": true
+ },
+ {
+  "name": "other Thikse Monastery",
+  "title": "Thikse Monastery",
+  "page": "Thikse Monastery",
+  "file": "960px-Thikse_Monastery_.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Thikse_Monastery_.jpg/960px-Thikse_Monastery_.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Thikse-Monastery.jpg"
+ },
+ {
+  "name": "other Shanti Stupa, Ladakh",
+  "title": "Shanti Stupa, Ladakh",
+  "page": "Shanti Stupa, Ladakh",
+  "file": "960px-Leh,_Shanti_Stupa,_Ladakh,_India.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Leh%2C_Shanti_Stupa%2C_Ladakh%2C_India.jpg/960px-Leh%2C_Shanti_Stupa%2C_Ladakh%2C_India.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Shanti-Stupa-Ladakh.jpg"
+ },
+ {
+  "name": "other Chandra Taal",
+  "title": "Chandra Taal",
+  "page": "Chandra Taal",
+  "file": "960px-Chandratal_1.JPG",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Chandratal_1.JPG/960px-Chandratal_1.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Chandra-Taal.jpg"
+ },
+ {
+  "name": "other Zanskar",
+  "title": "Zanskar",
+  "page": "Zanskar district",
+  "file": "Zanskar_Valley.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/7/75/Zanskar_Valley.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  "f": "other-Zanskar.jpg"
+ },
+ {
+  "name": "other Hemis Monastery",
+  "title": "Hemis Monastery",
+  "page": "Hemis Monastery",
+  "file": "960px-Hemis_Monastery_02.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Hemis_Monastery_02.jpg/960px-Hemis_Monastery_02.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Hemis-Monastery.jpg"
+ },
+ {
+  "name": "other Lamayuru Monastery",
+  "title": "Lamayuru Monastery",
+  "page": "Lamayuru Monastery",
+  "file": "960px-Lamayuru_Monastery,_Ladakh,_India.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Lamayuru_Monastery%2C_Ladakh%2C_India.jpg/960px-Lamayuru_Monastery%2C_Ladakh%2C_India.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Lamayuru-Monastery.jpg"
+ },
+ {
+  "name": "other Key Monastery",
+  "title": "Key Monastery",
+  "page": "Key Monastery",
+  "file": "960px-1000_Year_loop.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/1000_Year_loop.jpg/960px-1000_Year_loop.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Key-Monastery.jpg"
+ },
+ {
+  "name": "other Spiti",
+  "title": "Spiti",
+  "page": "Spiti",
+  "file": "960px-Spiti_River_Kaza_Himachal_Jun18_D72_7232.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Spiti_River_Kaza_Himachal_Jun18_D72_7232.jpg/960px-Spiti_River_Kaza_Himachal_Jun18_D72_7232.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Spiti.jpg"
+ },
+ {
+  "name": "other Dal Lake",
+  "title": "Dal Lake",
+  "page": "Dal Lake",
+  "file": "960px-Dal_Lake_Hazratbal_Srinagar.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Dal_Lake_Hazratbal_Srinagar.jpg/960px-Dal_Lake_Hazratbal_Srinagar.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Dal-Lake.jpg"
+ },
+ {
+  "name": "other Srinagar",
+  "title": "Srinagar",
+  "page": "Srinagar",
+  "file": "960px-Red_and_Yellow_Tulips.JPG",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Red_and_Yellow_Tulips.JPG/960px-Red_and_Yellow_Tulips.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Srinagar.jpg"
+ },
+ {
+  "name": "other Gulmarg",
+  "title": "Gulmarg",
+  "page": "Gulmarg",
+  "file": "960px-Ancient_Temple,_Gulmarg.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Ancient_Temple%2C_Gulmarg.jpg/960px-Ancient_Temple%2C_Gulmarg.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Gulmarg.jpg"
+ },
+ {
+  "name": "other Pahalgam",
+  "title": "Pahalgam",
+  "page": "Pahalgam",
+  "file": "960px-LiddarRiverJhelum.jpeg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/LiddarRiverJhelum.jpeg/960px-LiddarRiverJhelum.jpeg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Pahalgam.jpg"
+ },
+ {
+  "name": "other Kashmir",
+  "title": "Kashmir",
+  "page": "Kashmir",
+  "file": "960px-Kashmir_region._LOC_2003626427_-_showing_sub-regions_administered_by_different_countries.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Kashmir_region._LOC_2003626427_-_showing_sub-regions_administered_by_different_countries.jpg/960px-Kashmir_region._LOC_2003626427_-_showing_sub-regions_administered_by_different_countries.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Kashmir.jpg"
+ },
+ {
+  "name": "other Kerala",
+  "title": "Kerala",
+  "page": "Kerala",
+  "file": "960px-Boathouse_(7063399547).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Boathouse_%287063399547%29.jpg/960px-Boathouse_%287063399547%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Kerala.jpg"
+ },
+ {
+  "name": "other Rajasthan",
+  "title": "Rajasthan",
+  "page": "Rajasthan",
+  "file": "960px-Thar_Khuri.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Thar_Khuri.jpg/960px-Thar_Khuri.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Rajasthan.jpg"
+ },
+ {
+  "name": "other Sikkim",
+  "title": "Sikkim",
+  "page": "Sikkim",
+  "file": "960px-Gurudongmar_Lake_Sikkim,_India_(edit).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Gurudongmar_Lake_Sikkim%2C_India_%28edit%29.jpg/960px-Gurudongmar_Lake_Sikkim%2C_India_%28edit%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Sikkim.jpg"
+ },
+ {
+  "name": "other Meghalaya",
+  "title": "Meghalaya",
+  "page": "Meghalaya",
+  "file": "960px-Dawki_River,_Meghalaya,_India.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Dawki_River%2C_Meghalaya%2C_India.jpg/960px-Dawki_River%2C_Meghalaya%2C_India.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Meghalaya.jpg"
+ },
+ {
+  "name": "other Uttarakhand",
+  "title": "Uttarakhand",
+  "page": "Uttarakhand",
+  "file": "960px-Nanda_Devi_-_Hidden_Summit,_Uttarakhand_India_2013.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Nanda_Devi_-_Hidden_Summit%2C_Uttarakhand_India_2013.jpg/960px-Nanda_Devi_-_Hidden_Summit%2C_Uttarakhand_India_2013.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Uttarakhand.jpg"
+ },
+ {
+  "name": "other Himachal Pradesh",
+  "title": "Himachal Pradesh",
+  "page": "Himachal Pradesh",
+  "file": "960px-Kullu_Valley_near_Manali,_Himachal_Pradesh,_India.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Kullu_Valley_near_Manali%2C_Himachal_Pradesh%2C_India.jpg/960px-Kullu_Valley_near_Manali%2C_Himachal_Pradesh%2C_India.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Himachal-Pradesh.jpg"
+ },
+ {
+  "name": "other Thailand",
+  "title": "Thailand",
+  "none": true
+ },
+ {
+  "name": "other Nepal",
+  "title": "Nepal",
+  "none": true
+ },
+ {
+  "name": "other Kathmandu",
+  "title": "Kathmandu",
+  "page": "Kathmandu",
+  "file": "960px-Kathmandu-Durbar_Square-06-Mahavishnu-Kuh-Vishnu-Pratapamalla-Jagannath-2007-gje.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Kathmandu-Durbar_Square-06-Mahavishnu-Kuh-Vishnu-Pratapamalla-Jagannath-2007-gje.jpg/960px-Kathmandu-Durbar_Square-06-Mahavishnu-Kuh-Vishnu-Pratapamalla-Jagannath-2007-gje.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Kathmandu.jpg"
+ },
+ {
+  "name": "other Hanoi",
+  "title": "Hanoi",
+  "page": "Hanoi",
+  "file": "960px-Hanoi_skyline_with_Ba_Vi_Mountain.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Hanoi_skyline_with_Ba_Vi_Mountain.jpg/960px-Hanoi_skyline_with_Ba_Vi_Mountain.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Hanoi.jpg"
+ },
+ {
+  "name": "other Krabi",
+  "title": "Krabi",
+  "page": "Krabi",
+  "file": "960px-Wat_Tham_Sua_18.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Wat_Tham_Sua_18.jpg/960px-Wat_Tham_Sua_18.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Krabi.jpg"
+ },
+ {
+  "name": "other Pattaya",
+  "title": "Pattaya",
+  "page": "Pattaya",
+  "file": "960px-Pattaya_beach_from_view_point.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Pattaya_beach_from_view_point.jpg/960px-Pattaya_beach_from_view_point.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Pattaya.jpg"
+ },
+ {
+  "name": "other Kuala Lumpur",
+  "title": "Kuala Lumpur",
+  "page": "Kuala Lumpur",
+  "file": "960px-Bukit_Bintang_Junction_in_2023.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Bukit_Bintang_Junction_in_2023.jpg/960px-Bukit_Bintang_Junction_in_2023.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Kuala-Lumpur.jpg"
+ },
+ {
+  "name": "other Petronas Towers",
+  "title": "Petronas Towers",
+  "none": true
+ },
+ {
+  "name": "other Tokyo",
+  "title": "Tokyo",
+  "page": "Tokyo",
+  "file": "960px-Skyscrapers_of_Shinjuku_2009_January.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Skyscrapers_of_Shinjuku_2009_January.jpg/960px-Skyscrapers_of_Shinjuku_2009_January.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Tokyo.jpg"
+ },
+ {
+  "name": "other Mount Fuji",
+  "title": "Mount Fuji",
+  "page": "Mount Fuji",
+  "file": "960px-View_of_Mount_Fuji_from_Ōwakudani_20211202.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/View_of_Mount_Fuji_from_%C5%8Cwakudani_20211202.jpg/960px-View_of_Mount_Fuji_from_%C5%8Cwakudani_20211202.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Mount-Fuji.jpg"
+ },
+ {
+  "name": "other Istanbul",
+  "title": "Istanbul",
+  "page": "Istanbul",
+  "file": "960px-Historical_peninsula_and_modern_skyline_of_Istanbul.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Historical_peninsula_and_modern_skyline_of_Istanbul.jpg/960px-Historical_peninsula_and_modern_skyline_of_Istanbul.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Istanbul.jpg"
+ },
+ {
+  "name": "other Paris",
+  "title": "Paris",
+  "page": "Paris",
+  "file": "960px-La_Tour_Eiffel_vue_de_la_Tour_Saint-Jacques,_Paris_août_2014_(2).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/La_Tour_Eiffel_vue_de_la_Tour_Saint-Jacques%2C_Paris_ao%C3%BBt_2014_%282%29.jpg/960px-La_Tour_Eiffel_vue_de_la_Tour_Saint-Jacques%2C_Paris_ao%C3%BBt_2014_%282%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Paris.jpg"
+ },
+ {
+  "name": "other London",
+  "title": "London",
+  "page": "London",
+  "file": "960px-London_Skyline_(125508655).jpeg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/London_Skyline_%28125508655%29.jpeg/960px-London_Skyline_%28125508655%29.jpeg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-London.jpg"
+ },
+ {
+  "name": "other Tirupati",
+  "title": "Tirupati",
+  "page": "Tirupati",
+  "file": "960px-Tirumala_090615.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Tirumala_090615.jpg/960px-Tirumala_090615.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Tirupati.jpg"
+ },
+ {
+  "name": "other Tirumala",
+  "title": "Tirumala",
+  "page": "Tirumala",
+  "file": "960px-Tirumala_View_from_srivari_padalu.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Tirumala_View_from_srivari_padalu.jpg/960px-Tirumala_View_from_srivari_padalu.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Tirumala.jpg"
+ },
+ {
+  "name": "other Venkateswara Temple, Tirumala",
+  "title": "Venkateswara Temple, Tirumala",
+  "page": "Venkateswara Temple, Tirumala",
+  "file": "960px-Tirumala_090615.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Tirumala_090615.jpg/960px-Tirumala_090615.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Venkateswara-Temple-Tirumala.jpg"
+ },
+ {
+  "name": "other Kanyakumari",
+  "title": "Kanyakumari",
+  "page": "Kanyakumari",
+  "file": "960px-Vivekananda_Rock_Memorial,_Kanyakumari.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Vivekananda_Rock_Memorial%2C_Kanyakumari.jpg/960px-Vivekananda_Rock_Memorial%2C_Kanyakumari.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Kanyakumari.jpg"
+ },
+ {
+  "name": "other Vivekananda Rock Memorial",
+  "title": "Vivekananda Rock Memorial",
+  "page": "Vivekananda Rock Memorial",
+  "file": "960px-RockMemorial.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/RockMemorial.jpg/960px-RockMemorial.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Vivekananda-Rock-Memorial.jpg"
+ },
+ {
+  "name": "other Rameswaram",
+  "title": "Rameswaram",
+  "page": "Rameswaram",
+  "file": "960px-Rameswaram_Morning.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Rameswaram_Morning.jpg/960px-Rameswaram_Morning.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Rameswaram.jpg"
+ },
+ {
+  "name": "other Pamban Bridge",
+  "title": "Pamban Bridge",
+  "page": "Pamban Bridge",
+  "file": "960px-Pamban_Bridge_Train_Passing.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Pamban_Bridge_Train_Passing.jpg/960px-Pamban_Bridge_Train_Passing.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Pamban-Bridge.jpg"
+ },
+ {
+  "name": "other Madurai",
+  "title": "Madurai",
+  "page": "Madurai",
+  "file": "960px-Meenakshi_Amman_West_Tower.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Meenakshi_Amman_West_Tower.jpg/960px-Meenakshi_Amman_West_Tower.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Madurai.jpg"
+ },
+ {
+  "name": "other Meenakshi Temple, Madurai",
+  "title": "Meenakshi Temple, Madurai",
+  "page": "Meenakshi Temple",
+  "file": "960px-An_aerial_view_of_Madurai_city_from_atop_of_Meenakshi_Amman_temple.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/An_aerial_view_of_Madurai_city_from_atop_of_Meenakshi_Amman_temple.jpg/960px-An_aerial_view_of_Madurai_city_from_atop_of_Meenakshi_Amman_temple.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Meenakshi-Temple-Madurai.jpg"
+ },
+ {
+  "name": "other Thekkady",
+  "title": "Thekkady",
+  "page": "Thekkady",
+  "file": "960px-Thekkady.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Thekkady.jpg/960px-Thekkady.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Thekkady.jpg"
+ },
+ {
+  "name": "other Periyar National Park",
+  "title": "Periyar National Park",
+  "page": "Periyar National Park",
+  "file": "Periyar_backdrop.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/67/Periyar_backdrop.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  "f": "other-Periyar-National-Park.jpg"
+ },
+ {
+  "name": "other Kumarakom",
+  "title": "Kumarakom",
+  "page": "Kumarakom",
+  "file": "960px-Kumarkom.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Kumarkom.jpg/960px-Kumarkom.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Kumarakom.jpg"
+ },
+ {
+  "name": "other Kovalam",
+  "title": "Kovalam",
+  "page": "Kovalam",
+  "file": "960px-Kovalam_beach_trivandrum_kerala.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Kovalam_beach_trivandrum_kerala.jpg/960px-Kovalam_beach_trivandrum_kerala.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Kovalam.jpg"
+ },
+ {
+  "name": "other Thiruvananthapuram",
+  "title": "Thiruvananthapuram",
+  "page": "Thiruvananthapuram",
+  "file": "960px-Padmanabhaswamy_Temple_Thiruvananthapuram.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Padmanabhaswamy_Temple_Thiruvananthapuram.jpg/960px-Padmanabhaswamy_Temple_Thiruvananthapuram.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Thiruvananthapuram.jpg"
+ },
+ {
+  "name": "other Badami",
+  "title": "Badami",
+  "page": "Badami",
+  "file": "960px-BadamiCaves87.JPG",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/BadamiCaves87.JPG/960px-BadamiCaves87.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Badami.jpg"
+ },
+ {
+  "name": "other Pattadakal",
+  "title": "Pattadakal",
+  "page": "Pattadakal",
+  "file": "960px-Pattadakal_000.JPG",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Pattadakal_000.JPG/960px-Pattadakal_000.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Pattadakal.jpg"
+ },
+ {
+  "name": "other Dandeli",
+  "title": "Dandeli",
+  "page": "Dandeli",
+  "file": "Dandeli_1.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/5/53/Dandeli_1.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  "f": "other-Dandeli.jpg"
+ },
+ {
+  "name": "other Sakleshpur",
+  "title": "Sakleshpur",
+  "page": "Sakleshpur",
+  "file": "960px-Places_in_western_ghat_karntataka_between_subramanya_and_sakleshpur_14.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Places_in_western_ghat_karntataka_between_subramanya_and_sakleshpur_14.jpg/960px-Places_in_western_ghat_karntataka_between_subramanya_and_sakleshpur_14.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Sakleshpur.jpg"
+ },
+ {
+  "name": "other Agumbe",
+  "title": "Agumbe",
+  "page": "Agumbe",
+  "file": "960px-Agumbe_View_point.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Agumbe_View_point.jpg/960px-Agumbe_View_point.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Agumbe.jpg"
+ },
+ {
+  "name": "other Jog Falls",
+  "title": "Jog Falls",
+  "page": "Jog Falls",
+  "file": "960px-Jog_Falls_05092016.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Jog_Falls_05092016.jpg/960px-Jog_Falls_05092016.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Jog-Falls.jpg"
+ },
+ {
+  "name": "other Murudeshwar",
+  "title": "Murudeshwar",
+  "page": "Murdeshwar",
+  "file": "Shiva_Statue_Murdeshwara_Temple.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Shiva_Statue_Murdeshwara_Temple.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  "f": "other-Murudeshwar.jpg"
+ },
+ {
+  "name": "other Udupi",
+  "title": "Udupi",
+  "page": "Udupi",
+  "file": "960px-Udupi_Krishna_Temple.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Udupi_Krishna_Temple.jpg/960px-Udupi_Krishna_Temple.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Udupi.jpg"
+ },
+ {
+  "name": "other Mangalore",
+  "title": "Mangalore",
+  "page": "Mangaluru",
+  "file": "960px-Growing_skylines_of_the_Mangalore_CBD_region.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Growing_skylines_of_the_Mangalore_CBD_region.jpg/960px-Growing_skylines_of_the_Mangalore_CBD_region.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Mangalore.jpg"
+ },
+ {
+  "name": "other Kabini Reservoir",
+  "title": "Kabini Reservoir",
+  "none": true
+ },
+ {
+  "name": "other Nandi Hills, India",
+  "title": "Nandi Hills, India",
+  "page": "Nandi Hills, India",
+  "file": "960px-Sunrise_at_Nandi_Hills.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Sunrise_at_Nandi_Hills.jpg/960px-Sunrise_at_Nandi_Hills.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Nandi-Hills-India.jpg"
+ },
+ {
+  "name": "other Bandipur National Park",
+  "title": "Bandipur National Park",
+  "page": "Bandipur National Park",
+  "file": "960px-Prince_in_the_Jungle_crop.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Prince_in_the_Jungle_crop.jpg/960px-Prince_in_the_Jungle_crop.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Bandipur-National-Park.jpg"
+ },
+ {
+  "name": "other Nagarhole National Park",
+  "title": "Nagarhole National Park",
+  "page": "Nagarhole National Park",
+  "file": "960px-Bengal_Tiger_Karnataka.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Bengal_Tiger_Karnataka.jpg/960px-Bengal_Tiger_Karnataka.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Nagarhole-National-Park.jpg"
+ },
+ {
+  "name": "other Amritsar",
+  "title": "Amritsar",
+  "page": "Amritsar",
+  "file": "960px-Golden_Temple_Amritsar_Gurudwara_(cropped).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Golden_Temple_Amritsar_Gurudwara_%28cropped%29.jpg/960px-Golden_Temple_Amritsar_Gurudwara_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Amritsar.jpg"
+ },
+ {
+  "name": "other Golden Temple",
+  "title": "Golden Temple",
+  "page": "Golden Temple",
+  "file": "960px-The_Golden_Temple_of_Amrithsar_7.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/The_Golden_Temple_of_Amrithsar_7.jpg/960px-The_Golden_Temple_of_Amrithsar_7.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Golden-Temple.jpg"
+ },
+ {
+  "name": "other Jodhpur",
+  "title": "Jodhpur",
+  "page": "Jodhpur",
+  "file": "960px-Mehrangarh_Fort_sanhita.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Mehrangarh_Fort_sanhita.jpg/960px-Mehrangarh_Fort_sanhita.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Jodhpur.jpg"
+ },
+ {
+  "name": "other Mehrangarh",
+  "title": "Mehrangarh",
+  "page": "Mehrangarh",
+  "file": "960px-Mehrangarh_Fort_sanhita.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Mehrangarh_Fort_sanhita.jpg/960px-Mehrangarh_Fort_sanhita.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Mehrangarh.jpg"
+ },
+ {
+  "name": "other Mount Abu",
+  "title": "Mount Abu",
+  "page": "Abu Raj",
+  "file": "960px-Mount_Abu.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Mount_Abu.jpg/960px-Mount_Abu.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Mount-Abu.jpg"
+ },
+ {
+  "name": "other Pushkar",
+  "title": "Pushkar",
+  "page": "Pushkar",
+  "file": "960px-Pushkar.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Pushkar.jpg/960px-Pushkar.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Pushkar.jpg"
+ },
+ {
+  "name": "other Ranthambore National Park",
+  "title": "Ranthambore National Park",
+  "page": "Ranthambore National Park",
+  "file": "960px-Ranthambore_National_Park.JPG",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Ranthambore_National_Park.JPG/960px-Ranthambore_National_Park.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Ranthambore-National-Park.jpg"
+ },
+ {
+  "name": "other Khajuraho",
+  "title": "Khajuraho",
+  "page": "Khajuraho",
+  "file": "960px-1_Khajuraho.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/1_Khajuraho.jpg/960px-1_Khajuraho.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Khajuraho.jpg"
+ },
+ {
+  "name": "other Orchha",
+  "title": "Orchha",
+  "page": "Orchha",
+  "file": "960px-Chaturbhuj_Temple,_Orchha.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Chaturbhuj_Temple%2C_Orchha.jpg/960px-Chaturbhuj_Temple%2C_Orchha.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Orchha.jpg"
+ },
+ {
+  "name": "other Ajanta Caves",
+  "title": "Ajanta Caves",
+  "page": "Ajanta Caves",
+  "file": "960px-Ajanta_(63).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Ajanta_%2863%29.jpg/960px-Ajanta_%2863%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Ajanta-Caves.jpg"
+ },
+ {
+  "name": "other Ellora Caves",
+  "title": "Ellora Caves",
+  "none": true
+ },
+ {
+  "name": "other Matheran",
+  "title": "Matheran",
+  "page": "Matheran",
+  "file": "960px-Matheran_In_Clouds.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Matheran_In_Clouds.jpg/960px-Matheran_In_Clouds.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Matheran.jpg"
+ },
+ {
+  "name": "other Panchgani",
+  "title": "Panchgani",
+  "page": "Panchgani",
+  "file": "960px-Panchghani_Hill.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Panchghani_Hill.jpg/960px-Panchghani_Hill.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Panchgani.jpg"
+ },
+ {
+  "name": "other Mandu, Madhya Pradesh",
+  "title": "Mandu, Madhya Pradesh",
+  "page": "Mandu, Madhya Pradesh",
+  "file": "960px-JahazMahal.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/JahazMahal.jpg/960px-JahazMahal.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Mandu-Madhya-Pradesh.jpg"
+ },
+ {
+  "name": "other Great Rann of Kutch",
+  "title": "Great Rann of Kutch",
+  "page": "Great Rann of Kutch",
+  "file": "Gujarat_Gulfs.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/65/Gujarat_Gulfs.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  "f": "other-Great-Rann-of-Kutch.jpg"
+ },
+ {
+  "name": "other Dwarka",
+  "title": "Dwarka",
+  "page": "Dwarka",
+  "file": "960px-Dwarakadheesh_Temple,_2014.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Dwarakadheesh_Temple%2C_2014.jpg/960px-Dwarakadheesh_Temple%2C_2014.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Dwarka.jpg"
+ },
+ {
+  "name": "other Gir National Park",
+  "title": "Gir National Park",
+  "page": "Gir National Park",
+  "file": "Gir_lion-Gir_forest,junagadh,gujarat,india.jpeg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Gir_lion-Gir_forest%2Cjunagadh%2Cgujarat%2Cindia.jpeg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  "f": "other-Gir-National-Park.jpg"
+ },
+ {
+  "name": "other Statue of Unity",
+  "title": "Statue of Unity",
+  "page": "Statue of Unity",
+  "file": "960px-Statue_of_Unity.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Statue_of_Unity.jpg/960px-Statue_of_Unity.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Statue-of-Unity.jpg"
+ },
+ {
+  "name": "other Diu, India",
+  "title": "Diu, India",
+  "page": "Diu, India",
+  "file": "960px-Monuments_of_Diu_(City).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Monuments_of_Diu_%28City%29.jpg/960px-Monuments_of_Diu_%28City%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Diu-India.jpg"
+ },
+ {
+  "name": "other Lakshadweep",
+  "title": "Lakshadweep",
+  "page": "Lakshadweep",
+  "file": "A_beach_side_resort_at_Kadmat_Island,_Lakshadweep.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/7/72/A_beach_side_resort_at_Kadmat_Island%2C_Lakshadweep.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  "f": "other-Lakshadweep.jpg"
+ },
+ {
+  "name": "other Tawang",
+  "title": "Tawang",
+  "page": "Tawang",
+  "file": "960px-The_buddist_monastry.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/The_buddist_monastry.jpg/960px-The_buddist_monastry.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Tawang.jpg"
+ },
+ {
+  "name": "other Kaziranga National Park",
+  "title": "Kaziranga National Park",
+  "page": "Kaziranga National Park",
+  "file": "960px-Beauty_of_Kaziranga_National_Park.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Beauty_of_Kaziranga_National_Park.jpg/960px-Beauty_of_Kaziranga_National_Park.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Kaziranga-National-Park.jpg"
+ },
+ {
+  "name": "other Cherrapunji",
+  "title": "Cherrapunji",
+  "page": "Cherrapunji",
+  "file": "Cherrapunji.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/f/ff/Cherrapunji.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  "f": "other-Cherrapunji.jpg"
+ },
+ {
+  "name": "other Dawki",
+  "title": "Dawki",
+  "page": "Dawki",
+  "file": "960px-Umngot_river,_Dawki.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Umngot_river%2C_Dawki.jpg/960px-Umngot_river%2C_Dawki.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Dawki.jpg"
+ },
+ {
+  "name": "other Auli, India",
+  "title": "Auli, India",
+  "page": "Auli, India",
+  "file": "960px-Auli_Himalayas.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Auli_Himalayas.jpg/960px-Auli_Himalayas.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Auli-India.jpg"
+ },
+ {
+  "name": "other Chopta",
+  "title": "Chopta",
+  "page": "Chopta",
+  "file": "960px-Chopta,_starting_point_for_treks_to_Tungnath_and_Chandrashila.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Chopta%2C_starting_point_for_treks_to_Tungnath_and_Chandrashila.jpg/960px-Chopta%2C_starting_point_for_treks_to_Tungnath_and_Chandrashila.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Chopta.jpg"
+ },
+ {
+  "name": "other Tungnath",
+  "title": "Tungnath",
+  "page": "Tungnath",
+  "file": "960px-Tungnath_temple.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Tungnath_temple.jpg/960px-Tungnath_temple.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Tungnath.jpg"
+ },
+ {
+  "name": "other Valley of Flowers National Park",
+  "title": "Valley of Flowers National Park",
+  "page": "Valley of Flowers National Park",
+  "file": "960px-Valley_of_flowers_national_park,_Uttarakhand,_India_03_(edit).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Valley_of_flowers_national_park%2C_Uttarakhand%2C_India_03_%28edit%29.jpg/960px-Valley_of_flowers_national_park%2C_Uttarakhand%2C_India_03_%28edit%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Valley-of-Flowers-National-Park.jpg"
+ },
+ {
+  "name": "other Jim Corbett National Park",
+  "title": "Jim Corbett National Park",
+  "page": "Jim Corbett National Park",
+  "file": "960px-Bengal-Tiger_Corbett_Uttarakhand_Dec-2013.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Bengal-Tiger_Corbett_Uttarakhand_Dec-2013.jpg/960px-Bengal-Tiger_Corbett_Uttarakhand_Dec-2013.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Jim-Corbett-National-Park.jpg"
+ },
+ {
+  "name": "other Kasauli",
+  "title": "Kasauli",
+  "page": "Kasauli",
+  "file": "960px-Kasauli_hills.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Kasauli_hills.jpg/960px-Kasauli_hills.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Kasauli.jpg"
+ },
+ {
+  "name": "other Dharamshala",
+  "title": "Dharamshala",
+  "page": "Dharamshala",
+  "file": "960px-Dharamshala_03_(Cropped).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Dharamshala_03_%28Cropped%29.jpg/960px-Dharamshala_03_%28Cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Dharamshala.jpg"
+ },
+ {
+  "name": "other McLeod Ganj",
+  "title": "McLeod Ganj",
+  "page": "McLeod Ganj",
+  "file": "960px-McLeod_Ganj_Dharamkot_Dharmsala_Himachal_Pradesh_India_April_2014.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/McLeod_Ganj_Dharamkot_Dharmsala_Himachal_Pradesh_India_April_2014.jpg/960px-McLeod_Ganj_Dharamkot_Dharmsala_Himachal_Pradesh_India_April_2014.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-McLeod-Ganj.jpg"
+ },
+ {
+  "name": "other Dalhousie, India",
+  "title": "Dalhousie, India",
+  "page": "Dalhousie, India",
+  "file": "960px-Dalhouise_1.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Dalhouise_1.jpg/960px-Dalhouise_1.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Dalhousie-India.jpg"
+ },
+ {
+  "name": "other Khajjiar",
+  "title": "Khajjiar",
+  "page": "Khajjiar",
+  "file": "960px-Nature_of_Khajjiar.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Nature_of_Khajjiar.jpg/960px-Nature_of_Khajjiar.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Khajjiar.jpg"
+ },
+ {
+  "name": "other Bir, Himachal Pradesh",
+  "title": "Bir, Himachal Pradesh",
+  "page": "Bir, Himachal Pradesh",
+  "file": "960px-An_aerial_view_of_Bir,_Kangra_valley_sights_nature_culture_Himachal_Pradesh_India_2015.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/An_aerial_view_of_Bir%2C_Kangra_valley_sights_nature_culture_Himachal_Pradesh_India_2015.jpg/960px-An_aerial_view_of_Bir%2C_Kangra_valley_sights_nature_culture_Himachal_Pradesh_India_2015.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Bir-Himachal-Pradesh.jpg"
+ },
+ {
+  "name": "other Tirthan Valley",
+  "title": "Tirthan Valley",
+  "none": true
+ },
+ {
+  "name": "other Haridwar",
+  "title": "Haridwar",
+  "page": "Haridwar",
+  "file": "960px-Ganga_aarti_haridwar_01.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Ganga_aarti_haridwar_01.jpg/960px-Ganga_aarti_haridwar_01.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Haridwar.jpg"
+ },
+ {
+  "name": "other Lansdowne, India",
+  "title": "Lansdowne, India",
+  "page": "Lansdowne, India",
+  "file": "960px-Lansdowne_Landscape.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Lansdowne_Landscape.jpg/960px-Lansdowne_Landscape.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Lansdowne-India.jpg"
+ },
+ {
+  "name": "other Ayodhya",
+  "title": "Ayodhya",
+  "page": "Ayodhya",
+  "file": "960px-Shri_Ram_Janambhoomi_Mandir,_Ayodhya_Dham.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Shri_Ram_Janambhoomi_Mandir%2C_Ayodhya_Dham.jpg/960px-Shri_Ram_Janambhoomi_Mandir%2C_Ayodhya_Dham.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Ayodhya.jpg"
+ },
+ {
+  "name": "other Vrindavan",
+  "title": "Vrindavan",
+  "page": "Vrindavan",
+  "file": "960px-Iskon_Temple,_Vrindawan.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Iskon_Temple%2C_Vrindawan.jpg/960px-Iskon_Temple%2C_Vrindawan.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Vrindavan.jpg"
+ },
+ {
+  "name": "other Pachmarhi",
+  "title": "Pachmarhi",
+  "page": "Pachmarhi",
+  "file": "960px-Pachmarhi_valley_Madhya_Pradesh_INDIA.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Pachmarhi_valley_Madhya_Pradesh_INDIA.jpg/960px-Pachmarhi_valley_Madhya_Pradesh_INDIA.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Pachmarhi.jpg"
+ },
+ {
+  "name": "other Tarkarli",
+  "title": "Tarkarli",
+  "page": "Tarkarli",
+  "file": "960px-Tarkarli_Photo_by_Sandeep_Wairkar.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Tarkarli_Photo_by_Sandeep_Wairkar.jpg/960px-Tarkarli_Photo_by_Sandeep_Wairkar.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Tarkarli.jpg"
+ },
+ {
+  "name": "other Ganpatipule",
+  "title": "Ganpatipule",
+  "page": "Ganpatipule",
+  "file": "960px-A_Beach_at_GanapatiPule.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/A_Beach_at_GanapatiPule.jpg/960px-A_Beach_at_GanapatiPule.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Ganpatipule.jpg"
+ },
+ {
+  "name": "other Kolad",
+  "title": "Kolad",
+  "none": true
+ },
+ {
+  "name": "other Lavasa",
+  "title": "Lavasa",
+  "page": "Lavasa",
+  "file": "Lavasahills.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/60/Lavasahills.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  "f": "other-Lavasa.jpg"
+ },
+ {
+  "name": "other Bhandardara",
+  "title": "Bhandardara",
+  "page": "Bhandardara",
+  "file": "960px-Bhandardara_lake.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Bhandardara_lake.jpg/960px-Bhandardara_lake.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Bhandardara.jpg"
+ },
+ {
+  "name": "other Kalsubai",
+  "title": "Kalsubai",
+  "page": "Kalsubai",
+  "file": "960px-Kalasubai_from_base.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Kalasubai_from_base.jpg/960px-Kalasubai_from_base.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "f": "other-Kalsubai.jpg"
+ }
+]
