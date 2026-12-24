@@ -112,9 +112,12 @@ export type HotelResult = {
   refundable: boolean;
   roomName: string;
   board: string;
+  /** How far it is from the middle of the town that was searched. */
+  km?: number | null;
 };
 
-export type HotelSearch = { place: { placeId: string; name: string } | null; nights: number; occupancies: { adults: number }[]; hotels: HotelResult[]; mode: 'sandbox' | 'live' };
+/** `occupancies` says how the group was split into rooms, `wide` that places around the town were added. */
+export type HotelSearch = { place: { placeId: string; name: string } | null; nights: number; occupancies: { adults: number }[]; hotels: HotelResult[]; wide?: boolean; mode: 'sandbox' | 'live' };
 
 export type RoomOffer = { offerId: string; name: string; board: string; total: number; perNight: number; currency: string; refundable: boolean; cancelBy: string | null; photos: string[] };
 

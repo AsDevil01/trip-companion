@@ -83,6 +83,20 @@ export default function Plan() {
   };
 
   const [d, setD] = useState<Draft>(initial);
+  // Their tastes can come in after this screen opened (slow signal): fill in what is still blank.
+  const tasteKey = JSON.stringify(taste);
+  const [usedTaste, setUsedTaste] = useState(tasteKey);
+  if (tasteKey !== usedTaste) {
+    setUsedTaste(tasteKey);
+    setD((x) => ({
+      ...x,
+      budget: x.budget ?? taste.budget ?? null,
+      food: x.food === 'any' ? taste.food ?? 'any' : x.food,
+      pace: x.pace === 'relaxed' ? taste.pace ?? 'relaxed' : x.pace,
+      modes: x.modes.length ? x.modes : ((taste.modes ?? []) as TravelMode[]),
+      wishes: x.wishes || taste.notes || '',
+    }));
+  }
   const [words, setWords] = useState(params.text ?? '');
   // A screenshot of a travel post picked on Discover, and what came of reading a shared link or picture.
   const [shot, setShot] = useState(() => (params.shot === '1' ? takePendingShot() : null));
