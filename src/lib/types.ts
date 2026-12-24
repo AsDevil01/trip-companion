@@ -224,6 +224,8 @@ export type Booking = {
     requested?: { by: string; at: string; to: string };
     /** Who marked it booked. */
     booked_by?: string;
+    /** Booked for the plan before this one ("for Madikeri", "from Bengaluru"): kept so it can be cancelled. */
+    old?: { label: string; of: string; cancelled?: boolean };
     /** A stay booked in the app (test bookings in sandbox mode). */
     hotel?: { id: string; name: string; photo?: string | null; room?: string; board?: string; bookingId?: string; confirmation?: string; mode?: 'sandbox' | 'live'; refundable?: boolean };
   };

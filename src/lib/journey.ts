@@ -2,10 +2,11 @@
 // first day and gets home the morning after the last, so "the trip's dates" and "when you leave" are not the same day.
 // Times come from the ticket if someone added one, then the option the group chose, then the plan's own pick.
 import { TRAVEL_KINDS } from './bookingMeta';
-import { addDays, isoDay, shortDay } from './format';
+import { addDays, day, isoDay, shortDay } from './format';
+import { currentPick } from './picks';
 import { clockText, itemMinutes } from './today';
 import { departDay } from './travelDates';
-import type { Booking, BookingKind, TicketFields, TravelMode, TravelOption, Trip } from './types';
+import type { Booking, BookingKind, TicketFields, TravelMode, Trip } from './types';
 
 export type Ride = {
   booking: Booking | null;
@@ -40,8 +41,8 @@ export type Phase =
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const gap = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
 
-/** "Fri, 11 Dec 2026" or "11/12/2026" on a ticket, as a day, when it falls within a few days of `near`. */
-export function ticketDay(text: string | undefined, near: string): string | null {
+/** The day and month in "Fri, 11 Dec 2026", "11/12/2026" or "2026-12-11". */
+function dayMonth(text?: string): [number, number] | null {
   const s = (text ?? '').toLowerCase();
   let d = 0;
   let m = 0;
@@ -53,13 +54,29 @@ export function ticketDay(text: string | undefined, near: string): string | null
   else if (words && MONTHS.includes(words[2])) [d, m] = [Number(words[1]), MONTHS.indexOf(words[2]) + 1];
   else if (flipped && MONTHS.includes(flipped[1])) [d, m] = [Number(flipped[2]), MONTHS.indexOf(flipped[1]) + 1];
   else if (digits) [d, m] = [Number(digits[1]), Number(digits[2])];
-  if (!d || !m || d > 31 || m > 12) return null;
+  return !d || !m || d > 31 || m > 12 ? null : [d, m];
+}
+
+/** The date on a ticket as a day, when it falls within a few days of `near`. */
+export function ticketDay(text: string | undefined, near: string): string | null {
+  const [d, m] = dayMonth(text) ?? [];
+  if (!d || !m) return null;
   const y = Number(near.slice(0, 4));
   for (const year of [y, y + 1, y - 1]) {
-    const day = `${year}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-    if (Math.abs(gap(near, day)) <= 3) return day;
+    const it = `${year}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    if (Math.abs(gap(near, it)) <= 3) return it;
   }
   return null;
+}
+
+/** What to say when a ticket is for another day than the plan; null when it matches, or has no date to read. */
+export function ticketCheck(text: string | undefined, planned: string | null, what: 'leave' | 'head home' | 'check in'): string | null {
+  if (!planned || !dayMonth(text)) return null;
+  const on = ticketDay(text, planned);
+  if (on === planned) return null;
+  if (!on) return `This one is for ${text!.trim()}. You ${what} on ${day(planned)}. Is it the right ticket?`;
+  const n = gap(planned, on);
+  return `This one is for ${day(on)}, ${Math.abs(n)} ${Math.abs(n) === 1 ? 'day' : 'days'} ${n > 0 ? 'later' : 'earlier'} than planned.${what === 'check in' ? '' : ' The trip will go by your ticket.'}`;
 }
 
 /** "14h", "9h 30m", "1 day 4 hr" → minutes. */
@@ -86,7 +103,7 @@ function ride(trip: Trip, bookings: Booking[], back: boolean): Ride | null {
   if (!base) return null;
   const legs = (back ? trip.plan?.getting_back : trip.plan?.getting_there) ?? [];
   const booking = legBooking(bookings, back);
-  const chosen = booking?.details.option as TravelOption | undefined;
+  const chosen = currentPick(legs, booking);
   const o = chosen && 'depart' in chosen ? chosen : (legs.find((l) => l.best) ?? legs[0]);
   const ticket = booking?.status === 'booked' ? ((booking.details.ticket as TicketFields | undefined) ?? null) : null;
   if (!o && !ticket) return null;

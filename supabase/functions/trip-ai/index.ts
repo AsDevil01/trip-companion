@@ -4,7 +4,8 @@
 // members wait for a planner's tap.
 import { admin, askAI, caller, cors, fail, json, logCall, underQuota } from './shared.ts';
 import { applyOps, type BookingRow, type ExpenseRow, ITEM_KINDS, type Member, type Op, OPS, snapshot, type State, type TripRow } from './ops.ts';
-import { isQuestion } from './words.ts';
+import { findMore } from './more.ts';
+import { chatLine, isQuestion } from './words.ts';
 
 const itemSchema = {
   type: 'object',
@@ -108,6 +109,7 @@ Rules for changes:
 - Keep realistic times and travel between places; keep meals; don't touch booked travel unless asked.
 - "I paid 1200 for dinner" means add_expense paid by the person asking. "Make it cheaper" or other vague asks: suggest 2–4 concrete options in "choices" instead of guessing.
 - Only fill the fields of the change you are making. Never rename the trip unless asked.
+- Answer only the message after "asks:". The recent chat is background: don't answer older questions in it. The snapshot is the plan as it is now; a suggestion that wasn't applied, or a change that was undone, is not in it, so leave it out unless they ask for it now ("yes", "go with that one").
 - One message can hold several changes ("4 of us, by train, and veg food" is set_trip + set_travel). Make all of them.
 - A question or an ask for ideas ("what should we drop?", "should we skip the fort?", "suggest a lunch place near the falls") is not a go-ahead: answer it, and put the change you'd recommend in "changes". The app shows it as a suggestion to apply with one tap, so say "I'd suggest …" and never that it is done. Only a clear request ("drop the fort", "can you move lunch to 2 PM") is made at once.
 - For a planner, every change asked for plainly is made at once and can be undone. Deleting expenses, changing something already booked (the snapshot says which bookings are booked), and plan changes asked by a member (not a planner) are sent as a suggestion a planner applies with one tap: for those say "I've suggested …" and never claim it is done.
@@ -207,6 +209,8 @@ async function commit(tripId: string, before: Loaded, out: State, actor: string,
         status: b.status,
         status_source: b.status_source,
         details: b.details,
+        amount: b.amount,
+        paid_by: b.paid_by,
       })
       .eq('id', b.id);
   const added: string[] = [];
@@ -300,118 +304,6 @@ function repin(ops: Pinned[], s: Loaded, unchanged: boolean): Op[] | null {
   return out;
 }
 
-/**
- * Asks the AI for more ways to travel (optionally of one mode) or more stays, not repeating the ones the plan has.
- * Returns only the new options; the caller saves them.
- */
-// deno-lint-ignore no-explicit-any
-async function findMore(t: any, which: 'there' | 'back' | 'stay', mode: string | null, userId: string, deadlineMs: number) {
-  const plan = t.plan ?? {};
-  const listKey = which === 'stay' ? 'stays' : which === 'back' ? 'getting_back' : 'getting_there';
-  const have: Record<string, unknown>[] = Array.isArray(plan[listKey]) ? plan[listKey] : [];
-  if (have.length >= 10) return { listKey, fresh: [] as Record<string, unknown>[] };
-  const from = which === 'back' ? t.destination : t.start_city;
-  const to = which === 'back' ? t.start_city : t.destination;
-  const travelItem = {
-    type: 'object',
-    properties: {
-      mode: {
-        type: 'string',
-        enum: ['bus', 'train', 'flight', 'drive', 'cab'],
-      },
-      title: {
-        type: 'string',
-        description: 'Operator and type, e.g. "IndiGo 6E 5312" or "KSRTC Airavat sleeper"',
-      },
-      depart: { type: 'string', description: 'Like "10:45 PM"' },
-      arrive: { type: 'string' },
-      duration: { type: 'string' },
-      price_per_person: { type: 'integer' },
-      depart_date: { type: 'string', description: 'YYYY-MM-DD' },
-      note: { type: 'string' },
-    },
-    required: ['mode', 'title', 'depart', 'arrive', 'duration', 'price_per_person', 'depart_date'],
-  };
-  const stayItem = {
-    type: 'object',
-    properties: {
-      name: { type: 'string' },
-      kind: { type: 'string' },
-      area: { type: 'string' },
-      price_per_night: {
-        type: 'integer',
-        description: 'Per room per night in rupees',
-      },
-      rooms: { type: 'integer' },
-      note: { type: 'string' },
-    },
-    required: ['name', 'kind', 'area', 'price_per_night', 'rooms'],
-  };
-  const moreSchema = {
-    type: 'object',
-    properties: {
-      options: {
-        type: 'array',
-        items: which === 'stay' ? stayItem : travelItem,
-        minItems: 3,
-      },
-    },
-    required: ['options'],
-  };
-  const known = have.map((o) => (which === 'stay' ? `${o.name} (${o.kind}, ₹${o.price_per_night}/night)` : `${o.mode} ${o.title} ${o.depart}`)).join('; ');
-  const ask =
-    which === 'stay'
-      ? `Suggest 4 more places to stay in or near ${t.destination} for ${t.travellers} people, ${t.start_date} to ${t.end_date}, across price levels (budget, mid-range, nicer) and types. Not these: ${known || 'none'}. Give rooms needed for the group and typical price per room per night in rupees.`
-      : `Suggest 4 more ${mode ? `${mode} options` : 'ways'} to travel from ${from} to ${to} for ${t.travellers} people, leaving around ${which === 'back' ? t.end_date : t.start_date}. ${mode ? `Only ${mode}s, on other operators or at other departure times than` : 'Cover other modes, and other departure times or operators, than'} these: ${known || 'none'}. Typical fares per person in rupees; an overnight journey that arrives on ${t.start_date} morning leaves the day before.`;
-  const r = await askAI<{ options: Record<string, unknown>[] }>({
-    task: 'chat',
-    system:
-      'You suggest realistic travel and stay options for an Indian trip-planning app. Use real operators, trains, airlines and stays only when you are confident they exist on that route or in that place today; otherwise describe the option. Never list airlines that have stopped flying (Go First, Jet Airways, Kingfisher), and never make up flight or train numbers: write "IndiGo evening flight" unless you are sure of the number. When the place has no airport or station, name the nearest one in the title and include the last leg (e.g. "IndiGo to Goa (Dabolim) + 2.5h cab"). Prices are typical estimates, never live fares.',
-    parts: [{ text: ask }],
-    schema: moreSchema,
-    maxTokens: 3000,
-    temperature: 0.5,
-    deadlineMs,
-  });
-  await logCall(userId, 'trip-ai', true, { model: r.model, ms: r.ms });
-  const n = (v: unknown, hi = 500000) => Math.max(0, Math.min(hi, Math.round(Number(v) || 0)));
-  const base = which === 'back' ? t.end_date : t.start_date;
-  const near = (d: unknown) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && base && Math.abs(Date.parse(d) - Date.parse(base)) <= 2 * 86_400_000;
-  const seen = new Set(have.map((o) => String(which === 'stay' ? o.name : `${o.title}|${o.depart}`).toLowerCase()));
-  const fresh = (Array.isArray(r.data.options) ? r.data.options : [])
-    .map((o) =>
-      which === 'stay'
-        ? {
-            name: str(o.name, 100),
-            kind: str(o.kind, 40),
-            area: str(o.area, 80),
-            price_per_night: n(o.price_per_night),
-            rooms: Math.max(1, Math.min(20, n(o.rooms))) || 1,
-            note: str(o.note, 200) || undefined,
-            best: false,
-          }
-        : {
-            mode: ['bus', 'train', 'flight', 'drive', 'cab'].includes(String(o.mode)) ? String(o.mode) : (mode ?? 'bus'),
-            title: str(o.title, 100),
-            depart: str(o.depart, 30),
-            arrive: str(o.arrive, 30),
-            duration: str(o.duration, 30),
-            price_per_person: n(o.price_per_person),
-            depart_date: near(o.depart_date) ? String(o.depart_date) : (base ?? undefined),
-            note: str(o.note, 200) || undefined,
-            best: false,
-          },
-    )
-    .filter((o) => {
-      const k = String('name' in o ? o.name : `${o.title}|${o.depart}`).toLowerCase();
-      if (!('name' in o ? o.name : o.title) || seen.has(k)) return false;
-      seen.add(k);
-      return true;
-    })
-    .slice(0, 10 - have.length);
-  return { listKey, fresh: fresh as Record<string, unknown>[] };
-}
-
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (req.method !== 'POST') return fail('Use POST', 405);
@@ -484,17 +376,15 @@ Deno.serve(async (req) => {
     // A trip planned again for a new place replaced its open bookings: put the old ones back.
     if ((op.after.added_bookings ?? []).length) await a.from('bookings').delete().in('id', op.after.added_bookings).neq('status', 'booked');
     for (const b of (op.before.removed_bookings ?? []) as Record<string, unknown>[]) await a.from('bookings').upsert({ ...b, trip_id: op.trip_id });
-    for (const b of op.before.bookings as BookingRow[])
+    for (const b of op.before.bookings as BookingRow[]) {
+      const after = (op.after.bookings as BookingRow[]).find((x) => x.id === b.id);
+      // What was paid comes back only if this change took it off (someone may have filled it in since).
+      const paid = after && (after.amount !== b.amount || after.paid_by !== b.paid_by) ? { amount: b.amount, paid_by: b.paid_by } : {};
       await a
         .from('bookings')
-        .update({
-          kind: b.kind,
-          title: b.title,
-          status: b.status,
-          status_source: b.status_source,
-          details: b.details,
-        })
+        .update({ kind: b.kind, title: b.title, status: b.status, status_source: b.status_source, details: b.details, ...paid })
         .eq('id', b.id);
+    }
     if ((op.after.added_expenses ?? []).length) await a.from('expenses').delete().in('id', op.after.added_expenses);
     for (const e of (op.before.removed_expenses ?? []) as ExpenseRow[])
       await a.from('expenses').upsert({
@@ -608,12 +498,14 @@ Deno.serve(async (req) => {
   let state = await load(body.trip_id);
   const trip = state.trip!;
   const me = state.members.find((m) => m.user_id === user.id);
-  const { data: recent } = await a.from('messages').select('user_id,kind,body,visible_to,created_at').eq('trip_id', trip.id).order('created_at', { ascending: false }).limit(12);
+  const { data: recent } = await a.from('messages').select('user_id,kind,body,visible_to,created_at,status:payload->>status').eq('trip_id', trip.id).order('created_at', { ascending: false }).limit(12);
   const nameOf = new Map(state.members.map((m) => [m.user_id, m.name]));
+  // This message is asked on its own below, so it isn't repeated here.
+  const asked = (recent ?? []).findIndex((m) => m.kind === 'user' && m.user_id === user.id && str(m.body, 1200).endsWith(text));
   const chat = (recent ?? [])
-    .filter((m) => !m.visible_to || m.visible_to === user.id)
+    .filter((m, i) => i !== asked && (!m.visible_to || m.visible_to === user.id))
     .reverse()
-    .map((m) => `${m.kind === 'ai' ? 'Trip AI' : m.kind === 'system' || m.kind === 'action' ? 'App' : (nameOf.get(m.user_id) ?? 'Someone')}: ${str(m.body, 300)}`);
+    .map((m) => chatLine(m, nameOf.get(m.user_id) ?? 'Someone'));
   const snap = snapshot({
     trip: tripRow(trip),
     bookings: state.bookings,
@@ -638,7 +530,7 @@ Deno.serve(async (req) => {
       system: SYSTEM,
       parts: [
         {
-          text: `Today is ${new Date().toISOString().slice(0, 10)}.\n${snap}\n${prefs}\n\nRecent chat:\n${chat.join('\n') || '(none)'}\n\n${me?.name ?? 'Guest'} (${me?.role === 'owner' || me?.role === 'planner' ? 'planner' : 'member'}) asks: ${text}`,
+          text: `Today is ${new Date().toISOString().slice(0, 10)}.\n${snap}\n${prefs}\n\nRecent chat (background):\n${chat.join('\n') || '(none)'}\n\n${me?.name ?? 'Guest'} (${me?.role === 'owner' || me?.role === 'planner' ? 'planner' : 'member'}) asks: ${text}`,
         },
       ],
       schema,

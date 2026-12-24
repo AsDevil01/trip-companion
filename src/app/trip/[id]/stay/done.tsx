@@ -47,7 +47,7 @@ export default function StayDone() {
         const existing = (co.bookingId && bookings.find((b) => b.id === co.bookingId)) || bookings.find((b) => b.kind === 'stay' && b.status === 'to_book');
         const amount = out.price || co.total;
         if (existing) {
-          await updateBooking(existing.id, { status: 'booked', status_source: out.mode === 'sandbox' ? 'test booking in the app' : 'booked in the app', amount, paid_by: me, details: { ...existing.details, ...details } });
+          await updateBooking(existing.id, { title: `Stay · ${co.hotelName}`.slice(0, 160), status: 'booked', status_source: out.mode === 'sandbox' ? 'test booking in the app' : 'booked in the app', amount, paid_by: me, details: { ...existing.details, ...details } });
         } else {
           await addBooking({ trip_id: trip.id, kind: 'stay', title: `Stay · ${co.hotelName}`, status: 'booked', status_source: 'booked in the app', amount, paid_by: me, details });
         }

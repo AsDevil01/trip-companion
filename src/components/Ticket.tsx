@@ -5,6 +5,7 @@ import { Icon } from '@/components/Icon';
 import { Row, T } from '@/components/ui';
 import { kindIcon } from '@/lib/bookingMeta';
 import { day } from '@/lib/format';
+import { clockText, itemMinutes } from '@/lib/today';
 import type { BookingKind, TicketFields } from '@/lib/types';
 import { useTheme } from '@/theme';
 
@@ -53,15 +54,29 @@ export function Ticket({ kind, t, foot }: { kind: BookingKind; t: TicketFields; 
   );
 }
 
+/** "Bengaluru (Majestic)" is the city, and the stop you get on or off at. */
+const cityAndStop = (place?: string): [string, string] => {
+  const m = /^([^(]+)\(([^)]+)\)/.exec(place ?? '');
+  return [(m?.[1] ?? place ?? '').split(',')[0].trim(), m?.[2].trim() ?? ''];
+};
+
 function End({ place, time, right }: { place?: string; time?: string; right?: boolean }) {
+  const [city, stop] = cityAndStop(place);
+  const at = itemMinutes(time);
+  const align = right ? ({ textAlign: 'right' } as const) : null;
   return (
-    <View style={{ maxWidth: '40%', alignItems: right ? 'flex-end' : 'flex-start' }}>
-      <T v="display" lines={1} style={{ fontSize: 25, lineHeight: 32 }}>
-        {(place ?? '').split(',')[0] || '–'}
+    <View style={{ maxWidth: '42%', alignItems: right ? 'flex-end' : 'flex-start' }}>
+      <T v="display" lines={2} style={[{ fontSize: city.length > 11 ? 20 : 25, lineHeight: city.length > 11 ? 25 : 32 }, align]}>
+        {city || '–'}
       </T>
       {time ? (
         <T c="textSecondary" style={{ fontVariant: ['tabular-nums'] }}>
-          {time}
+          {at != null ? clockText(at) : time}
+        </T>
+      ) : null}
+      {stop ? (
+        <T v="caption" c="textSecondary" lines={2} style={align ?? undefined}>
+          {stop}
         </T>
       ) : null}
     </View>

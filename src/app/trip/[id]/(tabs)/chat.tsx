@@ -166,7 +166,8 @@ function ChatScreen() {
     } finally {
       setSending(false);
     }
-  };  useEffect(() => {
+  };
+  useEffect(() => {
     if (!params.go || !params.q || asked.current === params.go) return;
     asked.current = params.go;
     send(params.q);
@@ -319,7 +320,7 @@ function ChatScreen() {
         )}
         {handOver && !thinking ? (
           <View style={{ alignSelf: 'flex-start', maxWidth: '88%', backgroundColor: c.ai, borderRadius: 10, borderBottomLeftRadius: 4, padding: 12, gap: 8 }}>
-            <T v="body">That went to the group. Want Trip AI to make the change in the plan?</T>
+            <T v="body">{`That went to the group. Want Trip AI to ${/\?\s*$/.test(handOver) && !/\b(can|could|let'?s)\b/i.test(handOver) ? 'answer it' : 'make the change in the plan'}?`}</T>
             <Row gap={8}>
               <Button
                 label="Ask Trip AI"

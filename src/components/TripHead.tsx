@@ -65,6 +65,9 @@ export function TripHead({ trip, members, bookings, here, fresh, inChat, onBack,
     const max = room - tight;
     let raf = 0;
     let y = 0;
+    // Folded, the name sits between the back button and the ones on the right (their words are tucked away by then).
+    const small = 19 / size;
+    const right = 12 + 36 + (inChat ? 0 : 8 + (fresh ? 62 : 36)) + 12;
     const put = () => {
       raf = 0;
       const s = Math.min(max, Math.max(0, y));
@@ -73,7 +76,11 @@ export function TripHead({ trip, members, bookings, here, fresh, inChat, onBack,
       set(head.current, `translateY(${-s}px)`);
       set(tools.current, `translateY(${s}px)`);
       set(picture.current, `translateY(${s * 0.45}px)`);
-      set(name.current, `translate(${44 * p}px, ${16 * p}px) scale(${1 - (1 - 19 / size) * p})`);
+      set(name.current, `translate(${44 * p}px, ${16 * p}px) scale(${1 - (1 - small) * p})`);
+      if (name.current && head.current) {
+        const all = head.current.clientWidth - 40;
+        name.current.style.width = p ? `${Math.round(all + (Math.min(all, (all + 40 - 64 - right) / small) - all) * p)}px` : '';
+      }
       if (sub.current) sub.current.style.opacity = String(Math.max(0, 1 - p * 2.4));
       if (head.current) head.current.dataset.tight = p > 0.55 ? '1' : '';
       setFolded(p > 0.55);
@@ -101,7 +108,7 @@ export function TripHead({ trip, members, bookings, here, fresh, inChat, onBack,
       clearTimeout(u);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [host, room, tight, inChat, path, size]);
+  }, [host, room, tight, inChat, path, size, fresh]);
 
   return (
     <View

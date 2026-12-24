@@ -9,7 +9,7 @@ import { PlaceHead } from '@/components/TripHead';
 import { Back, Button, Card, Chip, Col, Empty, Eyebrow, Row, Screen, Sheet, T, useToast } from '@/components/ui';
 import { askTrip, sendMessage, updatePlan } from '@/lib/api';
 import { track } from '@/lib/analytics';
-import { itemIcon, kindIcon, TRAVEL_KINDS } from '@/lib/bookingMeta';
+import { bookingTitle, itemIcon, kindIcon, TRAVEL_KINDS } from '@/lib/bookingMeta';
 import { tripWeather, weatherLabel, type DayWeather } from '@/lib/extras';
 import { addDays, compactRange, day, inr, isoDay, placeName } from '@/lib/format';
 import { inBy, partOfDay, phaseOf, rides, ticketLine } from '@/lib/journey';
@@ -414,7 +414,7 @@ export default function Today() {
                   <Row gap={8}>
                     <Icon name={kindIcon[b.kind]} size={16} color={c.text} />
                     <T v="bodyStrong" style={{ flex: 1 }}>
-                      {b.title.replace(' · ', ': ')}
+                      {bookingTitle(b).replace(' · ', ': ')}
                     </T>
                   </Row>
                   {tk ? (

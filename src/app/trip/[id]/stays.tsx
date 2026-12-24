@@ -11,6 +11,7 @@ import { track } from '@/lib/analytics';
 import { cleanBoard, ratingText, roomsFor } from '@/lib/hotels';
 import { inr, nightsBetween, placeName, range } from '@/lib/format';
 import { partnerLinks } from '@/lib/partners';
+import { perPerson } from '@/lib/picks';
 import { placeAt } from '@/lib/places';
 import { useTrip } from '@/lib/trip';
 import type { HotelResult, HotelSearch } from '@/lib/types';
@@ -20,7 +21,7 @@ type Sort = 'top' | 'price' | 'rating';
 
 export default function Stays() {
   const { bid } = useLocalSearchParams<{ bid?: string }>();
-  const { trip } = useTrip();
+  const { trip, bookings } = useTrip();
   const { c, dark } = useTheme();
   // What the person changed; until then the trip's own place and rooms (the trip may still be loading on first render).
   const [wherePick, setWhere] = useState<string | null>(null);
@@ -91,7 +92,7 @@ export default function Stays() {
 
   // What the plan set aside for the stay, per night for the whole group.
   const planNights = Math.max(1, nightsBetween(trip?.start_date, trip?.end_date));
-  const budgetNight = ((trip?.plan?.per_person?.stay ?? 0) * people) / planNights;
+  const budgetNight = (((trip && perPerson(trip, bookings)?.stay) ?? 0) * people) / planNights;
   const list = useMemo(() => {
     let h = (res?.hotels ?? []).slice();
     if (freeCancel) h = h.filter((x) => x.refundable);

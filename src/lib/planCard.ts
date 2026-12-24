@@ -7,7 +7,8 @@ import type { Trip } from './types';
 
 export const canDrawCard = () => typeof document !== 'undefined' && !!document.createElement('canvas').getContext;
 
-export async function drawPlanCard(trip: Trip, o: { cost: boolean; people: number }): Promise<Blob | null> {
+/** `each`: the cost per person to print; 0 leaves it out. */
+export async function drawPlanCard(trip: Trip, o: { each: number; people: number }): Promise<Blob | null> {
   const s = canDrawCard() ? await sheet() : null;
   if (!s) return null;
   const { canvas, ctx } = s;
@@ -50,19 +51,19 @@ export async function drawPlanCard(trip: Trip, o: { cost: boolean; people: numbe
     ctx.font = `28px ${SANS_B}`;
     ctx.fillText(`And ${more} more ${more === 1 ? 'day' : 'days'} in the app`, 64, Math.min(y + 24, H - 134));
   }
-  footer(ctx, o.cost && plan?.per_person?.total ? { left: `About ${inr(plan.per_person.total)} each`, note: 'An estimate. Check prices when you book.' } : {});
+  footer(ctx, o.each ? { left: `About ${inr(o.each)} each`, note: 'An estimate. Check prices when you book.' } : {});
   return save(canvas);
 }
 
 /** The plan as plain text, for a WhatsApp message. */
-export function planText(trip: Trip, o: { cost: boolean; link: string }): string {
+export function planText(trip: Trip, o: { each: number; link: string }): string {
   const plan = trip.plan;
   const lines = [`*${trip.title}*`, range(trip.start_date, trip.end_date)];
   (plan?.days ?? []).forEach((d, i) => {
     const stops = d.items.filter((it) => it.kind === 'sight' || it.kind === 'activity').map((it) => it.title);
     if (stops.length) lines.push(`Day ${i + 1}: ${stops.slice(0, 4).join(', ')}`);
   });
-  if (o.cost && plan?.per_person?.total) lines.push(`About ${inr(plan.per_person.total)} each (estimate)`);
+  if (o.each) lines.push(`About ${inr(o.each)} each (estimate)`);
   lines.push(`See the plan and join: ${o.link}`);
   return lines.join('\n');
 }

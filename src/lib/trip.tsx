@@ -4,11 +4,14 @@ import { loadTripBundle } from './api';
 import { useAuth } from './auth';
 import { niceError, supabase } from './supabase';
 import { isOffline, onConnection, savedTrip, saveTrip } from './offline';
+import { isOld } from './picks';
 import type { Booking, Expense, Member, Message, Settlement, Trip, TripPlan } from './types';
 
 type Bundle = Awaited<ReturnType<typeof loadTripBundle>>;
 
 type TripCtx = Bundle & {
+  /** Booked for the place or city before the plan changed, and not cancelled yet. `bookings` leaves these out. */
+  oldBookings: Booking[];
   loading: boolean;
   error: string | null;
   refresh: () => Promise<void>;
@@ -166,6 +169,8 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
     const gone = (uid: string) => (b.former[uid] ? b.former[uid] : '');
     return {
       ...b,
+      bookings: b.bookings.filter((x) => !isOld(x)),
+      oldBookings: b.bookings.filter((x) => isOld(x) && !x.details.old?.cancelled),
       loading,
       error,
       refresh,

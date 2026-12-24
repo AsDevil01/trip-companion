@@ -7,20 +7,22 @@ import { Button, Card, Row, Screen, T } from '@/components/ui';
 import { track } from '@/lib/analytics';
 import { inr, range } from '@/lib/format';
 import { whatsappShare } from '@/lib/partners';
+import { perPerson } from '@/lib/picks';
 import { myShare } from '@/lib/settle';
 import { useTrip } from '@/lib/trip';
 import { sightPlace } from '@/lib/photos';
 import { useTheme } from '@/theme';
 
 export default function Story() {
-  const { trip, expenses, members, me } = useTrip();
+  const { trip, bookings, expenses, members, me } = useTrip();
   const { c } = useTheme();
   if (!trip) return null;
   const plan = trip.plan;
   const places = new Set((plan?.days ?? []).flatMap((d) => d.items.filter((i) => i.kind === 'sight' || i.kind === 'activity').map((i) => i.title))).size;
   const spent = myShare(expenses, me);
-  const planned = plan?.per_person.total ?? 0;
-  const diff = planned - spent;
+  const planned = perPerson(trip, bookings)?.total ?? 0;
+  // From the rounded amounts, so the sum adds up on screen.
+  const diff = Math.round(planned) - Math.round(spent);
   const highlights = (plan?.days ?? []).flatMap((d) => d.items.filter((i) => i.kind === 'sight' || i.kind === 'activity')).slice(0, 3);
 
   const share = () => {

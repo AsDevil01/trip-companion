@@ -8,6 +8,7 @@ import { Button, Card, Chip, Col, Row, Screen, Sheet, T, useToast } from '@/comp
 import { claimTripPerson, deleteExpense } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { inr } from '@/lib/format';
+import { perPerson } from '@/lib/picks';
 import { balances, myTransfers } from '@/lib/settle';
 import { useTrip } from '@/lib/trip';
 import type { Expense } from '@/lib/types';
@@ -17,7 +18,7 @@ import { radius } from '@/theme/tokens';
 const web = Platform.OS === 'web';
 
 export default function Expenses() {
-  const { trip, expenses, settlements, me, nameOf, realName, canPost, canEdit, members, refresh, notJoined } = useTrip();
+  const { trip, bookings, expenses, settlements, me, nameOf, realName, canPost, canEdit, members, refresh, notJoined } = useTrip();
   const { c } = useTheme();
   const toast = useToast();
   const [open, setOpen] = useState<Expense | null>(null);
@@ -37,7 +38,7 @@ export default function Expenses() {
   const mine = bal.get(me) ?? 0;
   const { owedToMe, iOwe } = myTransfers(bal, me);
   const base = `/trip/${trip.id}`;
-  const planned = (trip.plan?.per_person?.total ?? 0) * (trip.travellers ?? 0);
+  const planned = (perPerson(trip, bookings)?.total ?? 0) * (trip.travellers ?? 0);
   const mineToClaim = notJoined.filter((p) => p.created_by !== me);
   const claimed = mineToClaim.find((p) => p.id === claim);
   const doClaim = async () => {
