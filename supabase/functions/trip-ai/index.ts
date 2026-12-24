@@ -4,6 +4,7 @@
 // members wait for a planner's tap.
 import { admin, askAI, caller, cors, fail, json, logCall, underQuota } from './shared.ts';
 import { applyOps, type BookingRow, type ExpenseRow, ITEM_KINDS, type Member, type Op, OPS, snapshot, type State, type TripRow } from './ops.ts';
+import { isQuestion } from './words.ts';
 
 const itemSchema = {
   type: 'object',
@@ -120,19 +121,6 @@ const str = (v: unknown, max = 200) =>
   String(v ?? '')
     .trim()
     .slice(0, max);
-/**
- * Asking for advice ("what should we drop?", "suggest a lunch place near the falls"), not for a change ("can you drop
- * X?", "suggest a cafe and add it to day 2").
- */
-export function isQuestion(text: string): boolean {
-  const t = text.trim().toLowerCase().replace(/^(hey|hi|ok|okay|so|hmm|also|and|btw)[,!.\s]+/, '');
-  if (/^(?:(?:can|could|would|will) (?:you|u) |pl(?:ea)?se? |pls )?(suggest|recommend|tell (me|us)|explain|compare|list|(any |give (me|us) |share )?(some |a few )?(ideas|suggestions|recommendations|options)\b)/.test(t))
-    return !/\b(and|then|,)\s*(add|put|swap|replace|change|move|make|include|drop|remove|update|book)\b/.test(t);
-  if (/^(can|could|would|will) (you|u)\b|^pl(ea)?s(e)?\b|^pls\b|^let'?s\b|^go ahead\b|^do it\b|^yes\b|^yeah\b|^sure\b|^ok\b/.test(t)) return false;
-  if (/^(what|which|should|shall|is|are|was|do|does|did|how|why|where|when|who|any|anything|would it|will it|isn'?t|aren'?t|kya|kaun|kitna)\b/.test(t)) return true;
-  return /\?\s*$/.test(t) && !/\b(please|pls)\b/.test(t);
-}
-
 /** Same JSON regardless of key order, so what was written can be compared with what is there now. */
 const canon = (x: unknown): string =>
   x === null || typeof x !== 'object'
