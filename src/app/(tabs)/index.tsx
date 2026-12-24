@@ -25,6 +25,7 @@ import { sceneFor } from '@/lib/paper/match';
 import { skyAt } from '@/lib/paper/sky';
 import { whereIs } from '@/lib/paper/where';
 import { setPendingShot } from '@/lib/pending';
+import { isOld } from '@/lib/picks';
 import { supabase } from '@/lib/supabase';
 import { nextIndex } from '@/lib/today';
 import type { Booking, Trip } from '@/lib/types';
@@ -72,7 +73,7 @@ export default function Home() {
           setNext(n);
           if (!n) return;
           const { data } = await supabase.from('bookings').select('id, kind, title, status, details').eq('trip_id', n.id);
-          setThings((data ?? []) as Booking[]);
+          setThings(((data ?? []) as Booking[]).filter((b) => !isOld(b)));
         })
         .catch(() => {});
     }, []),

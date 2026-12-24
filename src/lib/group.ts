@@ -111,11 +111,12 @@ export function pickPatch(b: Booking, o: TravelOption | StayOption): Partial<Boo
   const mainLeg = TRAVEL_KINDS.includes(b.kind) && /^getting (there|back)\b/i.test(b.title);
   const t = 'mode' in o ? (o as TravelOption) : null;
   const switchMode = mainLeg && t && t.mode !== b.kind && TRAVEL_KINDS.includes(t.mode as never);
-  // A stay's title names the place, so it follows the pick.
+  // The title names the bus or the place to stay, so it follows the pick.
   const stay = b.kind === 'stay' && 'name' in o && /^stay\b/i.test(b.title) ? { title: `Stay · ${(o as StayOption).name}`.slice(0, 160) } : {};
   return {
     details: { ...b.details, option: o },
     ...stay,
-    ...(switchMode ? { kind: t!.mode as Booking['kind'], title: `${back ? 'Getting back' : 'Getting there'} · ${t!.title}`.slice(0, 160) } : {}),
+    ...(mainLeg && t ? { title: `${back ? 'Getting back' : 'Getting there'} · ${t.title}`.slice(0, 160) } : {}),
+    ...(switchMode ? { kind: t!.mode as Booking['kind'] } : {}),
   };
 }

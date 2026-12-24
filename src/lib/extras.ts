@@ -38,6 +38,7 @@ export async function tripGeo(tripId: string, fresh = false): Promise<TripGeo> {
 
 // ---------- weather (Open-Meteo: free, no key) ----------
 export type DayWeather = { date: string; max: number; min: number; rain: number; code: number };
+/** `date` is always a day of this trip, also when the numbers are from the same dates last year. */
 export type TripWeather = { days: DayWeather[]; kind: 'forecast' | 'last-year' };
 
 const wcache = new Map<string, TripWeather | null>();
@@ -54,8 +55,8 @@ export async function tripWeather(lat: number, lon: number, start: string, end: 
     url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=${daily}&timezone=Asia%2FKolkata&start_date=${start < today ? today : start}&end_date=${last > addDays(today, 15) ? addDays(today, 15) : last}`;
   } else {
     kind = 'last-year';
-    const y = (s: string) => `${Number(s.slice(0, 4)) - 1}${s.slice(4)}`;
-    const ly = (s: string) => (s >= today ? y(s) : s);
+    const y = (s: string) => `${Number(s.slice(0, 4)) - 1}${s.slice(4).replace('-02-29', '-02-28')}`;
+    const ly = (s: string) => (start >= today ? y(s) : s);
     url = `https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&daily=${daily}&timezone=Asia%2FKolkata&start_date=${ly(start)}&end_date=${ly(last)}`;
   }
   try {
@@ -64,7 +65,7 @@ export async function tripWeather(lat: number, lon: number, start: string, end: 
     const j = await r.json();
     const d = j.daily ?? {};
     const days: DayWeather[] = (d.time ?? []).map((t: string, i: number) => ({
-      date: t,
+      date: kind === 'last-year' ? addDays(start, i) : t,
       max: Math.round(d.temperature_2m_max?.[i] ?? 0),
       min: Math.round(d.temperature_2m_min?.[i] ?? 0),
       rain: Math.round((d.precipitation_sum?.[i] ?? 0) * 10) / 10,

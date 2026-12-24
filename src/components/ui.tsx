@@ -544,12 +544,12 @@ export function Empty({ icon = 'compass', title, sub, action }: { icon?: IconNam
 
 export function Notice({ icon = 'info', children, tone = 'tag' }: { icon?: IconName; children: ReactNode; tone?: 'tag' | 'ai' | 'warn' }) {
   const { c } = useTheme();
-  const bg = tone === 'ai' ? c.ai : tone === 'warn' ? c.sunken : c.tag;
+  const bg = tone === 'ai' ? c.ai : tone === 'warn' ? c.alertSoft : c.tag;
   const fg = tone === 'tag' ? c.tagText : c.text;
   return (
     <View style={{ flexDirection: 'row', gap: 10, backgroundColor: bg, borderRadius: radius.tile, paddingVertical: 11, paddingHorizontal: 13, alignItems: 'flex-start' }}>
       <View style={{ paddingTop: 1 }}>
-        <Icon name={icon} size={16} color={tone === 'ai' ? c.aiIcon : fg} />
+        <Icon name={icon} size={16} color={tone === 'ai' ? c.aiIcon : tone === 'warn' ? c.alert : fg} />
       </View>
       <View style={{ flex: 1 }}>
         {typeof children === 'string' ? (

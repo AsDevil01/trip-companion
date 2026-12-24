@@ -104,6 +104,19 @@ export function equalSplit(amount: number, people: string[], payer?: string) {
 }
 
 /**
+ * A chat line as Trip AI reads it. A suggestion nobody applied, or a change that was undone, is not in the plan, and the
+ * line says so: without that it reads like something the person asked for.
+ */
+export function chatLine(m: { kind: string; body: string | null; status?: string | null }, name: string): string {
+  const what = str(m.body, 300);
+  if (m.kind === 'ai') return `Trip AI: ${what}`;
+  if (m.kind === 'proposal') return `App: suggested but not applied, so not in the plan: ${what}`;
+  if (m.kind === 'action') return `App: ${m.status === 'undone' ? 'changed, then undone, so not in the plan' : 'changed the plan'}: ${what}`;
+  if (m.kind === 'system') return `App: ${what}`;
+  return `${name}${m.kind === 'poll' ? ' asked the group to vote' : ''}: ${what}`;
+}
+
+/**
  * Asking for advice ("what should we drop?", "suggest a lunch place near the falls"), not for a change ("can you drop
  * X?", "suggest a cafe and add it to day 2").
  */

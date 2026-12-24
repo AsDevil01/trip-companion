@@ -15,6 +15,7 @@ import { partOfDay, phaseOf, type Phase } from '@/lib/journey';
 import { tripMode } from '@/lib/mode';
 import { motionTag } from '@/lib/motion';
 import { whereIs } from '@/lib/paper/where';
+import { isOld } from '@/lib/picks';
 import { supabase } from '@/lib/supabase';
 import { shareFrom } from '@/lib/transitions';
 import type { Booking, Trip } from '@/lib/types';
@@ -40,7 +41,7 @@ export default function MyTrips() {
       if (ts.length) {
         const { data } = await supabase.from('bookings').select('trip_id, kind, title, status, details').in('trip_id', ts.map((t) => t.id));
         const p: Progress = {};
-        for (const b of (data ?? []) as Booking[]) (p[b.trip_id] ??= []).push(b);
+        for (const b of (data ?? []) as Booking[]) if (!isOld(b)) (p[b.trip_id] ??= []).push(b);
         setProgress(p);
       }
     } catch {

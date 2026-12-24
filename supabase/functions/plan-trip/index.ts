@@ -183,9 +183,29 @@ function bookingRows(clean: Clean) {
   ].filter(Boolean) as any[];
 }
 
+/** "Madikeri, Coorg, Karnataka" → "Madikeri". */
+const short = (place?: string | null) => String(place ?? '').split(',')[0].trim();
+const parts = (place?: string | null) => String(place ?? '').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean);
+/** "Coorg, Karnataka" and "Madikeri, Coorg, Karnataka" are the same place to go; "Gokarna, Karnataka" isn't. */
+const samePlace = (a?: string | null, b?: string | null) => {
+  const [x, y] = [parts(a), parts(b)];
+  return !!x.length && !!y.length && (x.includes(y[0]) || y.includes(x[0]));
+};
+const leg = (title: string) => title.split(' · ')[0];
+const and = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : (xs[0] ?? ''));
+/** A booking in a few words: "the bus there", "the stay", "Jeep to Mandalpatti". */
+const say = (b: { kind: string; title: string }) => {
+  const ride = ['bus', 'train', 'flight', 'cab'].includes(b.kind) ? b.kind : 'ride';
+  return leg(b.title) === 'Getting there' ? `the ${ride} there` : leg(b.title) === 'Getting back' ? `the ${ride} back` : leg(b.title) === 'Stay' ? 'the stay' : b.title;
+};
+
 /**
  * Puts a new plan on an existing trip: the chat, people and expenses stay; bookings not yet booked are replaced
  * by the new plan's. Saved as one change with Undo.
+ *
+ * What was booked for the old place can't be used in the new one. It stays on the trip, marked as the old place's, so
+ * its ticket is at hand for cancelling, and the new plan gets its own things to book. A new starting city only affects
+ * the journeys, and going back to a place brings its bookings back.
  */
 // deno-lint-ignore no-explicit-any
 async function saveReplan(db: any, old: any, clean: Clean, startCity: string, request: Record<string, unknown>, travellers: number, userId: string, model: string, messageId?: string) {
@@ -203,26 +223,43 @@ async function saveReplan(db: any, old: any, clean: Clean, startCity: string, re
   };
   const { data: updated } = await db.from('trips').update(patch).eq('id', old.id).eq('updated_at', old.updated_at).select('id');
   if (!updated?.length) return fail('Someone changed the trip just now. Ask Trip AI again.', 409);
-  const { data: open } = await db.from('bookings').select('*').eq('trip_id', old.id).neq('status', 'booked');
-  const booked = (await db.from('bookings').select('title').eq('trip_id', old.id).eq('status', 'booked')).data ?? [];
-  if (open?.length) await db.from('bookings').delete().in('id', open.map((b: { id: string }) => b.id));
-  // Something already booked for the old plan (a stay, a bus) keeps its place; its new counterpart isn't added.
-  const prefix = (t: string) => t.split(' · ')[0];
-  const rows = bookingRows(clean).filter((r) => !booked.some((b: { title: string }) => ['Getting there', 'Stay', 'Getting back'].includes(prefix(b.title)) && prefix(b.title) === prefix(r.title)));
+  // deno-lint-ignore no-explicit-any
+  const all: any[] = (await db.from('bookings').select('*').eq('trip_id', old.id)).data ?? [];
+  const was = old.destination || 'the old place';
+  const now = clean.destination || 'the new place';
+  const moved = !samePlace(was, now);
+  const newStart = !samePlace(old.start_city, startCity);
+  const isLeg = (t: string) => ['Getting there', 'Getting back'].includes(leg(t));
+  const label = moved ? `for ${short(was)}` : `from ${short(old.start_city)}`;
+  const open = all.filter((b) => b.status !== 'booked' && !b.details?.old);
+  const booked = all.filter((b) => b.status === 'booked');
+  const stale = booked.filter((b) => moved || (newStart && isLeg(b.title)));
+  const revived = all.filter((b) => b.details?.old && !b.details.old.cancelled && (moved ? samePlace(b.details.old.of, now) : newStart && isLeg(b.title) && samePlace(b.details.old.of, startCity)));
+  const kept = [...booked.filter((b) => !stale.includes(b)), ...revived];
+  const row = (b: Clean) => ({ id: b.id, kind: b.kind, title: b.title, status: b.status, status_source: b.status_source, details: b.details ?? {}, amount: b.amount, paid_by: b.paid_by });
+  const changed = [
+    ...stale.map((b) => ({ ...row(b), status: 'not_needed', details: { ...b.details, old: { label, of: moved ? was : old.start_city } } })),
+    ...revived.map((b) => {
+      const { old: _old, ...details } = b.details;
+      return { ...row(b), status: 'booked', details };
+    }),
+  ];
+  for (const b of changed) await db.from('bookings').update({ status: b.status, details: b.details }).eq('id', b.id);
+  if (open.length) await db.from('bookings').delete().in('id', open.map((b) => b.id));
+  const rows = bookingRows(clean).filter((r) => !kept.some((b) => ['Getting there', 'Stay', 'Getting back'].includes(leg(b.title)) && leg(b.title) === leg(r.title)));
   const { data: added } = rows.length
     ? await db
         .from('bookings')
         .insert(rows.map((c, i) => ({ trip_id: old.id, kind: c.kind, title: c.title, sort: i + 1, details: { when: c.when, note: c.note } })))
         .select('id')
     : { data: [] };
-  const was = old.destination || 'the old place';
-  const now = clean.destination || 'the new place';
   const changes = [
-    was.toLowerCase() !== now.toLowerCase() ? `Place: ${was} → ${now}` : `Starting from ${startCity}`,
+    moved ? `Place: ${was} → ${now}` : `Starting from ${startCity}`,
     `New day plan, ways to travel and stays`,
-    ...(booked.length ? [`Kept what's already booked: ${booked.map((b: { title: string }) => b.title).join(', ')}`.slice(0, 200)] : []),
+    ...(stale.length ? [`Booked ${label}: ${and(stale.map(say))}. Cancel what you don't need.`.slice(0, 200)] : []),
+    ...(kept.length ? [`Still booked: ${and(kept.map(say))}`.slice(0, 200)] : []),
   ];
-  const summary = was.toLowerCase() !== now.toLowerCase() ? `New plan for ${now}` : `New plan from ${startCity}`;
+  const summary = moved ? `New plan for ${now}` : `New plan from ${startCity}`;
   const { data: op } = await db
     .from('trip_ops')
     .insert({
@@ -233,10 +270,10 @@ async function saveReplan(db: any, old: any, clean: Clean, startCity: string, re
       ops: [{ op: 'change_place', destination: clean.destination, start_city: startCity }],
       before: {
         trip: { title: old.title, destination: old.destination, start_city: old.start_city, start_date: old.start_date, end_date: old.end_date, travellers: old.travellers, budget_per_person: old.budget_per_person, theme: old.theme, request: old.request ?? {}, plan: old.plan },
-        bookings: [],
-        removed_bookings: open ?? [],
+        bookings: changed.map((c) => row(all.find((b) => b.id === c.id))),
+        removed_bookings: open,
       },
-      after: { trip: patch, bookings: [], added_bookings: (added ?? []).map((b: { id: string }) => b.id), added_expenses: [] },
+      after: { trip: patch, bookings: changed, added_bookings: (added ?? []).map((b: { id: string }) => b.id), added_expenses: [] },
     })
     .select('id')
     .single();
@@ -259,7 +296,7 @@ async function saveReplan(db: any, old: any, clean: Clean, startCity: string, re
     trip_id: old.id,
     user_id: null,
     kind: 'ai',
-    body: `Your new plan for ${now} is ready: ${clean.nights} night${clean.nights === 1 ? '' : 's'}, about ₹${Number(clean.per_person?.total ?? 0).toLocaleString('en-IN')} each. Ask me for any changes.`,
+    body: `Your new plan for ${now} is ready: ${clean.nights} night${clean.nights === 1 ? '' : 's'}, about ₹${Number(clean.per_person?.total ?? 0).toLocaleString('en-IN')} each.${stale.length ? ` What you'd booked ${label} is at the end of Book, so you can cancel it.` : ''} Ask me for any changes.`,
     payload: { basis: 'plan', model },
   });
   return json({ trip_id: old.id, op_id: op?.id });

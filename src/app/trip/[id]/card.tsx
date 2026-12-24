@@ -5,13 +5,14 @@ import { Back, Button, Card, Col, Empty, Row, Screen, Skeleton, T, Toggle, useTo
 import { track } from '@/lib/analytics';
 import { inviteLink } from '@/lib/invite';
 import { whatsappShare } from '@/lib/partners';
+import { perPerson } from '@/lib/picks';
 import { canDrawCard, drawPlanCard, planText, sharePicture } from '@/lib/planCard';
 import { useTrip } from '@/lib/trip';
 import { useTheme } from '@/theme';
 
 // Share the plan with the group as a picture (and the link to join).
 export default function PlanCard() {
-  const { trip, members } = useTrip();
+  const { trip, bookings, members } = useTrip();
   const { c } = useTheme();
   const toast = useToast();
   const [cost, setCost] = useState(true);
@@ -19,13 +20,14 @@ export default function PlanCard() {
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const people = Math.max(trip?.travellers ?? 0, members.length);
-  const key = trip ? `${trip.id}|${trip.updated_at}|${cost}|${people}` : '';
+  const each = cost && trip ? (perPerson(trip, bookings)?.total ?? 0) : 0;
+  const key = trip ? `${trip.id}|${trip.updated_at}|${each}|${people}` : '';
 
   useEffect(() => {
     if (!trip || !canDrawCard()) return;
     let live = true;
     let made: string | null = null;
-    drawPlanCard(trip, { cost, people })
+    drawPlanCard(trip, { each, people })
       .then((blob) => {
         if (!live) return;
         if (!blob) return setFailed(true);
@@ -43,7 +45,7 @@ export default function PlanCard() {
 
   if (!trip) return null;
   const link = inviteLink(trip);
-  const text = planText(trip, { cost, link });
+  const text = planText(trip, { each, link });
   const slug = trip.title.replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'trip';
 
   const share = async () => {

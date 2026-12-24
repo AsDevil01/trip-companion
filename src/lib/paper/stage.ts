@@ -128,7 +128,8 @@ export class Stage {
     // photographs the page (switching apps, sliding between screens).
     const ua = navigator.userAgent;
     const keep = !!o.still || (/AppleWebKit\//.test(ua) && !/Chrome\/|Chromium\//.test(ua));
-    const gl = o.canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: keep });
+    // A moving picture is see-through until it is drawn, so an empty moment shows the page's plain sky and never black.
+    const gl = o.canvas.getContext('webgl2', { alpha: !o.still, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: keep });
     if (!gl) throw new Error('no webgl2');
     this.gl = gl;
     this.dpr = o.quality === 'high' ? Math.min(2, window.devicePixelRatio || 1) : Math.min(1.25, window.devicePixelRatio || 1);
@@ -372,7 +373,10 @@ export class Stage {
       this.queue = [];
       this.sets = [];
       this.show(cur.scene, 'cut');
-    } else this.kick();
+    } else {
+      this.draw();
+      this.kick();
+    }
   }
   /** Draw at a set sharpness whatever the screen, for pictures that will be saved. */
   setSharp(dpr: number) {
@@ -528,6 +532,8 @@ export class Stage {
       if (++this.counted > 50 && this.slow > 27 && this.dpr > 0.9) {
         this.dpr = Math.max(0.9, this.dpr * 0.76);
         this.sizeCanvas();
+        // A new size wipes the canvas: draw again before anyone can see it empty.
+        this.draw();
         this.counted = 0;
         this.slow = 16;
       }

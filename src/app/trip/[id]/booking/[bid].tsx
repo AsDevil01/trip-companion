@@ -5,16 +5,19 @@ import { AppState, Linking, Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Glass, Photo, PressScale } from '@/components/photo';
+import { OldBooking } from '@/components/OldBooking';
 import { Ticket } from '@/components/Ticket';
 import { Back, Button, Card, Checkbox, Chip, Col, Empty, Field, Notice, Row, Screen, SectionTitle, Status, T, useToast } from '@/components/ui';
 import { addExpense, appConfig, moreOptions, postSystem, readTicket, updateBooking } from '@/lib/api';
 import { track } from '@/lib/analytics';
-import { bookingStatus, kindIcon, TRAVEL_KINDS } from '@/lib/bookingMeta';
+import { bookingStatus, bookingTitle, kindIcon, TRAVEL_KINDS } from '@/lib/bookingMeta';
 import { ago, day, duration, inr, niceDates, placeName } from '@/lib/format';
 import { cleanBoard, useHotelsAvailable } from '@/lib/hotels';
 import { pickTicketImage } from '@/lib/image';
 import { inviteLink } from '@/lib/invite';
+import { ticketCheck } from '@/lib/journey';
 import { partnerLinks, whatsappTo } from '@/lib/partners';
+import { currentPick, sameOption } from '@/lib/picks';
 import { equalSplit } from '@/lib/settle';
 import { departDay } from '@/lib/travelDates';
 import { createBookingPoll, pickPatch } from '@/lib/group';
@@ -47,7 +50,7 @@ function priceLabel(t: TravelOption) {
 
 export default function BookingScreen() {
   const { bid } = useLocalSearchParams<{ bid: string }>();
-  const { trip, bookings, members, me, nameOf, realName, canPost, refresh, messages } = useTrip();
+  const { trip, bookings, oldBookings, members, me, nameOf, realName, canPost, refresh, messages } = useTrip();
   const [asking, setAsking] = useState(false);
   const { c } = useTheme();
   // Live hotel search only shows when the hotel partner accepts our key; otherwise the AI picks and partner sites cover stays.
@@ -61,7 +64,7 @@ export default function BookingScreen() {
       .catch(() => {});
   }, []);
   const toast = useToast();
-  const b = bookings.find((x) => x.id === bid);
+  const b = bookings.find((x) => x.id === bid) ?? oldBookings.find((x) => x.id === bid);
   const [stage, setStage] = useState<Stage>('idle');
   const [ticket, setTicket] = useState<TicketFields>({});
   const [amount, setAmount] = useState('');
@@ -116,7 +119,7 @@ export default function BookingScreen() {
   const askedMode = askedModes.length === 1 && modes.includes(askedModes[0] as TravelOption['mode']) ? askedModes[0] : null;
   const modeFilter = modePick === undefined ? askedMode : modePick;
   const options = modeFilter ? allOptions.filter((o) => 'mode' in o && o.mode === modeFilter) : allOptions;
-  const chosen = (b.details.option as TravelOption | StayOption | undefined) ?? allOptions.find((o) => o.best) ?? allOptions[0];
+  const chosen = currentPick(allOptions, b);
   const openVote = messages.find((m) => m.kind === 'poll' && (m.payload as { type?: string; booking_id?: string; closed?: boolean } | null)?.booking_id === b.id && !(m.payload as { closed?: boolean }).closed);
   const from = isBack ? trip.destination : trip.start_city;
   const to = isBack ? trip.start_city : trip.destination;
@@ -181,16 +184,18 @@ export default function BookingScreen() {
     }
   };
 
+  // A ticket added to something already booked fills in the details; a cost already recorded isn't added again.
+  const booked = b.status === 'booked';
+  const paid = booked && !!b.amount;
   const confirmBooked = async (source: string) => {
-    const amt = Number(amount.replace(/[^\d.]/g, ''));
+    const amt = paid ? 0 : Number(amount.replace(/[^\d.]/g, ''));
     setSaving(true);
     try {
       await updateBooking(b.id, {
         status: 'booked',
         status_source: source,
-        amount: amt || null,
-        paid_by: amt ? payer : null,
-        details: { ...b.details, ticket: Object.keys(ticket).length ? ticket : b.details.ticket, booked_by: me },
+        ...(paid ? {} : { amount: amt || null, paid_by: amt ? payer : null }),
+        details: { ...b.details, ticket: Object.keys(ticket).length ? ticket : b.details.ticket, booked_by: b.details.booked_by ?? me },
       });
       if (amt && split) {
         await addExpense({
@@ -205,7 +210,7 @@ export default function BookingScreen() {
       track('booking_marked_booked', { kind: b.kind, source, with_amount: !!amt, split });
       setStage('idle');
       opened.current = false;
-      toast(amt && split ? `Booked, and ${inr(amt)} added to expenses` : 'Marked as booked');
+      toast(amt && split ? `Booked, and ${inr(amt)} added to expenses` : booked ? 'Ticket saved' : 'Marked as booked');
       refresh();
     } catch (e) {
       toast((e as Error).message);
@@ -224,23 +229,83 @@ export default function BookingScreen() {
       if (fields.amount) setAmount(String(fields.amount));
       setStage('check');
     } catch (e) {
-      setStage('asked');
+      setStage(booked ? 'idle' : 'asked');
       toast((e as Error).message);
     }
   };
 
+  // Not booked after all: the ticket and what was paid come off. The cost stays in Money until someone removes it.
+  const unbook = async () => {
+    const before: Partial<Booking> = { title: b.title, status: b.status, status_source: b.status_source, amount: b.amount, paid_by: b.paid_by, details: b.details };
+    const { ticket: _ticket, hotel: _hotel, booked_by: _by, ...details } = b.details;
+    await save({ status: 'to_book', status_source: null, amount: null, paid_by: null, details });
+    track('booking_unbooked', { kind: b.kind });
+    setTicket({});
+    setAmount('');
+    toast({ text: b.amount ? `Back on the list. ${inr(b.amount)} is still in Money; remove it there if you got it back.` : 'Back on the list to book.', action: { label: 'Undo', onPress: () => save(before) } });
+  };
+
   const tk = b.details.ticket as TicketFields | undefined;
+  const planned = b.kind === 'stay' ? trip.start_date : mainLeg ? date : null;
+  const verb = b.kind === 'stay' ? 'check in' : isBack ? 'head home' : 'leave';
+  const paidLine = b.amount ? `${inr(b.amount)}${b.paid_by ? `, paid by ${b.paid_by === me ? 'you' : nameOf(b.paid_by)}` : ''}` : undefined;
+  const offDay = booked && tk ? ticketCheck(tk.date, planned, verb) : null;
+
+  const ticketButtons = canPost ? (
+    <Row gap={8}>
+      {b.details.hotel?.bookingId ? null : <Button label={stage === 'reading' ? 'Reading…' : tk ? 'Add another photo' : 'Add ticket photo'} icon="scan" kind="secondary" small loading={stage === 'reading'} onPress={addPhoto} />}
+      <Button label="Not booked" kind="ghost" small onPress={unbook} />
+    </Row>
+  ) : null;
+
+  const checking = ticketCheck(ticket.date, planned, verb);
+  const ticketForm =
+    stage === 'check' || stage === 'manual' ? (
+      <Card accent gap={10}>
+        <T v="bodyStrong">{stage === 'check' ? 'Check your ticket' : 'Booking details'}</T>
+        {stage === 'check' ? (
+          <Notice icon="sparkles" tone="ai">
+            Read from your photo by AI. Fix anything that&apos;s off. We don&apos;t keep the photo.
+          </Notice>
+        ) : null}
+        {checking ? <Notice icon="alert" tone="warn">{checking}</Notice> : null}
+        {FIELDS.map(([k, l]) => (
+          <Field key={k} label={l} value={String(ticket[k] ?? '')} onChangeText={(v) => setTicket((t) => ({ ...t, [k]: v }))} />
+        ))}
+        {paid ? null : (
+          <>
+            <Field label="Total paid (₹)" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="3120" />
+            <T v="caption" c="textSecondary">
+              Paid by
+            </T>
+            <Row gap={6} wrap>
+              {members.map((m) => (
+                <Chip key={m.user_id} label={m.user_id === me ? 'You' : m.name} selected={payer === m.user_id} onPress={() => setPayer(m.user_id)} />
+              ))}
+            </Row>
+            <Row gap={10}>
+              <Checkbox on={split} onChange={setSplit} label="Add to expenses" />
+              <T v="caption" style={{ flex: 1 }}>
+                {members.length === 1 ? 'Add to expenses' : `Add to expenses, split ${members.length} ways`}
+              </T>
+            </Row>
+          </>
+        )}
+        <Button label={booked ? 'Save ticket' : 'Looks right'} loading={saving} grow={false} onPress={() => confirmBooked(stage === 'check' ? 'from a ticket photo' : 'added by hand')} />
+        <Button label="Cancel" kind="ghost" grow={false} onPress={() => setStage('idle')} />
+      </Card>
+    ) : null;
 
   return (
     <Screen keyboard>
       <Back label="Bookings" href={`/trip/${trip.id}/bookings`} />
       <Row gap={10}>
         <T v="display" style={{ flex: 1, fontSize: 30, lineHeight: 32 }}>
-          {b.title.replace(' · ', ': ')}
+          {bookingTitle(b).replace(' · ', ': ')}
         </T>
       </Row>
       <Status {...bookingStatus(b, nameOf)} />
-      {when || b.details.note ? (
+      {!b.details.old && (when || b.details.note) ? (
         <T v="caption" c="textSecondary">
           {[when, b.details.note].filter(Boolean).join(', ')}
         </T>
@@ -282,17 +347,11 @@ export default function BookingScreen() {
         </Card>
       ) : null}
 
-      {b.status === 'booked' && tk?.from && tk.to ? (
-        <Ticket kind={b.kind} t={tk} foot={b.amount ? `${inr(b.amount)}${b.paid_by ? `, paid by ${b.paid_by === me ? 'you' : nameOf(b.paid_by)}` : ''}` : undefined} />
-      ) : null}
-      {b.status === 'booked' && tk?.from && tk.to && canPost ? (
-        <Row gap={8}>
-          <Button label="Add ticket photo" icon="scan" kind="secondary" small onPress={addPhoto} />
-          <Button label="Not booked" kind="ghost" small onPress={() => save({ status: 'to_book', status_source: null })} />
-        </Row>
-      ) : null}
+      {(booked || b.details.old) && tk?.from && tk.to ? <Ticket kind={b.kind} t={tk} foot={paidLine} /> : null}
+      {offDay ? <Notice icon="alert" tone="warn">{offDay}</Notice> : null}
+      {booked && tk?.from && tk.to ? ticketButtons : null}
 
-      {b.status === 'booked' && !(tk?.from && tk.to) ? (
+      {(booked || b.details.old) && !(tk?.from && tk.to) ? (
         <Card gap={8}>
           <Row between>
             <T v="bodyStrong">Your booking</T>
@@ -316,24 +375,21 @@ export default function BookingScreen() {
                 </Row>
               ))}
             </Col>
-          ) : (
+          ) : b.details.hotel || !booked ? null : (
             <T v="caption" c="textSecondary">
               Marked as booked. Add a ticket photo to keep the details here.
             </T>
           )}
-          {b.amount ? (
+          {paidLine ? (
             <T v="caption" c="textSecondary">
-              {`${inr(b.amount)}${b.paid_by ? `, paid by ${b.paid_by === me ? 'you' : nameOf(b.paid_by)}` : ''}`}
+              {paidLine}
             </T>
           ) : null}
-          {canPost ? (
-            <Row gap={8}>
-              <Button label="Add ticket photo" icon="scan" kind="secondary" small onPress={addPhoto} />
-              <Button label="Not booked" kind="ghost" small onPress={() => save({ status: 'to_book', status_source: null })} />
-            </Row>
-          ) : null}
+          {booked ? ticketButtons : null}
         </Card>
       ) : null}
+      {booked ? ticketForm : null}
+      {b.details.old ? <OldBooking b={b} /> : null}
 
       {allOptions.length && b.status === 'to_book' ? (
         <>
@@ -347,10 +403,10 @@ export default function BookingScreen() {
             </Row>
           ) : null}
           {options.map((o, i) => {
-            const sel = chosen === o || JSON.stringify(chosen) === JSON.stringify(o);
+            const sel = sameOption(chosen, o);
             const pick = canPost
               ? () => {
-                  // Picking a train for "Getting there · <bus>" makes it a train booking; a stay's title follows the pick.
+                  // Picking a train for "Getting there · <bus>" makes it a train booking; the title follows the pick.
                   const t = 'mode' in o ? (o as TravelOption) : null;
                   const switchMode = mainLeg && t && t.mode !== b.kind && TRAVEL_KINDS.includes(t.mode as never);
                   save(pickPatch(b, o));
@@ -599,42 +655,13 @@ export default function BookingScreen() {
             </Card>
           ) : null}
 
-          {stage === 'check' || stage === 'manual' ? (
-            <Card accent gap={10}>
-              <T v="bodyStrong">{stage === 'check' ? 'Check your ticket' : 'Booking details'}</T>
-              {stage === 'check' ? (
-                <Notice icon="sparkles" tone="ai">
-                  Read from your photo by AI. Fix anything that&apos;s off. We don&apos;t keep the photo.
-                </Notice>
-              ) : null}
-              {FIELDS.map(([k, l]) => (
-                <Field key={k} label={l} value={String(ticket[k] ?? '')} onChangeText={(v) => setTicket((t) => ({ ...t, [k]: v }))} />
-              ))}
-              <Field label="Total paid (₹)" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="3120" />
-              <T v="caption" c="textSecondary">
-                Paid by
-              </T>
-              <Row gap={6} wrap>
-                {members.map((m) => (
-                  <Chip key={m.user_id} label={m.user_id === me ? 'You' : m.name} selected={payer === m.user_id} onPress={() => setPayer(m.user_id)} />
-                ))}
-              </Row>
-              <Row gap={10}>
-                <Checkbox on={split} onChange={setSplit} label="Add to expenses" />
-                <T v="caption" style={{ flex: 1 }}>
-                  {members.length === 1 ? 'Add to expenses' : `Add to expenses, split ${members.length} ways`}
-                </T>
-              </Row>
-              <Button label="Looks right" loading={saving} grow={false} onPress={() => confirmBooked(stage === 'check' ? 'from a ticket photo' : 'added by hand')} />
-              <Button label="Cancel" kind="ghost" grow={false} onPress={() => setStage('idle')} />
-            </Card>
-          ) : null}
+          {ticketForm}
 
           <Button label="We don't need this" kind="ghost" icon="x" grow={false} onPress={() => { save({ status: 'not_needed' }); track('booking_not_needed', { kind: b.kind }); }} />
         </>
       ) : null}
 
-      {b.status === 'not_needed' && canPost ? <Button label="We need it after all" kind="secondary" grow={false} onPress={() => save({ status: 'to_book' })} /> : null}
+      {b.status === 'not_needed' && !b.details.old && canPost ? <Button label="We need it after all" kind="secondary" grow={false} onPress={() => save({ status: 'to_book' })} /> : null}
     </Screen>
   );
 }

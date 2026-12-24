@@ -83,7 +83,9 @@ export function rideOf(trip: TripDates, bookings: Bk[], back: boolean): Ride | n
     ? (list.find((x) => /^getting back\b/i.test(x.title)) ?? list.find((x) => BACK.test(x.title)))
     : (list.find((x) => /^getting there\b/i.test(x.title)) ?? list.find((x) => !BACK.test(x.title) && ['bus', 'train', 'flight'].includes(x.kind)));
   const legs = (back ? trip.plan?.getting_back : trip.plan?.getting_there) ?? [];
-  const o = b?.details?.option?.depart ? b.details.option : (legs.find((l) => l.best) ?? legs[0]);
+  // One picked by hand wins, read from the plan's list so its day is right after the trip's dates move.
+  const hand = b?.details?.option?.depart ? b.details.option : null;
+  const o = (hand && (legs.find((l) => l.title === hand.title && l.depart === hand.depart) ?? hand)) || (legs.find((l) => l.best) ?? legs[0]);
   const ticket = b?.status === 'booked' ? b.details?.ticket : undefined;
   const at = minutes(ticket?.depart) ?? minutes(o?.depart);
   const planned = departDay(trip, back, o);

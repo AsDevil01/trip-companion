@@ -17,6 +17,7 @@ import { addDays, day, firstName, inr, isoDay, nightsBetween, placeName } from '
 import { inviteLink } from '@/lib/invite';
 import { awayTimes, inBy, partOfDay, phaseOf, ticketLine } from '@/lib/journey';
 import { whatsappShare } from '@/lib/partners';
+import { perPerson } from '@/lib/picks';
 import { balances, myShare } from '@/lib/settle';
 import { nextIndex } from '@/lib/today';
 import { useTrip } from '@/lib/trip';
@@ -35,6 +36,7 @@ export default function Overview() {
   const [confirmLeave, setConfirmLeave] = useState(false);
   if (!trip) return null;
   const plan = trip.plan;
+  const pp = perPerson(trip, bookings);
   const base = `/trip/${trip.id}`;
   const todo = bookings.filter((b) => b.status === 'to_book');
   const done = bookings.filter((b) => b.status !== 'to_book').length;
@@ -103,14 +105,14 @@ export default function Overview() {
         <HeroCard eyebrow="All booked" icon="check" done={bookings.length} total={bookings.length} title="Everything's booked" sub="On the trip, Today shows what's next, when to leave and your tickets." action="Preview today" onAction={() => router.push(`${base}/travel`)} />
       ) : null}
 
-      {plan ? (
+      {plan && pp ? (
         <Glance
-          total={plan.per_person.total}
+          total={pp.total}
           parts={[
-            ['Travel', plan.per_person.travel, c.action],
-            ['Stay', plan.per_person.stay, c.sun],
-            ['Food', plan.per_person.food, c.success],
-            ['Local', plan.per_person.local, c.neutral],
+            ['Travel', pp.travel, c.action],
+            ['Stay', pp.stay, c.sun],
+            ['Food', pp.food, c.success],
+            ['Local', pp.local, c.neutral],
           ]}
           days={Math.max(1, nightsBetween(trip.start_date, trip.end_date) + 1)}
           people={trip.travellers}
