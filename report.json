@@ -1,0 +1,461 @@
+{
+ "base": "https://trip-companion-five.vercel.app",
+ "started": "2026-12-24T07:59:48.950Z",
+ "phone": {
+  "screen": [
+   1080,
+   2400,
+   420
+  ],
+  "android": "17",
+  "chrome": "149.0.7827.5",
+  "gestures": "2"
+ },
+ "checks": [
+  {
+   "name": "The menu sits at the bottom edge when Home opens",
+   "ok": true,
+   "detail": "806.5 of 806"
+  },
+  {
+   "name": "The menu leaves room for the gesture bar",
+   "ok": true,
+   "detail": "86 high, bar 24"
+  },
+  {
+   "name": "Scrolling down hides the address bar",
+   "ok": true,
+   "detail": "806 then 862"
+  },
+  {
+   "name": "The menu is still at the bottom edge",
+   "ok": true,
+   "detail": "862.5 of 862"
+  },
+  {
+   "name": "The app fills the taller screen",
+   "ok": true,
+   "detail": "862.5 of 862"
+  },
+  {
+   "name": "On the road, the menu is at the bottom edge",
+   "ok": true,
+   "detail": "862.5 of 862"
+  },
+  {
+   "name": "With the address bar back, the menu is at the bottom edge",
+   "ok": true,
+   "detail": "806.5 of 806"
+  },
+  {
+   "name": "Trips: the menu is at the bottom edge",
+   "ok": true,
+   "detail": "806.5 of 806"
+  },
+  {
+   "name": "Trips: the app fills the screen",
+   "ok": true,
+   "detail": "806.5 of 806"
+  },
+  {
+   "name": "Chats: the menu is at the bottom edge",
+   "ok": true,
+   "detail": "806.5 of 806"
+  },
+  {
+   "name": "Chats: the app fills the screen",
+   "ok": true,
+   "detail": "806.5 of 806"
+  },
+  {
+   "name": "You: the menu is at the bottom edge",
+   "ok": true,
+   "detail": "806.5 of 806"
+  },
+  {
+   "name": "You: the app fills the screen",
+   "ok": true,
+   "detail": "806.5 of 806"
+  },
+  {
+   "name": "The keyboard comes up on Home",
+   "ok": true,
+   "detail": "{\"box\":\"Describe your trip\",\"top\":358,\"bottom\":408,\"see\":470.1,\"window\":470,\"offset\":0}"
+  },
+  {
+   "name": "The box you type in stays in view",
+   "ok": true,
+   "detail": "358 to 408 of 470.1"
+  },
+  {
+   "name": "The send button is above the keyboard",
+   "ok": true,
+   "detail": "452 of 470.1"
+  },
+  {
+   "name": "The menu makes room for the keyboard",
+   "ok": true
+  },
+  {
+   "name": "Plan: the app fills the screen",
+   "ok": true,
+   "detail": "806.5 of 806"
+  },
+  {
+   "name": "Plan: the name box stays in view over the keyboard",
+   "ok": true,
+   "detail": "204.9 to 252.1 of 406.1"
+  },
+  {
+   "name": "Trip: the app fills the screen",
+   "ok": true,
+   "detail": "806.5 of 806"
+  },
+  {
+   "name": "Trip: still fills the screen after scrolling",
+   "ok": true,
+   "detail": "806.5 of 806"
+  },
+  {
+   "name": "Trip: the ask bar stays put",
+   "ok": true,
+   "detail": "769 then 769"
+  },
+  {
+   "name": "Chat: the box stays in view over the keyboard",
+   "ok": true,
+   "detail": "414 to 457 of 470.1"
+  },
+  {
+   "name": "Chat: the trip’s tabs are still there over the keyboard",
+   "ok": true,
+   "detail": "{\"tabs\":52,\"lines\":18,\"box\":414,\"tall\":43,\"value\":\"\"}"
+  },
+  {
+   "name": "Chat: messages are still there over the keyboard",
+   "ok": true,
+   "detail": "18"
+  },
+  {
+   "name": "Chat: the box grows with a long message",
+   "ok": true,
+   "detail": "89 high"
+  },
+  {
+   "name": "Chat: the phone’s keyboard writes in the box",
+   "ok": true,
+   "detail": "ld easily hi"
+  },
+  {
+   "name": "Chat: the keyboard’s send key sends it",
+   "ok": true,
+   "detail": "left in the box: \"\""
+  },
+  {
+   "name": "Chat: the keyboard steps aside for the answer",
+   "ok": true
+  },
+  {
+   "name": "Chat: after a message to the group the keyboard stays",
+   "ok": true,
+   "detail": "in the box: \"Ok\""
+  },
+  {
+   "name": "Chat: Send with a finger keeps it up too",
+   "ok": true
+  },
+  {
+   "name": "Chat: the app fills the screen again",
+   "ok": true,
+   "detail": "806.5 of 806"
+  },
+  {
+   "name": "Back from another app: the trip is fetched again",
+   "ok": true,
+   "detail": "[1,\"visible\",[[\"hidden\",214.2],[\"visible\",225.9]]]"
+  },
+  {
+   "name": "Bill: the box stays in view over the keyboard",
+   "ok": true,
+   "detail": "191 to 238.3 of 406.1"
+  },
+  {
+   "name": "Sheet: its last button is clear of the gesture bar",
+   "ok": true,
+   "detail": "[768,806]"
+  },
+  {
+   "name": "Sheet: the box stays in view over the keyboard",
+   "ok": true,
+   "detail": "272.8 to 320.1 of 406.1"
+  },
+  {
+   "name": "Sheet: Save is above the keyboard",
+   "ok": true,
+   "detail": "380 of 406.1"
+  },
+  {
+   "name": "Stays: the app fills the screen",
+   "ok": true,
+   "detail": "862.5 of 862"
+  },
+  {
+   "name": "Checkout: the box stays in view over the keyboard",
+   "ok": true,
+   "detail": "210.7 to 258 of 406.1"
+  },
+  {
+   "name": "Card form: as wide as its card",
+   "ok": true,
+   "detail": "347 of 339"
+  },
+  {
+   "name": "Card form: the card number box is wide enough to read",
+   "ok": true,
+   "detail": "{\"x\":205.52380752563477,\"y\":404.55060386657715,\"w\":306}"
+  },
+  {
+   "name": "Stay: the test booking is confirmed on the phone",
+   "ok": true,
+   "detail": "Fri 12 – Sun 14 Feb Srishti Homestay Test booking confirmed Two-Bedroom House, Breakfast included Booking ID 1s7vGtQiu, Hotel ref test ₹7,805.35 added to the trip's expenses This was a test. No room is reserved and no money was taken. Back to the trip"
+  }
+ ],
+ "states": [
+  {
+   "when": "Home, address bar showing",
+   "path": "/",
+   "window": 806,
+   "visual": 806.5,
+   "app": 806.5,
+   "menuTop": 720.5,
+   "menuBottom": 806.5,
+   "small": 806.5,
+   "dynamic": 806.5,
+   "large": 862.5,
+   "insetBottom": 24,
+   "insetMax": 24,
+   "insetTop": 0,
+   "scrolled": 0,
+   "dpr": 2.625
+  },
+  {
+   "when": "Scrolled down, address bar gone",
+   "path": "/",
+   "window": 862,
+   "visual": 862.5,
+   "app": 862.5,
+   "menuTop": 776.5,
+   "menuBottom": 862.5,
+   "small": 806.5,
+   "dynamic": 862.5,
+   "large": 862.5,
+   "insetBottom": 24,
+   "insetMax": 24,
+   "insetTop": 0,
+   "scrolled": 662.5,
+   "dpr": 2.625
+  },
+  {
+   "when": "On the road",
+   "path": "/",
+   "window": 862,
+   "visual": 862.5,
+   "app": 862.5,
+   "menuTop": 776.5,
+   "menuBottom": 862.5,
+   "small": 806.5,
+   "dynamic": 862.5,
+   "large": 862.5,
+   "insetBottom": 24,
+   "insetMax": 24,
+   "insetTop": 0,
+   "scrolled": 3808.4,
+   "dpr": 2.625
+  },
+  {
+   "when": "Scrolled up a little",
+   "path": "/",
+   "window": 806,
+   "visual": 806.5,
+   "app": 806.5,
+   "menuTop": 720.5,
+   "menuBottom": 806.5,
+   "small": 806.5,
+   "dynamic": 806.5,
+   "large": 862.5,
+   "insetBottom": 24,
+   "insetMax": 24,
+   "insetTop": 0,
+   "scrolled": 3657.1,
+   "dpr": 2.625
+  },
+  {
+   "when": "Bar away again",
+   "path": "/",
+   "window": 806,
+   "visual": 806.5,
+   "app": 806.5,
+   "menuTop": 720.5,
+   "menuBottom": 806.5,
+   "small": 806.5,
+   "dynamic": 806.5,
+   "large": 862.5,
+   "insetBottom": 24,
+   "insetMax": 24,
+   "insetTop": 0,
+   "scrolled": 3831.6,
+   "dpr": 2.625
+  },
+  {
+   "when": "Trips",
+   "path": "/trips",
+   "window": 806,
+   "visual": 806.5,
+   "app": 806.5,
+   "menuTop": 720.5,
+   "menuBottom": 806.5,
+   "small": 806.5,
+   "dynamic": 806.5,
+   "large": 862.5,
+   "insetBottom": 24,
+   "insetMax": 24,
+   "insetTop": 0,
+   "dpr": 2.625
+  },
+  {
+   "when": "Chats",
+   "path": "/chats",
+   "window": 806,
+   "visual": 806.5,
+   "app": 806.5,
+   "menuTop": 720.5,
+   "menuBottom": 806.5,
+   "small": 806.5,
+   "dynamic": 806.5,
+   "large": 862.5,
+   "insetBottom": 24,
+   "insetMax": 24,
+   "insetTop": 0,
+   "dpr": 2.625
+  },
+  {
+   "when": "You",
+   "path": "/you",
+   "window": 806,
+   "visual": 806.5,
+   "app": 806.5,
+   "menuTop": 720.5,
+   "menuBottom": 806.5,
+   "small": 806.5,
+   "dynamic": 806.5,
+   "large": 862.5,
+   "insetBottom": 24,
+   "insetMax": 24,
+   "insetTop": 0,
+   "scrolled": 0,
+   "dpr": 2.625
+  },
+  {
+   "when": "Plan form",
+   "path": "/plan",
+   "window": 806,
+   "visual": 806.5,
+   "app": 806.5,
+   "menuTop": 0,
+   "menuBottom": 0,
+   "small": 806.5,
+   "dynamic": 806.5,
+   "large": 862.5,
+   "insetBottom": 24,
+   "insetMax": 24,
+   "insetTop": 0,
+   "scrolled": 0,
+   "dpr": 2.625
+  },
+  {
+   "when": "Plan form, scrolled",
+   "path": "/plan",
+   "window": 806,
+   "visual": 806.5,
+   "app": 806.5,
+   "menuTop": 0,
+   "menuBottom": 0,
+   "small": 806.5,
+   "dynamic": 806.5,
+   "large": 862.5,
+   "insetBottom": 24,
+   "insetMax": 24,
+   "insetTop": 0,
+   "scrolled": 436.6,
+   "dpr": 2.625
+  },
+  {
+   "when": "Trip",
+   "path": "/trip/de03ebaa-be6a-460c-b2c2-f06727db6bab",
+   "window": 806,
+   "visual": 806.5,
+   "app": 806.5,
+   "menuTop": 0,
+   "menuBottom": 0,
+   "small": 806.5,
+   "dynamic": 806.5,
+   "large": 862.5,
+   "insetBottom": 24,
+   "insetMax": 24,
+   "insetTop": 0,
+   "scrolled": 0,
+   "dpr": 2.625
+  },
+  {
+   "when": "Trip, scrolled",
+   "path": "/trip/de03ebaa-be6a-460c-b2c2-f06727db6bab",
+   "window": 806,
+   "visual": 806.5,
+   "app": 806.5,
+   "menuTop": 0,
+   "menuBottom": 0,
+   "small": 806.5,
+   "dynamic": 806.5,
+   "large": 862.5,
+   "insetBottom": 24,
+   "insetMax": 24,
+   "insetTop": 0,
+   "scrolled": 358.9,
+   "dpr": 2.625
+  },
+  {
+   "when": "Chat, keyboard gone",
+   "path": "/trip/de03ebaa-be6a-460c-b2c2-f06727db6bab/chat",
+   "window": 806,
+   "visual": 806.5,
+   "app": 806.5,
+   "menuTop": 0,
+   "menuBottom": 0,
+   "small": 806.5,
+   "dynamic": 806.5,
+   "large": 862.5,
+   "insetBottom": 24,
+   "insetMax": 24,
+   "insetTop": 0,
+   "scrolled": 76.2,
+   "dpr": 2.625
+  },
+  {
+   "when": "Stays, scrolled",
+   "path": "/trip/de03ebaa-be6a-460c-b2c2-f06727db6bab/stays",
+   "window": 862,
+   "visual": 862.5,
+   "app": 862.5,
+   "small": 806.5,
+   "dynamic": 862.5,
+   "large": 862.5,
+   "insetBottom": 24,
+   "insetMax": 24,
+   "insetTop": 0,
+   "scrolled": 1862.5,
+   "dpr": 2.625
+  }
+ ],
+ "problems": [],
+ "trip": "de03ebaa-be6a-460c-b2c2-f06727db6bab"
+}
