@@ -246,6 +246,27 @@ await step('A sheet, and going back', async () => {
   check('Sheet: its last button is clear of the gesture bar', low && low[0] <= low[1] - 24, JSON.stringify(low));
 });
 
+await step('A sheet with the keyboard', async () => {
+  await phone.send('Page.navigate', { url: `${BASE}/you` });
+  await sleep(4000);
+  await ready().catch(() => {});
+  await sleep(4000);
+  await phone.press('Edit name');
+  await sleep(1500);
+  await phone.tap('[role="dialog"] input');
+  await sleep(3000);
+  phone.shot('sheet-keyboard');
+  const t = await phone.typing();
+  check('Sheet: the box stays in view over the keyboard', inView(t), `${t.top} to ${t.bottom} of ${t.see}`);
+  const save = await phone.eval(() => {
+    const b = [...document.querySelectorAll('[role="dialog"] [role="button"], [role="dialog"] button')].find((x) => /^Save/.test(x.innerText));
+    return b ? Math.round(b.getBoundingClientRect().bottom - visualViewport.offsetTop) : null;
+  });
+  check('Sheet: Save is above the keyboard', save && save <= t.see, `${save} of ${t.see}`);
+  sh('input keyevent 111');
+  await sleep(1200);
+});
+
 await step('Stays', async () => {
   await phone.send('Page.navigate', { url: `${BASE}/trip/${trip}/stays` });
   await sleep(4000);
