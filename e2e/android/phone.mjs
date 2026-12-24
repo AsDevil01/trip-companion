@@ -17,6 +17,7 @@ export class Phone {
     this.id = 0;
     this.waiting = new Map();
     this.contexts = new Set();
+    this.frames = new Map();
     const [w, h] = sh('wm size').match(/(\d+)x(\d+)/g).pop().split('x').map(Number);
     this.w = w;
     this.h = h;
@@ -50,14 +51,21 @@ export class Phone {
       this.ws.on('open', async () => {
         await this.send('Runtime.enable');
         await this.send('Page.enable');
+        // Frames from other sites (the card form) run on their own: connect to those too.
+        await this.send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: false, flatten: true }).catch(() => {});
         done();
       });
       this.ws.on('error', fail);
       this.ws.on('message', (m) => {
         const d = JSON.parse(m);
-        if (d.method === 'Runtime.executionContextCreated') this.contexts.add(d.params.context.id);
-        if (d.method === 'Runtime.executionContextDestroyed') this.contexts.delete(d.params.executionContextId);
-        if (d.method === 'Runtime.executionContextsCleared') this.contexts.clear();
+        if (d.method === 'Target.attachedToTarget') {
+          this.frames.set(d.params.sessionId, d.params.targetInfo.url);
+          this.send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: false, flatten: true }, d.params.sessionId).catch(() => {});
+        }
+        if (d.method === 'Target.detachedFromTarget') this.frames.delete(d.params.sessionId);
+        if (!d.sessionId && d.method === 'Runtime.executionContextCreated') this.contexts.add(d.params.context.id);
+        if (!d.sessionId && d.method === 'Runtime.executionContextDestroyed') this.contexts.delete(d.params.executionContextId);
+        if (!d.sessionId && d.method === 'Runtime.executionContextsCleared') this.contexts.clear();
         if (d.id && this.waiting.has(d.id)) {
           const w = this.waiting.get(d.id);
           this.waiting.delete(d.id);
@@ -68,11 +76,11 @@ export class Phone {
     });
   }
 
-  send(method, params = {}) {
+  send(method, params = {}, sessionId) {
     const id = ++this.id;
     return new Promise((done, fail) => {
       this.waiting.set(id, { done, fail });
-      this.ws.send(JSON.stringify({ id, method, params }));
+      this.ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
       setTimeout(() => {
         if (this.waiting.delete(id)) fail(new Error(`${method} took too long`));
       }, 60000);
@@ -140,19 +148,8 @@ export class Phone {
       const v = await this.send('Runtime.evaluate', { expression, contextId, returnByValue: true }).then((x) => x.result?.value).catch(() => null);
       if (v) return v;
     }
-    const list = await fetch('http://127.0.0.1:9222/json').then((x) => x.json()).catch(() => []);
-    for (const t of list.filter((x) => x.type === 'iframe' && x.webSocketDebuggerUrl)) {
-      const v = await new Promise((done) => {
-        const ws = new WebSocket(t.webSocketDebuggerUrl, { perMessageDeflate: false });
-        const give = (x) => {
-          ws.close();
-          done(x);
-        };
-        ws.on('open', () => ws.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression, returnByValue: true } })));
-        ws.on('message', (m) => give(JSON.parse(m).result?.result?.value ?? null));
-        ws.on('error', () => done(null));
-        setTimeout(() => give(null), 8000);
-      });
+    for (const session of [...this.frames.keys()]) {
+      const v = await this.send('Runtime.evaluate', { expression, returnByValue: true }, session).then((x) => x.result?.value).catch(() => null);
       if (v) return v;
     }
     return null;

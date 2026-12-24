@@ -397,6 +397,7 @@ await step('A stay, paid with the test card', async () => {
     });
     return { x: h[0] + f[0] + f[2] / 2, y: h[1] + f[1] + f[3] / 2, w: Math.round(f[2]) };
   };
+  console.log('frames', JSON.stringify([...phone.frames.values()].map((u) => u.slice(0, 90))));
   const number = await at('number');
   check('Card form: the card number box is wide enough to read', number && number.w >= 200, JSON.stringify(number));
   for (const [name, digits] of [['number', '4242424242424242'], ['expiry', '1230'], ['cvc', '123'], ['postalCode', '560001']]) {
