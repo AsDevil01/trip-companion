@@ -167,12 +167,15 @@ async function search(body: any) {
   // Hill towns and beaches often have a handful of hotels: look at the villages around them too.
   let wide = false;
   if (centre && rates.data.length < FEW) wide = join(rates, await around(centre).catch(() => ({ data: [], hotels: [] })));
-  // Few places sleep three to a room. If nobody has one, ask for two to a room.
-  if (!rates.data.length && occ.some((o) => o.adults > 2)) {
-    occ = occupancies(people, Math.ceil(people / 2));
+  // Nobody has that many rooms of that size: ask for two to a room (few places sleep three), then for one room more.
+  const asked = occ.length;
+  for (const r of new Set([Math.ceil(people / 2), asked + 1])) {
+    if (rates.data.length || r === asked || r > people) continue;
+    occ = occupancies(people, r);
     join(rates, await (centre ? around(centre) : ratesFor({ placeId: place.placeId, ...common, occupancies: occ, timeout: 8 })));
     wide = !!centre;
   }
+  if (!rates.data.length) occ = occupancies(people, asked);
   console.log(`hotels search: ${rates.data.length} places, ${occ.length} rooms${wide ? ', looked around too' : ''}`);
 
   const offers = rates.data;

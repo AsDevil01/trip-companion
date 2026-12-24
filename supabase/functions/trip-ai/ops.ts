@@ -132,6 +132,8 @@ export type Outcome = {
   /** Only expense adds by the person themself: fine for any member to apply. */
   memberSafe: boolean;
   problems: string[];
+  /** How many edits asked for what the plan already says. */
+  unchanged: number;
   /** Ways to travel by a mode the plan has no option for yet: fetch some, then apply again. */
   needMore: { which: 'there' | 'back'; mode: string }[];
   /** A new place or starting city: the trip is planned again. */
@@ -161,6 +163,20 @@ export function minutes(t?: string): number | null {
   if (h > 23 || min > 59) return null;
   return h * 60 + min;
 }
+/** What changed about one stop, in words: the name, the time, or else the place, cost or length. Null when nothing did. */
+export function itemChange(was: Item, now: Item): string | null {
+  if (was.title !== now.title) return `${was.time} ${was.title} → ${now.time} ${now.title}`.replace(/ {2,}/g, ' ').trim();
+  if (was.time !== now.time) return `${now.title} moved to ${now.time}`;
+  const cost = Number(now.cost_per_person ?? 0);
+  const rest = [
+    now.place && now.place !== was.place ? `now at ${now.place}` : '',
+    cost !== Number(was.cost_per_person ?? 0) ? (cost ? `about ${inr(cost)} each` : 'free') : '',
+    now.duration && now.duration !== was.duration ? `takes ${now.duration}` : '',
+  ].filter(Boolean);
+  if (rest.length) return `${now.time} ${now.title}, ${rest.join(', ')}`;
+  return now.note && now.note !== was.note ? `${now.time} ${now.title}, ${now.note.slice(0, 90)}` : null;
+}
+
 /** "14:00" or "2 pm" → "2:00 PM". Text that isn't a time ("Evening") is kept. */
 export function niceTime(t?: string): string {
   const m = minutes(t);
@@ -271,6 +287,8 @@ export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, o
   plan.days ??= [];
   const changes: string[] = [];
   const problems: string[] = [];
+  // Edits that ask for what the plan already says.
+  let unchanged = 0;
   let big = false;
   const why: string[] = [];
   const confirm = (reason: string) => {
@@ -376,7 +394,7 @@ export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, o
           problems.push(`couldn't find ${op.item}`);
           break;
         }
-        const before = `${r.item.time} ${r.item.title}`;
+        const was = { ...r.item };
         const next = cleanItem({
           ...r.item,
           ...Object.fromEntries(
@@ -394,8 +412,9 @@ export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, o
         Object.keys(r.item).forEach((k) => delete (r.item as Record<string, unknown>)[k]);
         Object.assign(r.item, next);
         sortDay(r.day);
-        const sameTitle = before.endsWith(` ${r.item.title}`);
-        changes.push(sameTitle && !before.startsWith(`${r.item.time} `) ? `${label(r.n)}: ${r.item.title} moved to ${r.item.time}` : `${label(r.n)}: ${before} → ${r.item.time} ${r.item.title}`);
+        const said = itemChange(was, r.item);
+        if (said) changes.push(`${label(r.n)}: ${said}`);
+        else unchanged++;
         break;
       }
       case 'move_item': {
@@ -660,6 +679,7 @@ export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, o
     why,
     memberSafe: memberSafe && changes.length > 0,
     problems,
+    unchanged,
     needMore,
     replan,
   };
