@@ -67,9 +67,10 @@ function ChatScreen() {
   const [replanning, setReplanning] = useState<string | null>(null);
   // A message to the group that reads like a change to the plan, with Trip AI off: offer to hand it over.
   const [handOver, setHandOver] = useState<string | null>(null);
-  // Your messages on their way. They go out one after another, so they arrive in the order you wrote them.
-  const [going, setGoing] = useState<string[]>([]);
+  // Your messages go out one after another, so they arrive in the order you wrote them.
   const line = useRef<Promise<unknown>>(Promise.resolve());
+  // One that couldn't be sent: sent again, it keeps its id, so it can't end up in the chat twice.
+  const unsent = useRef<{ id: string; body: string } | null>(null);
   // "Wrong?" on an AI answer opens a short report.
   const [report, setReport] = useState<Message | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -180,12 +181,10 @@ function ChatScreen() {
     // Private only while the Trip AI switch shows "Only me"; an @trip message with the switch off goes to everyone.
     const isPriv = ai && priv;
     // It's in the chat at once and the box is free for the next one; "Sending" shows until the server has it.
-    const id = newId();
-    const now = new Date().toISOString();
-    const before = messages[messages.length - 1]?.created_at ?? '';
+    const id = unsent.current?.body === body ? unsent.current.id : newId();
+    unsent.current = null;
     atEnd.current = true;
-    putMessage({ id, trip_id: trip.id, user_id: me, kind: 'user', body, payload: null, visible_to: isPriv ? me : null, created_at: now > before ? now : before });
-    setGoing((g) => [...g, id]);
+    putMessage({ id, trip_id: trip.id, user_id: me, kind: 'user', body, payload: null, visible_to: isPriv ? me : null, created_at: new Date().toISOString(), pending: true });
     if (!typed) setText('');
     setFailed(null);
     setHandOver(null);
@@ -198,19 +197,20 @@ function ChatScreen() {
     const turn = line.current.then(() => sendMessage(trip.id, me, body, isPriv ? me : null, id));
     line.current = turn.catch(() => {});
     try {
-      await turn;
-      track('chat_sent', { ai: isAi, private: isPriv });
-      if (isAi) ask(body.replace(/^@trip\s*/i, ''), isPriv);
-      else if (LOOKS_LIKE_CHANGE.test(body)) setHandOver(body);
+      putMessage(await turn);
     } catch (e) {
-      dropMessage(id);
-      if (isAi) setThinking(false);
-      // Back in the box, so nothing you wrote is lost.
-      if (!typed) setText((t) => (t.trim() ? `${body} ${t}` : body));
-      toast((e as Error).message);
-    } finally {
-      setGoing((g) => g.filter((x) => x !== id));
+      if (dropMessage(id)) {
+        unsent.current = { id, body };
+        if (isAi) setThinking(false);
+        // Back in the box, so nothing you wrote is lost.
+        if (!typed) setText((t) => (t.trim() ? `${body} ${t}` : body));
+        toast((e as Error).message);
+        return;
+      }
     }
+    track('chat_sent', { ai: isAi, private: isPriv });
+    if (isAi) ask(body.replace(/^@trip\s*/i, ''), isPriv);
+    else if (LOOKS_LIKE_CHANGE.test(body)) setHandOver(body);
   };
   useEffect(() => {
     if (!params.go || !params.q || asked.current === params.go) return;
@@ -364,7 +364,6 @@ function ChatScreen() {
               name={nameOf(m.user_id)}
               accent={theme.accent}
               canEdit={canEdit}
-              going={going.includes(m.id)}
               latest={i === messages.length - 1 || (i === messages.length - 2 && messages[i + 1].kind !== 'user')}
               onChoice={canPost && !thinking ? (q) => send(q) : undefined}
               onApply={() => applyProposal(m)}
@@ -435,7 +434,7 @@ function ChatScreen() {
       {canPost ? (
         <View style={{ paddingHorizontal: 14, paddingTop: 10, paddingBottom: 12 + insets.bottom, gap: 8, backgroundColor: c.card, borderTopWidth: 1, borderTopColor: c.border, alignItems: 'center' }}>
           <View style={{ width: '100%', maxWidth: 620, gap: 8 }} {...keepTyping}>
-          {ai && !text.trim() && !thinking && !replanning && !going.length && !lastHasChoices ? (
+          {ai && !text.trim() && !thinking && !replanning && !last?.pending && !lastHasChoices ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }} accessibilityLabel="Quick questions for Trip AI">
               {quick.map((q) => (
                 <Chip
@@ -1024,7 +1023,7 @@ function Toggle({ on, icon, label, onPress }: { on: boolean; icon: 'sparkles' | 
   );
 }
 
-function Bubble({ m, me, name, accent, canEdit, going, latest, onChoice, onApply, onDismiss, onFlag }: { m: Message; me: string; name: string; accent: string; canEdit: boolean; going?: boolean; latest?: boolean; onChoice?: (q: string) => void; onApply: () => void; onDismiss: () => void; onFlag: () => void }) {
+function Bubble({ m, me, name, accent, canEdit, latest, onChoice, onApply, onDismiss, onFlag }: { m: Message; me: string; name: string; accent: string; canEdit: boolean; latest?: boolean; onChoice?: (q: string) => void; onApply: () => void; onDismiss: () => void; onFlag: () => void }) {
   const { c } = useTheme();
   if (m.kind === 'system')
     return (
@@ -1134,7 +1133,7 @@ function Bubble({ m, me, name, accent, canEdit, going, latest, onChoice, onApply
         </T>
       </View>
       <T v="label" c="textSecondary" style={{ alignSelf: mine ? 'flex-end' : 'flex-start' }}>
-        {going ? 'Sending…' : `${clock(m.created_at)}${m.visible_to ? ', only you' : ''}`}
+        {m.pending ? 'Sending…' : `${clock(m.created_at)}${m.visible_to ? ', only you' : ''}`}
       </T>
     </Col>
   );

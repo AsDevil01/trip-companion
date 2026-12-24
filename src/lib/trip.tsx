@@ -23,10 +23,10 @@ type TripCtx = Bundle & {
   putExpense: (e: Expense) => void;
   /** null lets go of it again, when it couldn't be saved. */
   putBooking: (id: string, patch: Partial<Booking> | null) => void;
-  /** Shows a chat message at once, while it's on its way. */
+  /** Shows a chat message at once, while it's on its way, and then the server's copy of it. */
   putMessage: (m: Message) => void;
-  /** Takes it back, when it couldn't be sent. */
-  dropMessage: (id: string) => void;
+  /** Takes it back when it couldn't be sent. False when it had reached the server after all, so it stays. */
+  dropMessage: (id: string) => boolean;
   me: string;
   myRole: Member['role'] | null;
   canEdit: boolean;
@@ -49,6 +49,9 @@ function upsertBy<T>(list: T[], row: T, key: (r: T) => string): T[] {
   next[i] = { ...list[i], ...row };
   return next;
 }
+
+/** Oldest first, with your messages that are still on their way at the end. */
+const inOrder = (a: Message, b: Message) => Number(!!a.pending) - Number(!!b.pending) || a.created_at.localeCompare(b.created_at);
 
 export function TripProvider({ id, children }: { id: string; children: ReactNode }) {
   const { user } = useAuth();
@@ -83,15 +86,16 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
     held.current.set(id, { patch: { ...(h && Date.now() < h.until ? h.patch : {}), ...patch }, until: Date.now() + 2500 });
     setData((d) => (d ? { ...d, bookings: hold(d.bookings) } : d));
   }, []);
-  // Messages this person just sent, until the server's own copy of them comes in.
+  // Messages this person just sent, until they come back in what the server sends everyone.
   const sent = useRef(new Map<string, Message>());
   const putMessage = useCallback((m: Message) => {
     sent.current.set(m.id, m);
-    setData((d) => (d ? { ...d, messages: upsertBy(d.messages, m, (x) => x.id) } : d));
+    setData((d) => (d ? { ...d, messages: upsertBy(d.messages, { ...m, pending: m.pending }, (x) => x.id).sort(inOrder) } : d));
   }, []);
   const dropMessage = useCallback((mid: string) => {
-    sent.current.delete(mid);
+    if (!sent.current.delete(mid)) return false;
     setData((d) => (d ? { ...d, messages: d.messages.filter((x) => x.id !== mid) } : d));
+    return true;
   }, []);
   const keepMine = (t: Trip | null): Trip | null => {
     const m = mine.current;
@@ -107,7 +111,7 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
       for (const m of b.messages) sent.current.delete(m.id);
       const going = [...sent.current.values()];
       setOfflineAt(null);
-      setData({ ...b, trip: keepMine(b.trip), bookings: hold(b.bookings), messages: going.length ? [...b.messages, ...going].sort((x, y) => x.created_at.localeCompare(y.created_at)) : b.messages });
+      setData({ ...b, trip: keepMine(b.trip), bookings: hold(b.bookings), messages: going.length ? [...b.messages, ...going].sort(inOrder) : b.messages });
       setError(b.trip ? null : 'You’re not in this trip any more, or it was deleted. Ask a friend in it for the invite link to join again.');
     },
     [id],
@@ -175,7 +179,7 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
         setData((d) => {
           if (!d) return d;
           if (p.eventType === 'DELETE') return { ...d, messages: d.messages.filter((m) => m.id !== (p.old as Message).id) };
-          return { ...d, messages: upsertBy(d.messages, p.new as Message, (m) => m.id).sort((a, b) => a.created_at.localeCompare(b.created_at)) };
+          return { ...d, messages: upsertBy(d.messages, { ...(p.new as Message), pending: false }, (m) => m.id).sort(inOrder) };
         });
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings', filter }, (p) => {
