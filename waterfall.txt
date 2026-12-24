@@ -1,0 +1,27 @@
+
+== Home shown 4941 ms, picture 7454 ms
+     0    198    240   10KB h2 br  /
+   224    678    676   11KB h2   /fonts/anek-tight-800.1.woff2
+   225    721    719   12KB h2   /fonts/anek-400.1.woff2
+   226    751    748   12KB h2   /fonts/anek-500.1.woff2
+   226    742    741   13KB h2   /fonts/anek-600.1.woff2
+   226    730    727   13KB h2   /fonts/anek-700.1.woff2
+   236    237    237    0KB http/1.1   imoawrlstbhajrtdelsi.supabase.co/auth/v1/signup
+   236   1437   1449    2KB h2 gzip  imoawrlstbhajrtdelsi.supabase.co/auth/v1/signup
+   249   3573   3566  586KB h2 br  /_expo/static/js/web/entry-f75672c1731f7158d7f539bcc535df23.
+  4168   4823   4438   12KB h2 br  /_expo/static/js/web/stage-fad7d038932769e868d4e13083c910e4.
+  4170   4825   4688   62KB h2 br  /_expo/static/js/web/scenes-8d8d8264723ab6d465d96894b9a84e0d
+  4355   4355   4355    0KB http/1.1   imoawrlstbhajrtdelsi.supabase.co/auth/v1/settings
+  4351   5659   5411    1KB h2 gzip  imoawrlstbhajrtdelsi.supabase.co/auth/v1/settings
+  4376   4377   4377    0KB http/1.1   imoawrlstbhajrtdelsi.supabase.co/rest/v1/profiles
+  4376   5661   5547    1KB h3 br  imoawrlstbhajrtdelsi.supabase.co/rest/v1/profiles
+  4776   4777   4777    0KB http/1.1   imoawrlstbhajrtdelsi.supabase.co/rest/v1/trips
+  4708   5104   5047   12KB h2   /assets/assets/fonts/Anek_800.de5df9347ef5b656f5fb038b093c06
+  4710   5105   5053   12KB h2   /assets/assets/fonts/AnekWide_800.2a30d0c74d9e614be5f50488af
+  4775   7129   5827    1KB h3   imoawrlstbhajrtdelsi.supabase.co/rest/v1/trips
+  5116   5199   5173    0KB h2  sw /assets/assets/fonts/local/kannada.ed2a56af351b0f215c7ae0809
+  5117   5199   5145    0KB h2  sw /assets/assets/fonts/local/tamil.14b4ae170baa443e71d289b4a4d
+  5119   5197   5143    0KB h2  sw /assets/assets/fonts/local/odia.160afdc036fcf8dec9ad2454f820
+  5156   5205   5204    0KB h2  sw /assets/assets/fonts/local/malayalam.985a94ee17a51171d0e1af9
+  5164   5199   5183    0KB h2  sw /assets/assets/fonts/local/devanagari.a2b80105421481229c9bdc
+  7446      -      -    ?KB    api.open-meteo.com/v1/forecast

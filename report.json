@@ -1,0 +1,1450 @@
+{
+ "base": "https://trip-companion-five.vercel.app",
+ "started": "2026-12-24T07:40:08.407Z",
+ "only": [
+  "plan",
+  "look",
+  "stay",
+  "money",
+  "chat",
+  "friend",
+  "desktop"
+ ],
+ "steps": [
+  {
+   "name": "open-site",
+   "ok": true,
+   "ms": 11757
+  },
+  {
+   "name": "design-and-motion",
+   "ok": true,
+   "ms": 32816
+  },
+  {
+   "name": "speed-on-slow-4g",
+   "ok": true,
+   "ms": 12068
+  },
+  {
+   "name": "type-trip",
+   "ok": true,
+   "ms": 28413
+  },
+  {
+   "name": "edit-a-detail",
+   "ok": true,
+   "ms": 1510
+  },
+  {
+   "name": "type-a-change",
+   "ok": true,
+   "ms": 11155
+  },
+  {
+   "name": "plan-trip",
+   "ok": true,
+   "ms": 61152
+  },
+  {
+   "name": "share-pictures",
+   "ok": true,
+   "ms": 7956
+  },
+  {
+   "name": "timeline",
+   "ok": true,
+   "ms": 11243
+  },
+  {
+   "name": "bookings-list",
+   "ok": true,
+   "ms": 1615
+  },
+  {
+   "name": "stays-search",
+   "ok": true,
+   "ms": 18380
+  },
+  {
+   "name": "hotel-and-room",
+   "ok": true,
+   "ms": 24000
+  },
+  {
+   "name": "pay-with-test-card",
+   "ok": true,
+   "ms": 81635
+  },
+  {
+   "name": "add-expense",
+   "ok": true,
+   "ms": 7317
+  },
+  {
+   "name": "scan-a-bill",
+   "ok": true,
+   "ms": 18103
+  },
+  {
+   "name": "settle",
+   "ok": true,
+   "ms": 2103
+  },
+  {
+   "name": "delete-expense",
+   "ok": true,
+   "ms": 10019
+  },
+  {
+   "name": "chat-and-ai",
+   "ok": true,
+   "ms": 18348
+  },
+  {
+   "name": "ai-changes-plan",
+   "ok": true,
+   "ms": 53767
+  },
+  {
+   "name": "ai-people-and-travel",
+   "ok": true,
+   "ms": 166759
+  },
+  {
+   "name": "ai-stay-filters",
+   "ok": true,
+   "ms": 16718
+  },
+  {
+   "name": "ai-new-place",
+   "ok": true,
+   "ms": 55419
+  },
+  {
+   "name": "map-and-weather",
+   "ok": true,
+   "ms": 11944
+  },
+  {
+   "name": "map-tab",
+   "ok": true,
+   "ms": 12199
+  },
+  {
+   "name": "packing",
+   "ok": true,
+   "ms": 28591
+  },
+  {
+   "name": "calendar",
+   "ok": true,
+   "ms": 5254
+  },
+  {
+   "name": "poll-create",
+   "ok": true,
+   "ms": 8976
+  },
+  {
+   "name": "private-ai",
+   "ok": true,
+   "ms": 17786
+  },
+  {
+   "name": "ask-bar",
+   "ok": true,
+   "ms": 4637
+  },
+  {
+   "name": "invite",
+   "ok": true,
+   "ms": 4045
+  },
+  {
+   "name": "friend-joins-on-iphone",
+   "ok": true,
+   "ms": 27452
+  },
+  {
+   "name": "who-is-here",
+   "ok": true,
+   "ms": 2472
+  },
+  {
+   "name": "live-chat",
+   "ok": true,
+   "ms": 6299
+  },
+  {
+   "name": "chat-button-count",
+   "ok": true,
+   "ms": 15396
+  },
+  {
+   "name": "friend-votes",
+   "ok": true,
+   "ms": 1132
+  },
+  {
+   "name": "friend-adds-expense",
+   "ok": true,
+   "ms": 10522
+  },
+  {
+   "name": "settle-two-people",
+   "ok": true,
+   "ms": 4415
+  },
+  {
+   "name": "travel-and-story",
+   "ok": true,
+   "ms": 11214
+  },
+  {
+   "name": "friend-leaves",
+   "ok": true,
+   "ms": 13535
+  },
+  {
+   "name": "friend-rejoins-and-is-removed",
+   "ok": true,
+   "ms": 21531
+  },
+  {
+   "name": "ai-memory",
+   "ok": true,
+   "ms": 17515
+  },
+  {
+   "name": "desktop",
+   "ok": true,
+   "ms": 13755
+  }
+ ],
+ "checks": [
+  {
+   "name": "home loads within 15s",
+   "ok": true,
+   "detail": "5156 ms"
+  },
+  {
+   "name": "Home draws its picture of the city",
+   "ok": true,
+   "detail": "{\"state\":\"up\",\"place\":\"bengaluru\",\"w\":515,\"h\":641,\"op\":1,\"label\":\"Bengaluru, cut from paper\"}"
+  },
+  {
+   "name": "the picture has real detail (not blank)",
+   "ok": true,
+   "detail": "113 KB for a 400px square"
+  },
+  {
+   "name": "the name is real text too",
+   "ok": true,
+   "detail": "Where to\nnext?"
+  },
+  {
+   "name": "the clock and the real temperature show",
+   "ok": true,
+   "detail": "26°, 1:10 pm"
+  },
+  {
+   "name": "Home offers a mix of places",
+   "ok": true,
+   "detail": "Ooty, Andaman, Bangkok, Pondicherry, Jaisalmer, Dubai, Hampi, Rishikesh, Vietnam"
+  },
+  {
+   "name": "every place has a picture of its own",
+   "ok": true,
+   "detail": "bengaluru, ooty, andaman, bangkok, pondicherry, jaisalmer"
+  },
+  {
+   "name": "the box offers ready examples",
+   "ok": true
+  },
+  {
+   "name": "typing a place turns the picture to it",
+   "ok": true,
+   "detail": "{\"state\":\"up\",\"place\":\"munnar\",\"w\":515,\"h\":641,\"op\":1,\"label\":\"Munnar, cut from paper\"}"
+  },
+  {
+   "name": "it says what it understood",
+   "ok": true,
+   "detail": "മൂന്നാർ\nMunnar\nFrom Bengaluru\n1:10 pm\nGot it: Munnar, 6 people, by train. Add dates, budget or food if you like.\nLink\nPhoto\nVoice\nBengaluru\nIdeas\nOoty\nAndaman\nBangkok\nPondicherry\nJaisalmer\nDubai\nHampi\nRishikesh\nVietnam\nLong weekends ahead\nChristmas\nDec\nFri\n25\nSat\n26\nSun\n27\n3 days, no leave needed\nNew Year\nJan\nThu\n31\nFri\n1\nSat\n2\nSun\n3\n4 days if you take 1 off\nRepublic Day\nJan\nSat\n23\nSun\n24\nMon\n25\nT"
+  },
+  {
+   "name": "Home scrolls smoothly (30+ frames a second even on the test machine)",
+   "ok": true,
+   "detail": "{\"fps\":46,\"worst\":267}"
+  },
+  {
+   "name": "Home suggests trips for you",
+   "ok": true,
+   "detail": "जैसलमेर\nJaisalmer\nFrom Bengaluru\n20°, 1:10 pm\nGolden fort and desert camps. About 1,700 km, by air.\nPlan Jaisalmer\nLink\nPhoto\nVoice\nBengaluru\nIdeas\nOoty\nAndaman\nBangkok\nPondicherry\nJaisalmer\nDubai\nHam"
+  },
+  {
+   "name": "Home shows a clear end of the page",
+   "ok": true,
+   "detail": "forest islands, in Malaysia\nSIN\nSingapore\n3,150 km\nSingapore\nGardens, hawker food and the skyline\nEnd of the road\nThat’s everything for today. Tomorrow it goes somewhere new.\nBack to Bengaluru\nPlan a trip\nPhotos from Wikipedia. Prices are estimates until you book.\nAbout this app\nHome\nTrips\nChats\nYou"
+  },
+  {
+   "name": "the road has near, far and abroad",
+   "ok": true,
+   "detail": "13"
+  },
+  {
+   "name": "the small pictures are drawn",
+   "ok": true,
+   "detail": "{\"up\":1,\"wait\":0}"
+  },
+  {
+   "name": "car, then bus, then train, then plane",
+   "ok": true,
+   "detail": "0 0 0 1 1 2 2 3 3 3 3 3"
+  },
+  {
+   "name": "opening a place slides a new page over",
+   "ok": true,
+   "detail": "1 transitions, now at https://trip-companion-five.vercel.app/plan?destination=Jaisalmer&length=short"
+  },
+  {
+   "name": "a wrong address says so and leads home",
+   "ok": true,
+   "detail": "Wrong turn\nThere’s no page at this address. The link may be old, or a letter is missing.\nGo home"
+  },
+  {
+   "name": "Home shows within 10 s on slow 4G and a slow phone",
+   "ok": true,
+   "detail": "4941 ms"
+  },
+  {
+   "name": "typed trip read within 12s",
+   "ok": true,
+   "detail": "8882 ms"
+  },
+  {
+   "name": "read: place",
+   "ok": true,
+   "detail": "Coorg\nFrom Bengaluru, 12–14 Feb, 3 of you\n“Coorg from 12 to 14 February, 3 of us, veg food, bus is fine”\nEdit\nHere’s what I got\nFilled from your words\nWhere\nCoorg\nStarting from Bengaluru\nWhen\nFri 12 – Sun 14 Feb, 2 nights\nWho\n3 of you\nBudget\nFlexible\nGetting there\nBus\nFood and pace\nVegetarian, relaxed days\nAlso\nAnything else? (optional)\nWant to change something? Just type it\nYour name, so friends "
+  },
+  {
+   "name": "read: dates",
+   "ok": true,
+   "detail": "Coorg\nFrom Bengaluru, 12–14 Feb, 3 of you\n“Coorg from 12 to 14 February, 3 of us, veg food, bus is fine”\nEdit\nHere’s what I got\nFilled from your words\nWhere\nCoorg\nStarting from Bengaluru\nWhen\nFri 12 – Sun 14 Feb, 2 nights\nWho\n3 of you\nBudget\nFlexible\nGetting there\nBus\nFood and pace\nVegetarian, relaxed days\nAlso\nAnything else? (optional)\nWant to change something? Just type it\nYour name, so friends "
+  },
+  {
+   "name": "read: 3 people",
+   "ok": true,
+   "detail": "Coorg\nFrom Bengaluru, 12–14 Feb, 3 of you\n“Coorg from 12 to 14 February, 3 of us, veg food, bus is fine”\nEdit\nHere’s what I got\nFilled from your words\nWhere\nCoorg\nStarting from Bengaluru\nWhen\nFri 12 – Sun 14 Feb, 2 nights\nWho\n3 of you\nBudget\nFlexible\nGetting there\nBus\nFood and pace\nVegetarian, relax"
+  },
+  {
+   "name": "read: bus",
+   "ok": true
+  },
+  {
+   "name": "read: vegetarian",
+   "ok": true
+  },
+  {
+   "name": "budget can be changed",
+   "ok": true
+  },
+  {
+   "name": "a typed change is read within 15s",
+   "ok": true,
+   "detail": "6835 ms"
+  },
+  {
+   "name": "typed change: says what changed",
+   "ok": true,
+   "detail": "us, veg food, bus is fine. make it 4 of us, and a relaxed pace”\nEdit\nHere’s what I got\nFilled from your words\nWhere\nCoorg\nStarting from Bengaluru\nWhen\nFri 12 – Sun 14 Feb, 2 nights\nWho\n4 of you\nBudget\nAbout ₹8,000 each, all in\nGetting there\nBus\nFood and pace\nVegetarian, relaxed days\nAlso\nAnything else? (optional)\nWant to change something? Just type it\nChanged: Who: 4 of you\nYour name, so friends k"
+  },
+  {
+   "name": "typed change: Who shows 4",
+   "ok": true
+  },
+  {
+   "name": "typed change: the rest stays (place, dates, budget, bus, veg)",
+   "ok": true,
+   "detail": "Coorg\nFrom Bengaluru, 12–14 Feb, 4 of you\n“Coorg from 12 to 14 February, 3 of us, veg food, bus is fine. make it 4 of us, and a relaxed pace”\nEdit\nHere’s what I got\nFilled from your words\nWhere\nCoorg\nStarting from Bengaluru\nWhen\nFri 12 – Sun 14 Feb, 2 nights\nWho\n4 of you\nBudget\nAbout ₹8,000 each, all in\nGetting there\nBus\nFood and pace\nVegetarian, relaxed days\nAlso\nAnything else? (optional)\nWant to"
+  },
+  {
+   "name": "while it plans, the place goes up",
+   "ok": true,
+   "detail": "{\"state\":\"up\",\"place\":\"coorg\",\"w\":515,\"h\":215,\"op\":1,\"label\":\"Madikeri, Coorg, Karnataka, cut from paper, with 4 people\"}"
+  },
+  {
+   "name": "plan ready within 90s",
+   "ok": true,
+   "detail": "53s"
+  },
+  {
+   "name": "the trip has its place at the top",
+   "ok": true,
+   "detail": "{\"state\":\"up\",\"place\":\"coorg\",\"w\":515,\"h\":215,\"op\":1,\"label\":\"Madikeri, Coorg, Karnataka, cut from paper, with 4 people\"}"
+  },
+  {
+   "name": "the header folds as you scroll",
+   "ok": true,
+   "detail": "278 → 96"
+  },
+  {
+   "name": "and opens again at the top",
+   "ok": true,
+   "detail": "278"
+  },
+  {
+   "name": "the plan picture is made at full size",
+   "ok": true
+  },
+  {
+   "name": "the plan picture has the place in it",
+   "ok": true,
+   "detail": "966 KB"
+  },
+  {
+   "name": "the recap picture is made at full size",
+   "ok": true
+  },
+  {
+   "name": "the recap picture has the place in it",
+   "ok": true,
+   "detail": "1381 KB"
+  },
+  {
+   "name": "timeline has a chip per day",
+   "ok": true,
+   "detail": "3"
+  },
+  {
+   "name": "bookings include getting there, stay and getting back",
+   "ok": true,
+   "detail": "Bookings\n0 of 3 booked\nAbout ₹6,500 each\nGetting there\nKSRTC Airavat Club Class AC Sleeper\nTo book, nobody yet\nStay\nCoffee-estate homestay near Madikeri\nTo book, nobody yet\nGetting back\nKSRTC Airavat Club Class AC Sleeper\nTo book, nobody yet\nAdd something to book\nTap a booking to compare options, then book on the partner's site.\nCoorg weekend\nQ\n12–14 Feb, 4 going, 1 joined\nPlan\nDays\nMap\nBook\nMoney"
+  },
+  {
+   "name": "stay shows check-in to check-out",
+   "ok": true,
+   "detail": "Bookings\nStay: Coffee-estate homestay near Madikeri\nTo book, nobody yet\nFri, 12 Feb to Sun, 14 Feb\nReal hotels, live prices\nFind a stay in Madikeri\nPhotos, ratings and prices for your dates. Book right here.\nAI picks to compare\nCoffee-estate homestay near Madikeri\n₹2,800\nHomestay, Madikeri, per night, 2 rooms\nAI estimate. Check the live price.\nPeaceful plantation stay surrounded by greenery\nBest f"
+  },
+  {
+   "name": "Booking.com gets check-in before check-out",
+   "ok": true,
+   "detail": "https://www.booking.com/searchresults.html?ss=Madikeri&checkin=2027-02-12&checkout=2027-02-14&group_adults=4&no_rooms=2"
+  },
+  {
+   "name": "hotels load within 20s",
+   "ok": true,
+   "detail": "3892 ms"
+  },
+  {
+   "name": "at least 8 hotels",
+   "ok": false,
+   "detail": "5"
+  },
+  {
+   "name": "hotel photos load",
+   "ok": true,
+   "detail": "{\"total\":10,\"loaded\":10,\"broken\":[],\"pending\":0,\"hosts\":[\"static.cupid.travel\"]}"
+  },
+  {
+   "name": "payment form uses the card width",
+   "ok": true,
+   "detail": "{\"w\":340,\"frames\":[348,348]}"
+  },
+  {
+   "name": "pay button is full width and tall enough",
+   "ok": true,
+   "detail": "{\"text\":\"Pay ₹97,460.52\",\"w\":340,\"h\":48}"
+  },
+  {
+   "name": "when the card form can’t load, the app says so and offers Try again",
+   "ok": true
+  },
+  {
+   "name": "card number field is wide enough to read on Chrome phone size",
+   "ok": true,
+   "detail": "{\"boxW\":340,\"sizes\":[{\"vw\":348,\"number\":306}]}"
+  },
+  {
+   "name": "card form found and filled",
+   "ok": true
+  },
+  {
+   "name": "stay booking confirmed",
+   "ok": true,
+   "detail": "Fri 12 – Sun 14 Feb\nCoorg Marriott Resort & Spa\nTest booking confirmed\nLuxury, Cottage, 1 King, Sofa Bed, Garden View, Balcony, Breakfast included\nBooking ID CTdD-TmYN, Hotel ref test\n₹97,460.52 added to the trip's expenses\nThis was a test. No room is reserved and no money was taken.\nBack to the tri"
+  },
+  {
+   "name": "the list names the hotel that was booked",
+   "ok": true,
+   "detail": "Coorg Marriott Resort & Spa | Bookings\n1 of 3 booked\nAbout ₹6,500 each\nGetting there\nKSRTC Airavat Club Class AC Sleeper\nTo book, nobody yet\nStay\nCoorg Marriott Resort & Spa\nBooked by you, test booking in the app\n₹97,460.52, paid by you\nGetting back\nKSRTC Airavat Club Class AC Sleeper\nTo book, nobody yet\nAdd something to book\nTap a booking to compare options, then book on the partner's site.\nCoorg"
+  },
+  {
+   "name": "expense saved",
+   "ok": true,
+   "detail": "All square\nNobody owes you and you owe nobody right now.\nSee payments\nAdd a spend\nDinner at the homestay\nPaid by you, just you\n₹1,250\nCoorg Marriott Resort & Spa (test)\nPaid by you, just you\n₹97,460.52\nSpent so far\n₹98,710.52\nStay ₹97,460.52\nFood ₹1,250\nThe plan expects about ₹26,000 for the whole g"
+  },
+  {
+   "name": "bill read within 30s",
+   "ok": true,
+   "detail": "10321 ms"
+  },
+  {
+   "name": "bill total filled in (1249.5)",
+   "ok": true,
+   "detail": "1249.50 | Dinner at Hotel Vinayaka"
+  },
+  {
+   "name": "bill shop or meal filled in",
+   "ok": true,
+   "detail": "1249.50 | Dinner at Hotel Vinayaka"
+  },
+  {
+   "name": "bill set as Food",
+   "ok": true
+  },
+  {
+   "name": "scanned bill saved",
+   "ok": true,
+   "detail": "All square\nNobody owes you and you owe nobody right now.\nSee payments\nAdd a spend\nDinner at Hotel Vinayaka\nPaid by you, just you\n₹1,249.50\nDinner at the homestay\nPaid by you, just you\n₹1,250\nCoorg Marriott Resort & Spa (test)\nPaid by you, just you\n₹97,460.52\nSpent so far\n₹99,960.02\nStay ₹97,460.52\nF"
+  },
+  {
+   "name": "throwaway expense saved",
+   "ok": true
+  },
+  {
+   "name": "deleting an expense asks first",
+   "ok": true
+  },
+  {
+   "name": "Keep it keeps the expense",
+   "ok": true
+  },
+  {
+   "name": "expense deleted",
+   "ok": true
+  },
+  {
+   "name": "Trip AI is on when you are alone in the trip",
+   "ok": true
+  },
+  {
+   "name": "a change sent to the group offers Ask Trip AI",
+   "ok": true
+  },
+  {
+   "name": "Trip AI answers",
+   "ok": true,
+   "detail": "done"
+  },
+  {
+   "name": "Trip AI answers within 45s",
+   "ok": true,
+   "detail": "10582 ms"
+  },
+  {
+   "name": "asking for ideas changes nothing by itself",
+   "ok": true,
+   "detail": "ng?\nSuggested change\n•\nDay 2: 1:30 PM Vegetarian lunch → 1:30 PM Vegetarian lunch at Hotel Raintree\nApply change\nNot now\nCheaper stay\nGo by train\nWeather\nWhat to pack\nMore to do\nTrip AI\nOnly me\nEveryone sees the answer\nCoorg weekend\nQ\n12–14 Feb, 4 going, 1 joined\nPlan\nDays\nMap\nBook\nMoney\nChat\nInvite"
+  },
+  {
+   "name": "Trip AI makes the change within 60s",
+   "ok": true,
+   "detail": "12991 ms"
+  },
+  {
+   "name": "change card says what changed",
+   "ok": true,
+   "detail": "oved lunch to 2:00 PM and added a coffee estate walk before it on day 2.\nFrom your plan\nWrong?\nTrip AI changed the plan\n•\nDay 2: Vegetarian lunch moved to 2:00 PM\n•\nDay 2: added 12:30 PM Coffee estate walk\nUndo\nView plan\nCheaper stay\nGo by train\nWeather\nWhat to pack\nMore to do\nTrip AI\nOnly me\nEveryone sees the answer\nCoorg weekend\nQ\n12–14 Feb, 4 going, 1 joined\nPlan\nDays\nMap\nBook\nMoney\nChat\nInvite"
+  },
+  {
+   "name": "it answers the latest message only",
+   "ok": true,
+   "detail": "add a coffee estate walk before it.\n1:16 PM\nTrip AI\nMoved lunch to 2:00 PM and added a coffee estate walk before it on day 2.\nFrom your plan\nWrong?\n"
+  },
+  {
+   "name": "an idea nobody approved stays out of the plan",
+   "ok": true,
+   "detail": "add a coffee estate walk before it.\n1:16 PM\nTrip AI\nMoved lunch to 2:00 PM and added a coffee estate walk before it on day 2.\nFrom your plan\nWrong?\nTrip AI changed the plan\n•\nDay 2: Vegetarian lunch moved to 2:00 PM\n•\nDay 2: added 12:30 PM Coffee estate walk\nUndo\nView plan\nCheaper stay\nGo by train\nWeather\nWhat to pack\nMore to do\nTrip AI\nOnly me\nEveryone sees the answer\nCoorg weekend\nQ\n12–14 Feb, 4"
+  },
+  {
+   "name": "Undo puts the plan back",
+   "ok": true
+  },
+  {
+   "name": "AI report is sent",
+   "ok": true
+  },
+  {
+   "name": "a change to a booked journey asks first",
+   "ok": false,
+   "detail": "timeout"
+  },
+  {
+   "name": "it says why it asks: the way back is booked",
+   "ok": false,
+   "detail": "ate walk\n•\nDay 2: Vegetarian lunch moved to 2:00 PM\nUndo\nView plan\nWe are 5 people now, and let's come back by train\n1:17 PM\nTrip AI\nUpdated the traveller count to 5 and switched the return travel to train.\nFrom your plan\nWrong?\nTrip AI changed the plan\n•\nPeople: 4 → 5\n•\nStay is booked for 4 people: check it has room for 5\n•\nGetting back: Mysuru - Bengaluru Express + Cab from Madikeri (−₹50 per pe"
+  },
+  {
+   "name": "card: people → 5",
+   "ok": true,
+   "detail": "ate walk\n•\nDay 2: Vegetarian lunch moved to 2:00 PM\nUndo\nView plan\nWe are 5 people now, and let's come back by train\n1:17 PM\nTrip AI\nUpdated the traveller count to 5 and switched the return travel to train.\nFrom your plan\nWrong?\nTrip AI changed the plan\n•\nPeople: 4 → 5\n•\nStay is booked for 4 people: check it has room for 5\n•\nGetting back: Mysuru - Bengaluru Express + Cab from Madikeri (−₹50 per pe"
+  },
+  {
+   "name": "card: way back by train",
+   "ok": true,
+   "detail": "ate walk\n•\nDay 2: Vegetarian lunch moved to 2:00 PM\nUndo\nView plan\nWe are 5 people now, and let's come back by train\n1:17 PM\nTrip AI\nUpdated the traveller count to 5 and switched the return travel to train.\nFrom your plan\nWrong?\nTrip AI changed the plan\n•\nPeople: 4 → 5\n•\nStay is booked for 4 people: check it has room for 5\n•\nGetting back: Mysuru - Bengaluru Express + Cab from Madikeri (−₹50 per pe"
+  },
+  {
+   "name": "Apply makes the change",
+   "ok": true
+  },
+  {
+   "name": "bookings: the way back is a train now",
+   "ok": true,
+   "detail": "Bookings\n1 of 3 booked\nAbout ₹5,890 each\nGetting there\nKSRTC Airavat Club Class AC Sleeper\nTo book, nobody yet\nStay\nCoorg Marriott Resort & Spa\nBooked by you, test booking in the app\n₹97,460.52, paid by you\nGetting back\nMysuru - Bengaluru Express + Cab from Madikeri\nTo book, nobody yet\nAdd something to book\nTap a booking to compare options, then book on the partner's site.\nCoorg weekend\nQ\n12–14 Fe"
+  },
+  {
+   "name": "header: 5 going",
+   "ok": true,
+   "detail": "Bookings\n1 of 3 booked\nAbout ₹5,890 each\nGetting there\nKSRTC Airavat Club Class AC Sleeper\nTo book, nobody yet\nStay\nCoorg Marriott Resort & Spa\nBooked by you, test booking in the app\n₹97,460.52, paid "
+  },
+  {
+   "name": "the train is not paid for yet",
+   "ok": true,
+   "detail": "Bookings\n1 of 3 booked\nAbout ₹5,890 each\nGetting there\nKSRTC Airavat Club Class AC Sleeper\nTo book, nobody yet\nStay\nCoorg Marriott Resort & Spa\nBooked by you, test booking in the app\n₹97,460.52, paid by you\nGetting back\nMysuru - Bengaluru Express + Cab from Madikeri\nTo book, nobody yet\nAdd something to book\nTap a booking to compare options, then book on the partner's site.\nCoorg weekend\nQ\n12–14 Fe"
+  },
+  {
+   "name": "stay filters set from chat",
+   "ok": true,
+   "detail": "done"
+  },
+  {
+   "name": "stays: price cap chip from chat",
+   "ok": true,
+   "detail": "Stays in Madikeri\nFri 12 – Sun 14 Feb, 5 guests, 2 rooms\nChange\nTest bookings: real hotels and prices, but nothing is reserved and no money is taken.\nTop picks\nLowest price\nBest rated\nFree cancellation\nBreakfast\nUnder ₹4,000/night\nFilters set from what you asked Trip AI\nNo rooms match these filters.\nLive prices, checked just now\nMadikeri has few places free, so some up to 30 km away are here too.\n"
+  },
+  {
+   "name": "stays: says filters came from Trip AI",
+   "ok": true
+  },
+  {
+   "name": "a new place starts a new plan",
+   "ok": true,
+   "detail": "done"
+  },
+  {
+   "name": "card: place changed to Gokarna",
+   "ok": true,
+   "detail": "d budget in mind while I put together the new itinerary.\nFrom your plan\nWrong?\nTrip AI changed the plan\n•\nPlace: Madikeri, Coorg, Karnataka → Gokarna, Karnataka\n•\nNew day plan, ways to travel and stays\n•\nBooked for Madikeri: the stay. Cancel what you don't need.\nUndo\nView plan\nTrip AI\nYour new plan for Gokarna, Karnataka is ready: 2 nights, about ₹8,000 each. What you'd booked for Madikeri is at t"
+  },
+  {
+   "name": "card: says what was booked for the old place",
+   "ok": true,
+   "detail": "d budget in mind while I put together the new itinerary.\nFrom your plan\nWrong?\nTrip AI changed the plan\n•\nPlace: Madikeri, Coorg, Karnataka → Gokarna, Karnataka\n•\nNew day plan, ways to travel and stays\n•\nBooked for Madikeri: the stay. Cancel what you don't need.\nUndo\nView plan\nTrip AI\nYour new plan for Gokarna, Karnataka is ready: 2 nights, about ₹8,000 each. What you'd booked for Madikeri is at t"
+  },
+  {
+   "name": "Book: the new place starts unbooked",
+   "ok": true,
+   "detail": "Bookings\n0 of 3 booked\nAbout ₹8,000 each\nGetting there\nPanchaganga Express (16595)\nTo book, nobody yet\nStay\nZostel Gokarna\nTo book, nobody yet\nGetting back\nPanchaganga Express (16596)\nTo book, nobody yet\nAdd something to book\nTap a booking to compare options, then book on the partner's site.\nBooked "
+  },
+  {
+   "name": "Book: the old bookings are kept apart, to cancel",
+   "ok": true,
+   "detail": "Bookings\n0 of 3 booked\nAbout ₹8,000 each\nGetting there\nPanchaganga Express (16595)\nTo book, nobody yet\nStay\nZostel Gokarna\nTo book, nobody yet\nGetting back\nPanchaganga Express (16596)\nTo book, nobody yet\nAdd something to book\nTap a booking to compare options, then book on the partner's site.\nBooked for Madikeri\nThe plan changed after these were booked. Cancel what you don't need.\nStay\nCoorg Marrio"
+  },
+  {
+   "name": "overview shows Gokarna",
+   "ok": true,
+   "detail": "Next step\n0 of 3 done\nGetting there: Panchaganga Express (16595)\nTo book, nobody yet\nCompare and book\nAll\nAll-in, each\n₹8,000\n3\ndays\n5\npeople\nTravel\n₹2,500\nStay\n₹3,000\nFood\n₹1,500\nLocal\n₹1,000\nBack Mon 15 Feb, 6:23 AM\nYour share so far: ₹99,960.02\nAI estimate. Check prices when you book.\nThe plan\nA "
+  },
+  {
+   "name": "people kept at 5 after the new plan",
+   "ok": true,
+   "detail": "Next step\n0 of 3 done\nGetting there: Panchaganga Express (16595)\nTo book, nobody yet\nCompare and book\nAll\nAll-in, each\n₹8,000\n3\ndays\n5\npeople\nTravel\n₹2,500\nStay\n₹3,000\nFood\n₹1,500\nLocal\n₹1,000\nBack Mo"
+  },
+  {
+   "name": "Undo brings back Coorg",
+   "ok": true,
+   "detail": "Next step\n0 of 3 done\nGetting there: Panchaganga Express (16595)\nTo book, nobody yet\nCompare and book\nAll\nAll-in, each\n₹5,890\n3\ndays\n5\npeople\nTravel\n₹1,550\nStay\n₹2,240\nFood\n₹1,200\nLocal\n₹900\nYour shar"
+  },
+  {
+   "name": "Undo brings its bookings back too",
+   "ok": true,
+   "detail": "Bookings\n1 of 3 booked\nAbout ₹5,890 each\nGetting there\nKSRTC Airavat Club Class AC Sleeper\nTo book, nobody yet\nStay\nCoorg Marriott Resort & Spa\nBooked by you, test booking in the app\n₹97,460.52, paid by you\nGetting back\nMysuru - Bengaluru Express + Cab from Madikeri\nTo book, nobody yet\nAdd something to book\nTap a booking to compare options, then book on the partner's site.\nCoorg weekend\nQ\n12–14 Fe"
+  },
+  {
+   "name": "overview shows the weather for the trip dates",
+   "ok": true
+  },
+  {
+   "name": "the weather is for the trip's own days",
+   "ok": true,
+   "detail": "Same dates last year / Fri 12 / 27° / 13° / Sat 13 / 28° / 14° / Sun 14 / 28° / 15° / Mostly dry on thes"
+  },
+  {
+   "name": "overview shows a map of the places",
+   "ok": true
+  },
+  {
+   "name": "the map has pins for the places",
+   "ok": true,
+   "detail": "6"
+  },
+  {
+   "name": "Map tab has a day picker",
+   "ok": true
+  },
+  {
+   "name": "Map tab lists the places as cards",
+   "ok": true,
+   "detail": "8"
+  },
+  {
+   "name": "Map tab shows the pins",
+   "ok": true,
+   "detail": "12"
+  },
+  {
+   "name": "tapping a card opens its label on the map",
+   "ok": true
+  },
+  {
+   "name": "picking a day shows only its stops",
+   "ok": true,
+   "detail": "Pure vegetarian breakfast, day 2, show on map | Abbey Falls visit, day 2, show on map | Coffee estate walk, day 2, show on map | Vegetarian lunch at Hotel Raintree, day 2 | Raja's Seat sunset view, day 2, show on map"
+  },
+  {
+   "name": "AI makes a packing list",
+   "ok": true
+  },
+  {
+   "name": "packing list has 10+ things",
+   "ok": true,
+   "detail": "21"
+  },
+  {
+   "name": "ticking an item counts it",
+   "ok": true,
+   "detail": "Coorg weekend\nPacking\nYour list for this trip. Invite friends and they each get their own, with group things shared out.\nLeaving in 50 days, Fri 12 Feb\n1 of 21\npacked\n2 documents and tickets to check\n"
+  },
+  {
+   "name": "adding your own item works",
+   "ok": true
+  },
+  {
+   "name": "calendar file has the trip and its plan",
+   "ok": true,
+   "detail": "12"
+  },
+  {
+   "name": "own vote shows on the poll at once",
+   "ok": true,
+   "detail": "ancel it. Ask me for any changes.\nFrom your plan\nWrong?\nYou asked\nWhich day for the waterfall?\nSaturday\n1 (100%)\nyou\nSunday\n0 (0%)\n1 vote. Tap again to take it back\nClose poll\nTrip AI\nPoll\nMessage the group\nCoorg weekend\nQ\n12–14 Feb, 5 going, 1 joined\nPlan\nDays\nMap\nBook\nMoney\nChat\nInvite\nPoll posted"
+  },
+  {
+   "name": "and stays after the server answers",
+   "ok": true
+  },
+  {
+   "name": "private mode says only you see it",
+   "ok": true
+  },
+  {
+   "name": "private question gets an answer",
+   "ok": true,
+   "detail": "done"
+  },
+  {
+   "name": "private answer is marked only you",
+   "ok": true
+  },
+  {
+   "name": "it answers for the trip as it is now, not the plan that was undone",
+   "ok": true,
+   "detail": "\n1:22 PM, only you\nTrip AI, only you\nYes, ₹2,000 is generally enough for personal shopping like Coorg coffee, spices, homemade chocolates, and small souvenirs on a weekend trip.\nGeneral knowledge. Check before you go.\nWrong?\nCheaper stay\nGo by train\nWeather\nWhat to pack\nMore to do\nTrip AI\nOnly me\nOnly you see the answer\nCoorg weekend\nQ\n12–14 Feb, 5 going, 1 joined\nPlan\nDays\nMap\nBook\nMoney\nChat\nInv"
+  },
+  {
+   "name": "Book tab has the ask bar",
+   "ok": true
+  },
+  {
+   "name": "the chat has no second ask bar",
+   "ok": true
+  },
+  {
+   "name": "the question is sent to Trip AI",
+   "ok": true
+  },
+  {
+   "name": "Trip AI answers a question from the ask bar",
+   "ok": true,
+   "detail": "done"
+  },
+  {
+   "name": "WhatsApp share has the invite link for this place",
+   "ok": true,
+   "detail": "https://wa.me/?text=Join my trip \"Coorg weekend\" (Fri 12 – Sun 14 Feb). See the plan, chat and split costs: https://trip-companion-five.vercel.app/to/coorg.html?j=0dd8f0ea768443e5"
+  },
+  {
+   "name": "its preview card names the place",
+   "ok": true,
+   "detail": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    <title>Come to Coorg with us</title>\n    <meta nam"
+  },
+  {
+   "name": "its preview picture is there and small enough for WhatsApp",
+   "ok": true,
+   "detail": "https://trip-companion-five.vercel.app/to/coorg.jpg 200"
+  },
+  {
+   "name": "the link opens the invite",
+   "ok": true,
+   "detail": "https://trip-companion-five.vercel.app/join/0dd8f0ea768443e5"
+  },
+  {
+   "name": "the invite picture never goes empty",
+   "ok": true,
+   "detail": "at least 25 of 25 points lit"
+  },
+  {
+   "name": "the invite says who asked, where and when",
+   "ok": true,
+   "detail": "ಕೊಡಗುCoorg\nQA Asha invited you\nCoorg weekend\nQ\nFri 12 – Sun 14 Feb. QA and 4 more are going.\nI'm in\nCan't make it\nSee the plan, vote on stays and rides, chat and split costs. No app to install and no sign-up.\n\n"
+  },
+  {
+   "name": "nothing covers the invite",
+   "ok": true
+  },
+  {
+   "name": "I’m in without a name points to the name box",
+   "ok": true
+  },
+  {
+   "name": "the picture stays on an iPhone after a tap",
+   "ok": true,
+   "detail": "25 of 25 points lit"
+  },
+  {
+   "name": "friend sees who booked, by name",
+   "ok": true,
+   "detail": "Bookings\n1 of 3 booked\nAbout ₹5,890 each\nGetting there\nKSRTC Airavat Club Class AC Sleeper\nTo book, nobody yet\nStay\nCoorg Marriott Resort & Spa\nBooked by QA Asha, test booking in the app\n₹97,460.52, paid by QA Asha\nGetting back\nMysuru - Bengaluru Express + Cab from Madikeri\nTo book, nobody yet\nAdd something to book\nTap a booking to compare options, then book on the partner's site.\nCoorg weekend\nQ\n"
+  },
+  {
+   "name": "host sees the friend is here now",
+   "ok": true,
+   "detail": "Next step\n1 of 3 done\nGetting there: KSRTC Airavat Club Class AC Sleeper\nTo book, nobody yet\nCompare and book\nAll\nAll-in, each\n₹5,890\n3\ndays\n5\npeople\nTravel\n₹1,550\nStay\n₹2,240\nFood\n₹1,200\nLocal\n₹900\nY"
+  },
+  {
+   "name": "a green dot marks who is here",
+   "ok": true
+  },
+  {
+   "name": "friend sees the chat history",
+   "ok": true
+  },
+  {
+   "name": "friend does not see a private AI question",
+   "ok": true
+  },
+  {
+   "name": "host sees the friend’s message live (no reload)",
+   "ok": true,
+   "detail": "9 ms"
+  },
+  {
+   "name": "Chat button counts new messages",
+   "ok": true
+  },
+  {
+   "name": "the count clears after reading the chat",
+   "ok": true
+  },
+  {
+   "name": "friend sees the poll",
+   "ok": true
+  },
+  {
+   "name": "host sees the friend’s vote live",
+   "ok": true,
+   "detail": "910 ms"
+  },
+  {
+   "name": "host sees friend’s expense",
+   "ok": true
+  },
+  {
+   "name": "reminder opens WhatsApp with the amounts",
+   "ok": true,
+   "detail": "https://wa.me/?text=Coorg weekend: settle up\nQA Asha pays QA Ben: ₹300\nPay on any UPI app."
+  },
+  {
+   "name": "reminder uses real names, not \"You\"",
+   "ok": true,
+   "detail": "https://wa.me/?text=Coorg weekend: settle up\nQA Asha pays QA Ben: ₹300\nPay on any UPI app."
+  },
+  {
+   "name": "story share opens WhatsApp with the trip",
+   "ok": true,
+   "detail": "https://wa.me/?text=Coorg weekend, Fri 12 – Sun 14 Feb\n2 of us, 4 places\nBest bits: Abbey Falls visit, Coffee estate walk, Raja's Seat sunset view\nI spent ₹1,00,260.02 (planned ₹5,890)"
+  },
+  {
+   "name": "leaving asks first",
+   "ok": true
+  },
+  {
+   "name": "host still sees the friend’s expense with their name",
+   "ok": true,
+   "detail": "All square\nNobody owes you and you owe nobody right now.\nSee payments\nAdd a spend\nSnacks for the bus\nPaid by QA Ben (left), split 2 ways\n₹600\nDinner at Hotel Vinayaka\nPaid by you, just you\n₹1,249.50\nDinner at the homestay\nPaid by you, just you\n₹1,250\nCoorg Marriott Resort & Spa (test)\nPaid by you, just you\n₹97,460.52\nSpent so far\n₹1,00,560.02\nStay ₹97,460.52\nFood ₹3,099.50\nThe plan expects about ₹"
+  },
+  {
+   "name": "a friend who left keeps their name",
+   "ok": true,
+   "detail": "All square\nNobody owes you and you owe nobody right now.\nSee payments\nAdd a spend\nSnacks for the bus\nPaid by QA Ben (left), split 2 ways\n₹600\nDinner at Hotel Vinayaka\nPaid by you, just you\n₹1,249.50\nDinner at the homestay\nPaid by you, just you\n₹1,250\nCoorg Marriott Resort & Spa (test)\nPaid by you, just you\n₹97,460.52\nSpent so far\n₹1,00,560.02\nStay ₹97,460.52\nFood ₹3,099.50\nThe plan expects about ₹"
+  },
+  {
+   "name": "removing someone asks first",
+   "ok": true
+  },
+  {
+   "name": "removed friend is gone from the list",
+   "ok": true,
+   "detail": "Invite friends\nCoorg weekend, 12–14 Feb. 1 of 5 have joined.\nShare on WhatsApp\nCopy link\nMore apps\nQ\nYou\nOwner\nAnyone with the link can join as a member. The owner can make people co-planners or viewers."
+  },
+  {
+   "name": "removed friend can no longer open the trip",
+   "ok": true,
+   "detail": "Trips\nCan't open this trip\nYou’re not in this trip any more, or it was deleted. Ask a friend in it for the invite link to join again.\n\n"
+  },
+  {
+   "name": "You shows what Trip AI remembers",
+   "ok": true,
+   "detail": "You\nQA Asha\n1 trip, 1 place\nEdit name\nPLANNED\nMADIKERI, COORG.\n12 FEB 2027\nWhat Trip AI remembers\nVegetarian, train, and a note\nSettings\nAppearance\nMatch phone\nReminders\nBlocked\nWorks without signal\nThe app and the last 5 trips you opened stay on this phone\nOn\nPrivacy and data\nHow this test works\nTe"
+  },
+  {
+   "name": "a new plan starts from memory: vegetarian and train",
+   "ok": true,
+   "detail": "Gokarna\nFrom Bengaluru, 25–27 Dec, the two of you\n“Gokarna next weekend, 2 of us”\nEdit\nHere’s what I got\nFilled from your words\nWhere\nGokarna\nStarting from Bengaluru\nWhen\nFri 25 – Sun 27 Dec, 2 nights\nNext weekend\nWho\nThe two of you\nBudget\nFlexible\nGetting there\nTrain\nFood and pace\nVegetarian, relaxed days\nAlso\nNo early starts please\nStarted from what Trip AI remembers about you. Change it in You."
+  },
+  {
+   "name": "the plan form says it used the memory",
+   "ok": true
+  },
+  {
+   "name": "forgetting clears it",
+   "ok": true,
+   "detail": "You\nQA Asha\n1 trip, 1 place\nEdit name\nPLANNED\nMADIKERI, COORG.\n12 FEB 2027\nWhat Trip AI remembers\nNothing yet. Tell it how you like to travel\nSettings\nAppearance\nMatch phone\nReminders\nBlocked\nWorks without signal\nThe app and the last 5 trips you opened stay on this phone\nOn\nPrivacy and data\nHow this"
+  },
+  {
+   "name": "no page is wider than the screen",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "console": [
+  {
+   "who": "B",
+   "type": "error",
+   "text": "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+   "at": "/join/0dd8f0ea768443e5"
+  },
+  {
+   "who": "B",
+   "type": "error",
+   "text": "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+   "at": "/trip/59a896bf-5e72-4d31-8c47-e00df79437aa/add-expense"
+  },
+  {
+   "who": "B",
+   "type": "error",
+   "text": "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+   "at": "/trip/59a896bf-5e72-4d31-8c47-e00df79437aa"
+  },
+  {
+   "who": "B",
+   "type": "error",
+   "text": "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+   "at": "/join/0dd8f0ea768443e5"
+  },
+  {
+   "who": "B",
+   "type": "error",
+   "text": "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+   "at": "/trip/59a896bf-5e72-4d31-8c47-e00df79437aa"
+  }
+ ],
+ "failedRequests": [
+  {
+   "who": "A",
+   "url": "https://4aa4f251e722.w.hcaptcha.com/logo.png",
+   "error": "net::ERR_ABORTED",
+   "type": "fetch"
+  },
+  {
+   "who": "A",
+   "url": "https://r.stripe.com/b",
+   "error": "net::ERR_ABORTED",
+   "type": "fetch"
+  },
+  {
+   "who": "A",
+   "url": "https://r.stripe.com/b",
+   "error": "net::ERR_ABORTED",
+   "type": "fetch"
+  },
+  {
+   "who": "A",
+   "url": "https://r.stripe.com/b",
+   "error": "net::ERR_ABORTED",
+   "type": "ping"
+  },
+  {
+   "who": "A",
+   "url": "https://r.stripe.com/b",
+   "error": "net::ERR_ABORTED",
+   "type": "ping"
+  },
+  {
+   "who": "A",
+   "url": "https://imoawrlstbhajrtdelsi.supabase.co/rest/v1/settlements?select=*&trip_id=eq.59a896bf-5e72-4d31-8c47-e00df79437aa&order=created_at.asc",
+   "error": "net::ERR_ABORTED",
+   "type": "fetch"
+  },
+  {
+   "who": "A",
+   "url": "https://imoawrlstbhajrtdelsi.supabase.co/rest/v1/trip_people?select=*&trip_id=eq.59a896bf-5e72-4d31-8c47-e00df79437aa&order=created_at.asc",
+   "error": "net::ERR_ABORTED",
+   "type": "fetch"
+  },
+  {
+   "who": "A",
+   "url": "https://tiles.openfreemap.org/planet/20261220_080001_pt/12/2893/1881.pbf",
+   "error": "net::ERR_ABORTED",
+   "type": "fetch"
+  },
+  {
+   "who": "A",
+   "url": "https://tiles.openfreemap.org/planet/20261220_080001_pt/8/181/119.pbf",
+   "error": "net::ERR_ABORTED",
+   "type": "fetch"
+  },
+  {
+   "who": "A",
+   "url": "https://tiles.openfreemap.org/planet/20261220_080001_pt/8/181/118.pbf",
+   "error": "net::ERR_ABORTED",
+   "type": "fetch"
+  },
+  {
+   "who": "A",
+   "url": "https://tiles.openfreemap.org/planet/20261220_080001_pt/8/182/119.pbf",
+   "error": "net::ERR_ABORTED",
+   "type": "fetch"
+  },
+  {
+   "who": "A",
+   "url": "https://tiles.openfreemap.org/planet/20261220_080001_pt/8/182/118.pbf",
+   "error": "net::ERR_ABORTED",
+   "type": "fetch"
+  },
+  {
+   "who": "A",
+   "url": "https://imoawrlstbhajrtdelsi.supabase.co/functions/v1/trip-ai",
+   "error": "net::ERR_ABORTED",
+   "type": "fetch"
+  },
+  {
+   "who": "B",
+   "url": "https://archive-api.open-meteo.com/v1/archive?latitude=12.42602&longitude=75.7382&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,weather_code&timezone=Asia%2FKolkata&start_date=2026-02-12&end_date=2026-02-14",
+   "error": "Load request cancelled",
+   "type": "fetch"
+  },
+  {
+   "who": "D",
+   "url": "https://api.open-meteo.com/v1/forecast?latitude=12.97,11.41,11.62,13.76,11.94,26.91,25.20,15.34,30.09,21.03&longitude=77.59,76.70,92.73,100.50,79.81,70.92,55.27,76.46,78.27,105.85&current=temperature_2m,weather_code,cloud_cover",
+   "error": "net::ERR_ABORTED",
+   "type": "fetch"
+  }
+ ],
+ "badResponses": [],
+ "calls": [
+  {
+   "who": "A",
+   "fn": "parse-trip",
+   "status": 200,
+   "ms": 7560
+  },
+  {
+   "who": "A",
+   "fn": "parse-trip",
+   "status": 200,
+   "ms": 6578
+  },
+  {
+   "who": "A",
+   "fn": "plan-trip",
+   "status": 200,
+   "ms": 18703
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 3597
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 2566
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 2356
+  },
+  {
+   "who": "A",
+   "fn": "hotels",
+   "action": "status",
+   "status": 200,
+   "ms": 1561
+  },
+  {
+   "who": "A",
+   "fn": "hotels",
+   "action": "search",
+   "status": 200,
+   "ms": 3774
+  },
+  {
+   "who": "A",
+   "fn": "hotels",
+   "action": "details",
+   "status": 200,
+   "ms": 2141
+  },
+  {
+   "who": "A",
+   "fn": "hotels",
+   "action": "prebook",
+   "status": 200,
+   "ms": 3537
+  },
+  {
+   "who": "A",
+   "fn": "hotels",
+   "action": "book",
+   "status": 200,
+   "ms": 4278
+  },
+  {
+   "who": "A",
+   "fn": "read-ticket",
+   "status": 200,
+   "ms": 10190
+  },
+  {
+   "who": "A",
+   "fn": "trip-ai",
+   "status": 200,
+   "ms": 10654
+  },
+  {
+   "who": "A",
+   "fn": "trip-ai",
+   "status": 200,
+   "ms": 12353
+  },
+  {
+   "who": "A",
+   "fn": "trip-ai",
+   "action": "undo",
+   "status": 200,
+   "ms": 5638
+  },
+  {
+   "who": "A",
+   "fn": "trip-ai",
+   "status": 200,
+   "ms": 6257
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 2536
+  },
+  {
+   "who": "A",
+   "fn": "trip-ai",
+   "status": 200,
+   "ms": 17864
+  },
+  {
+   "who": "A",
+   "fn": "trip-ai",
+   "action": "apply",
+   "status": 200,
+   "ms": 5003
+  },
+  {
+   "who": "A",
+   "fn": "trip-ai",
+   "status": 200,
+   "ms": 8297
+  },
+  {
+   "who": "A",
+   "fn": "hotels",
+   "action": "status",
+   "status": 200,
+   "ms": 755
+  },
+  {
+   "who": "A",
+   "fn": "hotels",
+   "action": "search",
+   "status": 200,
+   "ms": 2171
+  },
+  {
+   "who": "A",
+   "fn": "trip-ai",
+   "status": 200,
+   "ms": 9313
+  },
+  {
+   "who": "A",
+   "fn": "plan-trip",
+   "status": 200,
+   "ms": 19960
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 4212
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 967
+  },
+  {
+   "who": "A",
+   "fn": "trip-ai",
+   "action": "undo",
+   "status": 200,
+   "ms": 5031
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 1059
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 1865
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 3055
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 1860
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 1291
+  },
+  {
+   "who": "A",
+   "fn": "trip-ai",
+   "status": 200,
+   "ms": 12264
+  },
+  {
+   "who": "B",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 1179
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 986
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 1714
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 1099
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 1011
+  },
+  {
+   "who": "B",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 1093
+  },
+  {
+   "who": "B",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 1945
+  },
+  {
+   "who": "A",
+   "fn": "parse-trip",
+   "status": 200,
+   "ms": 2694
+  }
+ ],
+ "notes": [
+  "places on Home: Bengaluru, Ooty, Andaman, Bangkok, Pondicherry, Jaisalmer, Dubai, Hampi, Rishikesh, Vietnam",
+  "scroll smoothness on Home (test runner, no GPU): {\"fps\":46,\"worst\":267}",
+  "stops on the road: Plan a trip to Jaisalmer | Plan a trip to Yercaud. Hills and lakes. About 200 km by road | Plan a trip to Chikmagalur. Coffee hills and treks. About 250 km by road | Plan a trip to Mahabalipuram. Shore temples by the sea. About 350 km by road | Plan a trip to Gokarna. Quiet beaches and cliff walks. About 500 km, an overnight bus | Plan a trip to Alleppey. Houseboats on the backwaters. About 550 km, an overnight bus | Plan a trip to Mahabaleshwar. Strawberries and viewpoints. A",
+  "small pictures on Home: {\"up\":1,\"wait\":0}",
+  "slow 4G + 4x CPU: Home shown in 4941 ms, its picture in 7454 ms, largest paint 392 ms, about 763 KB fetched (compressed sizes where reported), 3D drawn: true",
+  "slow 4G biggest files: 586 KB /_expo/static/js/web/entry-f75672c1731f7158d7f539bcc535df23.js | 62 KB /_expo/static/js/web/scenes-8d8d8264723ab6d465d96894b9a84e0d.js | 13 KB /fonts/anek-700.1.woff2 | 13 KB /fonts/anek-600.1.woff2 | 12 KB /fonts/anek-400.1.woff2 | 12 KB /fonts/anek-500.1.woff2 | 12 KB /_expo/static/js/web/stage-fad7d038932769e868d4e13083c910e4.js | 12 KB /assets/assets/fonts/Anek_800.de5df9347ef5b656f5fb038b093c06a0.woff2 | 12 KB /assets/assets/fonts/AnekWide_800.2a30d0c74d9e614be",
+  "trip 59a896bf-5e72-4d31-8c47-e00df79437aa planned in 53s",
+  "day 1 opens with a morning arrival: false",
+  "A opened https://www.booking.com/searchresults.html?ss=Madikeri&checkin=2027-02-12&checkout=2027-02-14&group_adults=4&no_rooms=2",
+  "live hotel search: on",
+  "payment layout: {\"w\":340,\"frames\":[348,348],\"outline\":[\"form:340\",\"div.StripeElement:340\",\"div.__PrivateStripeElement:340\",\"div.StripeElement:340\",\"div.__PrivateStripeElement:340\",\"div.lp-submit-button-wrapper:340\",\"button.lp-submit-button:340\",\"div#st-error-message:340\"],\"button\":{\"text\":\"Pay ₹97,460.52\",\"w\":340,\"h\":48}}",
+  "payment assets: https://payment-wrapper.liteapi.travel/dist/liteAPIPayment.js?v=a1 | https://payment-wrapper.liteapi.travel/dist/liteAPIPaymentStripe.js | https://js.stripe.com/v3",
+  "payment frames as shown: {\"host\":[{\"src\":\"inner-accessory-target-67afc51b96af6e4419a3918741f62eec.html\",\"name\":\"__privateStripeFrame5437\",\"x\":32,\"y\":488,\"w\":348,\"h\":63,\"style\":\"border: 0px !important; margin: -4px; padding: 0px !important; width: calc(100% + 8px); min-width: 100% !important; overflow: hidden !important; display: block !important; user-select: none !important; transform: translate(0px) !important; color-scheme: light \",\"chain\":[\"div.__PrivateStripeElement:340\",\"div.StripeElement:340\",\"form:340\",\"div#tc-payment.css-g5y9jx:340\"]},{\"src\":\"inner-accessory-target-67afc51b96af6e4419a3918741f62eec.html\",\"name\":\"__privateStripeFrame5433\",\"x\":32,\"y\":547,\"w\":348,\"h\":473,\"style\":\"border: 0px !important; margin: -4px; padding: 0px !important; width: calc(100% + 8px); min-width: 100% !important; overflow: hidden !important; display: block !important; user-select: none !important; transform: translate(0px) !important; color-scheme: light \",\"chain\":[\"div.__PrivateStripeElement:340\",\"div.StripeElement:340\",\"form:340\",\"div#tc-payment.css-g5y9jx:340\"]},{\"src\":\"roller-with-preconnect-0d1cc0287a894f745569583f9c622530.html\",\"name\":\"__privateStripeController5431\",\"x\":0,\"y\":839,\"w\":0,\"h\":0,\"style\":\"border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important; margin: 0px !important; padding: 0px !important; width: 0px !important; min-width: 0px !important; overflow: hidden !important\",\"chain\":[\"body.tc-ready:412\",\"html:412\"]},{\"src\":\"quest-inner-google-pay-022e06919b05fe918b58dd2788977cf1.html\",\"name\":\"__privateStripeFrame5435\",\"x\":0,\"y\":839,\"w\":412,\"h\":1,\"style\":\"border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important; margin: 0px !important; padding: 0px !important; width: 1px !important; min-width: 100% !important; overflow: hidden !importan\",\"chain\":[\"body.tc-ready:412\",\"html:412\"]},{\"src\":\"-request-inner-browser-cb506efd750284309c4c7d4ee3e8d6c1.html\",\"name\":\"__privateStripeFrame5436\",\"x\":0,\"y\":839,\"w\":412,\"h\":1,\"style\":\"border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important; margin: 0px !important; padding: 0px !important; width: 1px !important; min-width: 100% !important; overflow: hidden !importan\",\"chain\":[\"body.tc-ready:412\",\"html:412\"]},{\"src\":\".stripe.com/v3/m-outer-0edadf75b42c6ef7240c043f3272f3f9.html\",\"name\":\"__privateStripeMetricsControll\",\"x\":0,\"y\":839,\"w\":412,\"h\":1,\"style\":\"border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important; margin: 0px !important; padding: 0px !important; width: 1px !important; min-width: 100% !important; overflow: hidden !importan\",\"chain\":[\"body.tc-ready:412\",\"html:412\"]},{\"src\":\"/v3/hcaptcha-invisible-f819eb6cc17ce9f13f7b6777885919d6.html\",\"name\":\"hcaptcha-invisible\",\"x\":0,\"y\":839,\"w\":412,\"h\":1,\"style\":\"border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important; margin: 0px !important; padding: 0px !important; width: 1px !important; min-width: 100% !important; overflow: hidden !importan\",\"chain\":[\"body.tc-ready:412\",\"html:412\"]}],\"inner\":[{\"url\":\"h-preconnect-0d1cc0287a894f745569583f9c622530.html\",\"vw\":0,\"vh\":0,\"bodyW\":0,\"bodyH\":0,\"inputs\":[],\"widest\":0,\"up\":[]},{\"url\":\"r-google-pay-022e06919b05fe918b58dd2788977cf1.html\",\"vw\":157,\"vh\":0,\"bodyW\":141,\"bodyH\":0,\"inputs\":[],\"widest\":0,\"up\":[]},{\"url\":\"nner-browser-cb506efd750284309c4c7d4ee3e8d6c1.html\",\"vw\":157,\"vh\":0,\"bodyW\":141,\"bodyH\":0,\"inputs\":[],\"widest\":0,\"up\":[]},{\"url\":\"ssory-target-67afc51b96af6e4419a3918741f62eec.html\",\"vw\":133,\"vh\":180,\"bodyW\":133,\"bodyH\":0,\"inputs\":[\"number:92\",\"expiry:92\",\"cvc:92\",\"postalCode:92\",\"text:232\"],\"widest\":232,\"up\":[\"input.p-Input-input.p-Fieldset-input:92[block]\",\"div.p-Input:92[block]\",\"div.p-CardNumberInput:92[block]\",\"div:92[block]\",\"div.p-Field:92[block]\",\"div.p-GridCell.p-GridCell--12:104[inline-block]\",\"div.p-Grid.p-CardForm:104[block]\",\"div:92[block]\",\"div:92[block]\",\"form:92[block]\",\"div.p-AccordionPanelContents:124[block]\",\"div.AnimateSinglePresenceItem:124[block]\",\"div.AnimateSinglePresence.p-AccordionPanel:124[block]\",\"div.AccordionItem.p-AccordionItem:125[block]\",\"div.p-Accordion.p-Accordion--grouped:125[block]\",\"div:125[block]\",\"div.Fade-item:125[block]\",\"div.Fade:125[block]\",\"div.FadeWrapper:125[block]\",\"div.p-PaymentElement.de7zKgf4__p-Root:125[block]\",\"div.p-HeightObserverProvider-container:125[block]\",\"div.p-HeightObserverProvider:133[block]\"]},{\"url\":\"ssory-target-67afc51b96af6e4419a3918741f62eec.html\",\"vw\":133,\"vh\":24,\"bodyW\":133,\"bodyH\":0,\"inputs\":[],\"widest\":133,\"up\":[]},{\"url\":\"https://pay.google.com/gp/p/ui/payframe\",\"vw\":0,\"vh\":0,\"bodyW\":0,\"bodyH\":0,\"inputs\":[],\"widest\":0,\"up\":[]},{\"url\":\"m/v3/m-outer-0edadf75b42c6ef7240c043f3272f3f9.html\",\"vw\":157,\"vh\":0,\"bodyW\":304,\"bodyH\":158,\"inputs\":[],\"widest\":0,\"up\":[]},{\"url\":\"https://m.stripe.network/inner.html\",\"vw\":788,\"vh\":394,\"bodyW\":772,\"bodyH\":0,\"inputs\":[],\"widest\":0,\"up\":[]},{\"url\":\"ha-invisible-f819eb6cc17ce9f13f7b6777885919d6.html\",\"vw\":157,\"vh\":0,\"bodyW\":304,\"bodyH\":158,\"inputs\":[],\"widest\":0,\"up\":[]},{\"url\":\"m/stripethirdparty-srv/assets/v38.5/GooglePay.html\",\"vw\":347,\"vh\":145,\"bodyW\":347,\"bodyH\":145,\"inputs\":[],\"widest\":347,\"up\":[]},{\"url\":\"thirdparty-srv/assets/v38.5/HCaptchaInvisible.html\",\"vw\":788,\"vh\":394,\"bodyW\":772,\"bodyH\":0,\"inputs\":[],\"widest\":788,\"up\":[]},{\"url\":\"https://pay.google.com/gp/p/ui/payframe\",\"vw\":0,\"vh\":0,\"bodyW\":0,\"bodyH\":0,\"inputs\":[],\"widest\":0,\"up\":[]},{\"url\":\"8b434fb80779c3a38262d90abcbeb/static/hcaptcha.html\",\"vw\":300,\"vh\":150,\"bodyW\":300,\"bodyH\":150,\"inputs\":[],\"widest\":300,\"up\":[]},{\"url\":\"8b434fb80779c3a38262d90abcbeb/static/hcaptcha.html\",\"vw\":0,\"vh\":0,\"bodyW\":0,\"bodyH\":0,\"inputs\":[],\"widest\":0,\"up\":[]}]}",
+  "card number field in Chrome's Pixel 7 emulation: 92px in a 340px form",
+  "payment form on iPhone Safari: form 318px, card frames [], frames [], all frames 4, errors [\"Viewport argument key \\\"interactive-widget\\\" not recognized and ignored.\",\"Failed to preconnect to https://api.stripe.com/. Error: Unacceptable TLS certificate\",\"Failed to load resource: Unacceptable TLS certificate\",\"Unhandled expressCheckout Element loaderror {error: undefined}\",\"Unhandled payment Element loaderror {error: undefined}\"]",
+  "iPhone Safari: the payment provider's form can't load in the test runner's Safari ([\"Viewport argument key \\\"interactive-widget\\\" not recognized and ignored.\",\"Failed to preconnect to https://api.stripe.com/. Error: Unacceptable TLS certificate\"])",
+  "payment form on Chrome phone size: form 340px, card frames [{\"vw\":348,\"number\":306}], frames [\"et-67afc51b96af6e4419a3918741f62eec.html 348x63\",\"et-67afc51b96af6e4419a3918741f62eec.html 348x381\"], all frames 14, errors []",
+  "card form frames: [{\"frame\":\"https://js.stripe.com/v3/elements-inner-accessory-target-67afc51b96af6e4419a3918741f62eec.html#__shared_params__[version\",\"fields\":[{\"name\":\"number\",\"ph\":\"1234 1234 1234 1234\",\"ac\":\"cc-number\",\"type\":\"text\"},{\"name\":\"expiry\",\"ph\":\"MM / YY\",\"ac\":\"cc-exp\",\"type\":\"text\"},{\"name\":\"cvc\",\"ph\":\"CVC\",\"ac\":\"cc-csc\",\"type\":\"text\"},{\"name\":\"postalCode\",\"ph\":\"12345\",\"ac\":\"billing postal-code\",\"type\":\"text\"},{\"name\":\"\",\"ph\":\"\",\"ac\":\"\",\"type\":\"text\"},{\"name\":\"\",\"ph\":\"\",\"ac\":\"\",\"ty",
+  "a new spend was in the list after 1091 ms",
+  "chat: trip opened 710 ms after starting the page load",
+  "people + travel took 150002 ms",
+  "breakfast chip state: [\"true\"]",
+  "new place planned in 30s",
+  "undo of the new place took 6 ms",
+  "map pins: 6",
+  "packing items: 21",
+  "calendar file Coorg weekend.ics: 12 events",
+  "A opened https://wa.me/?text=Join%20my%20trip%20%22Coorg%20weekend%22%20(Fri%2012%20%E2%80%93%20Sun%2014%20Feb).%20See%20the%20plan%2C%20chat%20and%20split%20costs%3A%20https%3A%2F%2Ftrip-companion-five.vercel.app%2Fto%2Fcoorg.html%3Fj%3D0dd8f0ea768443e5",
+  "host chat: trip opened 1097 ms after starting the page load",
+  "A opened https://wa.me/?text=Coorg%20weekend%3A%20settle%20up%0AQA%20Asha%20pays%20QA%20Ben%3A%20%E2%82%B9300%0APay%20on%20any%20UPI%20app.",
+  "A opened https://wa.me/?text=Coorg%20weekend%2C%20Fri%2012%20%E2%80%93%20Sun%2014%20Feb%0A2%20of%20us%2C%204%20places%0ABest%20bits%3A%20Abbey%20Falls%20visit%2C%20Coffee%20estate%20walk%2C%20Raja%27s%20Seat%20sunset%20view%0AI%20spent%20%E2%82%B91%2C00%2C260.02%20(planned%20%E2%82%B95%2C890)"
+ ],
+ "images": [
+  {
+   "where": "discover",
+   "total": 0,
+   "loaded": 0,
+   "broken": [],
+   "pending": 0,
+   "hosts": []
+  },
+  {
+   "where": "overview",
+   "total": 3,
+   "loaded": 3,
+   "broken": [],
+   "pending": 0,
+   "hosts": [
+    "thumb.wikimedia.org",
+    "upload.wikimedia.org"
+   ]
+  },
+  {
+   "where": "timeline",
+   "total": 0,
+   "loaded": 0,
+   "broken": [],
+   "pending": 0,
+   "hosts": []
+  },
+  {
+   "where": "timeline-day2",
+   "total": 2,
+   "loaded": 2,
+   "broken": [],
+   "pending": 0,
+   "hosts": [
+    "thumb.wikimedia.org",
+    "upload.wikimedia.org"
+   ]
+  },
+  {
+   "where": "stays",
+   "total": 10,
+   "loaded": 10,
+   "broken": [],
+   "pending": 0,
+   "hosts": [
+    "static.cupid.travel"
+   ]
+  },
+  {
+   "where": "hotel",
+   "total": 48,
+   "loaded": 35,
+   "broken": [],
+   "pending": 13,
+   "hosts": [
+    "static.cupid.travel"
+   ]
+  },
+  {
+   "where": "B-overview",
+   "total": 4,
+   "loaded": 4,
+   "broken": [],
+   "pending": 0,
+   "hosts": [
+    "thumb.wikimedia.org",
+    "upload.wikimedia.org"
+   ]
+  },
+  {
+   "where": "story",
+   "total": 3,
+   "loaded": 3,
+   "broken": [],
+   "pending": 0,
+   "hosts": [
+    "thumb.wikimedia.org",
+    "upload.wikimedia.org"
+   ]
+  }
+ ],
+ "finished": "2026-12-24T07:55:00.015Z",
+ "summary": {
+  "steps": 42,
+  "failedSteps": 0,
+  "checks": 152,
+  "failedChecks": 3,
+  "consoleErrors": 5,
+  "badResponses": 0
+ }
+}
