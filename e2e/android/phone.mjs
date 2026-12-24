@@ -24,6 +24,8 @@ export class Phone {
 
   async open(url) {
     sh(`am force-stop ${CHROME}`);
+    // Chrome asks about its own notifications over the first page otherwise.
+    sh(`pm grant ${CHROME} android.permission.POST_NOTIFICATIONS || true`);
     sh(`echo "chrome --disable-fre --no-first-run --no-default-browser-check --disable-features=Translate" > /data/local/tmp/chrome-command-line`);
     sh(`am set-debug-app --persistent ${CHROME}`);
     sh(`am start -W -a android.intent.action.VIEW -d '${url}' ${CHROME}`);
@@ -108,6 +110,14 @@ export class Phone {
     return file;
   }
 
+  /** A real touch on the glass, at a spot given in the page's own measure. */
+  async finger(x, y) {
+    const [see, up, left, dpr] = await this.eval(() => [visualViewport.height, visualViewport.offsetTop, visualViewport.offsetLeft, devicePixelRatio]);
+    // The page reaches down to the glass's edge, so its top is found from the bottom (and stays put while the keyboard is up).
+    if (!this.keyboardUp()) this.top = this.h - see * dpr;
+    sh(`input tap ${Math.round((x - left) * dpr)} ${Math.round(this.top + (y - up) * dpr)}`);
+  }
+
   /** Taps something on the page the way a finger does (so the keyboard comes up for a text box). */
   async tap(selector) {
     const at = await this.eval((s) => {
@@ -117,7 +127,7 @@ export class Phone {
       return [r.left + r.width / 2, r.top + r.height / 2];
     }, selector);
     if (!at) throw new Error(`Nothing at ${selector}`);
-    await this.send('Input.synthesizeTapGesture', { x: at[0], y: at[1] });
+    await this.finger(at[0], at[1]);
   }
 
   /** Finds something to tap by its role and name, brings it on screen, and taps it with a finger. */
@@ -131,14 +141,27 @@ export class Phone {
       });
       const e = which === 'last' ? all.at(-1) : all[0];
       if (!e) return null;
-      const r0 = e.getBoundingClientRect();
-      if (r0.top < 110 || r0.bottom > innerHeight - 120) e.scrollIntoView({ block: 'center' });
+      const seen = () => {
+        const r = e.getBoundingClientRect();
+        const x = r.left + r.width / 2;
+        const y = r.top + r.height / 2;
+        const top = document.elementFromPoint(x, y);
+        return y > visualViewport.offsetTop && y < visualViewport.offsetTop + visualViewport.height && !!top && (e.contains(top) || top.contains(e)) ? [x, y, 1] : null;
+      };
+      const at = seen();
+      if (at) return at;
+      e.scrollIntoView({ block: 'center' });
       const r = e.getBoundingClientRect();
-      return [r.left + r.width / 2, r.top + r.height / 2];
+      return [r.left + r.width / 2, r.top + r.height / 2, 0];
     };
-    const at = await this.until(find, [name instanceof RegExp ? `/${name.source}/` : name, role, which], 20000);
-    await sleep(150);
-    await this.send('Input.synthesizeTapGesture', { x: at[0], y: at[1] });
+    const arg = [name instanceof RegExp ? `/${name.source}/` : name, role, which];
+    let at = await this.until(find, arg, 20000);
+    if (!at[2]) {
+      // It had to be scrolled to: let the page come to rest first, or the touch only stops the scroll.
+      await sleep(900);
+      at = await this.until(find, arg, 5000);
+    }
+    await this.finger(at[0], at[1]);
   }
 
   async type(text) {

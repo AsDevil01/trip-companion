@@ -52,7 +52,7 @@ await step('Home opens', async () => {
   await phone.send('Page.reload');
   await sleep(2000);
   await ready();
-  await sleep(6000);
+  await sleep(12000);
   const s = await note('Home, address bar showing');
   phone.shot('home');
   check('The menu sits at the bottom edge when Home opens', atBottom(s), `${s.menuBottom} of ${s.window}`);
@@ -125,6 +125,8 @@ await step('Typing a trip on Home', async () => {
   const t = await phone.typing();
   check('The keyboard comes up on Home', phone.keyboardUp(), JSON.stringify(t));
   check('The box you type in stays in view', inView(t), `${t.top} to ${t.bottom} of ${t.see}`);
+  const send = await phone.eval(() => document.querySelector('[aria-label="Plan it"]').getBoundingClientRect().bottom - visualViewport.offsetTop);
+  check('The send button is above the keyboard', send <= t.see, `${Math.round(send)} of ${t.see}`);
   await phone.type('Coorg from 12 to 14 February, 3 of us, veg food, bus is fine');
   await sleep(1500);
   phone.shot('home-typed');
@@ -211,6 +213,37 @@ await step('Chat with the keyboard', async () => {
   phone.shot('chat-keyboard-gone');
   const s = await note('Chat, keyboard gone');
   check('Chat: the app fills the screen again', Math.abs(s.app - s.window) <= 1, `${s.app} of ${s.window}`);
+});
+
+await step('A bill with the keyboard', async () => {
+  await phone.send('Page.navigate', { url: `${BASE}/trip/${trip}/add-expense` });
+  await sleep(4000);
+  await ready().catch(() => {});
+  await sleep(5000);
+  phone.shot('bill');
+  await phone.tap('[placeholder="What was it for? Lunch, jeep, tickets…"]');
+  await sleep(3000);
+  phone.shot('bill-keyboard');
+  const t = await phone.typing();
+  check('Bill: the box stays in view over the keyboard', inView(t), `${t.top} to ${t.bottom} of ${t.see}`);
+  sh('input keyevent 111');
+  await sleep(1000);
+});
+
+await step('A sheet, and going back', async () => {
+  await phone.send('Page.navigate', { url: `${BASE}/plan` });
+  await sleep(4000);
+  await ready().catch(() => {});
+  await sleep(4000);
+  await phone.press('/^(Who|Budget)/');
+  await sleep(2500);
+  phone.shot('sheet');
+  const low = await phone.eval(() => {
+    const d = [...document.querySelectorAll('[role="dialog"]')].at(-1);
+    const b = [...(d?.querySelectorAll('[role="button"],button') ?? [])].filter((x) => x.getBoundingClientRect().height).at(-1);
+    return b ? [Math.round(b.getBoundingClientRect().bottom), innerHeight] : null;
+  });
+  check('Sheet: its last button is clear of the gesture bar', low && low[0] <= low[1] - 24, JSON.stringify(low));
 });
 
 await step('Stays', async () => {
