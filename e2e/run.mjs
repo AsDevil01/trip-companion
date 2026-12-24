@@ -1008,10 +1008,14 @@ if (tripId && want('money')) {
     await p.getByPlaceholder('What was it for? Lunch, jeep, tickets…').fill('Dinner at the homestay');
     await byText(p, 'Food').click();
     await shot(p, 'add-expense');
+    const ts = Date.now();
     await btn(p, 'Save expense').click();
-    await sleep(2500);
+    // Back on Money, with the new spend already in the list.
+    const kept = await p.waitForFunction(() => /Spent so far/.test(document.body.innerText) && /Dinner at the homestay/.test(document.body.innerText), null, { timeout: 15000 }).then(() => true, () => false);
+    note(`a new spend was in the list after ${Date.now() - ts} ms`);
+    await sleep(800);
     await shot(p, 'expenses-after');
-    check('expense saved', /Dinner at the homestay/.test(await text(p)));
+    check('expense saved', kept, (await text(p)).slice(0, 300));
   });
   await step('scan-a-bill', p, async () => {
     await openTrip(p, `${BASE}/trip/${tripId}/add-expense`, null);
