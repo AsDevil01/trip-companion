@@ -91,7 +91,9 @@ export async function loadTripBundle(tripId: string) {
     // People added to split costs with before they joined (fails quietly if the table isn't there yet).
     supabase.from('trip_people').select('*').eq('trip_id', tripId).order('created_at'),
   ]);
-  if (trip.error) throw new Error(niceError(trip.error));
+  // Any of these failing means a weak signal: better the copy saved on the phone than a trip that looks half empty.
+  const failed = [trip, members, bookings, expenses, settlements, messages].find((r) => r.error);
+  if (failed) throw new Error(niceError(failed.error));
   const ids = (members.data ?? []).map((m) => m.user_id);
   let named = (Array.isArray(people.data) ? people.data : []) as { id: string; name: string | null }[];
   // Any member the names call missed (or if it failed): read their profiles directly.
@@ -159,8 +161,8 @@ export async function joinTrip(token: string, name?: string): Promise<string> {
 }
 
 // ---------- chat ----------
-export async function sendMessage(tripId: string, userId: string, body: string, privateTo?: string | null) {
-  const { error } = await supabase.from('messages').insert({ trip_id: tripId, user_id: userId, kind: 'user', body, visible_to: privateTo ?? null });
+export async function sendMessage(tripId: string, userId: string, body: string, privateTo?: string | null, id?: string) {
+  const { error } = await supabase.from('messages').insert({ ...(id ? { id } : {}), trip_id: tripId, user_id: userId, kind: 'user', body, visible_to: privateTo ?? null });
   if (error) throw new Error(niceError(error));
 }
 

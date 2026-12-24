@@ -8,6 +8,7 @@ import Svg, { Path } from 'react-native-svg';
 import { Icon, IconName } from '@/components/Icon';
 import { T } from '@/components/ui';
 import { motionTag } from '@/lib/motion';
+import { useKeyboardUp } from '@/lib/window';
 import { useTheme } from '@/theme';
 
 const web = Platform.OS === 'web';
@@ -45,8 +46,10 @@ function NavBar({ children, style: _style, ...rest }: TabListProps) {
   const insets = useSafeAreaInsets();
   const h = BAR + insets.bottom;
   const wide = useWindowDimensions().width > 500;
+  // No room for it over a keyboard, and nothing you'd tap there half-way through a sentence.
+  const typing = useKeyboardUp();
   return (
-    <View pointerEvents="box-none" {...motionTag({ nav: '' })} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' }}>
+    <View pointerEvents="box-none" {...motionTag({ nav: '' })} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center', display: typing ? 'none' : 'flex' }}>
       <View
         {...rest}
         role="navigation"

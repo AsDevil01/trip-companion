@@ -2,7 +2,7 @@
 // app's own files, so the plan, tickets, Today and money still open on a bus or a hill with no network.
 // Nothing here leaves the device. Signing out clears it.
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 import { getItem, setItem } from './storage';
 
@@ -87,6 +87,19 @@ export function offlineFiles(): Promise<number | null> {
       resolve(null);
     }, 2000);
   });
+}
+
+/** Runs when someone comes back to the app after a while in another one, or with the phone locked. */
+export function onReturn(cb: () => void, away = 5000): () => void {
+  let left = 0;
+  const sub = AppState.addEventListener('change', (s) => {
+    if (s !== 'active') left = left || Date.now();
+    else {
+      if (left && Date.now() - left > away) cb();
+      left = 0;
+    }
+  });
+  return () => sub?.remove();
 }
 
 /** Whether the device says it is online, kept current. */
