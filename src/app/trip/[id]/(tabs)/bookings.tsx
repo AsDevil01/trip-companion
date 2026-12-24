@@ -24,7 +24,7 @@ const KINDS: [BookingKind, string][] = [
 ];
 
 export default function Bookings() {
-  const { trip, bookings, oldBookings, me, nameOf, realName, canPost, refresh } = useTrip();
+  const { trip, bookings, oldBookings, me, nameOf, realName, canPost, refresh, put } = useTrip();
   const { c } = useTheme();
   const toast = useToast();
   const [adding, setAdding] = useState(false);
@@ -132,7 +132,7 @@ export default function Bookings() {
             disabled={!title.trim()}
             onPress={async () => {
               try {
-                await addBooking({ trip_id: trip.id, kind, title: title.trim(), sort: bookings.length + 1, status_source: null });
+                put('bookings', await addBooking({ trip_id: trip.id, kind, title: title.trim(), sort: bookings.length + 1, status_source: null }));
                 track('booking_added', { kind });
                 setTitle('');
                 setAdding(false);

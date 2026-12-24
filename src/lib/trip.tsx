@@ -9,6 +9,8 @@ import type { Booking, Expense, Member, Message, Settlement, Trip, TripPlan } fr
 
 type Bundle = Awaited<ReturnType<typeof loadTripBundle>>;
 
+type Rows = { bookings: Booking; expenses: Expense; settlements: Settlement };
+
 type TripCtx = Bundle & {
   /** Booked for the place or city before the plan changed, and not cancelled yet. `bookings` leaves these out. */
   oldBookings: Booking[];
@@ -20,9 +22,13 @@ type TripCtx = Bundle & {
   /** Shows a plan this person just saved at once, and keeps a late live update from an earlier save from undoing it. */
   showPlan: (plan: TripPlan) => void;
   /** Puts what this person just saved on screen at once; the live update and the next refresh bring the same rows. */
-  putExpense: (e: Expense) => void;
-  /** null lets go of it again, when it couldn't be saved. */
+  put: <K extends keyof Rows>(what: K, row: Rows[K]) => void;
+  /** Takes off what they just deleted. */
+  drop: (what: keyof Rows, id: string) => void;
+  /** A change to a booking, held for a moment against older news of it; null lets go of it again, when it couldn't be saved. */
   putBooking: (id: string, patch: Partial<Booking> | null) => void;
+  /** Shows someone's new role at once; null takes them out of the list (their name stays on what they spent and wrote). */
+  putMember: (userId: string, patch: Partial<Member> | null) => void;
   /** Shows a chat message at once, while it's on its way, and then the server's copy of it. */
   putMessage: (m: Message) => void;
   /** Takes it back when it couldn't be sent. False when it had reached the server after all, so it stays. */
@@ -66,8 +72,16 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
     mine.current = { json: JSON.stringify(plan), until: Date.now() + 5000 };
     setData((d) => (d?.trip ? { ...d, trip: { ...d.trip, plan } } : d));
   }, []);
-  const putExpense = useCallback((e: Expense) => {
-    setData((d) => (d ? { ...d, expenses: upsertBy(d.expenses, e, (x) => x.id).sort((a, b) => b.created_at.localeCompare(a.created_at)) } : d));
+  const put = useCallback(<K extends keyof Rows>(what: K, row: Rows[K]) => {
+    setData((d) => {
+      if (!d) return d;
+      if (what === 'bookings') return { ...d, bookings: upsertBy(d.bookings, row as Booking, (x) => x.id).sort((a, b) => a.sort - b.sort) };
+      if (what === 'expenses') return { ...d, expenses: upsertBy(d.expenses, row as Expense, (x) => x.id).sort((a, b) => b.created_at.localeCompare(a.created_at)) };
+      return { ...d, settlements: upsertBy(d.settlements, row as Settlement, (x) => x.id).sort((a, b) => a.created_at.localeCompare(b.created_at)) };
+    });
+  }, []);
+  const drop = useCallback((what: keyof Rows, id: string) => {
+    setData((d) => (d ? { ...d, [what]: (d[what] as { id: string }[]).filter((x) => x.id !== id) } : d));
   }, []);
   // Bookings this person just changed stay as they left them for a moment: tapping one bus and then another, the answer
   // to the first tap arrives after the second.
@@ -85,6 +99,14 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
     const h = held.current.get(id);
     held.current.set(id, { patch: { ...(h && Date.now() < h.until ? h.patch : {}), ...patch }, until: Date.now() + 2500 });
     setData((d) => (d ? { ...d, bookings: hold(d.bookings) } : d));
+  }, []);
+  const putMember = useCallback((uid: string, patch: Partial<Member> | null) => {
+    setData((d) => {
+      if (!d) return d;
+      if (patch) return { ...d, members: d.members.map((m) => (m.user_id === uid ? { ...m, ...patch } : m)) };
+      const name = d.members.find((m) => m.user_id === uid)?.name ?? '';
+      return { ...d, members: d.members.filter((m) => m.user_id !== uid), former: { ...d.former, [uid]: name } };
+    });
   }, []);
   // Messages this person just sent, until they come back in what the server sends everyone.
   const sent = useRef(new Map<string, Message>());
@@ -253,8 +275,10 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
       refresh,
       offlineAt,
       showPlan,
-      putExpense,
+      put,
+      drop,
       putBooking,
+      putMember,
       putMessage,
       dropMessage,
       me,
@@ -268,7 +292,7 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
       isNotJoined: (uid: string) => b.people.some((p) => p.id === uid && !p.claimed_by),
       here: here.filter((uid) => names.has(uid)),
     };
-  }, [data, loading, error, refresh, offlineAt, showPlan, putExpense, putBooking, putMessage, dropMessage, user, here]);
+  }, [data, loading, error, refresh, offlineAt, showPlan, put, drop, putBooking, putMember, putMessage, dropMessage, user, here]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

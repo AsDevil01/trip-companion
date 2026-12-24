@@ -14,7 +14,7 @@ import { useTrip } from '@/lib/trip';
 import { useTheme } from '@/theme';
 
 export default function Settle() {
-  const { trip, expenses, settlements, me, nameOf, realName, canPost, refresh, isNotJoined } = useTrip();
+  const { trip, expenses, settlements, me, nameOf, realName, canPost, refresh, put, drop, isNotJoined } = useTrip();
   const { c } = useTheme();
   const toast = useToast();
   const [asking, setAsking] = useState(false);
@@ -87,7 +87,7 @@ export default function Settle() {
                     grow={false}
                     onPress={async () => {
                       try {
-                        await markPaid(trip.id, t.from, t.to, t.amount);
+                        put('settlements', await markPaid(trip.id, t.from, t.to, t.amount));
                         toast('Marked as paid');
                         refresh();
                       } catch (e) {
@@ -105,7 +105,21 @@ export default function Settle() {
               <Icon name="check" size={16} color={c.success} />
               <T v="caption" style={{ flex: 1 }}>{`${nameOf(s.from_user)} paid ${nameOf(s.to_user)} ${inr(s.amount)}`}</T>
               {s.marked_by === me ? (
-                <Button label="Undo" kind="ghost" small grow={false} onPress={() => undoPaid(s.id).then(() => refresh()).catch((e) => toast((e as Error).message))} />
+                <Button
+                  label="Undo"
+                  kind="ghost"
+                  small
+                  grow={false}
+                  onPress={async () => {
+                    try {
+                      await undoPaid(s.id);
+                      drop('settlements', s.id);
+                      refresh();
+                    } catch (e) {
+                      toast((e as Error).message);
+                    }
+                  }}
+                />
               ) : null}
             </View>
           ))}

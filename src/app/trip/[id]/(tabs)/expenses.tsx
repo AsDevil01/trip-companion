@@ -18,7 +18,7 @@ import { radius } from '@/theme/tokens';
 const web = Platform.OS === 'web';
 
 export default function Expenses() {
-  const { trip, bookings, expenses, settlements, me, nameOf, realName, canPost, canEdit, members, refresh, notJoined } = useTrip();
+  const { trip, bookings, expenses, settlements, me, nameOf, realName, canPost, canEdit, members, refresh, drop, notJoined } = useTrip();
   const { c } = useTheme();
   const toast = useToast();
   const [open, setOpen] = useState<Expense | null>(null);
@@ -208,6 +208,7 @@ export default function Expenses() {
                   onPress={async () => {
                     try {
                       await deleteExpense(open.id);
+                      drop('expenses', open.id);
                       track('expense_deleted');
                       show(null);
                       refresh();
