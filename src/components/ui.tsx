@@ -159,7 +159,7 @@ export function Card({ children, onPress, accent, style, gap = 4, pad = true, fl
   };
   if (!onPress) return <View style={[base, style]}>{children}</View>;
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [base, pointer, motion, pressed && { transform: [{ scale: 0.985 }], opacity: 0.94 }, style]}>
+    <Pressable accessibilityRole="button" aria-pressed={accent === undefined ? undefined : !!accent} onPress={onPress} style={({ pressed }) => [base, pointer, motion, pressed && { transform: [{ scale: 0.985 }], opacity: 0.94 }, style]}>
       {children}
     </Pressable>
   );
@@ -315,23 +315,27 @@ export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boo
 
 export function Checkbox({ on, onChange, label }: { on: boolean; onChange?: (v: boolean) => void; label?: string }) {
   const { c } = useTheme();
+  const box: ViewStyle = { width: 20, height: 20, borderRadius: 4, alignItems: 'center', justifyContent: 'center', ...(on ? { backgroundColor: c.action } : { borderWidth: 1.5, borderColor: c.textSecondary }) };
+  const tick = on ? <Icon name="check" size={13} color="#FFFFFF" strokeWidth={2.5} /> : null;
+  // Part of a row that is the checkbox itself: just the drawing.
+  if (!onChange)
+    return (
+      <View aria-hidden style={box}>
+        {tick}
+      </View>
+    );
   return (
     <Pressable
       accessibilityRole="checkbox"
       accessibilityLabel={label}
       hitSlop={12}
       aria-checked={on}
-      disabled={!onChange}
       onPress={() => {
         haptic.select();
-        onChange?.(!on);
+        onChange(!on);
       }}
-      style={[
-        { width: 20, height: 20, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
-        on ? { backgroundColor: c.action } : { borderWidth: 1.5, borderColor: c.textSecondary },
-        onChange ? pointer : null,
-      ]}>
-      {on ? <Icon name="check" size={13} color="#FFFFFF" strokeWidth={2.5} /> : null}
+      style={[box, pointer]}>
+      {tick}
     </Pressable>
   );
 }
@@ -597,25 +601,28 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const show = useCallback((m: ToastMsg | string) => {
     setMsg(typeof m === 'string' ? { text: m } : m);
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => setMsg(null), 4200);
+    // Something to tap ("Undo") stays up longer than a plain message.
+    timer.current = setTimeout(() => setMsg(null), typeof m !== 'string' && m.action ? 8000 : 4200);
   }, []);
   return (
     <ToastCtx.Provider value={show}>
       {children}
       {msg ? (
-        <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 112, alignItems: 'center', paddingHorizontal: 16 }}>
+        <View pointerEvents="box-none" accessibilityLiveRegion="polite" style={{ position: 'absolute', left: 0, right: 0, bottom: 112, alignItems: 'center', paddingHorizontal: 16 }}>
           <View style={{ width: '100%', maxWidth: MAX_W - 32, backgroundColor: c.selected, borderRadius: radius.button, paddingVertical: 12, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 12, ...({ boxShadow: c.heroShadow } as ViewStyle) }}>
             <T v="caption" c="onSelected" style={{ flex: 1 }}>
               {msg.text}
             </T>
             {msg.action ? (
               <Pressable
+                accessibilityRole="button"
+                hitSlop={12}
                 onPress={() => {
                   msg.action?.onPress();
                   setMsg(null);
                 }}
-                style={pointer}>
-                <T v="label" c="onSelected">
+                style={[{ paddingVertical: 6, paddingHorizontal: 4 }, pointer]}>
+                <T v="label" c="#F7C274">
                   {msg.action.label}
                 </T>
               </Pressable>

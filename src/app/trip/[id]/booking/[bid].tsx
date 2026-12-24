@@ -140,7 +140,8 @@ export default function BookingScreen() {
   const save = async (patch: Partial<Booking>) => {
     try {
       await updateBooking(b.id, patch);
-      refresh();
+      // So the screen has changed by the time anything is said about it.
+      await refresh();
     } catch (e) {
       toast((e as Error).message);
     }

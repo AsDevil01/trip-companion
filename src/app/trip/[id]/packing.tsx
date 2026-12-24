@@ -209,7 +209,7 @@ export default function Packing() {
           style={{ width: 26, height: 26, borderRadius: 6, borderWidth: packed ? 0 : 2, borderColor: theirs ? c.border : c.borderStrong, backgroundColor: packed ? c.success : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
           {packed ? <Icon name="check" size={16} color="#fff" strokeWidth={2.5} /> : null}
         </Pressable>
-        <Pressable style={{ flex: 1, gap: 2 }} disabled={!b && !(showWho && canPick)} onPress={() => (b ? router.push(`/trip/${trip.id}/booking/${b.id}`) : setPick(it))}>
+        <Pressable accessibilityRole={b || (showWho && canPick) ? 'button' : undefined} style={{ flex: 1, gap: 2 }} disabled={!b && !(showWho && canPick)} onPress={() => (b ? router.push(`/trip/${trip.id}/booking/${b.id}`) : setPick(it))}>
           <T v="body" style={{ textDecorationLine: packed && !theirs ? 'line-through' : 'none', opacity: packed && !theirs ? 0.55 : 1 }}>
             {b ? bookingTitle(b).replace(' · ', ': ') : it.title.replace(/^Ticket: /, '')}
           </T>
