@@ -254,20 +254,24 @@ await step('Chat with the keyboard', async () => {
   await sleep(1500);
   phone.shot('chat-group-sent');
   check('Chat: Send with a finger keeps it up too', phone.keyboardUp() && (await chatView()).value === '');
-  sh('input keyevent 111');
-  await sleep(1500);
+  sh('input keyevent 4'); // Back puts the keyboard away
+  await sleep(1800);
   phone.shot('chat-keyboard-gone');
   const s = await note('Chat, keyboard gone');
   check('Chat: the app fills the screen again', Math.abs(s.app - s.window) <= 1, `${s.app} of ${s.window}`);
 });
 
 await step('Off to another app and back', async () => {
-  await phone.eval(() => performance.clearResourceTimings());
+  await phone.eval(() => {
+    performance.clearResourceTimings();
+    window.__seen = [];
+    document.addEventListener('visibilitychange', () => window.__seen.push([document.visibilityState, Math.round(performance.now() / 100) / 10]));
+  });
   sh('input keyevent 3');
-  await sleep(9000);
+  await sleep(14000);
   sh('am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n com.android.chrome/com.google.android.apps.chrome.Main');
   await sleep(7000);
-  const got = await phone.eval(() => [performance.getEntriesByType('resource').filter((r) => r.name.includes('/rpc/trip_names')).length, document.visibilityState]);
+  const got = await phone.eval(() => [performance.getEntriesByType('resource').filter((r) => r.name.includes('/rpc/trip_names')).length, document.visibilityState, window.__seen]);
   phone.shot('back-in-the-app');
   check('Back from another app: the trip is fetched again', got[0] > 0, JSON.stringify(got));
 });
