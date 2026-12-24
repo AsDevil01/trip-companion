@@ -42,6 +42,10 @@ report.phone = {
 };
 console.log(JSON.stringify(report.phone));
 
+// The test machine is slow, and Android's own "isn't responding" boxes would cover the site.
+sh('settings put global hide_error_dialogs 1');
+sh('am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true');
+
 const atBottom = (s) => Math.abs(s.menuBottom - s.window) <= 1;
 const ready = () => phone.until(() => document.body?.classList.contains('tc-ready') && document.getElementById('root')?.children.length > 0, [], 120000);
 
