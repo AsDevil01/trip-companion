@@ -14,6 +14,7 @@ import { compactRange } from '@/lib/format';
 import { partOfDay, phaseOf, type Phase } from '@/lib/journey';
 import { tripMode } from '@/lib/mode';
 import { motionTag } from '@/lib/motion';
+import { onReturn } from '@/lib/offline';
 import { whereIs } from '@/lib/paper/where';
 import { isOld } from '@/lib/picks';
 import { supabase } from '@/lib/supabase';
@@ -45,13 +46,14 @@ export default function MyTrips() {
         setProgress(p);
       }
     } catch {
-      setTrips([]);
+      setTrips((old) => old ?? []);
     }
   }, []);
 
   useFocusEffect(
     useCallback(() => {
       load();
+      return onReturn(load);
     }, [load]),
   );
 

@@ -141,6 +141,11 @@ const named = (spot: Spot, text: string) => {
     .some((p) => p && t.includes(` ${p} `));
 };
 const short = (s: string) => (s.length > 26 ? `${s.slice(0, 24).trim()}…` : s);
+/** The same list, starting one further along each day, so everything in it gets its turn at the front. */
+const turn = <X,>(list: X[], dayNo: number): X[] => {
+  const from = list.length ? dayNo % list.length : 0;
+  return [...list.slice(from), ...list.slice(0, from)];
+};
 type TripLike = { destination?: string | null; title?: string | null; theme?: string | null; end_date?: string | null };
 
 export function forYou(city: string, trips: TripLike[], seen: Interest[], dayNo = 0): ForYou {
@@ -158,9 +163,7 @@ export function forYou(city: string, trips: TripLike[], seen: Interest[], dayNo 
     // Well-known places first, starting somewhere new each day.
     const order = (list: Spot[]) => {
       const byKm = list.sort((a, b) => dist(a) - dist(b));
-      const top = byKm.filter(known);
-      const from = top.length ? dayNo % top.length : 0;
-      return [...top.slice(from), ...top.slice(0, from), ...byKm.filter((s) => !known(s))];
+      return [...turn(byKm.filter(known), dayNo), ...byKm.filter((s) => !known(s))];
     };
     const nearby = order(pool.filter((s) => !s.abroad && dist(s) <= 450));
     const india = order(pool.filter((s) => !s.abroad && dist(s) > 450));
@@ -199,7 +202,7 @@ export function forYou(city: string, trips: TripLike[], seen: Interest[], dayNo 
   };
   // 1. Places you searched for but haven't planned yet.
   for (const x of searches) for (const s of pool) if (named(s, x.text)) put(s, 'You searched for this');
-  // 2. More of what you like, best match first.
+  // 2. More of what you like: the best matches, a different one first each day.
   const scored = pool
     .map((s) => {
       const near = liked.filter((l) => l.place !== s.place && km(l.at, s.at) < 320);
@@ -208,7 +211,7 @@ export function forYou(city: string, trips: TripLike[], seen: Interest[], dayNo 
     })
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score);
-  for (const { s, near } of scored) {
+  for (const { s, near } of turn(scored.slice(0, 9), dayNo)) {
     const trip = trips.find((t) => t.theme === s.theme && (t.destination || t.title));
     const search = searches.find((x) => x.theme === s.theme);
     // Only a trip that is over was "went to"; one still ahead or under way is one you're planning.
@@ -218,29 +221,32 @@ export function forYou(city: string, trips: TripLike[], seen: Interest[], dayNo 
     if (picks.length >= 6) break;
   }
   // 3. Keep it varied: one close by and one abroad.
-  const close = pool.filter((s) => !s.abroad && !used.has(s.place)).sort((a, b) => dist(a) - dist(b))[0];
-  if (close) put(close);
-  const away = pool.filter((s) => s.abroad && !used.has(s.place)).sort((a, b) => (lean[b.theme] ?? 0) - (lean[a.theme] ?? 0) || dist(a) - dist(b))[0];
-  if (away) put(away);
+  const close = pool.filter((s) => !s.abroad && !used.has(s.place)).sort((a, b) => dist(a) - dist(b));
+  if (close.length) put(turn(close.slice(0, 4), dayNo)[0]);
+  const away = pool.filter((s) => s.abroad && !used.has(s.place)).sort((a, b) => (lean[b.theme] ?? 0) - (lean[a.theme] ?? 0) || dist(a) - dist(b));
+  if (away.length) put(turn(away.slice(0, 4), dayNo)[0]);
   return { title: 'Picked for you', picks, personal: true };
 }
 
-/** Stops along the road out of your city, nearest first: a few close by, some across India, some abroad. */
 export type Stop = Spot & ReturnType<typeof way>;
-export function roadFrom(city: string, skip: string[] = [], max = 12): Stop[] {
+/**
+ * Stops along the road out of your city, nearest first: a few close by, some across India, some abroad. The end of the
+ * road says "Tomorrow it goes somewhere new", so the stops change with the day.
+ */
+export function roadFrom(city: string, skip: string[] = [], dayNo = 0, max = 12): Stop[] {
   const all = SPOTS.map((s) => ({ ...s, ...way(city, s) }))
     .filter((s) => s.km > 45 && !skip.includes(s.place))
     .sort((a, b) => a.km - b.km);
-  // Spread each group out, and never three of a kind in a row.
+  // Spread each group out, take the next one along each day, and never three of a kind in a row.
   const spread = (list: typeof all, n: number) => {
     if (list.length <= n) return list;
     const got: typeof all = [];
     for (let i = 0; i < n; i++) {
       const from = Math.floor((i * list.length) / n);
       const to = Math.floor(((i + 1) * list.length) / n);
-      const pool = list.slice(from, to);
-      const fresh = pool.filter((s) => !got.slice(-2).some((g) => g.theme === s.theme));
-      got.push(fresh.find(known) ?? pool.find(known) ?? fresh[0] ?? pool[0]);
+      const part = list.slice(from, to);
+      const pool = turn([...part.filter(known), ...part.filter((s) => !known(s))], dayNo);
+      got.push(pool.find((s) => !got.slice(-2).some((g) => g.theme === s.theme)) ?? pool[0]);
     }
     return got;
   };

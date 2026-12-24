@@ -8,6 +8,7 @@ import { Col, Row, Skeleton, T } from '@/components/ui';
 import { myTrips } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { ago, compactRange, firstName } from '@/lib/format';
+import { onReturn } from '@/lib/offline';
 import { whereIs } from '@/lib/paper/where';
 import { supabase } from '@/lib/supabase';
 import type { Message, Trip } from '@/lib/types';
@@ -44,13 +45,14 @@ export default function Chats() {
       out.sort((a, b) => (b.last?.created_at ?? b.trip.created_at).localeCompare(a.last?.created_at ?? a.trip.created_at));
       setRows(out);
     } catch {
-      setRows([]);
+      setRows((old) => old ?? []);
     }
   }, [user?.id]);
 
   useFocusEffect(
     useCallback(() => {
       load();
+      return onReturn(load);
     }, [load]),
   );
 

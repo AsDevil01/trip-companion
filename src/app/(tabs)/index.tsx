@@ -25,6 +25,7 @@ import { scrollToTop } from '@/lib/motion';
 import { sceneFor } from '@/lib/paper/match';
 import { skyAt } from '@/lib/paper/sky';
 import { whereIs } from '@/lib/paper/where';
+import { onReturn } from '@/lib/offline';
 import { setPendingShot } from '@/lib/pending';
 import { isOld } from '@/lib/picks';
 import { supabase } from '@/lib/supabase';
@@ -36,6 +37,8 @@ import type { TripThemeName } from '@/theme/tokens';
 
 const web = Platform.OS === 'web';
 const pointer: ViewStyle = web ? ({ cursor: 'pointer' } as ViewStyle) : {};
+/** Counts days, so each one gets its own places. */
+const dayNumber = () => Math.floor(Date.now() / 86_400_000);
 
 /** What kind of trip some typed words are about, for picking ideas later. */
 function themeOf(text: string): TripThemeName {
@@ -61,23 +64,31 @@ export default function Home() {
   const [things, setThings] = useState<Booking[]>([]);
   const [seen, setSeen] = useState<Interest[]>([]);
   const weekends = useMemo(() => longWeekends(isoDay(new Date()), 4), []);
-  const [dayNo] = useState(() => Math.floor(Date.now() / 86_400_000));
+  const [dayNo, setDayNo] = useState(dayNumber);
   const input = useRef<{ focus: () => void } | null>(null);
   const end = useRef<unknown>(null);
 
   useFocusEffect(
     useCallback(() => {
-      interests().then(setSeen);
-      myTrips()
-        .then(async (ts) => {
-          setTrips(ts);
-          const n = ts.find((t) => phaseOf(t).k !== 'over') ?? null;
-          setNext(n);
-          if (!n) return;
-          const { data } = await supabase.from('bookings').select('id, kind, title, status, details').eq('trip_id', n.id);
-          setThings(((data ?? []) as Booking[]).filter((b) => !isOld(b)));
-        })
-        .catch(() => {});
+      const load = () => {
+        interests().then(setSeen);
+        myTrips()
+          .then(async (ts) => {
+            setTrips(ts);
+            const n = ts.find((t) => phaseOf(t).k !== 'over') ?? null;
+            setNext(n);
+            if (!n) return;
+            const { data } = await supabase.from('bookings').select('id, kind, title, status, details').eq('trip_id', n.id);
+            setThings(((data ?? []) as Booking[]).filter((b) => !isOld(b)));
+          })
+          .catch(() => {});
+      };
+      load();
+      // Left open and come back to, maybe on another day: the road goes somewhere new.
+      return onReturn(() => {
+        load();
+        setDayNo(dayNumber());
+      });
     }, []),
   );
 
@@ -181,7 +192,7 @@ export default function Home() {
   // What's further down the page waits until the first view is drawn.
   const [below, setBelow] = useState(!web);
   useEffect(() => whenIdle(() => setBelow(true), 300), []);
-  const stops = useMemo(() => roadFrom(city, picks.picks.map((p) => p.spot.place)), [city, picks]);
+  const stops = useMemo(() => roadFrom(city, picks.picks.map((p) => p.spot.place), dayNo), [city, picks, dayNo]);
 
   // ---------- ways to say what you want ----------
   const addText = useCallback((t: string) => setText((prev) => (prev.trim() ? `${prev.trim()} ${t}` : t)), []);
