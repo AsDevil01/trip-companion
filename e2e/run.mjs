@@ -757,7 +757,7 @@ if (tripId && want('travel')) {
     await shot(p, 'back-booked');
     check('the saved ticket still says so', /This one is for/.test(await text(p)));
     // A clearer photo later: it can be read again, without paying twice.
-    const [again] = await Promise.all([p.waitForEvent('filechooser', { timeout: 10000 }), btn(p, 'Add another photo').click()]);
+    const [again] = await Promise.all([p.waitForEvent('filechooser', { timeout: 10000 }), btn(p, 'Scan again').click()]);
     await again.setFiles(path.resolve('e2e/fixtures/ticket.png'));
     const read = await p.getByText('Check your ticket').waitFor({ timeout: 60000 }).then(() => true, () => false);
     check('a second photo of a booked ticket is shown to check', read && /Save ticket/.test(await text(p)) && !/Total paid/.test(await text(p)));
