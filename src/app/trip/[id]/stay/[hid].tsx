@@ -24,6 +24,7 @@ export default function Hotel() {
   const [error, setError] = useState('');
   const [more, setMore] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [asking, setAsking] = useState(false);
 
   const checkin = trip?.start_date ?? '';
   const checkout = trip?.end_date ?? '';
@@ -41,7 +42,8 @@ export default function Hotel() {
           setError('');
         }
       })
-      .catch((e: Error) => live && setError(e.message));
+      .catch((e: Error) => live && setError(e.message))
+      .finally(() => live && setAsking(false));
     return () => {
       live = false;
     };
@@ -120,7 +122,7 @@ export default function Hotel() {
         {data?.mode === 'sandbox' ? <Notice icon="info">Test booking: nothing is reserved and no money is taken.</Notice> : null}
 
         <SectionTitle>Rooms for your dates</SectionTitle>
-        {!data && !error
+        {(!data && !error) || asking
           ? [0, 1].map((i) => (
               <Card key={i} gap={8}>
                 <Skeleton w="55%" h={14} />
@@ -129,9 +131,22 @@ export default function Hotel() {
               </Card>
             ))
           : null}
-        {data && !data.rooms.length ? (
-          <Card>
-            <T v="body">No rooms left for these dates. Go back and pick another place.</T>
+        {data && !data.rooms.length && !asking ? (
+          <Card gap={10}>
+            <T v="body">No rooms came back for these dates. They may be sold out, or the hotel didn&apos;t answer in time.</T>
+            <Row gap={8}>
+              <Button
+                label="Try again"
+                icon="refresh"
+                kind="secondary"
+                small
+                onPress={() => {
+                  setAsking(true);
+                  setAttempt((a) => a + 1);
+                }}
+              />
+              <Button label="Other places" small onPress={() => (router.canGoBack() ? router.back() : router.replace(`/trip/${trip.id}/stays`))} />
+            </Row>
           </Card>
         ) : null}
         {data?.rooms.map((r) => {
