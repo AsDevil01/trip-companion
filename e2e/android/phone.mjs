@@ -168,6 +168,15 @@ export class Phone {
     await this.send('Input.insertText', { text });
   }
 
+  /** Taps keys on the phone's own keyboard (Gboard on a 1080 x 2400 screen), so words are put together the way they are for a person. */
+  async keys(...names) {
+    const at = { h: [0.605, 0.778], i: [0.745, 0.715], o: [0.848, 0.715], k: [0.795, 0.778], space: [0.548, 0.908], send: [0.919, 0.908] };
+    for (const n of names) {
+      sh(`input tap ${Math.round(this.w * at[n][0])} ${Math.round(this.h * at[n][1])}`);
+      await sleep(250);
+    }
+  }
+
   /** With the keyboard up: is the box you're typing in on the part of the page you can still see? */
   typing() {
     return this.eval(() => {

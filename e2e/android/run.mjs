@@ -127,6 +127,7 @@ await step('Typing a trip on Home', async () => {
   check('The box you type in stays in view', inView(t), `${t.top} to ${t.bottom} of ${t.see}`);
   const send = await phone.eval(() => document.querySelector('[aria-label="Plan it"]').getBoundingClientRect().bottom - visualViewport.offsetTop);
   check('The send button is above the keyboard', send <= t.see, `${Math.round(send)} of ${t.see}`);
+  check('The menu makes room for the keyboard', await phone.eval(() => getComputedStyle(document.querySelector('[role="navigation"][aria-label="Main"]').closest('[data-nav]')).display === 'none'));
   await phone.type('Coorg from 12 to 14 February, 3 of us, veg food, bus is fine');
   await sleep(1500);
   phone.shot('home-typed');
@@ -193,26 +194,82 @@ await step('A trip under your thumb', async () => {
   }
 });
 
+const chatBox = '[placeholder="Ask, or tell it what to change"], [placeholder="Message, or start with @trip"]';
+/** Where the trip's tabs, the newest message and the message box are on the part of the page you can see. */
+const chatView = () => phone.eval((sel) => {
+  const up = visualViewport.offsetTop;
+  const tab = [...document.querySelectorAll('[role="tab"], [role="link"], a')].find((x) => /^Chat/.test((x.innerText || '').trim()) && x.getBoundingClientRect().width);
+  const box = document.querySelector(sel);
+  const text = [...document.querySelectorAll('div[dir="auto"]')].filter((x) => x.getBoundingClientRect().height && x.closest('[data-testid="messages"], div') && x.innerText.trim());
+  const above = text.filter((x) => x.getBoundingClientRect().bottom <= box.getBoundingClientRect().top && x.getBoundingClientRect().top - up > 60);
+  const n = (x) => (x == null ? null : Math.round(x - up));
+  return { tabs: n(tab?.getBoundingClientRect().top), lines: above.length, box: n(box.getBoundingClientRect().top), tall: Math.round(box.getBoundingClientRect().height), value: box.value };
+}, chatBox);
+
 await step('Chat with the keyboard', async () => {
   await phone.press('/^Chat(,.*)?$/');
   await sleep(3500);
   phone.shot('chat');
-  await phone.tap('[placeholder="Ask, or tell it what to change"], [placeholder="Message, or start with @trip"]');
+  await phone.tap(chatBox);
   await sleep(3500);
   phone.shot('chat-keyboard');
   const t = await phone.typing();
   check('Chat: the box stays in view over the keyboard', inView(t), `${t.top} to ${t.bottom} of ${t.see}`);
-  await phone.type('What should we pack for Coorg in February?');
-  await sleep(1200);
+  let v = await chatView();
+  check('Chat: the trip’s tabs are still there over the keyboard', v.tabs >= 0 && v.tabs < 140, JSON.stringify(v));
+  check('Chat: messages are still there over the keyboard', v.lines > 0, String(v.lines));
+  await phone.type('What should we pack for Coorg in February? There are three of us and one gets cold easily');
+  await sleep(800);
+  // The last word goes in through the phone's own keyboard, then its own send key.
+  await phone.keys('space', 'h', 'i');
+  await sleep(700);
   phone.shot('chat-typed');
-  await phone.press('Send');
+  v = await chatView();
+  check('Chat: the box grows with a long message', v.tall > 60, `${v.tall} high`);
+  check('Chat: the phone’s keyboard writes in the box', / hi ?$/i.test(v.value), v.value.slice(-12));
+  await phone.keys('send');
+  await sleep(700);
+  phone.shot('chat-sent');
+  v = await chatView();
+  const shown = await phone.eval(() => /one gets cold easily/.test(document.body.innerText));
+  check('Chat: the keyboard’s send key sends it', v.value === '' && shown, `left in the box: "${v.value}"`);
+  await sleep(1800);
+  check('Chat: the keyboard steps aside for the answer', !phone.keyboardUp());
   await sleep(16000);
   phone.shot('chat-answer');
+  // A message to the group: the keyboard stays, ready for the next one.
+  await phone.press('Trip AI', 'button', 'last');
+  await sleep(600);
+  await phone.tap(chatBox);
+  await sleep(2500);
+  await phone.keys('h', 'i');
+  await phone.keys('send');
+  await sleep(900);
+  await phone.keys('o', 'k');
+  await sleep(500);
+  phone.shot('chat-group');
+  v = await chatView();
+  check('Chat: after a message to the group the keyboard stays', phone.keyboardUp() && /^ok$/i.test(v.value.trim()), `in the box: "${v.value}"`);
+  await phone.press('Send');
+  await sleep(1500);
+  phone.shot('chat-group-sent');
+  check('Chat: Send with a finger keeps it up too', phone.keyboardUp() && (await chatView()).value === '');
   sh('input keyevent 111');
   await sleep(1500);
   phone.shot('chat-keyboard-gone');
   const s = await note('Chat, keyboard gone');
   check('Chat: the app fills the screen again', Math.abs(s.app - s.window) <= 1, `${s.app} of ${s.window}`);
+});
+
+await step('Off to another app and back', async () => {
+  await phone.eval(() => performance.clearResourceTimings());
+  sh('input keyevent 3');
+  await sleep(9000);
+  sh('am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n com.android.chrome/com.google.android.apps.chrome.Main');
+  await sleep(7000);
+  const got = await phone.eval(() => [performance.getEntriesByType('resource').filter((r) => r.name.includes('/rpc/trip_names')).length, document.visibilityState]);
+  phone.shot('back-in-the-app');
+  check('Back from another app: the trip is fetched again', got[0] > 0, JSON.stringify(got));
 });
 
 await step('A bill with the keyboard', async () => {
