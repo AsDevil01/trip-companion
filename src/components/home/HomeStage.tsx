@@ -10,6 +10,7 @@ import { Seam } from '@/components/TripHead';
 import { T } from '@/components/ui';
 import { useChrome } from '@/lib/chrome';
 import { gpuTier } from '@/lib/gpu';
+import { useGrow } from '@/lib/grow';
 import { useReduceMotion } from '@/lib/motion';
 import type { Mode } from '@/lib/paper/kit';
 import { sceneFor } from '@/lib/paper/match';
@@ -136,6 +137,7 @@ export function HomeStage({
     return () => clearTimeout(t);
   }, [typing, seen, boxH]);
 
+  useGrow(inputRef, text, 140);
   // What they're typing, read a moment after they pause.
   const typed = useLater(text, 380);
   const read = useMemo(() => {
@@ -300,8 +302,8 @@ export function HomeStage({
             placeholder="4 of us, hills, Christmas long weekend, veg food, bus is fine"
             placeholderTextColor={c.mute}
             onKeyPress={(e) => {
-              const ev = e.nativeEvent as { key: string; shiftKey?: boolean };
-              if (web && ev.key === 'Enter' && !ev.shiftKey) {
+              const ev = e.nativeEvent as { key: string; shiftKey?: boolean; isComposing?: boolean };
+              if (web && ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) {
                 (e as unknown as { preventDefault?: () => void }).preventDefault?.();
                 onSubmit();
               }

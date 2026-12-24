@@ -3,7 +3,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, 
 import { loadTripBundle } from './api';
 import { useAuth } from './auth';
 import { niceError, supabase } from './supabase';
-import { isOffline, onConnection, savedTrip, saveTrip } from './offline';
+import { isOffline, onConnection, onReturn, savedTrip, saveTrip } from './offline';
 import { isOld } from './picks';
 import type { Booking, Expense, Member, Message, Settlement, Trip, TripPlan } from './types';
 
@@ -23,6 +23,10 @@ type TripCtx = Bundle & {
   putExpense: (e: Expense) => void;
   /** null lets go of it again, when it couldn't be saved. */
   putBooking: (id: string, patch: Partial<Booking> | null) => void;
+  /** Shows a chat message at once, while it's on its way. */
+  putMessage: (m: Message) => void;
+  /** Takes it back, when it couldn't be sent. */
+  dropMessage: (id: string) => void;
   me: string;
   myRole: Member['role'] | null;
   canEdit: boolean;
@@ -79,21 +83,38 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
     held.current.set(id, { patch: { ...(h && Date.now() < h.until ? h.patch : {}), ...patch }, until: Date.now() + 2500 });
     setData((d) => (d ? { ...d, bookings: hold(d.bookings) } : d));
   }, []);
+  // Messages this person just sent, until the server's own copy of them comes in.
+  const sent = useRef(new Map<string, Message>());
+  const putMessage = useCallback((m: Message) => {
+    sent.current.set(m.id, m);
+    setData((d) => (d ? { ...d, messages: upsertBy(d.messages, m, (x) => x.id) } : d));
+  }, []);
+  const dropMessage = useCallback((mid: string) => {
+    sent.current.delete(mid);
+    setData((d) => (d ? { ...d, messages: d.messages.filter((x) => x.id !== mid) } : d));
+  }, []);
   const keepMine = (t: Trip | null): Trip | null => {
     const m = mine.current;
     if (!t || !m || Date.now() > m.until || JSON.stringify(t.plan) === m.json) return t;
     return { ...t, plan: JSON.parse(m.json) as TripPlan };
   };
 
+  // What the server sent, with anything this person did a moment ago kept as they left it.
+  const take = useCallback(
+    (b: Bundle) => {
+      if (b.trip) saveTrip(id, b).catch(() => {});
+      if (!alive.current) return;
+      for (const m of b.messages) sent.current.delete(m.id);
+      const going = [...sent.current.values()];
+      setOfflineAt(null);
+      setData({ ...b, trip: keepMine(b.trip), bookings: hold(b.bookings), messages: going.length ? [...b.messages, ...going].sort((x, y) => x.created_at.localeCompare(y.created_at)) : b.messages });
+      setError(b.trip ? null : 'You’re not in this trip any more, or it was deleted. Ask a friend in it for the invite link to join again.');
+    },
+    [id],
+  );
   const refresh = useCallback(async () => {
     try {
-      const b = await loadTripBundle(id);
-      if (b.trip) saveTrip(id, b).catch(() => {});
-      if (alive.current) {
-        setOfflineAt(null);
-        setData({ ...b, trip: keepMine(b.trip), bookings: hold(b.bookings) });
-        setError(b.trip ? null : 'You’re not in this trip any more, or it was deleted. Ask a friend in it for the invite link to join again.');
-      }
+      take(await loadTripBundle(id));
     } catch (e) {
       // No signal: show the copy saved on this device, if there is one.
       const saved = isOffline(e) ? await savedTrip<Bundle>(id) : null;
@@ -106,7 +127,20 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
     } finally {
       if (alive.current) setLoading(false);
     }
-  }, [id]);
+  }, [id, take]);
+  // The live updates stop while the phone keeps the app in the background, or when the signal drops. This fetches what was
+  // missed; if that fails, what's on screen stays and it tries twice more.
+  const catchUp = useCallback(async () => {
+    for (const wait of [0, 2000, 6000]) {
+      if (wait) await new Promise((r) => setTimeout(r, wait));
+      if (!alive.current) return;
+      try {
+        return take(await loadTripBundle(id));
+      } catch {
+        // The next try, or the next live update, will bring it.
+      }
+    }
+  }, [id, take]);
 
   useEffect(() => {
     alive.current = true;
@@ -118,16 +152,26 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
     };
   }, [refresh]);
 
-  // Back online: fetch the latest.
+  // Back online, or back in the app: fetch the latest.
   useEffect(() => onConnection((on) => on && refresh()), [refresh]);
+  useEffect(() => onReturn(catchUp), [catchUp]);
+  // "No signal" goes away by itself once there is one, even when the phone never said it was offline.
+  const lost = !!offlineAt || (!!error && isOffline({ message: error }));
+  useEffect(() => {
+    if (!lost) return;
+    const t = setInterval(refresh, 15_000);
+    return () => clearInterval(t);
+  }, [lost, refresh]);
 
   // Live updates for chat, bookings, money and members.
   useEffect(() => {
     if (!user) return;
+    let joined = false;
     const filter = `trip_id=eq.${id}`;
     const ch = supabase
       .channel(`trip-${id}-${Math.random().toString(36).slice(2, 8)}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter }, (p) => {
+        sent.current.delete((p.new as Partial<Message>).id ?? '');
         setData((d) => {
           if (!d) return d;
           if (p.eventType === 'DELETE') return { ...d, messages: d.messages.filter((m) => m.id !== (p.old as Message).id) };
@@ -160,11 +204,16 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'trips', filter: `id=eq.${id}` }, (p) => {
         setData((d) => (d ? { ...d, trip: keepMine({ ...(d.trip as Trip), ...(p.new as Trip) }) } : d));
       })
-      .subscribe();
+      .subscribe((status) => {
+        if (status !== 'SUBSCRIBED') return;
+        // Connected again after the line dropped.
+        if (joined) catchUp();
+        joined = true;
+      });
     return () => {
       supabase.removeChannel(ch);
     };
-  }, [id, user, refresh]);
+  }, [id, user, refresh, catchUp]);
 
   // Who else has the trip open right now (Supabase presence; nothing is stored).
   const [here, setHere] = useState<string[]>([]);
@@ -202,6 +251,8 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
       showPlan,
       putExpense,
       putBooking,
+      putMessage,
+      dropMessage,
       me,
       myRole,
       canEdit: myRole === 'owner' || myRole === 'planner',
@@ -213,7 +264,7 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
       isNotJoined: (uid: string) => b.people.some((p) => p.id === uid && !p.claimed_by),
       here: here.filter((uid) => names.has(uid)),
     };
-  }, [data, loading, error, refresh, offlineAt, showPlan, putExpense, putBooking, user, here]);
+  }, [data, loading, error, refresh, offlineAt, showPlan, putExpense, putBooking, putMessage, dropMessage, user, here]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

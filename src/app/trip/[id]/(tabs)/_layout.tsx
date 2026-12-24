@@ -1,15 +1,15 @@
 import { router, useLocalSearchParams, usePathname } from 'expo-router';
 import { TabList, TabSlot, Tabs, TabTrigger } from 'expo-router/ui';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AskBar } from '@/components/AskBar';
 import { Icon } from '@/components/Icon';
 import { headHeights, PageTab, PageTabs, TripHead, TripPoster, useGround } from '@/components/TripHead';
-import { Back, Empty, Loading, Screen, T } from '@/components/ui';
+import { Back, Button, Empty, Loading, Screen, T } from '@/components/ui';
 import { HeadRoomContext } from '@/lib/head';
-import { savedAt } from '@/lib/offline';
+import { isOffline, savedAt } from '@/lib/offline';
 import { whereIs } from '@/lib/paper/where';
 import { useChatSeen } from '@/lib/seen';
 import { useTrip } from '@/lib/trip';
@@ -20,7 +20,8 @@ const web = Platform.OS === 'web';
 export default function TripTabs() {
   // fresh: the trip was just planned, so the screen behind it is the plan form; Back skips it.
   const { id, fresh: justPlanned } = useLocalSearchParams<{ id: string; fresh?: string }>();
-  const { trip, loading, error, members, bookings, messages, me, offlineAt, here } = useTrip();
+  const { trip, loading, error, members, bookings, messages, me, offlineAt, here, refresh } = useTrip();
+  const [trying, setTrying] = useState(false);
   const { c } = useTheme();
   const path = usePathname();
   const insets = useSafeAreaInsets();
@@ -42,13 +43,32 @@ export default function TripTabs() {
   const rooms = useMemo(() => (web && !wide ? headHeights(insets.top) : { room: 0, tight: 0, max: wide ? 620 : undefined }), [wide, insets.top]);
 
   if (loading) return <Loading label="Opening your trip…" />;
-  if (error || !trip)
+  if (error || !trip) {
+    const lost = isOffline({ message: error ?? '' });
     return (
       <Screen>
         <Back label="Trips" href="/trips" />
-        <Empty icon="alert" title="Can't open this trip" sub={error ?? 'It may have been deleted.'} />
+        <Empty
+          icon={lost ? 'wifi' : 'alert'}
+          title="Can't open this trip"
+          sub={error ?? 'It may have been deleted.'}
+          action={
+            lost ? (
+              <Button
+                label="Try again"
+                icon="refresh"
+                loading={trying}
+                onPress={() => {
+                  setTrying(true);
+                  refresh().finally(() => setTrying(false));
+                }}
+              />
+            ) : undefined
+          }
+        />
       </Screen>
     );
+  }
 
   const base = `/trip/${id}`;
   const poster = Math.min(660, Math.round(width * 0.42));

@@ -12,15 +12,24 @@ import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { clock, day, niceDates } from '@/lib/format';
 import { type BookingPoll, decideBookingPoll, pickPatch } from '@/lib/group';
+import { useGrow } from '@/lib/grow';
+import { newId } from '@/lib/id';
 import { useTrip } from '@/lib/trip';
 import type { Change, Member, Message, PlanItem, Proposal, StayOption, TravelOption, Trip } from '@/lib/types';
 import { useDictation } from '@/lib/voice';
 import { closePoll, createDatePoll, createPoll, type DatePoll, type Poll, voteDates, votePoll } from '@/lib/extras';
 import { dateChoices, rangeLabel } from '@/lib/dates';
+import { isTouch } from '@/lib/window';
 import { useTheme } from '@/theme';
 import { type } from '@/theme/tokens';
 
 const pointer = Platform.OS === 'web' ? ({ cursor: 'pointer' } as object) : null;
+// Tapping a switch or Send in the message box leaves the keyboard up: the box you type in keeps the focus.
+const keepTyping = {
+  onMouseDown: (e: { target: unknown; preventDefault: () => void }) => {
+    if ((e.target as HTMLElement).tagName !== 'TEXTAREA') e.preventDefault();
+  },
+} as object;
 /** A slip of paper lying on the page. */
 const lift = (shadow: string) => ({ boxShadow: shadow }) as object;
 
@@ -35,14 +44,17 @@ export default function Chat() {
 
 function ChatScreen() {
   const params = useLocalSearchParams<{ ai?: string; q?: string; poll?: string; go?: string }>();
-  const { trip: loaded, members, messages, bookings, me, nameOf, canPost, canEdit, refresh } = useTrip();
+  const { trip: loaded, members, messages, bookings, me, nameOf, canPost, canEdit, refresh, putMessage, dropMessage } = useTrip();
   const trip = loaded!;
   const { profile } = useAuth();
   const { tight, max } = useHeadRoom();
   const insets = useSafeAreaInsets();
+  const box = useRef<unknown>(null);
   const { c, trip: themeOf } = useTheme();
   const toast = useToast();
   const [text, setText] = useState(params.go ? '' : (params.q ?? ''));
+  // Grows to four lines as you write.
+  useGrow(box, text, 112);
   // Trip AI starts on when nobody else is in the trip yet: there's no one else to message.
   const [aiPick, setAi] = useState<boolean | null>(params.ai === '1' || !!params.q ? true : null);
   const ai = aiPick ?? members.length <= 1;
@@ -55,7 +67,9 @@ function ChatScreen() {
   const [replanning, setReplanning] = useState<string | null>(null);
   // A message to the group that reads like a change to the plan, with Trip AI off: offer to hand it over.
   const [handOver, setHandOver] = useState<string | null>(null);
-  const [sending, setSending] = useState(false);
+  // Your messages on their way. They go out one after another, so they arrive in the order you wrote them.
+  const [going, setGoing] = useState<string[]>([]);
+  const line = useRef<Promise<unknown>>(Promise.resolve());
   // "Wrong?" on an AI answer opens a short report.
   const [report, setReport] = useState<Message | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -70,6 +84,13 @@ function ChatScreen() {
   }
   const dictation = useDictation((heard) => setText((t) => (t ? `${t} ${heard}` : heard)));
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  // You're with the newest message until you scroll up to read. While you're reading, new ones wait behind a button
+  // instead of pulling the page away.
+  const atEnd = useRef(true);
+  const [below, setBelow] = useState(false);
+  const follow = () => {
+    if (atEnd.current) scroll.current?.scrollToEnd({ animated: false });
+  };
   // A new question passed in from another tab (this tab stays mounted).
   const [seenParams, setSeenParams] = useState(`${params.q ?? ''}|${params.ai ?? ''}`);
   if (`${params.q ?? ''}|${params.ai ?? ''}` !== seenParams) {
@@ -90,7 +111,10 @@ function ChatScreen() {
   }
 
   useEffect(() => {
-    const t = setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 60);
+    const t = setTimeout(() => {
+      if (atEnd.current) scroll.current?.scrollToEnd({ animated: true });
+      else setBelow(true);
+    }, 60);
     return () => clearTimeout(t);
   }, [messages.length, thinking, failed]);
 
@@ -151,22 +175,41 @@ function ChatScreen() {
 
   const send = async (typed?: string) => {
     const body = (typed ?? text).trim();
-    if (!body || sending) return;
+    if (!body) return;
     const isAi = typed ? true : ai || /^@trip\b/i.test(body);
     // Private only while the Trip AI switch shows "Only me"; an @trip message with the switch off goes to everyone.
     const isPriv = ai && priv;
-    setSending(true);
+    // It's in the chat at once and the box is free for the next one; "Sending" shows until the server has it.
+    const id = newId();
+    const now = new Date().toISOString();
+    const before = messages[messages.length - 1]?.created_at ?? '';
+    atEnd.current = true;
+    putMessage({ id, trip_id: trip.id, user_id: me, kind: 'user', body, payload: null, visible_to: isPriv ? me : null, created_at: now > before ? now : before });
+    setGoing((g) => [...g, id]);
+    if (!typed) setText('');
+    setFailed(null);
+    setHandOver(null);
+    if (isAi) {
+      setSlow(false);
+      setThinking(true);
+      // The keyboard steps aside, so there's room for the answer.
+      if (isTouch()) (box.current as { blur?: () => void } | null)?.blur?.();
+    }
+    const turn = line.current.then(() => sendMessage(trip.id, me, body, isPriv ? me : null, id));
+    line.current = turn.catch(() => {});
     try {
-      await sendMessage(trip.id, me, body, isPriv ? me : null);
-      if (!typed) setText('');
-      setFailed(null);
+      await turn;
       track('chat_sent', { ai: isAi, private: isPriv });
       if (isAi) ask(body.replace(/^@trip\s*/i, ''), isPriv);
       else if (LOOKS_LIKE_CHANGE.test(body)) setHandOver(body);
     } catch (e) {
+      dropMessage(id);
+      if (isAi) setThinking(false);
+      // Back in the box, so nothing you wrote is lost.
+      if (!typed) setText((t) => (t.trim() ? `${body} ${t}` : body));
       toast((e as Error).message);
     } finally {
-      setSending(false);
+      setGoing((g) => g.filter((x) => x !== id));
     }
   };
   useEffect(() => {
@@ -247,7 +290,19 @@ function ChatScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.page, paddingTop: tight }}>
-      <ScrollView ref={scroll} contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: 20, width: '100%', maxWidth: max ?? MAX_W, alignSelf: 'center' }} onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: false })}>
+      <View style={{ flex: 1 }}>
+      <ScrollView
+        ref={scroll}
+        style={{ flex: 1 }}
+        contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: 20, width: '100%', maxWidth: max ?? MAX_W, alignSelf: 'center' }}
+        scrollEventThrottle={100}
+        onScroll={(e) => {
+          const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+          atEnd.current = contentOffset.y + layoutMeasurement.height > contentSize.height - 60;
+          if (atEnd.current && below) setBelow(false);
+        }}
+        onLayout={follow}
+        onContentSizeChange={follow}>
         {messages.length === 0 ? (
           <View style={{ backgroundColor: c.card, borderRadius: 10, padding: 14, gap: 6 }}>
             <Row gap={6}>
@@ -309,6 +364,7 @@ function ChatScreen() {
               name={nameOf(m.user_id)}
               accent={theme.accent}
               canEdit={canEdit}
+              going={going.includes(m.id)}
               latest={i === messages.length - 1 || (i === messages.length - 2 && messages[i + 1].kind !== 'user')}
               onChoice={canPost && !thinking ? (q) => send(q) : undefined}
               onApply={() => applyProposal(m)}
@@ -369,11 +425,17 @@ function ChatScreen() {
           </View>
         ) : null}
       </ScrollView>
+      {below ? (
+        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 10, alignItems: 'center', pointerEvents: 'box-none' }}>
+          <Chip selected label="New message" icon="arrow-down" onPress={() => scroll.current?.scrollToEnd({ animated: true })} />
+        </View>
+      ) : null}
+      </View>
 
       {canPost ? (
         <View style={{ paddingHorizontal: 14, paddingTop: 10, paddingBottom: 12 + insets.bottom, gap: 8, backgroundColor: c.card, borderTopWidth: 1, borderTopColor: c.border, alignItems: 'center' }}>
-          <View style={{ width: '100%', maxWidth: 620, gap: 8 }}>
-          {ai && !text.trim() && !thinking && !replanning && !sending && !lastHasChoices ? (
+          <View style={{ width: '100%', maxWidth: 620, gap: 8 }} {...keepTyping}>
+          {ai && !text.trim() && !thinking && !replanning && !going.length && !lastHasChoices ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }} accessibilityLabel="Quick questions for Trip AI">
               {quick.map((q) => (
                 <Chip
@@ -395,16 +457,24 @@ function ChatScreen() {
               {ai ? (priv ? 'Only you see the answer' : 'Everyone sees the answer') : 'Message the group'}
             </T>
           </Row>
-          <Row gap={8}>
-            <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: c.tint, borderRadius: 10, borderWidth: 1.5, borderColor: ai ? c.sun : 'transparent', paddingHorizontal: 14 }}>
+          <Row gap={8} style={{ alignItems: 'flex-end' }}>
+            <View style={{ flex: 1, flexDirection: 'row', alignItems: 'flex-end', backgroundColor: c.tint, borderRadius: 10, borderWidth: 1.5, borderColor: ai ? c.sun : 'transparent', paddingHorizontal: 14 }}>
               <TextInput
+                ref={box as never}
                 value={text}
                 onChangeText={setText}
                 placeholder={dictation.listening ? 'Listening…' : ai ? 'Ask, or tell it what to change' : 'Message, or start with @trip'}
                 placeholderTextColor={c.textSecondary}
-                onSubmitEditing={() => send()}
-                blurOnSubmit={false}
-                returnKeyType="send"
+                multiline
+                rows={1}
+                enterKeyHint="send"
+                onKeyPress={(e) => {
+                  // Enter sends; with Shift it starts a new line. Not while a word is still being put together (Hindi, Kannada…).
+                  const ev = e.nativeEvent as { key: string; shiftKey?: boolean; isComposing?: boolean };
+                  if (Platform.OS !== 'web' || ev.key !== 'Enter' || ev.shiftKey || ev.isComposing) return;
+                  (e as unknown as { preventDefault?: () => void }).preventDefault?.();
+                  send();
+                }}
                 style={[type.body, { flex: 1, color: c.text, paddingVertical: 10, outlineStyle: 'none' } as object]}
               />
               {dictation.available ? (
@@ -413,12 +483,12 @@ function ChatScreen() {
                   accessibilityLabel={dictation.listening ? 'Stop listening' : 'Speak your message'}
                   onPress={dictation.listening ? dictation.stop : dictation.start}
                   hitSlop={8}
-                  style={[{ padding: 4, borderRadius: 10, backgroundColor: dictation.listening ? c.selected : 'transparent' }, pointer]}>
+                  style={[{ padding: 4, marginBottom: 8, borderRadius: 10, backgroundColor: dictation.listening ? c.selected : 'transparent' }, pointer]}>
                   <Icon name="microphone" size={18} color={dictation.listening ? c.onSelected : c.textSecondary} />
                 </Pressable>
               ) : null}
             </View>
-            <Pressable accessibilityRole="button" accessibilityLabel="Send" onPress={() => send()} disabled={!text.trim() || sending} style={[{ width: 44, height: 44, borderRadius: 22, backgroundColor: text.trim() ? c.action : c.sunken, alignItems: 'center', justifyContent: 'center' }, pointer]}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Send" onPress={() => send()} disabled={!text.trim()} style={[{ width: 44, height: 44, borderRadius: 22, backgroundColor: text.trim() ? c.action : c.sunken, alignItems: 'center', justifyContent: 'center' }, pointer]}>
               <Icon name="arrow-up" size={20} color={text.trim() ? '#FFFFFF' : c.textSecondary} />
             </Pressable>
           </Row>
@@ -954,7 +1024,7 @@ function Toggle({ on, icon, label, onPress }: { on: boolean; icon: 'sparkles' | 
   );
 }
 
-function Bubble({ m, me, name, accent, canEdit, latest, onChoice, onApply, onDismiss, onFlag }: { m: Message; me: string; name: string; accent: string; canEdit: boolean; latest?: boolean; onChoice?: (q: string) => void; onApply: () => void; onDismiss: () => void; onFlag: () => void }) {
+function Bubble({ m, me, name, accent, canEdit, going, latest, onChoice, onApply, onDismiss, onFlag }: { m: Message; me: string; name: string; accent: string; canEdit: boolean; going?: boolean; latest?: boolean; onChoice?: (q: string) => void; onApply: () => void; onDismiss: () => void; onFlag: () => void }) {
   const { c } = useTheme();
   if (m.kind === 'system')
     return (
@@ -1064,7 +1134,7 @@ function Bubble({ m, me, name, accent, canEdit, latest, onChoice, onApply, onDis
         </T>
       </View>
       <T v="label" c="textSecondary" style={{ alignSelf: mine ? 'flex-end' : 'flex-start' }}>
-        {`${clock(m.created_at)}${m.visible_to ? ', only you' : ''}`}
+        {going ? 'Sending…' : `${clock(m.created_at)}${m.visible_to ? ', only you' : ''}`}
       </T>
     </Col>
   );
