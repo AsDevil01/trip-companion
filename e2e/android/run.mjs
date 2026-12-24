@@ -238,7 +238,7 @@ await step('Chat with the keyboard', async () => {
   await sleep(16000);
   phone.shot('chat-answer');
   // A message to the group: the keyboard stays, ready for the next one.
-  await phone.press('Trip AI', 'button', 'last');
+  await phone.press('Trip AI', 'switch', 'last');
   await sleep(600);
   await phone.tap(chatBox);
   await sleep(2500);
