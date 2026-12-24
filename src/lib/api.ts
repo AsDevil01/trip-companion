@@ -242,10 +242,11 @@ export async function readReceipt(tripId: string, image: string, mime: string): 
 }
 
 // ---------- money ----------
-export async function addExpense(e: Omit<Expense, 'id' | 'created_at' | 'created_by'>) {
-  const { error } = await supabase.from('expenses').insert(e);
+export async function addExpense(e: Omit<Expense, 'id' | 'created_at' | 'created_by'>): Promise<Expense> {
+  const { data, error } = await supabase.from('expenses').insert(e).select('*').single();
   if (error) throw new Error(niceError(error));
   track('expense_added', { category: e.category, people: e.split.length, amount_band: e.amount < 1000 ? '<1k' : e.amount < 5000 ? '1-5k' : '5k+' });
+  return data as Expense;
 }
 
 export async function deleteExpense(id: string) {

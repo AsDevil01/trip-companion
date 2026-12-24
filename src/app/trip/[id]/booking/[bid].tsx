@@ -50,7 +50,7 @@ function priceLabel(t: TravelOption) {
 
 export default function BookingScreen() {
   const { bid } = useLocalSearchParams<{ bid: string }>();
-  const { trip, bookings, oldBookings, members, me, nameOf, realName, canPost, refresh, messages } = useTrip();
+  const { trip, bookings, oldBookings, members, me, nameOf, realName, canPost, refresh, putBooking, messages } = useTrip();
   const [asking, setAsking] = useState(false);
   const { c } = useTheme();
   // Live hotel search only shows when the hotel partner accepts our key; otherwise the AI picks and partner sites cover stays.
@@ -75,6 +75,9 @@ export default function BookingScreen() {
   const [modePick, setModeFilter] = useState<string | null | undefined>(undefined);
   const [finding, setFinding] = useState(false);
   const opened = useRef(false);
+  // The kind of ride it was when this screen opened: its options come first, and picking a train doesn't reshuffle them.
+  const [firstKind, setFirstKind] = useState<Booking['kind'] | null>(null);
+  if (b && !firstKind) setFirstKind(b.kind);
 
   // Coming back from a partner site: ask if they booked.
   useFocusEffect(
@@ -110,7 +113,8 @@ export default function BookingScreen() {
   // The main journeys ("Getting there · …") offer every way to go, same mode first; other trips (a cab to a
   // waterfall) only their own mode.
   const mainLeg = isTravel && /^getting (there|back)\b/i.test(b.title);
-  const sameMode = (o: TravelOption) => o.mode === b.kind || (b.kind === 'cab' && o.mode === 'drive') || (b.kind === 'drive' && o.mode === 'cab');
+  const kind = mainLeg ? (firstKind ?? b.kind) : b.kind;
+  const sameMode = (o: TravelOption) => o.mode === kind || (kind === 'cab' && o.mode === 'drive') || (kind === 'drive' && o.mode === 'cab');
   const legs = isBack ? plan?.getting_back ?? [] : plan?.getting_there ?? [];
   const allOptions: (TravelOption | StayOption)[] =
     b.kind === 'stay' ? plan?.stays ?? [] : isTravel ? (mainLeg ? [...legs.filter(sameMode), ...legs.filter((o) => !sameMode(o))] : legs.filter(sameMode)) : [];
@@ -138,13 +142,18 @@ export default function BookingScreen() {
   ].filter(Boolean) as string[];
 
   const save = async (patch: Partial<Booking>) => {
+    // Shown at once; if it can't be saved, the refresh puts the screen back.
+    putBooking(b.id, patch);
+    let ok = true;
     try {
       await updateBooking(b.id, patch);
-      // So the screen has changed by the time anything is said about it.
-      await refresh();
     } catch (e) {
+      ok = false;
+      putBooking(b.id, null);
       toast((e as Error).message);
     }
+    refresh();
+    return ok;
   };
 
   const openPartner = async (name: string, url: string) => {
@@ -239,7 +248,7 @@ export default function BookingScreen() {
   const unbook = async () => {
     const before: Partial<Booking> = { title: b.title, status: b.status, status_source: b.status_source, amount: b.amount, paid_by: b.paid_by, details: b.details };
     const { ticket: _ticket, hotel: _hotel, booked_by: _by, ...details } = b.details;
-    await save({ status: 'to_book', status_source: null, amount: null, paid_by: null, details });
+    if (!(await save({ status: 'to_book', status_source: null, amount: null, paid_by: null, details }))) return;
     track('booking_unbooked', { kind: b.kind });
     setTicket({});
     setAmount('');

@@ -19,6 +19,10 @@ type TripCtx = Bundle & {
   offlineAt: string | null;
   /** Shows a plan this person just saved at once, and keeps a late live update from an earlier save from undoing it. */
   showPlan: (plan: TripPlan) => void;
+  /** Puts what this person just saved on screen at once; the live update and the next refresh bring the same rows. */
+  putExpense: (e: Expense) => void;
+  /** null lets go of it again, when it couldn't be saved. */
+  putBooking: (id: string, patch: Partial<Booking> | null) => void;
   me: string;
   myRole: Member['role'] | null;
   canEdit: boolean;
@@ -55,6 +59,26 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
     mine.current = { json: JSON.stringify(plan), until: Date.now() + 5000 };
     setData((d) => (d?.trip ? { ...d, trip: { ...d.trip, plan } } : d));
   }, []);
+  const putExpense = useCallback((e: Expense) => {
+    setData((d) => (d ? { ...d, expenses: upsertBy(d.expenses, e, (x) => x.id).sort((a, b) => b.created_at.localeCompare(a.created_at)) } : d));
+  }, []);
+  // Bookings this person just changed stay as they left them for a moment: tapping one bus and then another, the answer
+  // to the first tap arrives after the second.
+  const held = useRef(new Map<string, { patch: Partial<Booking>; until: number }>());
+  const hold = (list: Booking[]) =>
+    list.map((b) => {
+      const h = held.current.get(b.id);
+      return h && Date.now() < h.until ? { ...b, ...h.patch } : b;
+    });
+  const putBooking = useCallback((id: string, patch: Partial<Booking> | null) => {
+    if (!patch) {
+      held.current.delete(id);
+      return;
+    }
+    const h = held.current.get(id);
+    held.current.set(id, { patch: { ...(h && Date.now() < h.until ? h.patch : {}), ...patch }, until: Date.now() + 2500 });
+    setData((d) => (d ? { ...d, bookings: hold(d.bookings) } : d));
+  }, []);
   const keepMine = (t: Trip | null): Trip | null => {
     const m = mine.current;
     if (!t || !m || Date.now() > m.until || JSON.stringify(t.plan) === m.json) return t;
@@ -67,7 +91,7 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
       if (b.trip) saveTrip(id, b).catch(() => {});
       if (alive.current) {
         setOfflineAt(null);
-        setData({ ...b, trip: keepMine(b.trip) });
+        setData({ ...b, trip: keepMine(b.trip), bookings: hold(b.bookings) });
         setError(b.trip ? null : 'You’re not in this trip any more, or it was deleted. Ask a friend in it for the invite link to join again.');
       }
     } catch (e) {
@@ -114,7 +138,7 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
         setData((d) => {
           if (!d) return d;
           if (p.eventType === 'DELETE') return { ...d, bookings: d.bookings.filter((b) => b.id !== (p.old as Booking).id) };
-          return { ...d, bookings: upsertBy(d.bookings, p.new as Booking, (b) => b.id).sort((a, b) => a.sort - b.sort) };
+          return { ...d, bookings: hold(upsertBy(d.bookings, p.new as Booking, (b) => b.id).sort((a, b) => a.sort - b.sort)) };
         });
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'expenses', filter }, (p) => {
@@ -176,6 +200,8 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
       refresh,
       offlineAt,
       showPlan,
+      putExpense,
+      putBooking,
       me,
       myRole,
       canEdit: myRole === 'owner' || myRole === 'planner',
@@ -187,7 +213,7 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
       isNotJoined: (uid: string) => b.people.some((p) => p.id === uid && !p.claimed_by),
       here: here.filter((uid) => names.has(uid)),
     };
-  }, [data, loading, error, refresh, offlineAt, showPlan, user, here]);
+  }, [data, loading, error, refresh, offlineAt, showPlan, putExpense, putBooking, user, here]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
