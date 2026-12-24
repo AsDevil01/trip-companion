@@ -112,8 +112,13 @@ export function HomeStage({
   const [focus, setFocus] = useState(false);
   const page = pages[Math.min(index, pages.length - 1)];
   // Typing on a phone, the keyboard covers the lower half: the picture makes room for the whole box, send button and all.
+  // It gives the room back a moment after the box is left. The tap that leaves it is often the one on the send button,
+  // and that must not slide away from under the finger.
+  const [near, setNear] = useState(false);
+  const leave = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(leave.current), []);
   const seen = useWindowDimensions().height;
-  const typing = web && focus && !wide && seen < 600;
+  const typing = web && near && !wide && seen < 600;
   const [boxH, setBoxH] = useState(112);
   const card = useRef<View | null>(null);
   useEffect(() => {
@@ -237,7 +242,7 @@ export function HomeStage({
       <Seam colour={sky.ground} />
       <View style={{ width: '100%', maxWidth: wide ? 720 : undefined, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 3, paddingBottom: 34, gap: 12 }}>
         <View style={{ minHeight: 60, justifyContent: 'center' }}>
-          {focus && !text.trim() ? (
+          {near && !text.trim() ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="always" style={{ marginHorizontal: -20, flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 20, alignItems: 'center' }}>
               {EXAMPLES.map((e) => (
                 <Slip
@@ -280,10 +285,15 @@ export function HomeStage({
             value={text}
             onChangeText={onText}
             onFocus={() => {
+              clearTimeout(leave.current);
               setFocus(true);
+              setNear(true);
               setTouched(true);
             }}
-            onBlur={() => setFocus(false)}
+            onBlur={() => {
+              setFocus(false);
+              leave.current = setTimeout(() => setNear(false), 400);
+            }}
             multiline
             enterKeyHint="go"
             accessibilityLabel="Describe your trip"
