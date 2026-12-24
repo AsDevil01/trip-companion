@@ -2,6 +2,7 @@
 // kilometre stones where you'd drive, station boards where you'd take the train, luggage tags where you'd fly.
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, View, ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 
 import { Photo } from '@/components/photo';
@@ -25,11 +26,15 @@ const CODE: Record<string, string> = {
   'Sri Lanka': 'CMB', Maldives: 'MLE', 'Kathmandu and Pokhara': 'KTM', Bhutan: 'PBH', Vietnam: 'HAN', Almaty: 'ALA', Langkawi: 'LGK',
 };
 
-const LANES: Record<Mode, ViewStyle> = {
-  car: { backgroundColor: '#33425F', backgroundImage: 'linear-gradient(90deg, rgba(255,255,255,0.5) 0 1.5px, transparent 1.5px calc(100% - 1.5px), rgba(255,255,255,0.5) calc(100% - 1.5px)), repeating-linear-gradient(180deg, #F0A63C 0 14px, transparent 14px 28px)', backgroundSize: '100% 100%, 2.5px 100%', backgroundPosition: '0 0, 50% 0', backgroundRepeat: 'no-repeat, repeat-y' } as unknown as ViewStyle,
-  bus: { backgroundColor: '#33425F', backgroundImage: 'linear-gradient(90deg, rgba(255,255,255,0.5) 0 1.5px, transparent 1.5px calc(100% - 1.5px), rgba(255,255,255,0.5) calc(100% - 1.5px)), repeating-linear-gradient(180deg, #F0A63C 0 14px, transparent 14px 28px)', backgroundSize: '100% 100%, 2.5px 100%', backgroundPosition: '0 0, 50% 0', backgroundRepeat: 'no-repeat, repeat-y' } as unknown as ViewStyle,
-  train: { backgroundColor: '#C9BCA2', backgroundImage: 'linear-gradient(90deg, transparent 8px, #5B6780 8px 10.5px, transparent 10.5px calc(100% - 10.5px), #5B6780 calc(100% - 10.5px) calc(100% - 8px), transparent calc(100% - 8px)), repeating-linear-gradient(180deg, #7A6248 0 5px, transparent 5px 13px)', backgroundSize: '100% 100%, 26px 100%', backgroundPosition: '0 0, 50% 0', backgroundRepeat: 'no-repeat, repeat-y' } as unknown as ViewStyle,
-  flight: { backgroundColor: '#BFDDF3', backgroundImage: 'repeating-linear-gradient(180deg, #FFFFFF 0 8px, transparent 8px 18px)', backgroundSize: '3px 100%', backgroundPosition: '50% 0', backgroundRepeat: 'repeat-y' } as unknown as ViewStyle,
+// Where a stop is two places, the tag names the one you land in.
+const ON_TAG: Record<string, string> = { 'Kathmandu and Pokhara': 'Kathmandu' };
+
+type Lane = 'road' | 'rail' | 'air';
+const laneOf = (m: Mode): Lane => (m === 'flight' ? 'air' : m === 'train' ? 'rail' : 'road');
+const LANES: Record<Lane, ViewStyle> = {
+  road: { backgroundColor: '#33425F', backgroundImage: 'linear-gradient(90deg, rgba(255,255,255,0.5) 0 1.5px, transparent 1.5px calc(100% - 1.5px), rgba(255,255,255,0.5) calc(100% - 1.5px)), linear-gradient(180deg, #F0A63C 0 14px, transparent 14px)', backgroundSize: '100% 100%, 2.5px 28px', backgroundPosition: '0 0, 50% 0', backgroundRepeat: 'no-repeat, repeat-y' } as unknown as ViewStyle,
+  rail: { backgroundColor: '#C9BCA2', backgroundImage: 'linear-gradient(90deg, transparent 8px, #5B6780 8px 10.5px, transparent 10.5px calc(100% - 10.5px), #5B6780 calc(100% - 10.5px) calc(100% - 8px), transparent calc(100% - 8px)), linear-gradient(180deg, #7A6248 0 5px, transparent 5px)', backgroundSize: '100% 100%, 26px 13px', backgroundPosition: '0 0, 50% 0', backgroundRepeat: 'no-repeat, repeat-y' } as unknown as ViewStyle,
+  air: { backgroundColor: '#BFDDF3', backgroundImage: 'linear-gradient(180deg, #FFFFFF 0 8px, transparent 8px)', backgroundSize: '3px 18px', backgroundPosition: '50% 0', backgroundRepeat: 'repeat-y' } as unknown as ViewStyle,
 };
 const WAY: Record<Mode, string> = { car: 'by road', bus: 'by overnight bus', train: 'by train', flight: 'by air' };
 
@@ -40,55 +45,68 @@ export function Road({ city, stops, onPick, wide, gutter, onTop, onPlan }: { cit
   // How tall the end is, so the plane stops short of the sign.
   const [tail, setTail] = useState(200);
   if (!stops.length) return null;
+  // Stops you'd reach the same way share one unbroken strip of road, rail or sky. It always starts as a road, at your door.
+  const runs: { lane: Lane; from: number; stops: Stop[] }[] = [{ lane: 'road', from: 0, stops: [] }];
+  stops.forEach((s, i) => {
+    const lane = laneOf(s.mode);
+    if (lane !== runs[runs.length - 1].lane) runs.push({ lane, from: i, stops: [] });
+    runs[runs.length - 1].stops.push(s);
+  });
+  const stop = (s: Stop, i: number) => {
+    const w = whereIs(s.place, s.theme);
+    return (
+      <View key={s.place} ref={((el: View | null) => { marks.current[i] = el; }) as never}>
+        <Leg gutter={gutter} tall={wide ? 292 : 236}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Plan a trip to ${s.place}. ${s.line}. ${s.text}`}
+            onPress={() => onPick(s)}
+            style={({ pressed }) => [{ flexDirection: 'row', gap: 14, flex: 1, transform: [{ translateY: pressed ? 1 : 0 }] }, pointer]}>
+            <View style={{ width: 88, alignItems: 'center', paddingTop: 26 }}>
+              {s.mode === 'flight' ? <Tag code={CODE[s.place] ?? ''} name={s.place} km={s.km} /> : s.mode === 'train' ? <Board local={w.local} name={s.place} km={s.km} /> : <Stone local={w.local} name={s.place} km={s.km} />}
+            </View>
+            <View style={{ flex: 1, gap: 8 }}>
+              <Near height={wide ? 200 : 148} style={wide ? { borderRadius: 8, marginRight: gutter } : { borderTopLeftRadius: 8, borderBottomLeftRadius: 8 }}>
+                <Photo place={s.place} theme={s.theme} style={{ flex: 1 }} />
+              </Near>
+              <View style={{ paddingRight: gutter, gap: 1 }}>
+                <T v="display" style={{ fontSize: 27, lineHeight: 28 }}>
+                  {s.place}
+                </T>
+                <T v="caption" c="textSecondary" style={{ fontSize: 15, lineHeight: 19 }}>
+                  {s.abroad && s.abroad !== s.place ? `${s.line}, in ${s.abroad}` : s.line}
+                </T>
+              </View>
+            </View>
+          </Pressable>
+        </Leg>
+      </View>
+    );
+  };
   return (
     <View ref={root as never} style={{ marginHorizontal: -gutter }}>
       <Dash root={root} marks={marks} stops={stops} city={city} gutter={gutter} tail={tail} />
 
-      <Leg mode="car" gutter={gutter} tall={128} start>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingTop: 10 }}>
-          <Stone local={home.local} name={city} km={0} />
-          <T v="caption" c="textSecondary" style={{ flex: 1, maxWidth: 320, fontSize: 15, lineHeight: 20, paddingRight: gutter }}>
-            {`The road starts at your door. Each place is a little further from ${city} than the one before.`}
-          </T>
-        </View>
-      </Leg>
-
-      {stops.map((s, i) => {
-        const w = whereIs(s.place, s.theme);
-        return (
-          <View key={s.place} ref={((el: View | null) => { marks.current[i] = el; }) as never}>
-            <Leg mode={s.mode} gutter={gutter} tall={wide ? 292 : 236}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Plan a trip to ${s.place}. ${s.line}. ${s.text}`}
-                onPress={() => onPick(s)}
-                style={({ pressed }) => [{ flexDirection: 'row', gap: 14, flex: 1, transform: [{ translateY: pressed ? 1 : 0 }] }, pointer]}>
-                <View style={{ width: 88, alignItems: 'center', paddingTop: 26 }}>
-                  {s.mode === 'flight' ? <Tag code={CODE[s.place] ?? ''} km={s.km} /> : s.mode === 'train' ? <Board local={w.local} name={s.place} km={s.km} /> : <Stone local={w.local} name={s.place} km={s.km} />}
-                </View>
-                <View style={{ flex: 1, gap: 8 }}>
-                  <Near height={wide ? 200 : 148} style={wide ? { borderRadius: 8, marginRight: gutter } : { borderTopLeftRadius: 8, borderBottomLeftRadius: 8 }}>
-                    <Photo place={s.place} theme={s.theme} style={{ flex: 1 }} />
-                  </Near>
-                  <View style={{ paddingRight: gutter, gap: 1 }}>
-                    <T v="display" style={{ fontSize: 27, lineHeight: 28 }}>
-                      {s.place}
-                    </T>
-                    <T v="caption" c="textSecondary" style={{ fontSize: 15, lineHeight: 19 }}>
-                      {s.abroad && s.abroad !== s.place ? `${s.line}, in ${s.abroad}` : s.line}
-                    </T>
-                  </View>
-                </View>
-              </Pressable>
+      {runs.map((run, k) => (
+        <View key={`${run.lane}${run.from}`}>
+          <Strip lane={run.lane} gutter={gutter} first={k === 0} last={k === runs.length - 1} />
+          {k === 0 ? (
+            <Leg gutter={gutter} tall={136}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingTop: 10 }}>
+                <Stone local={home.local} name={city} km={0} />
+                <T v="caption" c="textSecondary" style={{ flex: 1, maxWidth: 320, fontSize: 15, lineHeight: 20, paddingRight: gutter }}>
+                  {`The road starts at your door. Each place is a little further from ${city} than the one before.`}
+                </T>
+              </View>
             </Leg>
-          </View>
-        );
-      })}
+          ) : null}
+          {run.stops.map((s, i) => stop(s, run.from + i))}
+        </View>
+      ))}
 
       {/* The end, said the way roads say it. */}
       <View onLayout={(e) => setTail(Math.round(e.nativeEvent.layout.height))} style={{ flexDirection: 'row', paddingHorizontal: gutter, gap: 26, paddingBottom: 34 }}>
-        <View style={{ width: LANE, alignItems: 'flex-start' }}>
-          <View style={[{ width: LANE, height: 34, borderBottomLeftRadius: 4, borderBottomRightRadius: 4 }, LANES[stops[stops.length - 1].mode]]} />
+        <View style={{ width: LANE, alignItems: 'flex-start', paddingTop: END }}>
           <NoThrough />
         </View>
         <View style={{ flex: 1, gap: 10, paddingTop: 22 }}>
@@ -110,34 +128,80 @@ export function Road({ city, stops, onPick, wide, gutter, onTop, onPlan }: { cit
   );
 }
 
-/** One stretch of road down the left, and what stands beside it. */
-function Leg({ mode, gutter, tall, start, children }: { mode: Mode; gutter: number; tall: number; start?: boolean; children: ReactNode }) {
+/** How far the last strip runs on, down to the sign. */
+const END = 34;
+
+/** The road, rail or sky down the left of a stretch, in one piece so nothing shows where one stop meets the next. */
+function Strip({ lane, gutter, first, last }: { lane: Lane; gutter: number; first: boolean; last: boolean }) {
   return (
-    <View style={{ flexDirection: 'row', minHeight: tall, paddingLeft: gutter, gap: 12 }}>
-      <View style={[{ width: LANE, ...({ boxShadow: '0 1px 0 rgba(6,18,48,0.35), 1px 0 2px rgba(6,18,48,0.18)' } as ViewStyle) }, start && { borderTopLeftRadius: 4, borderTopRightRadius: 4 }, LANES[mode]]} />
-      <View style={{ flex: 1, paddingBottom: 30 }}>{children}</View>
-    </View>
+    <View
+      pointerEvents="none"
+      style={[
+        { position: 'absolute', left: gutter, width: LANE, top: 0, bottom: last ? -END : 0, ...({ boxShadow: '1px 0 2px rgba(6,18,48,0.18)' } as ViewStyle) },
+        first && { borderTopLeftRadius: 4, borderTopRightRadius: 4 },
+        last && { borderBottomLeftRadius: 4, borderBottomRightRadius: 4 },
+        LANES[lane],
+      ]}
+    />
   );
+}
+
+/** What stands beside the road at one stop. */
+function Leg({ gutter, tall, children }: { gutter: number; tall: number; children: ReactNode }) {
+  return <View style={{ minHeight: tall, paddingLeft: gutter + LANE + 12, paddingBottom: 30 }}>{children}</View>;
 }
 
 const paper: ViewStyle = { boxShadow: '0 1px 0 rgba(6, 18, 48, 0.35), 0 5px 10px -3px rgba(6, 18, 48, 0.35)' } as ViewStyle;
 const kmFit = (km: number) => (km > 9999 ? 19 : km > 999 ? 21 : 25);
 
-/** An Indian kilometre stone: yellow cap, white face, the place in its own script. */
+// Names too long for a sign in their own script, with the spot where the word itself allows a second line.
+const TWO_LINES: Record<string, string> = {
+  'கொடைக்கானல்': 'கொடைக்\u200bகானல்',
+  'கன்னியாகுமரி': 'கன்னியா\u200bகுமரி',
+  'பாண்டிச்சேரி': 'பாண்டிச்\u200bசேரி',
+  'மாமல்லபுரம்': 'மாமல்ல\u200bபுரம்',
+  'ಚಿಕ್ಕಮಗಳೂರು': 'ಚಿಕ್ಕ\u200bಮಗಳೂರು',
+};
+
+/** The place in its own script. */
+function Script({ text, size, c }: { text: string; size: number; c: string }) {
+  const two = TWO_LINES[text];
+  return (
+    <T c={c} center lines={two ? 2 : 1} style={{ fontFamily: localFace(), fontSize: size, lineHeight: two ? size + 3 : size + 5 }}>
+      {two ?? text}
+    </T>
+  );
+}
+
+/** The place in English, as big as fits: on one line, or two for a long name of several words. */
+function Latin({ name, width, c }: { name: string; width: number; c: string }) {
+  const words = name.split(' ');
+  const two = name.length > 11 && words.length > 1;
+  // A little to spare for screens that space letters wider.
+  const size = Math.min(two ? 13.5 : 17, width / (0.535 * (two ? Math.max(...words.map((x) => x.length)) : name.length)));
+  return (
+    <T c={c} center lines={two ? 2 : 1} style={{ fontFamily: 'AnekTight_800', fontSize: size, lineHeight: Math.round(size * 1.14) }}>
+      {name}
+    </T>
+  );
+}
+
+/** An Indian kilometre stone: yellow cap, white face, the place in its own script and in English. */
 function Stone({ local, name, km }: { local?: string; name: string; km: number }) {
   return (
-    <View style={[{ width: 74, height: 98, borderTopLeftRadius: 37, borderTopRightRadius: 37, borderBottomLeftRadius: 3, borderBottomRightRadius: 3, backgroundColor: '#FBF8F0', overflow: 'hidden' }, paper]}>
-      <View style={{ height: 33, backgroundColor: '#F2B233' }} />
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}>
-        <T c="#0F1B2E" lines={1} style={{ fontFamily: local ? localFace() : 'Anek_600', fontSize: local ? 13 : 12, lineHeight: 18 }}>
-          {local ?? name}
-        </T>
-        <T c="#0F1B2E" style={{ fontFamily: 'AnekTight_800', fontSize: kmFit(km), lineHeight: 25 }}>
-          {km.toLocaleString('en-IN')}
-        </T>
-        <T c="#44526A" style={{ fontFamily: 'Anek_500', fontSize: 11, lineHeight: 12 }}>
-          km
-        </T>
+    <View style={[{ width: 80, minHeight: 112, borderTopLeftRadius: 40, borderTopRightRadius: 40, borderBottomLeftRadius: 3, borderBottomRightRadius: 3, backgroundColor: '#FBF8F0', overflow: 'hidden' }, paper]}>
+      <View style={{ height: 34, backgroundColor: '#F2B233' }} />
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 1, paddingTop: 3, paddingBottom: 4 }}>
+        {local ? <Script text={local} size={13} c="#0F1B2E" /> : null}
+        <Latin name={name} width={78} c="#0F1B2E" />
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 2, marginTop: 1 }}>
+          <T c="#0F1B2E" style={{ fontFamily: 'AnekTight_800', fontSize: kmFit(km), lineHeight: 27 }}>
+            {km.toLocaleString('en-IN')}
+          </T>
+          <T c="#44526A" style={{ fontFamily: 'Anek_600', fontSize: 12, lineHeight: 14 }}>
+            km
+          </T>
+        </View>
       </View>
     </View>
   );
@@ -145,19 +209,11 @@ function Stone({ local, name, km }: { local?: string; name: string; km: number }
 
 /** A railway station board on its two posts. */
 function Board({ local, name, km }: { local?: string; name: string; km: number }) {
-  // The longest word has to fit on one line, with a little to spare for screens that space letters wider.
-  const size = Math.min(15, 147 / Math.max(...name.split(' ').map((x) => x.length)));
   return (
     <View style={{ width: 88, alignItems: 'center' }}>
-      <View style={[{ width: 88, minHeight: 74, backgroundColor: '#FFD84A', borderRadius: 3, borderWidth: 2, borderColor: '#1A1A1A', alignItems: 'center', justifyContent: 'center', paddingVertical: 4, paddingHorizontal: 3 }, paper]}>
-        {local ? (
-          <T c="#1A1A1A" lines={1} style={{ fontFamily: localFace(), fontSize: 14, lineHeight: 19 }}>
-            {local}
-          </T>
-        ) : null}
-        <T c="#1A1A1A" center lines={name.includes(' ') ? 2 : 1} style={{ fontFamily: 'AnekTight_800', fontSize: size, lineHeight: 16 }}>
-          {name}
-        </T>
+      <View style={[{ width: 88, minHeight: 78, backgroundColor: '#FFD84A', borderRadius: 3, borderWidth: 2, borderColor: '#1A1A1A', alignItems: 'center', justifyContent: 'center', paddingVertical: 4, paddingHorizontal: 1 }, paper]}>
+        {local ? <Script text={local} size={14} c="#1A1A1A" /> : null}
+        <Latin name={name} width={82} c="#1A1A1A" />
         <T c="#1A1A1A" style={{ fontFamily: 'AnekTight_800', fontSize: 19, lineHeight: 22 }}>{`${km.toLocaleString('en-IN')} km`}</T>
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', width: 58 }}>
@@ -168,17 +224,18 @@ function Board({ local, name, km }: { local?: string; name: string; km: number }
   );
 }
 
-/** A luggage tag with the airport you'd fly to. */
-function Tag({ code, km }: { code: string; km: number }) {
+/** A luggage tag: the airport you'd fly to, and the place it's for. */
+function Tag({ code, name, km }: { code: string; name: string; km: number }) {
   return (
-    <View style={{ width: 78, alignItems: 'center' }}>
+    <View style={{ width: 84, alignItems: 'center' }}>
       <View style={{ width: 2, height: 16, backgroundColor: '#D9553F', marginBottom: -6, zIndex: 1 }} />
-      <View style={[{ width: 74, height: 102, backgroundColor: '#FFFFFF', borderTopLeftRadius: 22, borderTopRightRadius: 22, borderBottomLeftRadius: 4, borderBottomRightRadius: 4, alignItems: 'center', overflow: 'hidden' }, paper]}>
+      <View style={[{ width: 80, minHeight: 116, backgroundColor: '#FFFFFF', borderTopLeftRadius: 22, borderTopRightRadius: 22, borderBottomLeftRadius: 4, borderBottomRightRadius: 4, alignItems: 'center', paddingHorizontal: 1, paddingBottom: 18, overflow: 'hidden' }, paper]}>
         <View style={{ width: 11, height: 11, borderRadius: 6, backgroundColor: '#1F5CC2', marginTop: 8, borderWidth: 3, borderColor: '#D5E3F7' }} />
-        <T c="#0F1B2E" style={{ fontFamily: 'AnekTight_800', fontSize: 33, lineHeight: 36, marginTop: 2 }}>
+        <T c="#0F1B2E" style={{ fontFamily: 'AnekTight_800', fontSize: 33, lineHeight: 35, marginTop: 1 }}>
           {code}
         </T>
-        <T c="#44526A" style={{ fontFamily: 'Anek_600', fontSize: 12, lineHeight: 14 }}>{`${km.toLocaleString('en-IN')} km`}</T>
+        <Latin name={ON_TAG[name] ?? name} width={78} c="#0F1B2E" />
+        <T c="#44526A" style={{ fontFamily: 'Anek_600', fontSize: 12, lineHeight: 14, marginTop: 2 }}>{`${km.toLocaleString('en-IN')} km`}</T>
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 12, backgroundColor: '#1F5CC2' }} />
       </View>
     </View>
@@ -227,6 +284,8 @@ function Near({ height, style, children }: { height: number; style?: ViewStyle; 
 /** What you'd be sitting in at this point of the road, and how far you've come. */
 function Dash({ root, marks, stops, city, gutter, tail }: { root: RefObject<View | null>; marks: RefObject<(View | null)[]>; stops: Stop[]; city: string; gutter: number; tail: number }) {
   const { c } = useTheme();
+  const insets = useSafeAreaInsets();
+  const ride = useRef<View | null>(null);
   const [at, setAt] = useState<{ km: number; mode: Mode }>({ km: 0, mode: 'car' });
   useEffect(() => {
     const el = root.current as unknown as HTMLElement | null;
@@ -237,7 +296,9 @@ function Dash({ root, marks, stops, city, gutter, tail }: { root: RefObject<View
     let raf = 0;
     const read = () => {
       raf = 0;
-      const y = window.innerHeight * 0.46 - el.getBoundingClientRect().top;
+      const start = el.getBoundingClientRect().top;
+      const seat = (ride.current as unknown as HTMLElement | null)?.getBoundingClientRect();
+      const y = (seat ? seat.top + seat.height / 2 : window.innerHeight * 0.46) - start;
       let km = 0;
       let mode: Mode = 'car';
       let py = 60;
@@ -245,7 +306,7 @@ function Dash({ root, marks, stops, city, gutter, tail }: { root: RefObject<View
       for (let i = 0; i < stops.length; i++) {
         const m = marks.current?.[i] as unknown as HTMLElement | null;
         if (!m) continue;
-        const top = m.offsetTop;
+        const top = m.getBoundingClientRect().top - start;
         const my = top + 80;
         if (y >= top) mode = stops[i].mode;
         if (y >= my) km = stops[i].km;
@@ -275,14 +336,14 @@ function Dash({ root, marks, stops, city, gutter, tail }: { root: RefObject<View
   if (!web) return null;
   return (
     <>
-      <View style={[{ zIndex: 3, height: 44, backgroundColor: c.page, borderBottomWidth: 1, borderColor: c.border, paddingHorizontal: gutter, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, { position: 'sticky', top: 0 } as unknown as ViewStyle]} accessibilityElementsHidden>
+      <View style={[{ zIndex: 3, height: 44, backgroundColor: c.page, borderBottomWidth: 1, borderColor: c.border, paddingHorizontal: gutter, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, { position: 'sticky', top: insets.top } as unknown as ViewStyle]} accessibilityElementsHidden>
         <T v="bodyStrong" style={{ fontSize: 15, lineHeight: 20, fontVariant: ['tabular-nums'] }}>{at.km ? `${at.km.toLocaleString('en-IN')} km from ${city}` : `Leaving ${city}`}</T>
         <T v="caption" c="textSecondary">
           {WAY[at.mode]}
         </T>
       </View>
       <View pointerEvents="none" style={{ position: 'absolute', zIndex: 2, left: gutter - 12, width: LANE + 24, top: 56, bottom: tail - 26 }}>
-        <View style={{ position: 'sticky', top: 'calc(46vh - 36px)', alignItems: 'center' } as unknown as ViewStyle}>
+        <View ref={ride as never} style={{ position: 'sticky', top: 'calc(46vh - 36px)', alignItems: 'center' } as unknown as ViewStyle}>
           <Ride mode={at.mode} />
         </View>
       </View>

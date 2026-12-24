@@ -2,7 +2,7 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Platform, Pressable, RefreshControl, ScrollView, View, ViewStyle } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PaperWorld } from '@/components/PaperWorld';
 import { Button, MAX_W, T } from '@/components/ui';
@@ -15,10 +15,11 @@ const web = Platform.OS === 'web';
 
 export function TabPage({ title, right, refreshing, onRefresh, max = MAX_W, children }: { title: string; right?: ReactNode; max?: number; refreshing?: boolean; onRefresh?: () => void; children: ReactNode }) {
   const { c } = useTheme();
+  const insets = useSafeAreaInsets();
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.page }}>
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 22, paddingBottom: 104, gap: 16, width: '100%', maxWidth: max, alignSelf: 'center' }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 22, paddingBottom: 104 + insets.bottom, gap: 16, width: '100%', maxWidth: max, alignSelf: 'center' }}
         refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} /> : undefined}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
           <T v="hero" style={{ fontSize: 46, lineHeight: 46 }}>

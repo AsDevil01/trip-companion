@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
 import { Button, Chip, Col, Field, MAX_W, Row, Sheet, T, useToast } from '@/components/ui';
@@ -38,6 +39,7 @@ function ChatScreen() {
   const trip = loaded!;
   const { profile } = useAuth();
   const { tight, max } = useHeadRoom();
+  const insets = useSafeAreaInsets();
   const { c, trip: themeOf } = useTheme();
   const toast = useToast();
   const [text, setText] = useState(params.go ? '' : (params.q ?? ''));
@@ -369,7 +371,7 @@ function ChatScreen() {
       </ScrollView>
 
       {canPost ? (
-        <View style={{ paddingHorizontal: 14, paddingTop: 10, paddingBottom: 12, gap: 8, backgroundColor: c.card, borderTopWidth: 1, borderTopColor: c.border, alignItems: 'center' }}>
+        <View style={{ paddingHorizontal: 14, paddingTop: 10, paddingBottom: 12 + insets.bottom, gap: 8, backgroundColor: c.card, borderTopWidth: 1, borderTopColor: c.border, alignItems: 'center' }}>
           <View style={{ width: '100%', maxWidth: 620, gap: 8 }}>
           {ai && !text.trim() && !thinking && !replanning && !sending && !lastHasChoices ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }} accessibilityLabel="Quick questions for Trip AI">

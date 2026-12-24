@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
 import { Glass, GlassIcon, PhotoPager } from '@/components/photo';
@@ -18,6 +19,7 @@ export default function Hotel() {
   const { hid, bid, rooms: roomsParam } = useLocalSearchParams<{ hid: string; bid?: string; rooms?: string }>();
   const { trip } = useTrip();
   const { c } = useTheme();
+  const insets = useSafeAreaInsets();
   const [data, setData] = useState<HotelDetails | null>(null);
   const [error, setError] = useState('');
   const [more, setMore] = useState(false);
@@ -58,7 +60,7 @@ export default function Hotel() {
   };
 
   return (
-    <Screen padded={false} contentStyle={{ paddingBottom: 28 }}>
+    <Screen padded={false} contentStyle={{ paddingBottom: 28 + insets.bottom }}>
       <PhotoPager photos={h?.photos ?? []} height={290} theme={trip.theme}>
         <View style={{ position: 'absolute', top: 12, left: 14, right: 14, flexDirection: 'row', justifyContent: 'space-between' }}>
           <GlassIcon icon="arrow-left" label="Back to stays" onPress={() => (router.canGoBack() ? router.back() : router.replace(`/trip/${trip.id}/stays`))} />

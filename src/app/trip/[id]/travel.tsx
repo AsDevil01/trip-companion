@@ -180,7 +180,7 @@ export default function Today() {
     );
 
   return (
-    <Screen>
+    <Screen bleed>
       <PlaceHead
         // Leaving and coming home happen in your own city, so that's the picture, with the bus waiting.
         {...(ride && phase.k !== 'going' && trip.start_city ? { place: trip.start_city, theme: 'city' } : { place: trip.destination ?? trip.title, theme: trip.theme, hint: trip.title })}

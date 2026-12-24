@@ -298,7 +298,7 @@ export default function Plan() {
   const choosing = choices.length >= 2 && choices.length <= 4;
 
   return (
-    <Screen keyboard footer={<Button label={reading ? 'Reading your trip…' : 'Plan my trip'} loading={reading} disabled={reading} onPress={submit} />}>
+    <Screen bleed keyboard footer={<Button label={reading ? 'Reading your trip…' : 'Plan my trip'} loading={reading} disabled={reading} onPress={submit} />}>
       {/* The picture follows the details: change the place, the number of people or how you travel and it changes too. */}
       <PlaceHead
         place={choosing ? choices[0] : place || 'Somewhere good'}

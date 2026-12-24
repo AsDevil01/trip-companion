@@ -9,6 +9,10 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#2F8AD6" />
 
+    <script>
+      if (/Android/.test(navigator.userAgent)) document.documentElement.dataset.bar = '';
+    </script>
+
     <!-- Fetched while the app's code is still on its way, so nothing waits for them afterwards -->
     <link rel="preconnect" href="https://imoawrlstbhajrtdelsi.supabase.co" crossorigin />
     <script>
@@ -70,6 +74,18 @@
         display: flex;
         height: 100%;
         flex: 1;
+        /* On its side, a phone's notch is on the left or the right. */
+        padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
+      }
+      /* Android browsers slide their address bar away as you scroll, and the screen gets taller. The app grows with it,
+         and the menu at the bottom rides down with the bar, under your thumb, instead of being left floating. */
+      html[data-bar],
+      html[data-bar] body,
+      html[data-bar] #root {
+        height: 100dvh;
+      }
+      html[data-bar] [data-nav] {
+        position: fixed !important;
       }
       /* A clear ring for people who move with the keyboard, none for taps. */
       :focus-visible { outline: 2.5px solid #f0a63c; outline-offset: 2px; }
@@ -136,14 +152,14 @@
       /* Only the letters used here, from Anek Latin by Ek Type (SIL Open Font License). */
       @font-face { font-family: 'TC Splash'; src: url(data:font/woff2;base64,d09GMgABAAAAAAQwAA0AAAAAB1gAAAPgAAEAxQAAAAAAAAAAAAAAAAAAAAAAAAAAG4IeHCoGYABkEQgKhnyFTwE2AiQDLAsYAAQgBQYHIBuuBVGULMpUiB8HORmveROXbLeQWejVsh0bttLaL3HzwGME1FrZAw+AARVJgA6AhUx5QBWWkQg6FY8KwaVu//rOeoG6A3CykgdLHUj/X6UA/oeuqR9tRZACj/jLskotrLB5As8C5OYZ9jiwAT/ZAAcAs50Ee2/jq5W67hn7oQLa1asWdAu7thzca6A4c/bClfp3bzi8V7+oUtRqCAIaEZyUEZynKAREZ2VcckelCgAorulot5i6eEXx9W9MuZnG4idZ5A837xXQ1gdBkpUDPBUOroKr2Sgkqgm9VSDb154kVCgrwbE9KZNlIfA5nlItHAxan2lW+fPLCuRUlwZKlLXmmzgdLhPvGR4XMG1w4awFK2d7ZKCDFcLSfirXRgLYV6dXuYSBahGR0CoJaJUtRaNGCQPNsNIGO+x3sJhE9phbvP/w/puvufIKgb0QhKIGBDWgHc2EGdgFzGRafHETkgjoz7m9J78v1fB1zzukUqdIxm+e9YzFmfgcz35600PvuoVmPYE44SmefdtLbbnxBIskwlEcGVtCIo5x4iNAPo88/bxBtxjkpnaIBSDJ6qojZ8CEvaXq7at11WjDEykKJPxRCAveIhueKHgT1+1Cs7as0NfgzSztkJUCSRXm40XuWFi9ciNkScXRhEqHm9mra2YfZnEmHnp3HoA44WDfWc+eORE5YeNOXHKIswUwYLSE0rCBZvcu66idjell29CsJ10KpDB3reb07o8fd707tH1uWLFsR7BCN+G5f35sfeWYiiSmOPB6f6Ux6WWpDN6X0kp21UfLJQucRs/wDDI3KT9tjFer9MUaW7c6uX56KNkYsKB53B9pT/fi2UFLZ42fZ13hcNzoNeRlE4aAfU7VuP+hzh5iuR9VHAkZ/2L+iY54K4rLs3DWDFbERsCCVfZVS3TyfT6XdrB+qn99dXxuSUNG4OTWx+P/BaMnMsMwDDVFayhyxgyP3R7MVERldTQPEgxyVhmOwd8VjlVLdYrzKDxleOrSIIaMySttyggiOODnv0j0XiaFrarTp54+uP3w1ONQd9GHtx8k1p30EeezNdnnCO85/WPnYY40syImoG5GfPAO4tILA7E+XZy+llDeM2ZkDiiYHsjUROWOa7974+v19ptTS4BXFCmGjb+tnBAFDEsefKMG920b38nmC3jtZQNwcoV/Qcc/tTgi7DQTTHknIHi+bkPrl3UNSf+EqeIlvD71IhI+LLs4r7yUUjmu4gbKRRC4k+6jAOp/wOA782xNPuF2MBIvGRNL+lO/weGOSbkwPXU7caGhaYPpsdQkATWOq7RPJV0gpfhyaSXFRcMZAA==) format('woff2'); }
       @font-face { font-family: 'TC Line'; src: url(data:font/woff2;base64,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) format('woff2'); }
-      #tc-splash { --sky: clamp(330px, 100% - 326px, 600px); position: fixed; inset: 0; z-index: 5; overflow: hidden; background: var(--ground, #122449); transition: opacity 260ms linear, visibility 0s linear 260ms; }
+      #tc-splash { --sky: clamp(330px, 100% - 326px - env(safe-area-inset-bottom, 0px), 600px); position: fixed; inset: 0; z-index: 5; overflow: hidden; background: var(--ground, #122449); transition: opacity 260ms linear, visibility 0s linear 260ms; }
       body.tc-ready #tc-splash { opacity: 0; visibility: hidden; pointer-events: none; }
       #tc-splash .sky { position: absolute; left: 0; right: 0; top: 0; height: var(--sky); background: linear-gradient(180deg, var(--top, #2f8ad6) 0%, var(--mid, #7fc3ec) 46%, var(--hor, #fbf1d8) 78%); }
       #tc-splash svg { position: absolute; left: 0; bottom: -1px; width: 100%; height: 34%; transform-origin: 50% 100%; animation: tc-stand 0.8s var(--spring) both; filter: drop-shadow(0 -2px 2px rgba(8, 18, 44, 0.28)); }
       #tc-splash svg + svg { height: 21%; animation-delay: 90ms; }
       #tc-splash h1 { position: absolute; left: 18px; right: 18px; bottom: 52%; margin: 0; font: 400 clamp(56px, 19vw, 104px)/0.84 'TC Splash', system-ui, sans-serif; color: var(--ink, #0f1b2e); text-shadow: 0 2px 1px rgba(8, 18, 44, 0.22); }
       #tc-splash p { position: absolute; left: 20px; right: 20px; top: calc(var(--sky) + 22px); margin: 0 auto; max-width: 680px; font: 400 16px/22px 'TC Line', system-ui, sans-serif; color: #e6ecf7; }
-      @media (min-width: 760px) { #tc-splash { --sky: clamp(380px, 100% - 326px, 700px); } #tc-splash h1 { left: 5vw; font-size: 148px; } }
+      @media (min-width: 760px) { #tc-splash { --sky: clamp(380px, 100% - 326px - env(safe-area-inset-bottom, 0px), 700px); } #tc-splash h1 { left: 5vw; font-size: 148px; } }
       @media (prefers-reduced-motion: reduce) { #tc-splash svg { animation: none; } }
       .tc-fail { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; color: #0f1b2e; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
       .tc-fail h1 { font-size: 22px; font-weight: 700; margin: 0; }

@@ -133,10 +133,11 @@ const HINTS: Record<string, string> = {
 const TAB_ORDER = ['', 'timeline', 'map', 'bookings', 'expenses', 'chat'];
 
 /** No signal: say what's showing and that changes wait for signal. */
-export function OfflineBar({ at }: { at: string }) {
+function OfflineBar({ at }: { at: string }) {
   const { c } = useTheme();
+  const insets = useSafeAreaInsets();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 12, paddingHorizontal: 20, backgroundColor: c.sunSoft }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 12, paddingBottom: 12 + insets.bottom, paddingHorizontal: 20, backgroundColor: c.sunSoft }}>
       <Icon name="wifi" size={16} color={c.sunText} />
       <T v="label" c="sunText" style={{ flex: 1 }}>
         {`No signal. Showing what was saved at ${savedAt(at)}. Changes need signal.`}
