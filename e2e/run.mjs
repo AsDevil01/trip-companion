@@ -757,7 +757,7 @@ if (tripId && want('stay')) {
     }
     await p.getByRole('button', { name: 'See hotels with photos' }).click();
     const t0 = Date.now();
-    await p.waitForFunction(() => /places? with rooms|No rooms match|Couldn’t load hotels|Couldn't load hotels|isn’t switched on|isn't switched on/.test(document.body.innerText), null, { timeout: 60000 });
+    await p.waitForFunction(() => /places? with rooms|No rooms match|No rooms around|Couldn’t load hotels|Couldn't load hotels|isn’t switched on|isn't switched on/.test(document.body.innerText), null, { timeout: 60000 });
     check('hotels load within 20s', Date.now() - t0 < 20000, `${Date.now() - t0} ms`);
     await sleep(2500);
     const img = await images(p, 'stays');
@@ -1047,6 +1047,7 @@ if (tripId && want('chat')) {
     check('Trip AI answers', r.what === 'done', r.what);
     check('Trip AI answers within 45s', Date.now() - t0 < 45000, `${Date.now() - t0} ms`);
     await sleep(1500);
+    check('asking for ideas changes nothing by itself', !/Trip AI changed the plan/.test(await text(p)), (await text(p)).slice(-300));
     await scrollMainToBottom(p);
     await shot(p, 'chat-ai-answer');
   });
