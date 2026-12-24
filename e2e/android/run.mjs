@@ -116,8 +116,12 @@ await step('Typing a trip on Home', async () => {
   await sleep(2500);
   await phone.press('/^Back to /').catch(() => {});
   await sleep(2500);
-  for (let i = 0; i < 3; i++) phone.swipe(0.3, 0.85, 200);
+  // Pulling down at the very top makes Chrome reload the page, so only pull when there's something above.
+  const above = await phone.eval(() => Math.max(0, ...[...document.querySelectorAll('div')].filter((d) => /(auto|scroll)/.test(getComputedStyle(d).overflowY)).map((d) => d.scrollTop)));
+  if (above > 40) phone.swipe(0.3, 0.85, 200);
   await sleep(2500);
+  await ready();
+  await phone.until(() => !!document.querySelector('[aria-label="Describe your trip"]'), [], 60000);
   phone.shot('home-again');
   await phone.tap('[aria-label="Describe your trip"]');
   await sleep(3500);
