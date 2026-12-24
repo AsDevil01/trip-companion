@@ -72,7 +72,12 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
     mine.current = { json: JSON.stringify(plan), until: Date.now() + 5000 };
     setData((d) => (d?.trip ? { ...d, trip: { ...d.trip, plan } } : d));
   }, []);
+  // Loads can overlap on a slow line and answer out of order. An older one never replaces a newer one, or something this
+  // person saved after it was asked for.
+  const asked = useRef(0);
+  const oldest = useRef(0);
   const put = useCallback(<K extends keyof Rows>(what: K, row: Rows[K]) => {
+    oldest.current = asked.current + 1;
     setData((d) => {
       if (!d) return d;
       if (what === 'bookings') return { ...d, bookings: upsertBy(d.bookings, row as Booking, (x) => x.id).sort((a, b) => a.sort - b.sort) };
@@ -81,6 +86,7 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
     });
   }, []);
   const drop = useCallback((what: keyof Rows, id: string) => {
+    oldest.current = asked.current + 1;
     setData((d) => (d ? { ...d, [what]: (d[what] as { id: string }[]).filter((x) => x.id !== id) } : d));
   }, []);
   // Bookings this person just changed stay as they left them for a moment: tapping one bus and then another, the answer
@@ -101,6 +107,7 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
     setData((d) => (d ? { ...d, bookings: hold(d.bookings) } : d));
   }, []);
   const putMember = useCallback((uid: string, patch: Partial<Member> | null) => {
+    oldest.current = asked.current + 1;
     setData((d) => {
       if (!d) return d;
       if (patch) return { ...d, members: d.members.map((m) => (m.user_id === uid ? { ...m, ...patch } : m)) };
@@ -138,9 +145,16 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
     },
     [id],
   );
+  const load = useCallback(async () => {
+    const n = ++asked.current;
+    const b = await loadTripBundle(id);
+    if (n < oldest.current) return;
+    oldest.current = n;
+    take(b);
+  }, [id, take]);
   const refresh = useCallback(async () => {
     try {
-      take(await loadTripBundle(id));
+      await load();
     } catch (e) {
       // No signal: show the copy saved on this device, if there is one.
       const saved = isOffline(e) ? await savedTrip<Bundle>(id) : null;
@@ -153,7 +167,7 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
     } finally {
       if (alive.current) setLoading(false);
     }
-  }, [id, take]);
+  }, [id, load]);
   // The live updates stop while the phone keeps the app in the background, or when the signal drops. This fetches what was
   // missed; if that fails, what's on screen stays and it tries twice more.
   const catchUp = useCallback(async () => {
@@ -161,12 +175,12 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
       if (wait) await new Promise((r) => setTimeout(r, wait));
       if (!alive.current) return;
       try {
-        return take(await loadTripBundle(id));
+        return await load();
       } catch {
         // The next try, or the next live update, will bring it.
       }
     }
-  }, [id, take]);
+  }, [load]);
 
   useEffect(() => {
     alive.current = true;
