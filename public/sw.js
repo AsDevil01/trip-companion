@@ -1,6 +1,9 @@
 // Keeps the app itself on the phone so it opens without signal. Trip data is saved by the app (see lib/offline.ts);
 // this worker only stores the app's own files. Requests to other sites (the database, maps, photos) pass straight through.
-const VERSION = 'tc-shell-v2';
+const VERSION = 'tc-shell-v3';
+// Photos of places are big and seldom change: kept apart, so new code never pushes them out.
+const PHOTOS = 'tc-photos-v1';
+const MAX_PHOTOS = 24;
 const SHELL = ['/', '/manifest.json', '/icons/icon-192.png', '/apple-touch-icon.png'];
 const MAX_FILES = 80;
 
@@ -17,15 +20,15 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== PHOTOS).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
 
 // Old code bundles pile up after each update; keep the newest few dozen files.
-async function trim(cache) {
+async function trim(cache, most) {
   const keys = await cache.keys();
-  for (let i = 0; i < keys.length - MAX_FILES; i++) await cache.delete(keys[i]);
+  for (let i = 0; i < keys.length - most; i++) await cache.delete(keys[i]);
 }
 
 function timeout(ms) {
@@ -64,6 +67,29 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
+  // The photos of places: the ones seen lately stay on the phone, the longest unseen make room.
+  if (url.pathname.startsWith('/places/') && !url.pathname.endsWith('.json')) {
+    e.respondWith(
+      (async () => {
+        const cache = await caches.open(PHOTOS);
+        const hit = await cache.match(req);
+        const res = hit || (await fetch(req));
+        if (res && res.ok) {
+          // Put back at the end of the line each time it's looked at.
+          const copy = res.clone();
+          e.waitUntil(
+            (hit ? cache.delete(req) : Promise.resolve())
+              .then(() => cache.put(req, copy))
+              .then(() => trim(cache, MAX_PHOTOS))
+              .catch(() => {}),
+          );
+        }
+        return res;
+      })(),
+    );
+    return;
+  }
+
   // Code, fonts and images have their content in their name, so a saved copy is always right.
   const fixed = url.pathname.startsWith('/_expo/') || url.pathname.startsWith('/assets/') || /\.(js|css|woff2?|ttf|otf|png|jpg|jpeg|svg|webp|ico)$/.test(url.pathname);
   if (fixed) {
@@ -75,7 +101,7 @@ self.addEventListener('fetch', (e) => {
         const res = await fetch(req);
         if (res && res.ok) {
           await cache.put(req, res.clone());
-          trim(cache);
+          trim(cache, MAX_FILES);
         }
         return res;
       })(),
@@ -86,10 +112,8 @@ self.addEventListener('fetch', (e) => {
 // The app asks how much is saved, to show it on the You tab.
 self.addEventListener('message', (e) => {
   if (e.data === 'tc-status') {
-    caches
-      .open(VERSION)
-      .then((c) => c.keys())
-      .then((k) => e.source && e.source.postMessage({ type: 'tc-status', files: k.length }));
+    Promise.all([VERSION, PHOTOS].map((n) => caches.open(n).then((c) => c.keys())))
+      .then(([a, b]) => e.source && e.source.postMessage({ type: 'tc-status', files: a.length + b.length }));
   }
 });
 

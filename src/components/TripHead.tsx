@@ -1,5 +1,5 @@
-// The top of every trip screen: the place as a living paper picture with your group in it, the trip's name on the
-// ground below, and the tabs as the tops of paper pages. It folds away to one line as you scroll down.
+// The top of every trip screen: a living picture of the place, the trip's name on the ground below, and the tabs as
+// the tops of pages. It folds away to one line as you scroll down.
 import { router } from 'expo-router';
 import { type TabListProps, type TabTriggerSlotProps } from 'expo-router/ui';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
@@ -8,16 +8,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
 import { Icon, type IconName } from '@/components/Icon';
-import { PaperWorld } from '@/components/PaperWorld';
 import { T } from '@/components/ui';
+import { World } from '@/components/World';
 import { useChrome } from '@/lib/chrome';
 import { compactRange } from '@/lib/format';
-import { tripMode } from '@/lib/mode';
 import { motionTag } from '@/lib/motion';
-import type { Mode } from '@/lib/paper/kit';
-import { type Sky, skyAt } from '@/lib/paper/sky';
-import { useAir } from '@/lib/paper/weather';
-import { whereIs } from '@/lib/paper/where';
+import { type Sky, skyAt } from '@/lib/world/sky';
+import { useAir } from '@/lib/world/weather';
+import { whereIs } from '@/lib/world/where';
 import { shareTo, transitionPress } from '@/lib/transitions';
 import type { Booking, Member, Trip } from '@/lib/types';
 import { useTheme } from '@/theme';
@@ -119,7 +117,7 @@ export function TripHead({ trip, members, bookings, here, fresh, inChat, onBack,
       style={[{ zIndex: 4, height: web ? room : undefined }, web ? ({ position: 'absolute', top: 0, left: 0, right: 0, willChange: 'transform' } as unknown as ViewStyle) : null]}>
       <View ref={(el: unknown) => shareTo(el, place)} style={{ height: PICTURE + insets.top, overflow: 'hidden', backgroundColor: ground }}>
         <View ref={picture as never} {...motionTag({ move: '' })}>
-          <PaperWorld id={w.id} place={w.name} at={w.at} height={PICTURE + insets.top} people={trip.travellers} mode={tripMode(trip)} lit={bookings.length ? done / bookings.length : 1} label={`${place}, cut from paper, with ${trip.travellers} ${trip.travellers === 1 ? 'person' : 'people'}`} />
+          <World id={w.id} place={w.name} at={w.at} height={PICTURE + insets.top} lit={bookings.length ? 0.35 + (0.65 * done) / bookings.length : 1} note={!w.own} />
         </View>
         {/* Folded, what's left of the picture lies behind the phone's clock: the ground covers it. */}
         {web && insets.top ? <View ref={lid as never} pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: insets.top, backgroundColor: ground, opacity: 0 }} /> : null}
@@ -150,14 +148,14 @@ export function TripHead({ trip, members, bookings, here, fresh, inChat, onBack,
  * The same picture and ground for screens that aren't a trip's tabs: planning, invites, stays. Scrolls with its page.
  * `bleed` is the page's side padding, which it runs across.
  */
-export function PlaceHead({ place, theme, hint, people = 0, mode = null, lit = 1, title, line, onBack, backLabel = 'Back', right, picture = PICTURE, bleed = 20, children }: { place: string; theme?: string | null; hint?: string | null; people?: number; mode?: Mode | null; lit?: number; title: string; line?: string; onBack?: () => void; backLabel?: string; right?: ReactNode; picture?: number; bleed?: number; children?: ReactNode }) {
+export function PlaceHead({ place, theme, hint, lit = 1, title, line, onBack, backLabel = 'Back', right, picture = PICTURE, bleed = 20, children }: { place: string; theme?: string | null; hint?: string | null; lit?: number; title: string; line?: string; onBack?: () => void; backLabel?: string; right?: ReactNode; picture?: number; bleed?: number; children?: ReactNode }) {
   const insets = useSafeAreaInsets();
   const w = useMemo(() => whereIs(place, theme, hint), [place, theme, hint]);
   const { ground, top } = useSky(w.at);
   useChrome(top);
   return (
     <View style={{ marginHorizontal: -bleed, marginTop: bleed ? -16 : 0, backgroundColor: ground }}>
-      <PaperWorld id={w.id} place={w.name} at={w.at} height={picture + insets.top} people={people} mode={mode} lit={lit} label={`${place}, cut from paper`} />
+      <World id={w.id} place={w.name} at={w.at} height={picture + insets.top} lit={lit} note={!w.own} />
       <View style={{ backgroundColor: ground, marginTop: -1, paddingHorizontal: 20, paddingTop: 2, paddingBottom: 16, gap: 2 }}>
         <T v="display" c="#FFFFFF" lines={2} style={{ fontSize: title.length <= 21 ? 30 : 25, lineHeight: title.length <= 21 ? 33 : 28 }}>
           {title}
@@ -170,7 +168,7 @@ export function PlaceHead({ place, theme, hint, people = 0, mode = null, lit = 1
         {children}
       </View>
       <View style={{ position: 'absolute', top: insets.top + 9, left: 14, right: 12, flexDirection: 'row', justifyContent: 'space-between' }}>
-        {onBack ? <PaperButton icon="arrow-left" label={backLabel} onPress={onBack} /> : <View />}
+        {onBack ? <SkyButton icon="arrow-left" label={backLabel} onPress={onBack} /> : <View />}
         {right}
       </View>
     </View>
@@ -185,7 +183,7 @@ export function TripPoster({ trip, members, bookings, here, fresh, inChat, onBac
   const done = bookings.filter((b) => b.status !== 'to_book').length;
   return (
     <View style={{ position: 'absolute', left: 0, top: 0, width, height, backgroundColor: ground }}>
-      <PaperWorld id={w.id} place={w.name} name={w.say} local={w.local} at={w.at} height={height - 124} people={trip.travellers} mode={tripMode(trip)} lit={bookings.length ? done / bookings.length : 1} roof={1 - 66 / (height - 124)} />
+      <World id={w.id} place={w.name} name={w.say} local={w.local} at={w.at} height={height - 124} lit={bookings.length ? 0.35 + (0.65 * done) / bookings.length : 1} roof={1 - 66 / (height - 124)} note={!w.own} />
       <View style={{ paddingHorizontal: 28, gap: 6, paddingTop: 6 }}>
         <T v="display" c="#FFFFFF" lines={2} style={{ fontSize: 32, lineHeight: 34 }}>
           {trip.title}
@@ -219,17 +217,17 @@ export const useGround = (at: [number, number], live = true): string => useSky(a
 function Tools({ onBack, id, fresh, inChat }: { onBack: () => void; id: string; fresh: number; inChat: boolean }) {
   return (
     <>
-      <PaperButton icon="arrow-left" label="Back to trips" onPress={onBack} />
+      <SkyButton icon="arrow-left" label="Back to trips" onPress={onBack} />
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        {inChat ? null : <PaperButton icon="message" label={fresh ? `Chat, ${fresh} new` : 'Chat'} word="Chat" count={fresh} onPress={() => router.push(`/trip/${id}/chat` as never)} />}
-        <PaperButton icon="user-plus" label="Invite" word="Invite" onPress={() => router.push(`/trip/${id}/invite` as never)} />
+        {inChat ? null : <SkyButton icon="message" label={fresh ? `Chat, ${fresh} new` : 'Chat'} word="Chat" count={fresh} onPress={() => router.push(`/trip/${id}/chat` as never)} />}
+        <SkyButton icon="user-plus" label="Invite" word="Invite" onPress={() => router.push(`/trip/${id}/invite` as never)} />
       </View>
     </>
   );
 }
 
-/** A small button cut from white paper, for use over pictures. */
-export function PaperButton({ icon, label, word, count, onPress }: { icon: IconName; label: string; word?: string; count?: number; onPress: () => void }) {
+/** A small white button for use over pictures. */
+export function SkyButton({ icon, label, word, count, onPress }: { icon: IconName; label: string; word?: string; count?: number; onPress: () => void }) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -303,7 +301,7 @@ export function Faces({ people, here = [], ring = '#FFFFFF', size = 24 }: { peop
 const SHIRTS = ['#F4C56E', '#A9CDEE', '#F0A493', '#A6D5BD'];
 
 // ---------- tabs ----------
-/** The tabs as the tops of paper pages: the open one is the page below. */
+/** The tabs as the tops of pages: the open one is the page below. */
 export function PageTabs({ children, style: _style, active = 0, count = 5, ground, wide, ...rest }: TabListProps & { active?: number; count?: number; ground?: string; wide?: boolean }) {
   const { c } = useTheme();
   const [w, setW] = useState(0);

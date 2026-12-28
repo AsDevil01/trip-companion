@@ -300,13 +300,11 @@ export default function Plan() {
 
   return (
     <Screen bleed keyboard footer={<Button label={reading ? 'Reading your trip…' : 'Plan my trip'} loading={reading} disabled={reading} onPress={submit} />}>
-      {/* The picture follows the details: change the place, the number of people or how you travel and it changes too. */}
+      {/* The picture follows the details: change the place and it turns to the new one. */}
       <PlaceHead
         place={choosing ? choices[0] : place || 'Somewhere good'}
         theme={themeForPlace(choosing ? choices[0] : place)}
         hint={words}
-        people={d.who === 'solo' ? 1 : d.who === 'couple' ? 2 : d.travellers}
-        mode={d.modes[0] === 'bus' || d.modes[0] === 'train' || d.modes[0] === 'flight' ? d.modes[0] : d.modes.length ? 'car' : null}
         title={reading && !place ? 'Reading your trip…' : place || 'Anywhere good'}
         line={reading ? 'One moment' : `From ${d.from}, ${compactRange(d.start, d.end)}, ${peopleLine(d).toLowerCase()}`}
         onBack={() => {

@@ -1,6 +1,5 @@
 // A picture of the plan to share in a WhatsApp group: the place with everyone in it, the dates, each day's stops and the cost.
 // Drawn on this device (web) from the trip itself; nothing is uploaded to make it.
-import { tripMode } from './mode';
 import { day, inr, range } from './format';
 import { C, fit, footer, H, onGround, page, picture, SANS, SANS_B, save, sheet, W } from './shareArt';
 import type { Trip } from './types';
@@ -15,7 +14,7 @@ export async function drawPlanCard(trip: Trip, o: { each: number; people: number
   const plan = trip.plan;
   const place = trip.destination ?? plan?.destination ?? trip.title;
   const TOP = 520;
-  const ground = await picture(ctx, { place, theme: trip.theme, title: trip.title, date: trip.start_date, people: o.people || trip.travellers, mode: tripMode(trip), height: TOP });
+  const ground = await picture(ctx, { place, theme: trip.theme, title: trip.title, date: trip.start_date, height: TOP });
   const facts = [range(trip.start_date, trip.end_date), o.people ? `${o.people} ${o.people === 1 ? 'person' : 'people'}` : null, trip.start_city ? `from ${trip.start_city}` : null].filter(Boolean).join(', ');
   const under = onGround(ctx, ground, TOP, trip.title, facts);
   page(ctx, under);

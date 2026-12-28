@@ -3,14 +3,14 @@ import { useEffect, useMemo } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { PaperWorld } from '@/components/PaperWorld';
 import { Seam, useSky } from '@/components/TripHead';
 import { Button, T } from '@/components/ui';
+import { World } from '@/components/World';
 import { track } from '@/lib/analytics';
 import { useChrome } from '@/lib/chrome';
-import { whereIs } from '@/lib/paper/where';
+import { whereIs } from '@/lib/world/where';
 
-/** Lost: one traveller in the mountains, filling the screen, and the way home. */
+/** Lost: the mountains, filling the screen, and the way home. */
 export default function NotFound() {
   const path = usePathname();
   const { height } = useWindowDimensions();
@@ -24,7 +24,7 @@ export default function NotFound() {
   const picture = Math.max(320, height - 168 - insets.bottom);
   return (
     <ScrollView style={{ flex: 1, backgroundColor: ground }} contentContainerStyle={{ flexGrow: 1 }}>
-      <PaperWorld id={w.id} place={w.name} name="Wrong turn" at={w.at} people={1} height={picture} roof={1 - (insets.top + 24) / picture} label="Wrong turn: one traveller in the mountains, cut from paper" />
+      <World id={w.id} place={w.name} name="Wrong turn" at={w.at} height={picture} roof={1 - (insets.top + 24) / picture} />
       <Seam colour={ground} />
       <View style={{ width: '100%', maxWidth: 520, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 8, paddingBottom: 22 + insets.bottom, gap: 16 }}>
         <T c="#D5DEEE" style={{ fontSize: 16, lineHeight: 23 }}>

@@ -5,19 +5,19 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EMPTY_PREFS, PrefsForm, prefsReady } from '@/components/Group';
 import { Icon } from '@/components/Icon';
-import { PaperWorld } from '@/components/PaperWorld';
 import { Faces, PlaceHead, Seam, useSky } from '@/components/TripHead';
 import { Button, Card, Chip, Col, Empty, Field, Loading, Row, Screen, T, UnderClock, useToast } from '@/components/ui';
+import { World } from '@/components/World';
 import { claimTripPerson, joinTrip, tripPreview } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { useChrome } from '@/lib/chrome';
 import { range } from '@/lib/format';
-import { whereIs } from '@/lib/paper/where';
 import { declineInvite, previewPeople, type Prefs, savePrefs } from '@/lib/group';
 import { supabase } from '@/lib/supabase';
 import type { TripPerson } from '@/lib/types';
 import { useSteadyWindow } from '@/lib/window';
+import { whereIs } from '@/lib/world/where';
 import { useTheme } from '@/theme';
 
 type Preview = Awaited<ReturnType<typeof tripPreview>>;
@@ -140,8 +140,7 @@ export default function Join() {
   const rest = count - shown.length;
   const list = rest > 0 ? `${shown.join(', ')} and ${rest} more` : shown.length > 1 ? `${shown.slice(0, -1).join(', ')} and ${shown[shown.length - 1]}` : shown[0];
   const whoGoes = shown.length ? `${list} ${count > 1 ? 'are' : 'is'} going.` : count > 1 ? `${count} people are going.` : '';
-  // Once you say yes, there is one more person in the picture.
-  const header = <PlaceHead place={place} theme={p.theme} hint={p.title} people={Math.max(1, going.length) + (step === 'answers' && !already ? 1 : 0)} title={step === 'answers' ? 'You’re in' : p.title} line={[step === 'answers' ? p.title : null, dates].filter(Boolean).join(', ')} />;
+  const header = <PlaceHead place={place} theme={p.theme} hint={p.title} title={step === 'answers' ? 'You’re in' : p.title} line={[step === 'answers' ? p.title : null, dates].filter(Boolean).join(', ')} />;
 
   if (step === 'declined')
     return (
@@ -196,7 +195,7 @@ export default function Join() {
       </Screen>
     );
 
-  // The invite opens big: the place fills the screen with the people going in it, so the first look sells the trip.
+  // The invite opens big: the place fills the screen, so the first look sells the trip.
   // With the keyboard up, or on a very small phone, it gives way to the name box and the buttons.
   const wide = width >= 760;
   const picture = Math.max(height < 600 ? 150 : 320, height - (already || profile?.name ? 300 : 366) - insets.bottom);
@@ -204,7 +203,7 @@ export default function Join() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: ground }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
         <UnderClock />
-        <PaperWorld id={where.id} place={where.name} name={where.say} local={where.local} at={where.at} people={Math.max(1, going.length)} height={picture} roof={1 - (insets.top + 24) / picture} label={`${where.say}, cut from paper, with everyone who is going`} />
+        <World id={where.id} place={where.name} name={where.say} local={where.local} at={where.at} height={picture} roof={1 - (insets.top + 24) / picture} note={!where.own} />
         <Seam colour={ground} />
         <View style={{ width: '100%', maxWidth: wide ? 520 : undefined, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 4, paddingBottom: 18 + insets.bottom, gap: 14 }}>
           <Col gap={6}>

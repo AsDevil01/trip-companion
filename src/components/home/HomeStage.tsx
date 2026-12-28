@@ -1,24 +1,23 @@
-// The top of Home: one paper picture of a place, and the box where you say what trip you want.
+// The top of Home: one picture of a place, and the box where you say what trip you want.
 // Swipe to turn the page to the next place. Type one, and the world turns to it.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, type ScrollViewInstance, TextInput, useWindowDimensions, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/Icon';
-import { PaperWorld } from '@/components/PaperWorld';
 import { Seam } from '@/components/TripHead';
 import { T } from '@/components/ui';
+import { World } from '@/components/World';
 import { useChrome } from '@/lib/chrome';
 import { gpuTier } from '@/lib/gpu';
 import { useGrow } from '@/lib/grow';
 import { useReduceMotion } from '@/lib/motion';
-import type { Mode } from '@/lib/paper/kit';
-import { sceneFor } from '@/lib/paper/match';
-import { clockAt } from '@/lib/paper/names';
-import { modeIn, peopleIn } from '@/lib/paper/read';
-import { skyAt } from '@/lib/paper/sky';
-import { useAir, wantWeather } from '@/lib/paper/weather';
-import { whereIs } from '@/lib/paper/where';
+import { sceneFor } from '@/lib/world/match';
+import { clockAt } from '@/lib/world/names';
+import { modeIn, peopleIn } from '@/lib/world/read';
+import { skyAt } from '@/lib/world/sky';
+import { useAir, wantWeather } from '@/lib/world/weather';
+import { whereIs } from '@/lib/world/where';
 import { useSteadyWindow } from '@/lib/window';
 import { useTheme } from '@/theme';
 import { radius } from '@/theme/tokens';
@@ -39,14 +38,13 @@ export type Page = {
   /** Lettering in the sky. */
   name: string;
   local?: string;
-  /** Which picture, and where it is. */
+  /** Which picture, whether it's of this very place, and where that is. */
   id: string;
+  own: boolean;
   at: [number, number];
   /** One or two plain sentences under the picture. */
   line: string;
   action?: { label: string; long: string; go: () => void };
-  people: number;
-  mode: Mode | null;
   lit?: number;
 };
 
@@ -148,8 +146,6 @@ export function HomeStage({
     return { place: w ? { ...w, name: cap(m.word!) } : null, people: peopleIn(t), mode: modeIn(t) };
   }, [typed]);
   const world = read?.place ?? page;
-  const people = read?.people ?? page.people;
-  const mode = read?.mode ?? page.mode;
 
   const [minute, setMinute] = useState(() => new Date());
   useEffect(() => {
@@ -206,24 +202,25 @@ export function HomeStage({
   const line = text.trim() ? (got.length ? `Got it: ${got.join(', ')}. Add dates, budget or food if you like.` : 'Say where, when and how many of you. Rough is fine.') : page.line;
   // Pale words need an edge where a cloud drifts behind them.
   const lift = web && sky.dark ? ({ textShadow: '0 1px 3px rgba(10, 16, 44, 0.65)' } as object) : null;
+  // The pages on either side, and the one after next: it turns by itself at first.
+  const beside = [1, -1, 2].map((d) => pages[(index + d + pages.length) % pages.length].id);
   const time = clockAt(world.id, minute);
   const away = !/^(any:|wild)/.test(world.id) && time !== clockAt('bengaluru', minute);
 
   return (
     <View style={{ backgroundColor: sky.ground, ...(web ? ({ transitionProperty: 'background-color', transitionDuration: '900ms' } as object) : null) }}>
-      <PaperWorld
+      <World
         id={world.id}
         place={world.name}
         name={world.name}
         local={world.local}
         at={world.at}
         height={picture}
-        people={people}
-        mode={mode}
         lit={page.lit ?? 1}
         roof={1 - (Math.max(insets.top, 0) + 52) / picture}
         onTurn={(s) => turn(s, 'swipe')}
-        label={read?.place ? `${world.name}, cut from paper` : page.key === 'home' ? `${city}, cut from paper` : `${page.name}, cut from paper`}>
+        note={!world.own}
+        next={beside}>
         <View style={{ position: 'absolute', top: Math.max(insets.top, 0) + 14, left: 20, right: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Pressable accessibilityRole="button" accessibilityLabel={`Starting from ${city}. Change city`} onPress={onCity} hitSlop={10} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 3, paddingVertical: 6 }, pointer, pressed && { opacity: 0.6 }]}>
             <T v="bodyStrong" c={sky.ink} style={[{ fontSize: 15, lineHeight: 20 }, lift]}>{`From ${city}`}</T>
@@ -239,7 +236,7 @@ export function HomeStage({
             <Turn side="right" onPress={() => turn(1, 'arrow')} />
           </>
         ) : null}
-      </PaperWorld>
+      </World>
 
       <Seam colour={sky.ground} />
       <View style={{ width: '100%', maxWidth: wide ? 720 : undefined, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 3, paddingBottom: 34, gap: 12 }}>

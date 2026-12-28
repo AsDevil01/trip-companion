@@ -4,9 +4,9 @@ import type { ReactNode } from 'react';
 import { Platform, Pressable, RefreshControl, ScrollView, View, ViewStyle } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { PaperWorld } from '@/components/PaperWorld';
 import { Button, MAX_W, T } from '@/components/ui';
-import { whereIs } from '@/lib/paper/where';
+import { World } from '@/components/World';
+import { whereIs } from '@/lib/world/where';
 import { useTheme } from '@/theme';
 
 import { useGround } from './TripHead';
@@ -53,14 +53,14 @@ export function WordTabs<V extends string>({ items, value, onChange }: { items: 
   );
 }
 
-/** Nothing here yet: your city at this hour, with you waiting to go. */
+/** Nothing here yet: your city at this hour. */
 export function EmptyWorld({ city, words, line, action = 'Plan a trip', onAction }: { city: string; words: string; line: string; action?: string; onAction?: () => void }) {
   const w = whereIs(city, 'city');
   const ground = useGround(w.at);
   const { c } = useTheme();
   return (
     <View style={{ borderRadius: 10, overflow: 'hidden', backgroundColor: ground, ...({ boxShadow: c.heroShadow } as ViewStyle) }}>
-      <PaperWorld id={w.id} place={city} name={words} at={w.at} people={1} height={336} />
+      <World id={w.id} place={city} name={words} at={w.at} height={336} note={!w.own} />
       <View style={{ paddingHorizontal: 18, paddingBottom: 18, paddingTop: 4, gap: 14, marginTop: -1, backgroundColor: ground }}>
         <T c="#E6ECF7" style={{ fontSize: 15, lineHeight: 20 }}>
           {line}

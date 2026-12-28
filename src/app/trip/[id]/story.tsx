@@ -42,7 +42,6 @@ export default function Story() {
         place={trip.destination ?? trip.title}
         theme={trip.theme}
         hint={trip.title}
-        people={members.length}
         picture={230}
         title={trip.title}
         line={`${range(trip.start_date, trip.end_date)}, ${members.length === 1 ? 'just you' : `${members.length} of you`}`}

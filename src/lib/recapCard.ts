@@ -2,7 +2,6 @@
 // places you went, the best bits and, if you like, what the group spent. Drawn on this device; nothing is uploaded,
 // and photos picked from the phone stay on the phone.
 import { inr, nightsBetween, range } from './format';
-import { tripMode } from './mode';
 import { findPhoto, sightPlace } from './photos';
 import { appHost, C, canKeep, DISPLAY, fit, footer, loadImage, onGround, page, picture, print, SANS, SANS_B, save, sheet, W, wrap } from './shareArt';
 import type { Expense, Trip } from './types';
@@ -59,7 +58,7 @@ export async function drawRecap(trip: Trip, f: RecapFacts, o: { money: boolean; 
 
   // The place with everyone in it. Your own photos lie on top as prints.
   const TOP = 560;
-  const ground = await picture(ctx, { place, theme: trip.theme, title: trip.title, date: trip.start_date, people: f.people, mode: tripMode(trip), height: TOP });
+  const ground = await picture(ctx, { place, theme: trip.theme, title: trip.title, date: trip.start_date, height: TOP });
   const mine = (await Promise.all(o.mine.slice(0, 3).map((u) => loadImage(u)))).filter(Boolean) as HTMLImageElement[];
   const spots: [number, number, number, number, number][] = mine.length === 1 ? [[330, 176, 420, 362, -4]] : mine.length === 2 ? [[150, 190, 390, 336, -5], [540, 172, 390, 336, 4]] : [[48, 206, 344, 306, -6], [368, 184, 344, 318, 2], [690, 204, 344, 306, 6]];
   mine.forEach((img, i) => print(ctx, img, spots[i][0], spots[i][1], spots[i][2], spots[i][3], spots[i][4]));

@@ -6,6 +6,9 @@ import path from 'node:path';
 const SITE = 'https://trip-companion-five.vercel.app';
 const DIR = path.resolve('public/to');
 const KINDS = ['beach', 'hills', 'snow', 'desert', 'heritage', 'gopuram', 'shikhara', 'fort', 'backwaters', 'city', 'plain', 'wild'];
+// What each photo shows, from the app's own list.
+const pics = fs.readFileSync(path.resolve('src/lib/world/pics.ts'), 'utf8').split('export const WHAT')[1] ?? '';
+const what = Object.fromEntries([...pics.matchAll(/^ {2}'?([\w: ]+?)'?: (".*"),$/gm)].map((m) => [m[1].replace('any:', '').replace(/ /g, '-'), JSON.parse(m[2])]));
 const nice = (slug) => slug.split('-').map((w) => (w === 'and' ? w : w[0].toUpperCase() + w.slice(1))).join(' ');
 
 let n = 0;
@@ -13,7 +16,7 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.jpg'))) {
   const slug = f.replace('.jpg', '');
   const kind = KINDS.includes(slug);
   const title = kind ? 'Come along on our trip' : `Come to ${nice(slug)} with us`;
-  const alt = kind ? 'Five friends looking out at the place, cut from paper, with the words Come along' : `Five friends at ${nice(slug)}, cut from paper`;
+  const alt = `${what[slug] ?? nice(slug)}, in evening light, with ${kind ? 'the words Come along' : 'the name in the sky'}`;
   fs.writeFileSync(
     path.join(DIR, `${slug}.html`),
     `<!doctype html>

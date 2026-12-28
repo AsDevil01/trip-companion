@@ -15,14 +15,14 @@ import { AuthProvider, useAuth } from '@/lib/auth';
 import { setBaseChrome } from '@/lib/chrome';
 import { motionTag } from '@/lib/motion';
 import { startOfflineWorker } from '@/lib/offline';
-import { loadPaper } from '@/lib/paper/load';
+import { loadWorld } from '@/lib/world/load';
 import { installTransitions } from '@/lib/transitions';
 import { getItem, setItem } from '@/lib/storage';
 import { ThemeProvider, useTheme } from '@/theme';
 
 installTransitions();
-// The first screens stand on a paper picture: fetch what draws it while the rest gets ready.
-if (Platform.OS === 'web' && typeof window !== 'undefined') void loadPaper().catch(() => {});
+// The first screens open with a picture of a place: fetch what draws it while the rest gets ready.
+if (Platform.OS === 'web' && typeof window !== 'undefined') void loadWorld().catch(() => {});
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
