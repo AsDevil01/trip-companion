@@ -27,15 +27,14 @@ export const horizonOf = (f: Facts, half: number, o: SceneOptions = {}) => {
   return clamp(b[1] + f.hor * (b[3] - b[1]), 0.05, 0.75);
 };
 
-/** Where the name begins and ends, up the picture, with the line in its own script on top. */
-const nameAt = (half: number, o: SceneOptions): [number, number] | undefined => {
-  if (!o.words) return undefined;
-  const n = layName(o.words, { half, base: o.base, roof: o.roof });
-  return [n.base, n.top];
+/** How the light has to deal with the name: what it stands in front of, and where the moon has to keep clear of it. */
+const lookAt = (f: Partial<Facts>, b: Box, half: number, o: SceneOptions): Look => {
+  const n = o.words && layName(o.words, { half, base: o.base, roof: o.roof });
+  return { half, moon: moonSpot(f, b, half, n, o.roof), name: n && [n.base, n.top] };
 };
 
 /** What the light needs to know about a picture of this shape. */
-export const lookOf = (f: Facts, half: number, o: SceneOptions = {}): Look => ({ horizon: horizonOf(f, half, o), faces: f.faces, moon: moonSpot(f, placed(f, half, o), half, !!o.words, o.base), half, name: nameAt(half, o) });
+export const lookOf = (f: Facts, half: number, o: SceneOptions = {}): Look => ({ ...lookAt(f, placed(f, half, o), half, o), horizon: horizonOf(f, half, o), faces: f.faces });
 
 /** The name alone in its sky, while its photo is on the way or can't come. */
 export const bareOf = (o: SceneOptions = {}): Scene => ({
@@ -48,7 +47,7 @@ export const bareOf = (o: SceneOptions = {}): Scene => ({
   layers: (half) => (o.words ? [wordsLayer(o.words, { half, base: o.base, roof: o.roof })] : []),
 });
 /** What the light needs to know about that. */
-export const bareLook = (half: number, o: SceneOptions = {}): Look => ({ half, moon: moonSpot({}, [-half, 0, half, 1], half, !!o.words, o.base), name: nameAt(half, o) });
+export const bareLook = (half: number, o: SceneOptions = {}): Look => lookAt({}, [-half, 0, half, 1], half, o);
 
 export function sceneOf(pic: Pic, o: SceneOptions = {}): Scene {
   const f = pic.facts;

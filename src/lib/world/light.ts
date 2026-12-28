@@ -122,7 +122,7 @@ export type Look = {
 };
 
 /** The light for a height of the sun. */
-export function lightFor(o: Look & { alt: number; az?: number; rising?: boolean; phase?: number; hour?: number }): Light {
+export function lightFor(o: Look & { alt: number; az?: number; rising?: boolean; phase?: number }): Light {
   const keys = o.rising ? MORN : EVE;
   let i = 0;
   while (i < keys.length - 2 && o.alt > keys[i + 1][0]) i++;
@@ -137,10 +137,9 @@ export function lightFor(o: Look & { alt: number; az?: number; rising?: boolean;
   const moon = o.alt < -5;
   let sun: Light['sun'];
   if (moon) {
-    // It hangs where the picture has open sky, and drifts across as the night goes on.
-    const u = clamp((((o.hour ?? 22) + 24 - 18) % 24) / 12) - 0.35;
+    // It hangs where the picture has open sky.
     const [mx, my] = o.moon ?? [0.5, 0.58];
-    sun = { x: (mx + u * 0.12) * half, y: my + 0.02 * Math.cos(u * 2.4), r: 0.027 };
+    sun = { x: mx * half, y: my, r: 0.027 };
   } else {
     const d = ((((o.az ?? 180) - (o.faces ?? 180) + 540) % 360) - 180) / 80;
     sun = { x: clamp(d, -0.72, 0.72) * half, y: hor + (o.alt < 0 ? o.alt * 0.013 : 0.012 + 0.5 * ease(clamp(o.alt / 60)) + 0.05 * clamp(o.alt / 8)), r: mix(0.026, 0.017, clamp(o.alt / 30)) };
@@ -228,7 +227,5 @@ export function cloudy(l: Light, g: number): Light {
 /** The light at a place at a moment. */
 export function lightAt(t: Date, lat: number, lon: number, o: Look = {}): Light {
   const s = sunAt(t, lat, lon);
-  // Local solar hour is close enough to place the moon.
-  const hour = (((t.getTime() / 3_600_000 + lon / 15) % 24) + 24) % 24;
-  return lightFor({ ...o, alt: s.alt, az: s.az, rising: s.rising, phase: moonPhase(t), hour });
+  return lightFor({ ...o, alt: s.alt, az: s.az, rising: s.rising, phase: moonPhase(t) });
 }
