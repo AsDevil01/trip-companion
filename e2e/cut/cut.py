@@ -104,15 +104,20 @@ def layers(p, c, fill=soft_fill):
     for x0, y0, x1, y1 in c.get('take', []):
         e = 1 / (1 + c.get('pad', 0)); s = (slice(round(y0 * e * p['h']), round(y1 * e * p['h'])), slice(round(x0 * W), round(x1 * W))); y = cv2.GaussianBlur((f[s].astype(np.float32) * [.3, .59, .11]).sum(2).astype(np.float32), (0, 0), .8)
         near[1][s] = np.maximum(near[1][s], 1 - smooth(95, 150, y)); jump[1][s] = 1
+    # And whole areas the distances got wrong: [which layer, outline].
+    for k0, pts in c.get('on', []):
+        e = 1 / (1 + c.get('pad', 0)); m = np.zeros(land.shape, np.uint8); cv2.fillPoly(m, [np.round(np.array(pts) * [W, e * p['h']]).astype(np.int32)], 1)
+        b = cv2.dilate(m, np.ones((5, 5), np.uint8)) - cv2.erode(m, np.ones((5, 5), np.uint8)); m = cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1)
+        for k in range(1, len(ts) + 1): near[k] = near[k] * (1 - m) + (1 if k <= k0 else 0) * m; jump[k] = np.maximum(jump[k], b.astype(np.float32))
     for k in range(1, len(near)): near[k] = np.minimum(near[k], near[k - 1])
-    el = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1)); out = []; floor = ground(p, c); rows = np.arange(p['h'], dtype=np.float32)[:, None]
+    ring = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * max(2, W // 600) + 1,) * 2); out = []; floor = ground(p, c); rows = np.arange(p['h'], dtype=np.float32)[:, None]
     # What stands so far, laid together: its colours (times how solid they are) and how solid it is.
     C, S = np.zeros(f.shape, np.float32), np.zeros(land.shape, np.float32)
     for k in range(len(ts) + 1):
         own, nxt = near[k], near[k + 1]
         # Behind an outline the photo shows nothing of this layer, so it is painted in. Where the ground just runs on,
         # both layers show the same photo until the nearer one has taken over.
-        hole = (cv2.dilate(((nxt > .03) & (jump[k + 1] > .2)).astype(np.uint8), el) | (nxt > .99).astype(np.uint8)) if k < len(ts) else np.zeros(land.shape, np.uint8)
+        hole = (cv2.dilate(((nxt > .08) & (jump[k + 1] > .2)).astype(np.uint8), ring) | (nxt > .99).astype(np.uint8)) if k < len(ts) else np.zeros(land.shape, np.uint8)
         rgb = f
         a = own * land
         line = None
@@ -120,23 +125,25 @@ def layers(p, c, fill=soft_fill):
             # The sky line carries on behind whatever stands in front of it.
             top = land * own; close, carry, line, known, melt = ridge(top, hole, r, floor, k in c['hide'] if isinstance(c.get('hide'), list) else bool(c.get('hide')))
             # Tips and edges of the nearer thing that were read as this one: above the land's edge, they go to it.
-            bits = close & (top > .02) & (rows < carry[None] - r) & ~known[None]
+            bits = close & (top > .3) & (rows < carry[None] - r) & ~known[None]
             # Unless they are part of land that goes on beyond: a slope rising up to it stays where it is.
             R = max(8, W // 90); land_on = cv2.morphologyEx(((top > .5) & ~close).astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (R | 1, R | 1)))
-            bits &= cv2.dilate(land_on, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * R + 7, 2 * R + 7))) == 0
+            if bits.any():
+                like = np.abs(cv2.GaussianBlur(f.astype(np.float32) - spread(f.astype(np.float32), land_on.astype(np.float32)), (0, 0), 2)).max(2) < 34
+                bits &= (cv2.dilate(land_on, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * R + 7, 2 * R + 7))) == 0) | ~like
             if bits.any() and c.get('bits') != 0:
                 near[k + 1] = nxt = np.where(bits, own, nxt).astype(np.float32); hole = hole | bits.astype(np.uint8)
             a = np.where(hole > 0, np.maximum(top * (1 - smooth(.86, .99, nxt)), np.clip((rows - line[None]) / melt[None] + .5, 0, 1) * smooth(.55, .88, np.minimum(nxt, land))), top)
             base = np.where((land > .5)[..., None], f, spread(f.astype(np.float32), ((land > .6) & (hole == 0)).astype(np.float32)).astype(np.uint8)) if (land < .5).any() else f
             rgb = fill(base.astype(np.uint8), hole)
-            # Colours worked out for this layer's own thin edges stay.
-            if k: rgb = np.where(hole[..., None] > 0, rgb, mine)
+            # Right round an outline the photo still shows this layer: only what is really behind it is made up. Colours worked out for this layer's own thin edges stay too.
+            core = cv2.dilate(((nxt > .08) & (land > .05)).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * max(1, W // 900) + 1,) * 2)); rgb = np.where(core[..., None] > 0, rgb, mine if k else base.astype(np.uint8))
         elif k: rgb = mine
         if k < len(ts) and c.get('speck') != 0:
             # Crumbs of the nearer thing left hanging in the sky: they go along with it.
             n, lab, st, _ = cv2.connectedComponentsWithStats((a > .2).astype(np.uint8), connectivity=8)
             if n > 2:
-                big = st[1:, 4].max(); bad = [i for i in range(1, n) if st[i, 4] < big * .015]
+                big = st[1:, 4].max(); by = set(np.unique(lab[cv2.dilate(hole, np.ones((2 * (W // 90) + 1,) * 2, np.uint8)) > 0]).tolist()); bad = [i for i in range(1, n) if st[i, 4] < big * .015 and i in by]
                 m = cv2.dilate(np.isin(lab, bad).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
                 near[k + 1] = np.where(m, own, near[k + 1]).astype(np.float32); a = np.where(m, 0, a)
         # Deep under a nearer layer this one only shows while a page turns: a plain sheet of its own colour will do there.
@@ -148,7 +155,7 @@ def layers(p, c, fill=soft_fill):
         out.append((rgb.astype(np.uint8), np.clip(a, 0, 1), deep))
         if k < len(ts):
             C = C * (1 - a[..., None]) + rgb.astype(np.float32) * a[..., None]; S = S * (1 - a) + a
-            near[k + 1], mine = owed(f, land, C, S, near[k + 1])
+            near[k + 1], mine = owed(f, land, C, S, near[k + 1], near[k + 2] if k + 2 <= len(ts) else None)
     if 'z' not in c:
         # As far apart as the things in them are.
         q = []
@@ -160,15 +167,17 @@ def layers(p, c, fill=soft_fill):
     p['near'] = near
     return out
 
-def owed(f, land, C, S, nxt):
+def owed(f, land, C, S, nxt, later=None):
     """Standing still, a picture has to be its photo again. Whatever the layers so far can't show the next one must carry:
-    railings, heads and leaves too fine for the outline, with just the colour that makes them come out right."""
+    railings, heads and leaves too fine for the outline, with just the colour that makes them come out right. What a later layer
+    has a part in anyway is left to that one."""
     f = f.astype(np.float32); B = C / np.maximum(S, 1e-3)[..., None]; g = lambda v: cv2.GaussianBlur(v, (0, 0), 1)
-    off = (np.abs(g(f) - g(B)).max(2) > 13) & (S > .5); off = cv2.dilate(off.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    # Looked at a little blurred, and only where something stands: the sky beside an outline is no difference.
+    w = S * (land > .5); off = (np.abs(g((f - B) * w[..., None]) / np.maximum(g(w), .05)[..., None]).max(2) > 13) & (w > .5); off = cv2.dilate(off.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
     least = np.maximum(((f - B - 7) / np.maximum(255 - B, 1)).max(2), ((B - f - 7) / np.maximum(B, 1)).max(2)); least = np.where(off, np.clip(least, 0, 1), 0)
     # Where nothing stands behind, all of it.
     bare = np.clip((land - S) / np.maximum(1 - S, 1e-3), 0, 1) / np.maximum(land, .05)
-    n = np.where(land > .02, np.maximum(nxt, np.maximum(np.where(least > .06, least, 0), np.where(bare > .1, np.minimum(bare, 1), 0))), nxt).astype(np.float32); a = (n * land)[..., None]
+    n = np.where((land > .02) & ((later < .08) if later is not None else True), np.maximum(nxt, np.maximum(np.where(least > .06, least, 0), np.where(bare > .1, np.minimum(bare, 1), 0))), nxt).astype(np.float32); a = (n * land)[..., None]
     own = np.where((S > .9)[..., None] & (a > .02) & (a < .985), np.clip(B + (f - B) / np.maximum(a, .02), 0, 255), f)
     return n, (own + .5).astype(np.uint8)
 
@@ -189,6 +198,25 @@ TOP, WIDE = .64, 1.3
 def max_near(p, c):
     line = skyline(p); cx = c.get('cx', .5); return max(v for i, v in enumerate(line) if abs((i + .5) / len(line) - cx) < .43 / c.get('wide', WIDE))
 
+def traced(p, pts):
+    """A sky line drawn by hand, for pale peaks against pale clouds: pulled to the photo's own strongest edge close to it."""
+    H, W = p['h'], p['w']; X = np.arange(round(pts[0][0] * W), min(W, round(pts[-1][0] * W) + 1)); q = np.array(pts, np.float32)
+    y0 = np.interp(X, q[:, 0] * W, q[:, 1] * H); r = max(4, W // 150); J = np.arange(-r, r + 1); L = cv2.GaussianBlur(cv2.cvtColor(p['f'], cv2.COLOR_RGB2LAB).astype(np.float32), (0, 0), 1.1)
+    R = np.clip(np.round(y0[:, None] + J[None]).astype(int), 3, H - 4); cx = X[:, None]; G = np.sqrt(((L[R + 2, cx] - L[R - 2, cx]) ** 2).sum(2)); cost = J[None] ** 2 * (9. / r ** 2) - np.minimum(G, 40)
+    # The cheapest way through from left to right, a few rows up or down at a time.
+    best = cost[0].copy(); back = np.zeros(R.shape, np.int32); n = len(J); step = np.round(np.diff(np.round(y0))).astype(int); D = range(-4, 5)
+    for i in range(1, len(X)):
+        c = np.full((len(D), n), 1e9)
+        for k, d in enumerate(D):
+            # How far the line itself moves here doesn't count.
+            j = np.arange(n) + step[i - 1] + d; ok = (j >= 0) & (j < n); c[k, ok] = best[j[ok]] + 2.2 * abs(d)
+        k = c.argmin(0); back[i] = np.clip(np.arange(n) + step[i - 1] + np.array(D)[k], 0, n - 1); best = c.min(0) + cost[i]
+    j = int(best.argmin()); y = np.zeros(len(X), np.float32)
+    for i in range(len(X) - 1, -1, -1): y[i] = R[i, j]; j = back[i, j]
+    y = cv2.GaussianBlur(y[None], (0, 0), .8)[0]; a = np.clip((np.arange(H, dtype=np.float32)[:, None] - y[None]) / 1.6 + .2, 0, 1)
+    # Into what is already there at both ends, without a step.
+    e = np.clip(np.minimum(np.arange(len(X)), np.arange(len(X))[::-1]) / max(4, W // 90), 0, 1)[None]; p['a'][:, X] = p['a'][:, X] * (1 - e) + a * e
+
 def tidy(p, c, fill=None):
     """Takes out what doesn't belong: specks and wires left in the sky, and anything the list says to wipe or paint over."""
     W, H = p['w'], p['h']; a = p['a']
@@ -208,6 +236,15 @@ def tidy(p, c, fill=None):
         a[:, X0:X1] = np.maximum(a[:, X0:X1], smooth(.5, .98, np.maximum.accumulate(cv2.GaussianBlur(a[:, X0:X1], (0, 0), 1), 0)))
     for x0, y0, x1, y1 in c.get('wipe', []):
         X0, Y0, X1, Y1 = round(x0 * W), round(y0 * H), round(x1 * W), round(y1 * H); a[Y0:Y1, X0:X1] = 0
+    e = c.get('edge') or []
+    for pts in (e if not e or isinstance(e[0][0], list) else [e]): traced(p, pts)
+    for x0, y0, x1, y1 in c.get('key', []):
+        # Leaves and twigs on a bright sky, told apart by how much of the sky's blue is missing.
+        s = (slice(round(y0 * H), round(y1 * H)), slice(round(x0 * W), round(x1 * W))); v = p['f'][s][..., 2].astype(np.float32)
+        q = cv2.dilate(cv2.GaussianBlur(v, (0, 0), 1), np.ones((3, 3), np.uint8)); q = cv2.blur(cv2.morphologyEx(cv2.resize(q, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31))), (15, 15)); q = cv2.resize(q, (v.shape[1], v.shape[0]), interpolation=cv2.INTER_LINEAR)
+        # Pale bark inside a trunk stays.
+        solid = cv2.erode((a[s] > .985).astype(np.uint8), np.ones((5, 5), np.uint8)); a[s] = np.maximum(smooth(.1, .42, 1 - v / np.maximum(q, 1)), solid)
+        if p.get('b') is not None: p['b'][s] = np.where(a[s][..., None] < .02, p['f'][s], p['b'][s])
     unmix(p)
     if c.get('lift') or c.get('tint'):
         # A dull or tinted photo brought to an even keel: [gamma, contrast, colour].
