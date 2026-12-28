@@ -124,6 +124,11 @@ def layers(p, c, fill=soft_fill):
         if hole.any():
             # The sky line carries on behind whatever stands in front of it.
             top = land * own; close, carry, line, known, melt = ridge(top, hole, r, floor, k in c['hide'] if isinstance(c.get('hide'), list) else bool(c.get('hide')))
+            # A flat shore behind something thin: its height said outright, [layer, from, to, height].
+            for k0, x0, x1, y in c.get('level', []):
+                if k0 == k:
+                    y = y / (1 + c.get('pad', 0)) * p['h']; q = ~known & (np.arange(W) >= x0 * W) & (np.arange(W) <= x1 * W)
+                    line, carry, melt = np.where(q, y, line).astype(np.float32), np.where(q, y, carry).astype(np.float32), np.where(q, 2.4, melt).astype(np.float32)
             # Tips and edges of the nearer thing that were read as this one: above the land's edge, they go to it.
             bits = close & (top > .3) & (rows < carry[None] - r) & ~known[None]
             # Unless they are part of land that goes on beyond: a slope rising up to it stays where it is.
@@ -251,12 +256,13 @@ def tidy(p, c, fill=None):
     e = c.get('edge') or []
     # One line, or several of them.
     for pts in (e if not e or len(np.shape(e[0])) == 2 or np.shape(e[0]) == (4,) else [e]): traced(p, pts)
-    for x0, y0, x1, y1 in c.get('key', []):
-        # Leaves and twigs on a bright sky, told apart by how much of the sky's blue is missing.
+    for x0, y0, x1, y1, *lim in c.get('key', []):
+        # Leaves and twigs on a bright sky, told apart by how much of the sky's blue is missing: none below the first limit, all above the second.
+        lo, hi = lim or (.1, .42)
         s = (slice(round(y0 * H), round(y1 * H)), slice(round(x0 * W), round(x1 * W))); v = p['f'][s][..., 2].astype(np.float32)
-        q = cv2.dilate(cv2.GaussianBlur(v, (0, 0), 1), np.ones((3, 3), np.uint8)); q = cv2.blur(cv2.morphologyEx(cv2.resize(q, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31))), (15, 15)); q = cv2.resize(q, (v.shape[1], v.shape[0]), interpolation=cv2.INTER_LINEAR)
+        q = cv2.dilate(cv2.GaussianBlur(v, (0, 0), 1), np.ones((3, 3), np.uint8)); q = cv2.blur(cv2.morphologyEx(cv2.resize(q, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31))), (15, 15)); q = np.maximum(cv2.resize(q, (v.shape[1], v.shape[0]), interpolation=cv2.INTER_LINEAR), .88 * np.percentile(v, 80))
         # Pale bark inside a trunk stays.
-        solid = cv2.erode((a[s] > .985).astype(np.uint8), np.ones((5, 5), np.uint8)); a[s] = np.maximum(smooth(.1, .42, 1 - v / np.maximum(q, 1)), solid)
+        solid = cv2.erode((a[s] > .985).astype(np.uint8), np.ones((5, 5), np.uint8)); a[s] = np.maximum(smooth(lo, hi, 1 - v / np.maximum(q, 1)), solid)
         if p.get('b') is not None: p['b'][s] = np.where(a[s][..., None] < .02, p['f'][s], p['b'][s])
     unmix(p)
     if c.get('lift') or c.get('tint'):
