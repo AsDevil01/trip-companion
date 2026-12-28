@@ -30,9 +30,15 @@ def fetch(url, tries=16):
 
 def search(s, n):
     p = dict(action='query', format='json', formatversion=2, generator='search', gsrsearch=s, gsrnamespace=6, gsrlimit=n, prop='imageinfo', iiprop='url|size|mime|extmetadata', iiurlwidth=500, iiextmetadatafilter='LicenseShortName|LicenseUrl|Artist|ImageDescription|DateTimeOriginal|Assessments')
-    b = fetch('https://commons.wikimedia.org/w/api.php?' + urllib.parse.urlencode(p))
-    time.sleep(1.1)
-    return sorted(((json.loads(b).get('query') or {}).get('pages', []) if b else []), key=lambda p: p.get('index', 99))
+    for k in range(14):
+        b = fetch('https://commons.wikimedia.org/w/api.php?' + urllib.parse.urlencode(p))
+        time.sleep(1.1)
+        d = json.loads(b) if b else {}
+        # "Too busy" comes back as a normal answer with an error in it.
+        if 'error' in d or (b and 'query' not in d and 'batchcomplete' not in d):
+            c = (d.get('error') or {}).get('code', '?'); waits[c] = waits.get(c, 0) + 1; time.sleep(min(30, 3 * (k + 1))); continue
+        return sorted((d.get('query') or {}).get('pages', []), key=lambda p: p.get('index', 99))
+    return []
 
 only = [s.strip() for s in open(os.path.join(os.path.dirname(__file__), 'only.txt'))] if os.path.exists(os.path.join(os.path.dirname(__file__), 'only.txt')) else []
 only = [s for s in only if s] or list(Q)
@@ -78,10 +84,11 @@ def sky(im):
     far = (d < .035).astype(np.uint8)
     n, lab = cv2.connectedComponents(far)
     top = np.unique(lab[0][far[0] > 0]); m = np.isin(lab, top) & (far > 0)
-    return float(m.mean()), float((m[: max(2, m.shape[0] // 12)]).mean())
+    land = ~m; top = np.where(land.any(0), 1 - land.argmax(0) / m.shape[0], 0)
+    return float(m.mean()), float((m[: max(2, m.shape[0] // 12)]).mean()), float((np.percentile(top, 99) - np.percentile(top, 20)) * m.shape[0] / m.shape[1])
 for pl, l in cand.items():
     for c in l:
-        if c['im'] is not None: c['sky'], c['top'] = sky(c['im'])
+        if c['im'] is not None: c['sky'], c['top'], c['tall'] = sky(c['im']); c['day'] = float(np.asarray(c['im'].convert('L')).mean())
     print('sky', pl, flush=True)
 
 font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 13); small = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 10)
@@ -89,7 +96,8 @@ TW, TH, N = 256, 171, 6
 def row(pl):
     l = [c for c in cand[pl] if c['im'] is not None]
     # Room for the name: some open sky across the top.
-    good = [c for c in l if .12 <= c['sky'] <= .82 and c['top'] > .8]
+    good = [c for c in l if .16 <= c['sky'] <= .82 and c['top'] > .9 and c['day'] > 62]
+    good.sort(key=lambda c: (c['tall'] > .42) + (0 if c['good'] else .5))
     rest = [c for c in l if c not in good and c['sky'] > .04]
     pick = (good + rest)[:18]
     cand[pl] = pick
