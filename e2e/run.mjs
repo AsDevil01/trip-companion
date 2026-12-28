@@ -171,15 +171,15 @@ async function step(name, page, fn) {
 }
 
 const text = (page) => page.evaluate(() => document.body.innerText);
-/** Home is up when its box is there and its paper picture has been drawn. */
+/** Home is up when its box is there and its picture has been drawn. */
 async function homeUp(page) {
   await page.getByLabel('Describe your trip').waitFor({ timeout: 40000 });
-  await page.locator('[data-paper="up"]').first().waitFor({ timeout: 25000 }).catch(() => note('Home: the picture was not up after 25 s'));
+  await page.locator('[data-world="up"]').first().waitFor({ timeout: 25000 }).catch(() => note('Home: the picture was not up after 25 s'));
 }
-const picture = (page) => page.evaluate(() => { const e = [...document.querySelectorAll('[data-paper]')].find((x) => x.getBoundingClientRect().width > 0); if (!e) return null; const c = e.querySelector('canvas'); return { state: e.dataset.paper, place: e.dataset.place, w: c?.width ?? 0, h: c?.height ?? 0, op: Number(getComputedStyle(c).opacity), label: e.getAttribute('aria-label') }; });
+const picture = (page) => page.evaluate(() => { const e = [...document.querySelectorAll('[data-world]')].find((x) => x.getBoundingClientRect().width > 0); if (!e) return null; const c = e.querySelector('canvas'); return { state: e.dataset.world, place: e.dataset.place, w: c?.width ?? 0, h: c?.height ?? 0, op: Number(getComputedStyle(c).opacity), label: e.getAttribute('aria-label') }; });
 /** Share of the picture's canvas that isn't one flat colour: a blank or failed picture scores near zero. */
 async function pictureDetail(page) {
-  const box = await page.locator('[data-paper="up"]').first().boundingBox().catch(() => null);
+  const box = await page.locator('[data-world="up"]').first().boundingBox().catch(() => null);
   if (!box) return 0;
   const png = await page.screenshot({ clip: { x: Math.max(0, box.x), y: Math.max(0, box.y), width: Math.min(box.width, 400), height: Math.min(box.height, 400) }, type: 'jpeg', quality: 80 }).catch(() => null);
   return png ? Math.round(png.length / 1024) : 0;
@@ -344,7 +344,7 @@ async function speedStep(p) {
     await S.page.goto(BASE, { waitUntil: 'domcontentloaded' });
     await S.page.getByLabel('Describe your trip').waitFor({ timeout: 60000 });
     const shown = Date.now() - t0;
-    await S.page.locator('[data-paper="up"]').first().waitFor({ timeout: 40000 }).catch(() => {});
+    await S.page.locator('[data-world="up"]').first().waitFor({ timeout: 40000 }).catch(() => {});
     const pictured = Date.now() - t0;
     await sleep(4000);
     const lcp = await S.page.evaluate(
@@ -419,7 +419,7 @@ if (want('plan')) {
     check('the box offers ready examples', (await p.getByRole('button', { name: 'Hills with friends' }).count()) > 0);
     await shot(p, 'box-examples');
     await box.fill('6 of us to Munnar by train');
-    await p.waitForFunction(() => document.querySelector('[data-paper]')?.dataset.place === 'munnar', null, { timeout: 8000 }).catch(() => {});
+    await p.waitForFunction(() => document.querySelector('[data-world]')?.dataset.place === 'munnar', null, { timeout: 8000 }).catch(() => {});
     await sleep(900);
     const typed = await picture(p);
     check('typing a place turns the picture to it', typed?.place === 'munnar', JSON.stringify(typed));
@@ -462,6 +462,16 @@ if (want('plan')) {
     const st = await p.evaluate(() => ({ up: document.querySelectorAll('[data-still="up"]').length, wait: document.querySelectorAll('[data-still="wait"]').length }));
     note(`small pictures on Home: ${JSON.stringify(st)}`);
     check('the small pictures are drawn', st.up >= 1 && st.wait === 0, JSON.stringify(st));
+    // Every picture says what it is a photo of, and the photos come with a long life in the browser's store.
+    const label = (await picture(p))?.label ?? '';
+    check('the picture says what it shows', /^Photo: \S/.test(label), label);
+    const got = await p.evaluate(async () => {
+      const seen = performance.getEntriesByType('resource').filter((r) => /\/places\/.*\.pic$/.test(r.name));
+      const one = seen[0] ? await fetch(seen[0].name) : null;
+      return { n: seen.length, kb: Math.round(seen.reduce((s, r) => s + (r.decodedBodySize || r.transferSize || 0), 0) / 1024), status: one?.status, keep: one?.headers.get('cache-control') };
+    });
+    note(`place photos fetched on Home: ${JSON.stringify(got)}`);
+    check('photos of places arrive', got.n >= 1 && got.status === 200, JSON.stringify(got));
     const way = stops.map((x) => (/by air/.test(x) ? 3 : /by train/.test(x) ? 2 : /overnight bus/.test(x) ? 1 : /by road|km away/.test(x) ? 0 : -1)).filter((x) => x >= 0);
     check('car, then bus, then train, then plane', way.every((x, i) => !i || x >= way[i - 1]), way.join(' '));
     await shot(p, 'home-end');
@@ -552,7 +562,7 @@ if (want('plan')) {
     await p.getByRole('button', { name: 'Plan my trip' }).click();
     await p.waitForURL(/\/planning/, { timeout: 15000 });
     await p.getByText(/Finding the way there|Looking for stays/).first().waitFor({ timeout: 15000 });
-    await p.locator('[data-paper="up"]').first().waitFor({ timeout: 20000 }).catch(() => {});
+    await p.locator('[data-world="up"]').first().waitFor({ timeout: 20000 }).catch(() => {});
     const pic = await picture(p);
     check('while it plans, the place goes up', pic?.state === 'up' && pic.place === 'coorg', JSON.stringify(pic));
     await shot(p, 'planning');
@@ -1418,10 +1428,10 @@ if (tripId && want('friend')) {
       await b.goto(shareLink ?? `${BASE}/join/${token}`);
       await b.waitForURL(/\/join\//, { timeout: 20000 }).catch(() => {});
       check('the link opens the invite', /\/join\//.test(b.url()), b.url());
-      await b.locator('[data-paper="up"]').first().waitFor({ timeout: 30000 }).catch(() => note('B: the picture was not up after 30 s'));
+      await b.locator('[data-world="up"]').first().waitFor({ timeout: 30000 }).catch(() => note('B: the picture was not up after 30 s'));
       // Watch it for a few seconds: a wiped canvas would be empty for a moment.
       const least = await b.evaluate(async () => {
-        const c = [...document.querySelectorAll('[data-paper] canvas')].find((x) => x.clientWidth);
+        const c = [...document.querySelectorAll('[data-world] canvas')].find((x) => x.clientWidth);
         if (!c) return 'no canvas';
         const g = c.getContext('webgl2');
         const px = new Uint8Array(4);
@@ -1447,7 +1457,7 @@ if (tripId && want('friend')) {
       await shot(b, 'B-join-needs-name');
       // The picture is still there after the page has moved (an emptied canvas photographs as black).
       const dark = await b.evaluate(async () => {
-        const c = [...document.querySelectorAll('[data-paper] canvas')].find((x) => x.clientWidth);
+        const c = [...document.querySelectorAll('[data-world] canvas')].find((x) => x.clientWidth);
         const g = c.getContext('webgl2');
         const px = new Uint8Array(4 * 25);
         let lit = 0;

@@ -30,7 +30,7 @@ jobs:
           import json, math, os
           f = 'e2e/cut/find.json' if '$job' == 'find' else 'e2e/cut/conf.json' if os.path.exists('e2e/cut/conf.json') else 'e2e/cut/pick.json'
           k = len(json.load(open(f)))
-          print(max(1, min(4, math.ceil(k / 5)) if '$job' == 'find' else min(12, math.ceil(k / 8))))")
+          print(1 if '$job' == 'rest' else max(1, min(4, math.ceil(k / 5)) if '$job' == 'find' else min(12, math.ceil(k / 8))))")
           echo "shards=$(python3 -c "import json;print(json.dumps([f'{i}/$n' for i in range($n)]))")" >> "$GITHUB_OUTPUT"
           echo "job=$job" >> "$GITHUB_OUTPUT"
   work:

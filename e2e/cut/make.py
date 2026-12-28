@@ -11,7 +11,7 @@ W8 = '/tmp/big-lama.pt'
 if not os.path.exists(W8): urllib.request.urlretrieve('https://github.com/enesmsahin/simple-lama-inpainting/releases/download/v0.1.0/big-lama.pt', W8)
 net = torch.jit.load(W8, map_location='cpu').eval()
 import look          # reads the photos (into results/look)
-import cut
+import cut, lines
 def lama(im, hole):
     h, w = hole.shape; H, W = (h + 7) // 8 * 8, (w + 7) // 8 * 8
     x = np.pad(im, ((0, H - h), (0, W - w), (0, 0)), 'symmetric').astype(np.float32) / 255; m = np.pad(hole, ((0, H - h), (0, W - w)), 'symmetric').astype(np.float32)
@@ -42,7 +42,7 @@ for id in look.ids:
     t0 = time.time()
     try:
         p = cut.load(look.OUT, n); cut.tidy(p, c, fill); cut.extend(p, c, fill); ls = cut.layers(p, c, fill); f = cut.facts(id, c, look.meta[n], p)
-        big = cut.pack(p, c, ls, f, f'{OUT}/{n}.pic', q=c.get('q', 80)); small = cut.pack(p, c, ls, f, f'{OUT}/{n}.s.pic', q=74, scale=.56)
+        big = cut.pack(p, c, ls, f, f'{OUT}/{n}.pic', q=c.get('q', 80)); small = cut.pack(p, c, ls, f, f'{OUT}/{n}.s.pic', q=74, scale=.56); lines.fix(f'{OUT}/{n}.pic')
         print('MADE', id, c['cuts'], big['size'] // 1024, small['size'] // 1024, 'KB', big['lamps'], 'lamps', [(a, float(b)) for a, b in big['parts']], f'{time.time() - t0:.0f}s', flush=True)
     except Exception as e:
         import traceback; traceback.print_exc(); print(id, 'FAILED', e, flush=True)
