@@ -3,6 +3,9 @@ import { css, type Light, lin, mixLight, type RGB } from './light';
 import { clamp, ease, mix } from './math';
 import { FS_FLAT, FS_LAMP, FS_MIST, FS_PHOTO, FS_SKY, FS_WORDS, VS, VS_FLAT, VS_LAMP } from './glsl';
 
+/** How much more moonlight there is where no lamps are: the land would be too dark to make out otherwise. */
+const MOONLIT = 1.3;
+
 /** Left, bottom, right and top, in picture heights: 0 is the foot of the picture, across is measured from the middle. */
 export type Box = [number, number, number, number];
 export type PhotoLayer = {
@@ -22,7 +25,7 @@ export type MistLayer = { kind: 'mist'; z: number; y: number; h: number; amount:
 export type Layer = PhotoLayer | WordsLayer | MistLayer;
 /** A window that lights up after dark: which part of the photo it's in, how big (in photo widths), where (0..1 from the bottom left), and its turn to come on. */
 export type Lamp = { part: number; size: number; x: number; y: number; order: number };
-export type Bits = { parts: TexImageSource[]; map: TexImageSource; lamps?: Lamp[]; close: () => void };
+export type Bits = { parts: TexImageSource[]; map?: TexImageSource; lamps?: Lamp[]; close: () => void };
 export type Flock = { n: number; y: number; z: number; size: number; speed: number };
 export type Scene = {
   id: string;
@@ -37,11 +40,13 @@ export type Scene = {
   birds?: Flock;
   /** The light to change to as this picture comes up. */
   light?: () => Light;
+  /** Only a name in its sky, until the photo is here. */
+  bare?: boolean;
 };
 
-type Item = { l: Layer; box: Box; tex?: WebGLTexture; lamps?: { vao: WebGLVertexArrayObject; buf: WebGLBuffer; n: number }; delay: number };
+type Item = { l: Layer; box: Box; tex?: WebGLTexture; lamps?: { vao: WebGLVertexArrayObject; buf: WebGLBuffer; n: number }; delay: number; born?: number };
 type Prog = { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> };
-type Set = { scene: Scene; items: Item[]; map?: WebGLTexture; hor: number; lights: { foot: number; flood: number }; born: number; dying: number | null };
+type Set = { scene: Scene; items: Item[]; map?: WebGLTexture; hor: number; lights: { foot: number; flood: number }; born: number; dying: number | null; from?: number };
 type Kind = 'photo' | 'sky' | 'words' | 'mist' | 'flat' | 'lamp';
 
 const FOCUS = 0.45;
@@ -403,8 +408,8 @@ export class Stage {
     this.hot(1600);
     this.kick();
   }
-  /** Turn to a scene once its photo is here. 'turn' folds the old one down as the new one stands up. */
-  async show(scene: Scene, how: 'turn' | 'cut' = 'turn'): Promise<void> {
+  /** Turn to a scene once its photo is here. 'turn' folds the old one down as the new one stands up; 'rise' keeps the name that is standing and puts the rest up in front of it. */
+  async show(scene: Scene, how: 'turn' | 'cut' | 'rise' = 'turn'): Promise<void> {
     this.asleep = null;
     const mine = ++this.asked;
     let bits: Bits;
@@ -425,9 +430,8 @@ export class Stage {
     });
     this.sets.push(set);
     // One layer per frame, so the page never stutters.
-    this.queue.push(() => {
-      set.map = this.upload(this.gl.createTexture()!, bits.map, {});
-    });
+    const map = bits.map;
+    if (map) this.queue.push(() => (set.map = this.upload(this.gl.createTexture()!, map, {})));
     for (const it of set.items) {
       const l = it.l;
       if (l.kind === 'words') this.queue.push(() => (it.tex = this.setType(l)));
@@ -440,12 +444,19 @@ export class Stage {
     this.queue.push(() => {
       bits.close();
       const now = this.time();
-      const calm = how !== 'turn' || !!this.o.still;
+      const calm = how === 'cut' || !!this.o.still;
+      const first = this.sets.length === 1;
+      const named = how === 'rise' ? this.sets.find((s) => s !== set && s.scene.bare && s.born && s.dying === null) : undefined;
+      const rise = how === 'rise' && (first || !!named);
       this.hot(2400);
       this.put.clear();
-      for (const s of this.sets) if (s !== set && s.dying === null) s.dying = calm ? now - 9 : now;
-      const first = this.sets.length === 1;
-      set.born = calm ? now - 9 : now + (first ? 0 : this.turn * 0.34);
+      for (const s of this.sets) if (s !== set && s.dying === null) s.dying = calm || s === named ? now - 9 : now;
+      set.born = calm ? now - 9 : now + (first || rise ? 0 : this.turn * 0.34);
+      if (rise) {
+        // The name goes on standing up from where it had got to.
+        for (const it of set.items) if (it.l.kind === 'words') it.born = named ? named.born : now - 9;
+        set.from = named?.hor;
+      }
       if (scene.light) this.setLight(scene.light(), !first && !calm);
       if (!this.readySaid) {
         this.readySaid = true;
@@ -641,7 +652,7 @@ export class Stage {
       const e = v * v;
       return { up: 1 - clamp(e * 1.4), fold: e * 1.5, a: v >= 1 ? 0 : 1 };
     }
-    let v = (now - set.born - it.delay * this.turn * 0.55) / (this.turn * 0.95);
+    let v = (now - (it.born ?? set.born) - it.delay * this.turn * 0.55) / (this.turn * 0.95);
     if (this.build_ !== null) {
       // It goes up from the back to the front.
       if (it.delay > this.build_ + 0.001) return { up: 0, fold: 1.55, a: 0 };
@@ -668,13 +679,14 @@ export class Stage {
     this.common(pr, t);
     const H = this.half() + 0.05;
     this.stay(u, [-H, 0, H, 1.02]);
+    const hor = set.from === undefined ? set.hor : mix(set.from, set.hor, ease(clamp((this.time() - set.born) / 0.7)));
     this.set3(u.uTop, L.top);
     this.set3(u.uMidC, L.mid);
     this.set3(u.uHor, L.hor);
     this.set3(u.uNear, L.near);
     this.set3(u.uDisc, lin(L.disc));
     gl.uniform4f(u.uSun, L.sun.x + this.cam.x * 0.012, L.sun.y, L.sun.r, L.moon ? 1 : 0);
-    gl.uniform4f(u.uSky, L.glow, clamp((14 - L.alt) / 10), L.stars, set.hor);
+    gl.uniform4f(u.uSky, L.glow, clamp((14 - L.alt) / 10), L.stars, hor);
     gl.uniform1f(u.uPhase, L.phase);
     gl.uniform2f(u.uCam, this.cam.x, this.cam.y);
     this.tex(2, this.clouds, u.uCloud);
@@ -685,7 +697,7 @@ export class Stage {
     gl.uniform4f(u.uClouds, this.hasClouds ? [0.78 - 0.3 * L.night, 0.95, 1][row] : 0, [0.05, 0.3 - 0.9 * clamp(g - 0.12, 0, 0.3), 0][row], g, this.o.still ? 0 : 0.0011);
     this.set3(u.uCloudLit, L.cloud);
     this.set3(u.uCloudLow, L.cloudLow);
-    gl.uniform4f(u.uCloudAt, 0.4, 0.55, 0.325 / Math.max(0.2, 1 - set.hor), (2 - row) / 3 + 0.004);
+    gl.uniform4f(u.uCloudAt, 0.4, 0.55, 0.325 / Math.max(0.2, 1 - hor), (2 - row) / 3 + 0.004);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 26);
   }
 
@@ -731,7 +743,9 @@ export class Stage {
       const lift = it.box[1] + 0.05;
       this.stay(u, it.box, p, st.fold, live && lift > 0 && l.at[1] > 0.004 ? lift / (it.box[3] - it.box[1]) : 0);
       gl.uniform4f(u.uAt, l.at[0], l.at[1], l.at[2], l.at[3]);
-      this.set3(u.uGain, L.gain);
+      // Where no lamps light the place up, moonlight has to do all the work.
+      const moonlit = 1 + MOONLIT * clamp((L.night - 0.8) / 0.2) * clamp(1 - set.lights.flood);
+      this.set3(u.uGain, [L.gain[0] * moonlit, L.gain[1] * moonlit, L.gain[2] * moonlit]);
       this.set3(u.uFill, L.fill);
       this.set3(u.uAir, L.air);
       this.set3(u.uLamp, L.lamp);

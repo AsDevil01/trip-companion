@@ -37,6 +37,11 @@ export function World({ id, place, name, local, at, height, lit = 1, build = nul
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const stage = useRef<Stage | null>(null);
   const [up, setUp] = useState(false);
+  /** The name stands alone in its sky: its photo is still on the way, or can't come. */
+  const [bare, setBare] = useState(false);
+  // The plain name only shows when the picture is taking its time, or isn't coming.
+  const [late, setLate] = useState(false);
+  const isLate = useRef(false);
   // Bumped when the browser takes the graphics away, to start again with a fresh canvas.
   const [life, setLife] = useState(0);
   const calm = useReduceMotion();
@@ -83,8 +88,9 @@ export function World({ id, place, name, local, at, height, lit = 1, build = nul
         let tries = 0;
         /** What has been asked for, and what is standing. */
         let asked: { id: string; place: string; name?: string; local?: string; small: boolean } | null = null;
-        let shown: { pic: Pic; w: typeof want.current } | null = null;
+        let shown: { pic: Pic | null; w: typeof want.current } | null = null;
         let turnNo = 0;
+        let soon = 0;
         let greyed = 0;
         const half = () => el.clientWidth / Math.max(1, el.clientHeight) / 2;
         const options = (w = want.current) => ({
@@ -94,11 +100,11 @@ export function World({ id, place, name, local, at, height, lit = 1, build = nul
           roof: w.roof === undefined ? undefined : 1 - ((1 - w.roof) * w.height) / Math.max(1, el.clientHeight),
           scale: tier === 'high' ? 1 : 0.62,
         });
-        const lightOf = (pic: Pic, w = want.current) => {
+        const lightOf = (pic: Pic | null, w = want.current) => {
           greyed = w.grey;
-          return cloudy(lightAt(w.t ? new Date(w.t) : new Date(), w.at[0], w.at[1], k.lookOf(pic.facts, half(), options(w))), w.grey);
+          return cloudy(lightAt(w.t ? new Date(w.t) : new Date(), w.at[0], w.at[1], pic ? k.lookOf(pic.facts, half(), options(w)) : k.bareLook(half(), options(w))), w.grey);
         };
-        const make = (pic: Pic, w: typeof want.current) => ({ ...k.sceneOf(pic, options(w)), light: () => lightOf(pic) });
+        const make = (pic: Pic | null, w: typeof want.current) => ({ ...(pic ? k.sceneOf(pic, options(w)) : k.bareOf(options(w))), light: () => lightOf(pic) });
         const st = new k.Stage({
           canvas: cv,
           quality: tier === 'high' ? 'high' : 'low',
@@ -115,10 +121,15 @@ export function World({ id, place, name, local, at, height, lit = 1, build = nul
         stage.current = st;
         const relight = (smooth: boolean) => shown && st.setLight(lightOf(shown.pic, { ...want.current, at: shown.w.at }), smooth);
         const again = () => {
-          asked = shown ? { id: shown.w.id, place: shown.w.place, name: shown.w.name, local: shown.w.local, small: small() } : null;
-          update();
+          asked = shown?.pic ? { id: shown.w.id, place: shown.w.place, name: shown.w.name, local: shown.w.local, small: small() } : null;
+          update(true);
         };
-        function update() {
+        const put = (pic: Pic | null, w: typeof want.current, how: 'turn' | 'cut' | 'rise') => {
+          shown = { pic, w };
+          setBare(!pic);
+          void st.show(make(pic, w), how);
+        };
+        function update(retrying = false) {
           if (!live) return;
           const w = want.current;
           st.setBuild(w.build);
@@ -136,22 +147,35 @@ export function World({ id, place, name, local, at, height, lit = 1, build = nul
           asked = { id: w.id, place: w.place, name: w.name, local: w.local, small: small() };
           const mine = ++turnNo;
           window.clearTimeout(retry);
+          window.clearTimeout(soon);
+          if (!retrying) tries = 0;
+          const named = () => !!shown && !shown.pic && shown.w.id === w.id && shown.w.name === w.name;
+          // A photo that takes a moment, or can't come: turn to the place's name in its own sky, and stand the photo up when it's here.
+          const nameFirst = () =>
+            letters(w.name, w.local).then(() => {
+              if (live && mine === turnNo && !first && !sharper && w.name && !named()) put(null, w, still ? 'cut' : 'turn');
+            });
+          if (!first && !sharper) soon = window.setTimeout(nameFirst, 420);
           // The new name's letters have to be here before it can be set.
           Promise.all([getPic(w.id, asked.small), letters(w.name, w.local)])
             .then(([pic]) => {
               if (!live || mine !== turnNo) return;
+              window.clearTimeout(soon);
               tries = 0;
-              shown = { pic, w };
-              void st.show(make(pic, w), sharper ? 'cut' : first && (w.build !== null || still) ? 'cut' : 'turn');
+              // A name that is already standing stays where it is, whether it was drawn or still plain text.
+              const stands = first ? isLate.current && !!w.name : named();
+              put(pic, w, sharper || still || (first && w.build !== null) ? 'cut' : stands ? 'rise' : 'turn');
             })
             .catch(() => {
               // No photo: the sky and the name stay, and it tries again in a while.
               if (!live || mine !== turnNo) return;
+              window.clearTimeout(soon);
+              void nameFirst();
               asked = null;
               if (tries++ < 5) retry = window.setTimeout(again, 2500 * tries);
             });
         }
-        apply.current = update;
+        apply.current = () => update();
         const back = () => !asked && again();
         window.addEventListener('online', back);
 
@@ -214,6 +238,7 @@ export function World({ id, place, name, local, at, height, lit = 1, build = nul
           eye.disconnect();
           window.clearTimeout(nap);
           window.clearTimeout(retry);
+          window.clearTimeout(soon);
           window.clearInterval(clock);
           window.removeEventListener('online', back);
           window.removeEventListener('deviceorientation', tilt);
@@ -235,10 +260,14 @@ export function World({ id, place, name, local, at, height, lit = 1, build = nul
   }, [life, calm]);
 
   const [lay, setLay] = useState<Lay | null>(null);
-  // The plain name only shows when the picture is taking its time, or isn't coming.
-  const [late, setLate] = useState(false);
   useEffect(() => {
-    const t = setTimeout(() => setLate(true), gpuTier() === 'none' ? 0 : 1400);
+    const t = setTimeout(
+      () => {
+        isLate.current = true;
+        setLate(true);
+      },
+      gpuTier() === 'none' ? 0 : 1400,
+    );
     return () => clearTimeout(t);
   }, []);
   useEffect(() => {
@@ -291,13 +320,13 @@ export function World({ id, place, name, local, at, height, lit = 1, build = nul
   const flat = gpuTier() === 'none';
   return (
     <View style={[{ height, overflow: 'hidden' }, style]}>
-      <div ref={box} role="img" aria-label={label ?? (WHAT[id] ? `Photo: ${WHAT[id]}` : place)} data-world={up ? 'up' : 'wait'} data-place={id} {...touch} style={{ position: 'absolute', inset: 0, backgroundImage: sky(plain), touchAction: 'pan-y', userSelect: 'none' }}>
+      <div ref={box} role="img" aria-label={label ?? (WHAT[id] && !bare ? `Photo: ${WHAT[id]}` : place)} data-world={up ? 'up' : 'wait'} data-place={id} {...touch} style={{ position: 'absolute', inset: 0, backgroundImage: sky(plain), touchAction: 'pan-y', userSelect: 'none' }}>
         {flat ? null : <canvas key={life} ref={canvas} aria-hidden style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', opacity: up ? 1 : 0, transition: 'opacity 160ms linear' }} />}
       </div>
       {name ? <Name name={name} local={local} lay={lay} height={height} ink={css(plain.text)} seen={!up && late} /> : null}
       {flat ? <Flat id={id} name={name} local={local} base={base} roof={roof} light={plain} box={box} /> : null}
       <div aria-hidden style={{ position: 'absolute', left: 0, right: 0, bottom: -1, height: '27%', minHeight: 40, backgroundImage: ground(plain), pointerEvents: 'none' }} />
-      {note && WHAT[id] ? (
+      {note && WHAT[id] && !bare ? (
         <div aria-hidden style={{ position: 'absolute', right: 12, bottom: 5, left: 12, textAlign: 'right', fontFamily: 'Anek_500, system-ui, sans-serif', fontSize: 10.5, lineHeight: '13px', color: 'rgba(255,255,255,0.72)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', pointerEvents: 'none' }}>
           {`Photo: ${WHAT[id]}`}
         </div>

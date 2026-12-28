@@ -88,6 +88,8 @@
       html[data-bar] [data-nav] {
         position: fixed !important;
       }
+      /* Anek sets its words close together. A hair more room keeps small words apart. */
+      [dir='auto'], #tc-splash p { word-spacing: 0.05em; }
       /* A clear ring for people who move with the keyboard, none for taps. */
       :focus-visible { outline: 2.5px solid #f0a63c; outline-offset: 2px; }
       textarea:focus-visible, input:focus-visible, [role="dialog"]:focus-visible { outline: none; }
@@ -232,6 +234,15 @@
       </div>
       <p>Trips with friends, planned in a minute.</p>
     </div>
-    <script>setTimeout(function () { document.body.classList.add('tc-ready'); }, 20000);</script>
+    <script>
+      // Never left standing over an app that is up. Without one it stays, and says why.
+      setTimeout(function look() {
+        if (document.getElementById('root').children.length) return document.body.classList.add('tc-ready');
+        var p = document.querySelector('#tc-splash p');
+        p.style.fontFamily = 'Anek_400, system-ui, sans-serif';
+        p.textContent = 'The connection is slow. Still loading, no need to reload.';
+        setTimeout(look, 2000);
+      }, 20000);
+    </script>
   </body>
 </html>

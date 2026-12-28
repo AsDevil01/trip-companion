@@ -20,6 +20,9 @@ export function fileOf(id: string, small: boolean): string {
 }
 
 const held = new Map<string, Promise<Pic>>();
+const here = new Set<string>();
+/** Whether a place's photo has arrived, so that turning to it doesn't wait. */
+export const havePic = (id: string) => here.has(fileOf(id, true)) || here.has(fileOf(id, false));
 /** A place's photo. The last few are kept in memory; the browser and the offline store keep the rest. */
 export function getPic(id: string, small = false): Promise<Pic> {
   const url = fileOf(id, small);
@@ -36,8 +39,15 @@ export function getPic(id: string, small = false): Promise<Pic> {
     })
     .then(read);
   held.set(url, job);
-  job.catch(() => held.delete(url));
-  if (held.size > 10) held.delete(held.keys().next().value as string);
+  job.then(
+    () => held.has(url) && here.add(url),
+    () => held.delete(url),
+  );
+  if (held.size > 10) {
+    const oldest = held.keys().next().value as string;
+    held.delete(oldest);
+    here.delete(oldest);
+  }
   return job;
 }
 

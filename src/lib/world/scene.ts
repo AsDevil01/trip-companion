@@ -30,6 +30,19 @@ export const horizonOf = (f: Facts, half: number, o: SceneOptions = {}) => {
 /** What the light needs to know about a picture of this shape. */
 export const lookOf = (f: Facts, half: number, o: SceneOptions = {}): Look => ({ horizon: horizonOf(f, half, o), faces: f.faces, moon: moonSpot(f, placed(f, half, o), half, !!o.words, o.base), half });
 
+/** The name alone in its sky, while its photo is on the way or can't come. */
+export const bareOf = (o: SceneOptions = {}): Scene => ({
+  id: 'bare',
+  bare: true,
+  horizon: () => 0.36,
+  open: async () => ({ parts: [], close: () => {} }),
+  lights: () => ({ foot: 0, flood: 0 }),
+  water: 0,
+  layers: (half) => (o.words ? [wordsLayer(o.words, { half, base: o.base, roof: o.roof })] : []),
+});
+/** What the light needs to know about that. */
+export const bareLook = (half: number, o: SceneOptions = {}): Look => ({ half, moon: moonSpot({}, [-half, 0, half, 1], half, !!o.words, o.base) });
+
 export function sceneOf(pic: Pic, o: SceneOptions = {}): Scene {
   const f = pic.facts;
   const whole = (half: number) => placed(f, half, o);

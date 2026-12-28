@@ -198,7 +198,7 @@ export default function Join() {
   // The invite opens big: the place fills the screen, so the first look sells the trip.
   // With the keyboard up, or on a very small phone, it gives way to the name box and the buttons.
   const wide = width >= 760;
-  const picture = Math.max(height < 600 ? 150 : 320, height - (already || profile?.name ? 300 : 366) - insets.bottom);
+  const picture = Math.max(height < 360 ? 84 : height < 600 ? 150 : 320, height - (already || profile?.name ? 300 : 366) - insets.bottom);
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: ground }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">

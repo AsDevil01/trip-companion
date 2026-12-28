@@ -138,7 +138,7 @@ export function clear(f: Facts, b: Box, half: number, name: { left: number; wide
 }
 
 /** Open sky for the moon in a picture of this shape: beside what it's of and below the name, or up beside the name. */
-export function moonSpot(f: Facts, [x0, y0, x1, y1]: Box, half: number, words: boolean, base = 0.655): [number, number] {
+export function moonSpot(f: Pick<Facts, 'moon' | 'line'>, [x0, y0, x1, y1]: Box, half: number, words: boolean, base = 0.655): [number, number] {
   if (f.moon) return f.moon;
   const line = f.line ?? [];
   const land = (x: number) => {

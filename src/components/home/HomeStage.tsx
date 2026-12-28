@@ -12,6 +12,7 @@ import { useChrome } from '@/lib/chrome';
 import { gpuTier } from '@/lib/gpu';
 import { useGrow } from '@/lib/grow';
 import { useReduceMotion } from '@/lib/motion';
+import { havePic } from '@/lib/world/load';
 import { sceneFor } from '@/lib/world/match';
 import { clockAt } from '@/lib/world/names';
 import { modeIn, peopleIn } from '@/lib/world/read';
@@ -176,19 +177,25 @@ export function HomeStage({
   const auto = !touched && !quiet && !calm && !text && web && ['high', 'low'].includes(gpuTier());
   const turned = useRef(0);
   const go = useRef(onIndex);
+  const ids = useRef<string[]>([]);
   useEffect(() => {
     go.current = onIndex;
+    ids.current = pages.map((p) => p.id);
   });
   useEffect(() => {
     if (!auto || pages.length < 3 || turned.current > 3) return;
-    const t = setTimeout(
-      () => {
-        if (document.visibilityState !== 'visible') return;
-        turned.current += 1;
-        go.current(turned.current > 3 ? 0 : index + 1, 'auto');
-      },
-      turned.current ? 5200 : 6500,
-    );
+    const on = turned.current >= 3 ? 0 : (index + 1) % pages.length;
+    const turnIt = () => {
+      if (document.visibilityState !== 'visible') return;
+      // Not to a photo that isn't here yet: on a slow connection the first one simply stays.
+      if (!havePic(ids.current[on])) {
+        t = setTimeout(turnIt, 1500);
+        return;
+      }
+      turned.current += 1;
+      go.current(on, 'auto');
+    };
+    let t = setTimeout(turnIt, turned.current ? 5200 : 6500);
     return () => clearTimeout(t);
   }, [auto, index, pages.length]);
 

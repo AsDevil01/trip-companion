@@ -1900,7 +1900,7 @@ if (want('more')) {
       await L.waitForURL(/\/travel/, { timeout: 15000 });
       await L.getByText('Tomorrow, day 1').first().waitFor({ timeout: 25000 });
       const t = await text(L);
-      check('the evening you leave: Today is about the ride', /Leaves at/.test(t) && /Leaves in/.test(t) && /Tomorrow, day 1/.test(t) && /Directions/.test(t), t.slice(0, 300));
+      check('the evening you leave: Today is about the ride', /Leaves at/.test(t) && /Leaves in|should be leaving now/.test(t) && /Tomorrow, day 1/.test(t) && /Directions/.test(t), t.slice(0, 300));
       await sleep(1500);
       await shot(L, 'leaving-today');
       await L.close();
