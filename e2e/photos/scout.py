@@ -13,22 +13,25 @@ UA = {'User-Agent': 'TripCompanionPhotos/1.0 (https://github.com/AsDevil01/trip-
 OK = re.compile(r'^(cc0|public domain|pd|cc[- ]by(-sa)?([- ]\d|$))', re.I)
 strip = lambda s: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', s or ''))).strip()
 
-def fetch(url, tries=6):
+waits = {}
+def fetch(url, tries=16):
     for k in range(tries):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
                 return r.read()
         except urllib.error.HTTPError as e:
+            waits[e.code] = waits.get(e.code, 0) + 1
             if e.code not in (429, 500, 502, 503): return None
-            time.sleep(float(e.headers.get('retry-after') or 0) or 5 * (k + 1))
+            time.sleep(max(float(e.headers.get('retry-after') or 0), min(40, 2.5 * (k + 1))))
         except Exception:
-            time.sleep(3)
+            time.sleep(4)
+    print('  gave up on', url[:140], flush=True)
     return None
 
 def search(s, n):
     p = dict(action='query', format='json', formatversion=2, generator='search', gsrsearch=s, gsrnamespace=6, gsrlimit=n, prop='imageinfo', iiprop='url|size|mime|extmetadata', iiurlwidth=500, iiextmetadatafilter='LicenseShortName|LicenseUrl|Artist|ImageDescription|DateTimeOriginal|Assessments')
     b = fetch('https://commons.wikimedia.org/w/api.php?' + urllib.parse.urlencode(p))
-    time.sleep(.7)
+    time.sleep(1.1)
     return sorted(((json.loads(b).get('query') or {}).get('pages', []) if b else []), key=lambda p: p.get('index', 99))
 
 only = [s.strip() for s in open(os.path.join(os.path.dirname(__file__), 'only.txt'))] if os.path.exists(os.path.join(os.path.dirname(__file__), 'only.txt')) else []
@@ -45,12 +48,13 @@ for pl in only:
             lic = g('LicenseShortName'); ar = i['width'] / i['height']
             if i.get('mime') not in ('image/jpeg', 'image/png', 'image/webp') or not OK.match(lic) or ar < 1.2 or ar > 4: continue
             got[t] = dict(t=t, w=i['width'], h=i['height'], lic=lic, licurl=g('LicenseUrl'), by=g('Artist')[:120], desc=g('ImageDescription')[:200], date=g('DateTimeOriginal')[:20], good=good, qi=qi, rank=p.get('index', 99), thumb=i.get('thumburl', ''), url=i['url'], page=i['descriptionurl'])
-    for qi, q in enumerate(Q[pl]): add(q, qi, 1, 14)
     for qi, q in enumerate(Q[pl]):
-        if qi == 0 or len(got) < 26: add(q, qi, 0, 14)
+        if qi < 3 or len(got) < 20: add(q, qi, 1, 16)
+    for qi, q in enumerate(Q[pl]):
+        if (qi == 0 and len(got) < 34) or len(got) < 24: add(q, qi, 0, 16)
     # The view I'd like best first, but a few of every view.
     cand[pl] = sorted(got.values(), key=lambda c: c['rank'] + c['qi'] * 3 + (0 if c['good'] else 7))[:34]
-    print(pl, len(cand[pl]), sum(c['good'] for c in cand[pl]), flush=True)
+    print(pl, len(cand[pl]), sum(c['good'] for c in cand[pl]), waits, flush=True)
 
 def thumb(c):
     b = fetch(c['thumb'])
@@ -86,7 +90,7 @@ def row(pl):
     l = [c for c in cand[pl] if c['im'] is not None]
     # Room for the name: some open sky across the top.
     good = [c for c in l if .12 <= c['sky'] <= .82 and c['top'] > .8]
-    rest = [c for c in l if c not in good and c['sky'] > .06]
+    rest = [c for c in l if c not in good and c['sky'] > .04]
     pick = (good + rest)[:18]
     cand[pl] = pick
     im = Image.new('RGB', (N * (TW + 4), 20 + 3 * (TH + 14)), (24, 24, 28)); d = ImageDraw.Draw(im)
