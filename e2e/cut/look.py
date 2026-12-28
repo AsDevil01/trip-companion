@@ -41,7 +41,7 @@ def depth(im, side):
 def matte(im, sky, d):
     """How much of each pixel is sky, from what colour the sky is just there. im: float 0..1, sky: probability 0..1."""
     H, W = sky.shape
-    core = ((sky > .92) & (d < .04)).astype(np.uint8); land = ((sky < .06) & (d > .012)).astype(np.uint8)
+    core = ((sky > .9) & (d < .05)).astype(np.uint8); land = ((sky < .06) & (d > .008)).astype(np.uint8)
     n, lab, st, _ = cv2.connectedComponentsWithStats(core); keep = np.isin(lab, [i for i in range(1, n) if st[i, 4] > H * W * .0006]); core = (keep & (core > 0)).astype(np.uint8)
     r = max(3, round(W / 260)); k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
     core = cv2.erode(core, k); land = cv2.erode(land, k)
@@ -61,7 +61,8 @@ def matte(im, sky, d):
     B = spread(core, [r * 2.0, r * 6.0, r * 24.0, r * 90.0]); F = spread(land, [r * 1.2, r * 4.0, r * 16.0, r * 80.0])
     v = B - F; a = ((im - F) * v).sum(2) / np.maximum((v * v).sum(2), 2e-3); a = np.clip(a, 0, 1)
     # Close to the sky's own colour is sky, whatever the land behind it looks like.
-    dist = np.sqrt(((im - B) ** 2).sum(2)); near = np.exp(-(dist / .06) ** 2)
+    apart = np.clip((np.sqrt((v * v).sum(2)) - .1) / .16, 0, 1); apart = cv2.GaussianBlur(apart, (0, 0), r * 2.)
+    dist = np.sqrt(((im - B) ** 2).sum(2)); near = np.exp(-(dist / .06) ** 2) * apart
     a = np.maximum(a * .85, near)
     known = np.full((H, W), -1, np.float32); known[core > 0] = 1; known[land > 0] = 0
     band = known < 0
@@ -71,6 +72,8 @@ def matte(im, sky, d):
     out = np.where(band, np.clip(out * 1.18 - .07, 0, 1) * np.clip(prior * 3.2, 0, 1) + (1 - np.clip(prior * 3.2, 0, 1)) * np.where(near > .8, near, 0), out)
     up = cv2.dilate(core, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (8 * r + 1, 8 * r + 1)))
     out = np.where((known == 0) & (up > 0) & (near > .86), near, out)
+    plain = cv2.GaussianBlur(np.clip((sky - .3) / .4, 0, 1), (0, 0), r * .9)
+    out = out * apart + plain * (1 - apart)
     return out.astype(np.float32), B
 
 meta = {}
@@ -97,12 +100,13 @@ for id in ids:
         A = np.stack([a.ravel(), np.ones(a.size)], 1)[::97]; k = np.linalg.lstsq(np.stack([c.ravel()[::97], np.ones(len(A))], 1), a.ravel()[::97], rcond=None)[0]
         c2 = c * k[0] + k[1]; s = w / 60
         d = cv2.GaussianBlur(a, (0, 0), s) + c2 - cv2.GaussianBlur(c2, (0, 0), s)
-        d = d - np.percentile(d, .2); d = np.clip(d / np.percentile(d, 99.9), 0, 1).astype(np.float32)
         x = im.resize((round(w * 640 / max(w, h)), round(h * 640 / max(w, h))), Image.LANCZOS) if max(w, h) > 640 else im
         with torch.no_grad(): lg = snet(**sproc(images=x, return_tensors='pt')).logits[0].softmax(0)
         cls = cv2.resize(lg.argmax(0).numpy().astype(np.uint8), (w // 3, h // 3), interpolation=cv2.INTER_NEAREST)
         g = lambda k: cv2.resize(sum(lg[j] for j in k).numpy(), (w, h), interpolation=cv2.INTER_LINEAR)
-        sky = g([2]); water = g([21, 26, 60, 128, 113, 109]); built = g([1, 25, 48, 84, 0, 61, 79, 85, 42])
+        sky = g([2]); far = d[sky > .92]; zero = np.percentile(far, 80) if far.size > w * h * .01 else np.percentile(d, .2)
+        d = np.clip((d - zero) / max(1e-6, np.percentile(d, 99.9) - zero), 0, 1).astype(np.float32)
+        water = g([21, 26, 60, 128, 113, 109]); built = g([1, 25, 48, 84, 0, 61, 79, 85, 42])
         rgb = np.asarray(im, np.float32) / 255
         al, B = matte(rgb, sky, d)
         # Taken out of the sky, edge pixels lose the sky's colour too.
