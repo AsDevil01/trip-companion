@@ -32,7 +32,7 @@ jobs:
       - name: Get the tools
         if: hashFiles('e2e/photos/requirements.txt') != ''
         run: |
-          grep -qx check e2e/photos/job.txt || pip install -q --extra-index-url https://download.pytorch.org/whl/cpu -r e2e/photos/requirements.txt
+          grep -qx check e2e/photos/job.txt || pip install -q -r e2e/photos/requirements.txt
       - name: Do the job
         run: |
           set -o pipefail
