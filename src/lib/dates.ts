@@ -54,6 +54,19 @@ export function longWeekends(today = isoDay(new Date()), max = 6): LongWeekend[]
     .slice(0, max);
 }
 
+/** What the example trips say: the next holiday weekend that still leaves time to plan, the one after it, and next month. */
+export function exampleDates(today = isoDay(new Date())) {
+  const all = longWeekends(today, 8);
+  const ahead = all.filter((w) => w.start >= addDays(today, 10));
+  const [a, b] = ahead.length ? ahead : all;
+  const now = parseDay(today) ?? new Date();
+  return {
+    next: a?.label ?? 'New Year',
+    later: (b ?? a)?.label ?? 'New Year',
+    month: new Date(now.getFullYear(), now.getMonth() + 1, 1).toLocaleString('en-IN', { month: 'long' }),
+  };
+}
+
 /** Each day of a long weekend, for a calendar: the holiday, days you'd need to take off, and the weekend. */
 export function weekendDays(w: LongWeekend): { date: string; kind: 'holiday' | 'weekend' | 'leave' }[] {
   const out: { date: string; kind: 'holiday' | 'weekend' | 'leave' }[] = [];

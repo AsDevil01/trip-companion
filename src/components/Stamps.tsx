@@ -18,11 +18,19 @@ const when = (s: string | null) => {
   return d ? `${String(d.getDate()).padStart(2, '0')} ${M[d.getMonth()]} ${d.getFullYear()}` : 'DATE OPEN';
 };
 
+/** A long name keeps the whole words that fit: "KATHMANDU AND POKHARA" is stamped "KATHMANDU". */
+function short(name: string) {
+  let out = name.trim();
+  while (out.length > 17 && out.includes(' ')) out = out.slice(0, out.lastIndexOf(' ')).replace(/[\s,&]+(AND|OF|THE)?$/, '');
+  return out.length > 20 ? `${out.slice(0, 19)}.` : out;
+}
+
 /** One stamp. The shape and tilt come from its place in the row, so each looks pressed by a different officer. */
 function One({ s, i, ink }: { s: Stamp; i: number; ink: string }) {
-  const name = s.place.toUpperCase();
-  const size = Math.min(22, 172 / Math.max(6, name.length));
+  const name = short(s.place.toUpperCase());
   const kind = i % 4;
+  // As large as the shape has room for. The letters are about half as wide as they are tall.
+  const size = Math.min(22, (kind === 1 ? 66 : 84) / (0.47 * name.length));
   const dash = s.over ? undefined : '3.5 3';
   const line = { stroke: ink, fill: 'none' as const, strokeWidth: 2, strokeDasharray: dash };
   const thin = { ...line, strokeWidth: 1 };
@@ -53,7 +61,7 @@ function One({ s, i, ink }: { s: Stamp; i: number; ink: string }) {
             {s.over ? 'ARRIVED' : 'PLANNED'}
           </SvgText>
           <SvgText x={58} y={51} textAnchor="middle" fontFamily={face} fontSize={size} fill={ink}>
-            {name.length > 16 ? `${name.slice(0, 15)}.` : name}
+            {name}
           </SvgText>
           <SvgText x={58} y={64} textAnchor="middle" fontFamily="Anek_700" fontSize={9.5} fill={ink}>
             {when(s.date)}

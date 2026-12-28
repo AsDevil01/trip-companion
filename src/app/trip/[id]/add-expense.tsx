@@ -235,7 +235,7 @@ export default function AddExpense() {
                     placeholderTextColor={c.textSecondary}
                     keyboardType="decimal-pad"
                     accessibilityLabel={`${m.name}'s part`}
-                    style={[type.body, { color: c.text, flex: 1, outlineStyle: 'none', padding: 0 } as object]}
+                    style={[type.body, { color: c.text, flex: 1, minWidth: 0, outlineStyle: 'none', padding: 0 } as object]}
                   />
                 </View>
               </View>

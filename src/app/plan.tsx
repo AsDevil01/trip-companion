@@ -9,7 +9,7 @@ import { parseTrip } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { useDictation } from '@/lib/voice';
-import { longWeekends } from '@/lib/dates';
+import { exampleDates, longWeekends } from '@/lib/dates';
 import { addDays, compactRange, day, inr, isoDay, nextWeekend, nightsBetween, parseDay, range } from '@/lib/format';
 import { CITIES, ideasFrom, themeForPlace } from '@/lib/ideas';
 import { setPendingPlan, takePendingShot } from '@/lib/pending';
@@ -445,7 +445,7 @@ export default function Plan() {
             returnKeyType="send"
             editable={!changing && !reading}
             accessibilityLabel="Type a change to the trip"
-            style={{ flex: 1, color: c.text, fontFamily: 'Anek_400', fontSize: 16, paddingVertical: 10 }}
+            style={{ flex: 1, minWidth: 0, color: c.text, fontFamily: 'Anek_400', fontSize: 16, paddingVertical: 10 }}
           />
           {dictation.available && !more.trim() ? (
             <Pressable accessibilityRole="button" accessibilityLabel={dictation.listening ? 'Stop listening' : 'Speak a change'} onPress={dictation.listening ? dictation.stop : dictation.start} style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}>
@@ -492,7 +492,7 @@ export default function Plan() {
       </Row>
 
       <Sheet visible={editing === 'words'} onClose={() => setEditing(null)} title="Your trip in your words">
-        <Field value={draftWords} onChangeText={setDraftWords} multiline autoFocus placeholder="3 of us, Coorg, Christmas long weekend, veg food, bus" />
+        <Field value={draftWords} onChangeText={setDraftWords} multiline autoFocus placeholder={`3 of us, Coorg, ${exampleDates().next} weekend, veg food, bus`} />
         <Button
           label="Read it again"
           icon="sparkles"

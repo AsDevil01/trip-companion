@@ -474,7 +474,7 @@ function ChatScreen() {
                   (e as unknown as { preventDefault?: () => void }).preventDefault?.();
                   send();
                 }}
-                style={[type.body, { flex: 1, color: c.text, paddingVertical: 10, outlineStyle: 'none' } as object]}
+                style={[type.body, { flex: 1, minWidth: 0, color: c.text, paddingVertical: 10, outlineStyle: 'none' } as object]}
               />
               {dictation.available ? (
                 <Pressable

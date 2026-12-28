@@ -15,6 +15,7 @@ import { inr, isoDay } from '@/lib/format';
 import { tripMode } from '@/lib/mode';
 import { offlineFiles } from '@/lib/offline';
 import { PushState, pushState } from '@/lib/push';
+import { whereIs } from '@/lib/world/where';
 import { useTheme } from '@/theme';
 
 export default function You() {
@@ -40,7 +41,8 @@ export default function You() {
         const stamps: Stamp[] = [];
         const today = isoDay(new Date());
         for (const t of ts) {
-          const place = (t.destination ?? t.title).trim();
+          // "Madikeri, Coorg, Karnataka" and "Coorg" are one place, and the stamp says the name people use.
+          const place = whereIs((t.destination ?? t.title).trim()).say;
           if (!place || seen.has(place.toLowerCase())) continue;
           seen.add(place.toLowerCase());
           stamps.push({ place, date: t.start_date, over: !!t.end_date && t.end_date < today, mode: tripMode(t) });

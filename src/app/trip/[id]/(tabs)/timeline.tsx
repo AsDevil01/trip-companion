@@ -120,8 +120,8 @@ export default function Timeline() {
                   }}
                   accessibilityRole="button"
                   style={{ flexDirection: 'row', gap: 12, paddingVertical: 10 }}>
-                  <View style={{ width: 54 }}>
-                    <T v="label" c="textSecondary">
+                  <View style={{ width: 60 }}>
+                    <T v="label" c="textSecondary" lines={1}>
                       {it.time}
                     </T>
                   </View>

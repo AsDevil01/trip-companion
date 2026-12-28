@@ -48,7 +48,7 @@ export function AskBar({ tripId, hint }: { tripId: string; hint?: string }) {
           placeholder={hint ?? 'Ask or change anything…'}
           placeholderTextColor={c.mute}
           accessibilityLabel="Ask Trip AI or change the plan"
-          style={[type.body, { flex: 1, color: c.text, paddingVertical: 12 }, web ? ({ outlineStyle: 'none' } as object) : null]}
+          style={[type.body, { flex: 1, minWidth: 0, color: c.text, paddingVertical: 12 }, web ? ({ outlineStyle: 'none' } as object) : null]}
         />
         {dictation.available && !ready ? (
           <Pressable

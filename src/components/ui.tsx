@@ -402,11 +402,11 @@ export function Seg<V extends string>({ items, value, onChange }: { items: { val
               onChange(it.value);
             }}
             style={[
-              { flex: 1, paddingVertical: 9, borderRadius: 6, alignItems: 'center', backgroundColor: on ? c.segActive : 'transparent' },
+              { flex: 1, paddingVertical: 9, borderRadius: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.segActive : 'transparent' },
               on && ({ boxShadow: c.cardShadow } as ViewStyle),
               pointer,
             ]}>
-            <T v="label" c={on ? 'text' : 'textSecondary'} style={{ fontSize: 14, lineHeight: 18, fontFamily: on ? 'Anek_700' : 'Anek_600' }}>
+            <T v="label" center c={on ? 'text' : 'textSecondary'} style={{ fontSize: 14, lineHeight: 18, fontFamily: on ? 'Anek_700' : 'Anek_600' }}>
               {it.label}
             </T>
           </Pressable>
