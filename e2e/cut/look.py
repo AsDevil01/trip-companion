@@ -8,8 +8,9 @@ from transformers import AutoImageProcessor, AutoModelForDepthEstimation, UperNe
 Image.MAX_IMAGE_PIXELS = None
 here = os.path.dirname(__file__)
 OUT = os.path.join(os.environ.get('OUT', 'results'), 'look'); os.makedirs(OUT, exist_ok=True)
+slug = lambda s: s.replace('any:', '').replace(' ', '-')
 UA = {'User-Agent': 'TripCompanionPhotos/1.0 (https://github.com/AsDevil01/trip-companion)'}
-pick = json.load(open(f'{here}/pick.json'))
+pick = json.load(open(f'{here}/conf.json' if os.path.exists(f'{here}/conf.json') else f'{here}/pick.json'))
 shard = os.environ.get('SHARD', '0/1').split('/')
 ids = [i for k, i in enumerate(pick) if k % int(shard[1]) == int(shard[0])]
 
@@ -112,13 +113,13 @@ for id in ids:
         # Taken out of the sky, edge pixels lose the sky's colour too.
         land = 1 - al; f = np.where((land > .02)[..., None], (rgb - al[..., None] * B) / np.maximum(land, .02)[..., None], rgb)
         f = np.clip(np.where((land > .97)[..., None], rgb, f), 0, 1)
-        Image.fromarray((f * 255 + .5).astype(np.uint8)).save(f'{OUT}/{id}.jpg', quality=93, subsampling=0)
-        im.resize((900, round(h * 900 / w)), Image.LANCZOS).save(f'{OUT}/{id}.o.jpg', quality=84)
-        Image.fromarray((land * 255 + .5).astype(np.uint8)).save(f'{OUT}/{id}.a.png')
-        dw = 900; cv2.imwrite(f'{OUT}/{id}.d.png', (cv2.resize(d, (dw, round(h * dw / w)), interpolation=cv2.INTER_AREA) * 65535).astype(np.uint16))
-        cv2.imwrite(f'{OUT}/{id}.s.png', cls)
-        m3 = np.stack([built, water, sky], 2); cv2.imwrite(f'{OUT}/{id}.m.png', (cv2.resize(m3, (600, round(h * 600 / w)), interpolation=cv2.INTER_AREA) * 255).astype(np.uint8)[..., ::-1])
-        i['size'] = [w, h]; meta[id] = i
+        Image.fromarray((f * 255 + .5).astype(np.uint8)).save(f'{OUT}/{slug(id)}.jpg', quality=93, subsampling=0)
+        im.resize((900, round(h * 900 / w)), Image.LANCZOS).save(f'{OUT}/{slug(id)}.o.jpg', quality=84)
+        Image.fromarray((land * 255 + .5).astype(np.uint8)).save(f'{OUT}/{slug(id)}.a.png')
+        dw = 900; cv2.imwrite(f'{OUT}/{slug(id)}.d.png', (cv2.resize(d, (dw, round(h * dw / w)), interpolation=cv2.INTER_AREA) * 65535).astype(np.uint16))
+        cv2.imwrite(f'{OUT}/{slug(id)}.s.png', cls)
+        m3 = np.stack([built, water, sky], 2); cv2.imwrite(f'{OUT}/{slug(id)}.m.png', (cv2.resize(m3, (600, round(h * 600 / w)), interpolation=cv2.INTER_AREA) * 255).astype(np.uint8)[..., ::-1])
+        i['size'] = [w, h]; meta[slug(id)] = i
         print(id, w, h, f'{time.time() - t0:.0f}s', i['lic'], '|', i['by'][:50], '|', i['t'], flush=True)
     except Exception as e:
         import traceback; traceback.print_exc(); print(id, 'FAILED', e, flush=True)

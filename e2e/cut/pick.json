@@ -1,17 +1,179 @@
 {
- "kashmir": {
-  "t": "File:Dal Lake Hazratbal Srinagar.jpg"
+ "mumbai": {
+  "t": "File:Panoramic view of Taj Palace Hotel and Taj Tower with the iconic Gateway of India in the background.jpg"
  },
- "hampi": {
-  "t": "File:Hampi - Hemakuta Hill, Virupaksha Temple.jpg"
+ "ahmedabad": {
+  "t": "File:Jama Masjid, Ahmedabad 01.jpg"
  },
- "hampi2": {
-  "t": "File:People walking uphill from Virupaksha temple.jpg"
+ "jaipur": {
+  "t": "File:Hawa Mahal east facade (14-07-2022).jpg"
+ },
+ "amritsar": {
+  "t": "File:Golden Temple, Amritsar 02.jpg"
+ },
+ "andaman": {
+  "t": "File:Havelock Island, Mangrove tree on the beach, Andaman Islands.jpg"
+ },
+ "chikmagalur": {
+  "t": "File:Landscapes of Western Ghats from Mullayyanagiri Betta.jpg"
+ },
+ "coorg": {
+  "t": "File:Tadiandamol, Tadiyantamol landscape during GRV2019 (159).jpg"
+ },
+ "darjeeling": {
+  "t": "File:The kangchenjunga.jpg"
+ },
+ "gangtok": {
+  "t": "File:Rumtek Monastery 04.jpg"
+ },
+ "jaisalmer": {
+  "t": "File:Gadisar Lake, Jaisalamer.jpg"
  },
  "kanyakumari": {
   "t": "File:Thiruvalluvar Statue and Rock Memorial 2020.jpg"
  },
- "bengaluru": {
-  "t": "File:Bangalore Palace in 2021.jpg"
+ "kashmir": {
+  "t": "File:Dal Lake Hazratbal Srinagar.jpg"
+ },
+ "kodaikanal": {
+  "t": "File:Kodaikanal Lake mountian view.jpg"
+ },
+ "kutch": {
+  "t": "File:White salt desert at Rann of Kutch.jpg"
+ },
+ "ladakh": {
+  "t": "File:Sand dunes of Nubra Valley, Ladakh.jpg"
+ },
+ "lonavala": {
+  "t": "File:Rajmachi fort side view.jpg"
+ },
+ "mahabaleshwar": {
+  "t": "File:Mahabaleshwar trip.jpg"
+ },
+ "mahabalipuram": {
+  "t": "File:Mamallapuram, Shore Temple, India.jpg"
+ },
+ "manali": {
+  "t": "File:Beas Valley - Palchan - Kullu 2014-05-10 2276.JPG"
+ },
+ "munnar": {
+  "t": "File:Eravikulam National Park-WUS07189.jpg"
+ },
+ "mussoorie": {
+  "t": "File:Mussoorie Hill Station.jpg"
+ },
+ "mysuru": {
+  "t": "File:Mysore palace front view 001.jpg"
+ },
+ "nainital": {
+  "t": "File:Naini lake, nainital.jpg"
+ },
+ "ooty": {
+  "t": "File:Vegetables Tea Fields Nilgiris Nov25 A7CR 09820-4 HDR1.jpg"
+ },
+ "puri": {
+  "t": "File:At Puri beach 05.jpg"
+ },
+ "rishikesh": {
+  "t": "File:Rishikesh-Lakshman Jhula by Kaustubh Nayyar.jpg"
+ },
+ "shantiniketan": {
+  "t": "File:River Kopai - Ballavpur - Birbhum 2014-06-29 5628.JPG"
+ },
+ "shillong": {
+  "t": "File:Umiam Lake, Shillong, Meghalaya.jpg"
+ },
+ "shimla": {
+  "t": "File:Cityscape of Shimla.jpg"
+ },
+ "udaipur": {
+  "t": "File:20191207 City Palace, Udaipur 1701 7325.jpg"
+ },
+ "varanasi": {
+  "t": "File:Varanasi Munshi Ghat3.jpg"
+ },
+ "varkala": {
+  "t": "File:Varkala cliff 07.jpg"
+ },
+ "wayanad": {
+  "t": "File:Banasura hills from View Point Wayanad Resort, Pulinjal (4).jpg"
+ },
+ "yercaud": {
+  "t": "File:Yercaud Lake MZ7 3552.JPG"
+ },
+ "kathmandu and pokhara": {
+  "t": "File:Swayambhunath temple - an ancient religious architecture of Nepal.jpg"
+ },
+ "sri lanka": {
+  "t": "File:Lighthouse Galle, Sri Lanka.jpg"
+ },
+ "almaty": {
+  "t": "File:Кольсай летом.jpg"
+ },
+ "bali": {
+  "t": "File:Besakih Bali Indonesia Pura-Besakih-01.jpg"
+ },
+ "bangkok": {
+  "t": "File:Wat Arun 03-2012-01.JPG"
+ },
+ "egypt": {
+  "t": "File:All Gizah Pyramids.jpg"
+ },
+ "japan": {
+  "t": "File:Chureito Pagoda and Mount Fuji 20241022.jpg"
+ },
+ "langkawi": {
+  "t": "File:Black Sand Beach Langkawi. (50820020372).jpg"
+ },
+ "london": {
+  "t": "File:Tower Bridge from Shad Thames.jpg"
+ },
+ "maldives": {
+  "t": "File:Palm tree and pier. Eriyadu, Maldives.jpg"
+ },
+ "paris": {
+  "t": "File:Eiffel tower from trocadero.jpg"
+ },
+ "phuket": {
+  "t": "File:Playa Maya, Ko Phi Phi, Tailandia, 2013-08-19, DD 13.JPG"
+ },
+ "singapore": {
+  "t": "File:ArtScience Museum, Marina Bay Sands, Singapore.jpg"
+ },
+ "switzerland": {
+  "t": "File:CH.VS.Zermatt Sunnegga Grindjisee Matterhorn 9034 16x9-R 16K.jpg"
+ },
+ "turkey": {
+  "t": "File:Uçhisar, Cappadocia 07.jpg"
+ },
+ "vietnam": {
+  "t": "File:Vietnam, Ha Long Bay, Kissing Rocks.jpg"
+ },
+ "goa": {
+  "t": "File:Laterite Cliffs Cola Bay Goa Jan19 DSC06161.jpg"
+ },
+ "any:beach": {
+  "t": "File:Koh Mak (island), Thailand, Palms on the beach.jpg"
+ },
+ "any:desert": {
+  "t": "File:Sam dunes (Jaisalmer).jpg"
+ },
+ "any:snow": {
+  "t": "File:Mountains Left Jankar Nala Shingo La Lahaul Oct22 A7C 03556.jpg"
+ },
+ "any:heritage": {
+  "t": "File:Galaganatha temple complex, Pattadakal.jpg"
+ },
+ "any:city": {
+  "t": "File:Old Delhi city skyline from Jama Masjid, Delhi, India.jpg"
+ },
+ "any:gopuram": {
+  "t": "File:Madurai, India.jpg"
+ },
+ "any:shikhara": {
+  "t": "File:0121821 Kandariya Mahadeva temple, Khajurajo 001.jpg"
+ },
+ "any:fort": {
+  "t": "File:Gwalior Fort - Morning View.jpg"
  }
 }
