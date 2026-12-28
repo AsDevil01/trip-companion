@@ -59,6 +59,18 @@ await step('Home opens', async () => {
   await sleep(12000);
   const s = await note('Home, address bar showing');
   phone.shot('home');
+  // The city's photo stands in its layers, with its light on.
+  let world = null;
+  for (let k = 0; k < 30; k++) {
+    world = await phone.eval(() => {
+      const e = [...document.querySelectorAll('[data-world]')].find((x) => x.clientWidth);
+      const c = e?.querySelector('canvas');
+      return e ? [e.dataset.world, e.dataset.place, c?.width ?? 0, c ? getComputedStyle(c).opacity : null] : null;
+    });
+    if (world?.[0] === 'up' && world[3] === '1') break;
+    await sleep(500);
+  }
+  check('Home: the photo of the city is up', world?.[0] === 'up' && world[2] > 0, JSON.stringify(world));
   check('The menu sits at the bottom edge when Home opens', atBottom(s), `${s.menuBottom} of ${s.window}`);
   check('The menu leaves room for the gesture bar', Math.abs(s.menuBottom - s.menuTop - 62 - s.insetBottom) <= 1, `${s.menuBottom - s.menuTop} high, bar ${s.insetBottom}`);
 });
