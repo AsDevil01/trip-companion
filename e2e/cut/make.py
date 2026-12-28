@@ -3,14 +3,15 @@
 import json, os, sys, time, urllib.request
 sys.path.insert(0, os.path.dirname(__file__))
 import cv2, numpy as np, torch
-import look          # reads the photos (into results/look)
-import cut
 OUT = os.path.join(os.environ.get('OUT', 'results'), 'pics'); os.makedirs(OUT, exist_ok=True)
 
-# LaMa (Apache-2.0), as a ready-made TorchScript file.
+# LaMa (Apache-2.0), as a ready-made TorchScript file: the reason for the older torch in requirements.txt. Loaded first, so a
+# problem with it shows before the photos are read.
 W8 = '/tmp/big-lama.pt'
 if not os.path.exists(W8): urllib.request.urlretrieve('https://github.com/enesmsahin/simple-lama-inpainting/releases/download/v0.1.0/big-lama.pt', W8)
 net = torch.jit.load(W8, map_location='cpu').eval()
+import look          # reads the photos (into results/look)
+import cut
 def lama(im, hole):
     h, w = hole.shape; H, W = (h + 7) // 8 * 8, (w + 7) // 8 * 8
     x = np.pad(im, ((0, H - h), (0, W - w), (0, 0)), 'symmetric').astype(np.float32) / 255; m = np.pad(hole, ((0, H - h), (0, W - w)), 'symmetric').astype(np.float32)
