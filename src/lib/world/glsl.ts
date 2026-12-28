@@ -106,6 +106,11 @@ void main(){
     float pool = .75 + .5 * texture(uNoise, vec2(vL.x * 1.3, .2)).g;
     vec3 stone = mix(vec3(dot(own, vec3(.3, .59, .11))), own, .66);
     c += stone * uLamp * on * uLights.y * (.22 + 1.5 * rise * pool);
+    // Where the lamps are too much for pale stone, red would clip first and the others catch up: yellow, and green where it fades into the ground. It stays warm.
+    vec3 held = min(c, vec3(1.1));
+    held.g = min(held.g, held.r * .87);
+    held.b = min(held.b, held.g * .84);
+    c = mix(c, held, smoothstep(.7, 1.1, max(c.r, c.g)) * smoothstep(0., .15, on));
   }
   // A shoulder for the brightest parts, as on film.
   c = c * (1. + c * .06) / (1. + c * .16);

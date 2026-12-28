@@ -116,52 +116,70 @@ export function fit(f: Facts, half: number, under = 0.9): Box {
 }
 
 /** Lets a picture down until the name standing behind it can be read: a spire may cut across it, a hillside only touches its feet. */
-export function clear(f: Facts, b: Box, half: number, name: { left: number; wide: number; base: number; size: number; hang: [number, number][] }): Box {
+export function clear(f: Facts, b: Box, half: number, name: { left: number; wide: number; base: number; size: number; hang: [number, number][]; tails: [number, number][] }): Box {
   const line = f.line ?? [];
   const tall = name.size * 0.7;
+  const step = (b[2] - b[0]) / line.length;
   const cols = line.map((v, i) => {
-    const x = b[0] + ((i + 0.5) / line.length) * (b[2] - b[0]) + half - name.left;
+    const x = b[0] + (i + 0.5) * step + half - name.left;
     // Letters like g and y reach further down.
     const low = name.hang.some(([from, to]) => x > from && x < to) ? 0.28 : 0;
-    return { under: x > 0 && x < name.wide, up: (b[1] + v * (b[3] - b[1]) - name.base) / tall + low, all: 1 + low };
+    const land = (b[1] + v * (b[3] - b[1]) - name.base) / tall;
+    return { x, land, under: x > 0 && x < name.wide, up: land + low, all: 1 + low };
   });
   if (!cols.some((c) => c.under)) return b;
+  // How much of a tail is out of sight.
+  const gone = ([from, to]: [number, number], down: number) => cols.reduce((s, c) => s + Math.max(0, Math.min(to, c.x + step / 2) - Math.max(from, c.x - step / 2)) * clamp((c.land - down) / 0.26 + 1), 0) / (to - from);
   let down = 0;
   for (; down < 1.5; down += 0.03) {
     // How much of the letter in front of each column is out of sight.
     const hid = cols.map((c) => clamp((c.up - down) / c.all));
     const mine = hid.filter((_, i) => cols[i].under);
     const broad = Math.max(...hid.map((v, i) => (cols[i].under ? Math.min(v, hid[i - 1] ?? v, hid[i + 1] ?? v) : 0)));
-    if (mine.reduce((s, v) => s + v, 0) / mine.length <= 0.1 && Math.max(...mine) <= 0.62 && broad <= 0.11) break;
+    const tailed = name.tails.every((t) => gone(t, down) <= 0.5);
+    if (tailed && mine.reduce((s, v) => s + v, 0) / mine.length <= 0.1 && Math.max(...mine) <= 0.62 && broad <= 0.11) break;
   }
   return [b[0], b[1] - down * tall, b[2], b[3] - down * tall];
 }
 
-/** Open sky for the moon in a picture of this shape: beside what it's of and below the name, or up beside the name. */
-export function moonSpot(f: Pick<Facts, 'moon' | 'line'>, [x0, y0, x1, y1]: Box, half: number, words: boolean, base = 0.655): [number, number] {
+/** Open sky for the moon in a picture of this shape: beside what it's of and below the name, or else where it is clear of land and letters alike. */
+export function moonSpot(f: Pick<Facts, 'moon' | 'line'>, [x0, y0, x1, y1]: Box, half: number, name?: { base: number; rows: Box[] }, roof = 0.93): [number, number] {
   if (f.moon) return f.moon;
-  const line = f.line ?? [];
-  const land = (x: number) => {
-    // The highest the land gets near that spot.
-    let top = 0;
-    line.forEach((v, i) => {
-      const at = x0 + ((i + 0.5) / line.length) * (x1 - x0);
-      if (Math.abs(at - x * half) < 0.09) top = Math.max(top, y0 + v * (y1 - y0));
-    });
-    return top;
+  const line = (f.line ?? []).map((v, i, all): [number, number] => [x0 + ((i + 0.5) / all.length) * (x1 - x0), y0 + v * (y1 - y0)]);
+  // The highest the land gets near that spot.
+  const land = (x: number) => line.reduce((top, [at, v]) => (Math.abs(at - x * half) < 0.09 ? Math.max(top, v) : top), 0);
+  // How far a spot is from the nearest letter, edge, roof or tree. Close to land is all right: it may come up from behind a hill.
+  const room = (x: number, y: number) => {
+    let d = Math.min(half - Math.abs(x * half) + 0.01, roof - y + 0.02);
+    for (const [at, v] of line) d = Math.min(d, Math.hypot(at - x * half, Math.max(0, y - v)) + 0.01);
+    for (const [a, b, c, e] of name?.rows ?? []) d = Math.min(d, Math.hypot(Math.max(0, a - x * half, x * half - c), Math.max(0, b - y, y - e)));
+    return d;
   };
-  const roof = words ? base - 0.075 : 0.84;
-  let best: [number, number] = [0.62, roof];
-  let room = 0;
+  const under = name ? name.base - 0.075 : 0.84;
+  let best: [number, number] = [0.62, under];
+  let most = 0.085;
   for (const x of [0.62, 0.78, 0.4, -0.55, -0.75, 0.15, -0.25]) {
     const top = land(x);
-    const free = roof - top;
-    if (free > room) {
-      room = free;
-      best = [x, top + free * 0.56];
+    const free = under - top;
+    const y = top + free * 0.56;
+    if (free > most && room(x, y) > 0.05) {
+      most = free;
+      best = [x, y];
+      // Enough is enough: the first good spot wins, so it doesn't hop about.
+      if (free > 0.15) break;
     }
-    // Enough is enough: the first good spot wins, so it doesn't hop about.
-    if (free > 0.15) break;
   }
-  return room > 0.085 ? best : words ? [0.8, base + 0.185] : [best[0], roof];
+  if (most > 0.085) return best;
+  most = -1;
+  for (let i = -18; i <= 18; i++) {
+    for (let y = 0.4; y < roof; y += 0.015) {
+      // With room to spare, up on the right looks best.
+      const good = Math.min(room(i / 20, y), 0.075) - Math.abs(i / 20 - 0.7) * 0.01 - Math.abs(y - 0.78) * 0.02;
+      if (good > most) {
+        most = good;
+        best = [i / 20, y];
+      }
+    }
+  }
+  return best;
 }

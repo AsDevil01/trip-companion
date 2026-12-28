@@ -1,5 +1,5 @@
 // Place names, standing in the sky behind what the picture is of.
-import type { WordsLayer } from './stage';
+import type { Box, WordsLayer } from './stage';
 
 export type Words = {
   /** The name in English letters. */
@@ -71,7 +71,14 @@ export type Lay = {
   wide: number;
   /** Where in it the letters are that hang below the line, like g and y: from, to. */
   hang: [number, number][];
+  /** The tails without which some of them can't be read. */
+  tails: [number, number][];
+  /** What each line covers, lowest first, in the picture's own measure. */
+  rows: Box[];
 };
+
+/** Where across these letters the tail hangs that makes them what they are: a p without it reads as an o, a y as a v. */
+const TAIL: Record<string, [number, number]> = { j: [-0.15, 0.82], p: [0.08, 0.4], q: [0.6, 0.92], y: [0.32, 0.74] };
 
 /** Where a name stands in a picture that is `half` * 2 wide and 1 high. */
 export function layName(w: Words, o: { half: number; base?: number; roof?: number; max?: number; pad?: number }): Lay {
@@ -91,7 +98,23 @@ export function layName(w: Words, o: { half: number; base?: number; roof?: numbe
   const last = f.ls[f.ls.length - 1];
   const upTo = (n: number) => measure!(f.face, last.slice(0, n)) * f.size;
   const hang = [...last.matchAll(/[gjpqyQ]/g)].map((m): [number, number] => [upTo(m.index), upTo(m.index + 1)]);
-  return { lines: f.ls, face: f.face, size: f.size, step: f.size * 0.8, localSize: local(f.size), base, left: pad, top: base + tall(f.size, f.ls.length), wide: upTo(last.length), hang };
+  const tails = [...last.matchAll(/[jpqy]/g)].map((m): [number, number] => {
+    const from = upTo(m.index);
+    const w = upTo(m.index + 1) - from;
+    return [from + TAIL[m[0]][0] * w, from + TAIL[m[0]][1] * w];
+  });
+  const x = -o.half + pad;
+  const rows = f.ls.map((l, i): Box => {
+    const y = base + f.size * 0.8 * (f.ls.length - 1 - i);
+    return [x, y - (/[gjpqyQ]/.test(l) ? f.size * 0.2 : 0), x + measure!(f.face, l) * f.size, y + f.size * 0.72];
+  });
+  rows.reverse();
+  if (w.local) {
+    const s = local(f.size);
+    const y = base + f.size * 0.8 * (f.ls.length - 1) + f.size * 0.7 + s * 0.34;
+    rows.push([x, y - s * 0.25, x + measure!(FACE.local, w.local) * s, y + s * 0.8]);
+  }
+  return { lines: f.ls, face: f.face, size: f.size, step: f.size * 0.8, localSize: local(f.size), base, left: pad, top: base + tall(f.size, f.ls.length), wide: upTo(last.length), hang, tails, rows };
 }
 
 export function wordsLayer(w: Words, o: { half: number; base?: number; roof?: number; z?: number; max?: number; pad?: number }): WordsLayer {
