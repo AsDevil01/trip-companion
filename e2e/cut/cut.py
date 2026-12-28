@@ -10,8 +10,15 @@ def load(d, id):
     a = cv2.imread(f'{d}/{id}.a.png', 0).astype(np.float32) / 255
     z = cv2.imread(f'{d}/{id}.d.png', cv2.IMREAD_UNCHANGED).astype(np.float32) / 65535
     m = cv2.cvtColor(cv2.imread(f'{d}/{id}.m.png'), cv2.COLOR_BGR2RGB).astype(np.float32) / 255
-    s = cv2.imread(f'{d}/{id}.s.png', 0)
-    return dict(f=f, a=a, z=np.clip(cv2.resize(z, (w, h), interpolation=cv2.INTER_CUBIC), 0, 1), m=m, s=s, w=w, h=h)
+    s = cv2.imread(f'{d}/{id}.s.png', 0); b = cv2.imread(f'{d}/{id}.b.png')
+    if b is not None: b = cv2.resize(cv2.cvtColor(b, cv2.COLOR_BGR2RGB), (w, h), interpolation=cv2.INTER_LINEAR)
+    return dict(b=b, f=f, a=a, z=np.clip(cv2.resize(z, (w, h), interpolation=cv2.INTER_CUBIC), 0, 1), m=m, s=s, w=w, h=h)
+
+def unmix(p):
+    """Edge pixels are part sky: take the photo's own sky colour out of them, so they sit on any sky."""
+    if p.get('b') is None: return p
+    f = p['f'].astype(np.float32); a = p['a'][..., None]; B = p['b'].astype(np.float32)
+    p['f'] = np.where(a > .97, f, np.where(a > .02, np.clip((f - (1 - a) * B) / np.maximum(a, .02), 0, 255), f)).astype(np.uint8); return p
 
 def nearer(p, t, soft=.12):
     """How much each pixel belongs to what is nearer than t: crisp where there is a jump, melting where the ground runs on."""
@@ -25,7 +32,15 @@ def nearer(p, t, soft=.12):
     gf = cv2.ximgproc.guidedFilter(g, hard, r * 2, 2e-4) if hasattr(cv2, 'ximgproc') else cv2.GaussianBlur(hard, (0, 0), 1.2)
     crisp = smooth(.28, .72, gf)
     melt = smooth(t * (1 - soft), t * (1 + soft), z)
-    return np.clip(crisp * jump + melt * (1 - jump), 0, 1).astype(np.float32)
+    return np.clip(crisp * jump + melt * (1 - jump), 0, 1).astype(np.float32), jump
+
+def firm(p, c):
+    """Leaves, spires and wires against the sky read as further away than what they grow on: give them its distance."""
+    W = p['w']; r = c.get('firm', max(3, W // 110)); a = p['a']
+    if not r: return p
+    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1)); solid = (a > .6).astype(np.float32)
+    big = cv2.dilate(p['z'] * solid, k); sky = cv2.dilate((a < .5).astype(np.uint8), k) > 0
+    p['z'] = np.where(sky, np.maximum(big, p['z']), p['z']).astype(np.float32); return p
 
 def spread(img, mask, levels=9):
     """Fills where mask is 0 with a soft continuation of what is around it."""
@@ -68,30 +83,65 @@ def behind(top, hole, r):
 
 def layers(p, c, fill=soft_fill):
     """c: cuts [t…] from far to near. Gives back [(rgb, alpha)…] from far to near."""
-    if 'cuts' not in c: c['cuts'] = auto(p)
+    if 'cuts' not in c: c['cuts'] = auto(p, c.get('most', 3))
     ts = c['cuts']; f = p['f']; land = p['a']; W = p['w']; r = max(3, W // 360)
-    near = [np.ones_like(land)] + [nearer(p, t, c.get('soft', .12)) for t in ts] + [np.zeros_like(land)]
+    got = [nearer(p, t, c.get('soft', .12)) for t in ts]
+    near = [np.ones_like(land)] + [g[0] for g in got] + [np.zeros_like(land)]; jump = [None] + [g[1] for g in got] + [None]
     for k in range(1, len(near)): near[k] = np.minimum(near[k], near[k - 1])
-    out = []
+    el = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1)); out = []
     for k in range(len(ts) + 1):
         own, nxt = near[k], near[k + 1]
-        hole = cv2.dilate((nxt > .03).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1)))
+        # Behind an outline the photo shows nothing of this layer, so it is painted in. Where the ground just runs on,
+        # both layers show the same photo until the nearer one has taken over.
+        hole = (cv2.dilate(((nxt > .03) & (jump[k + 1] > .2)).astype(np.uint8), el) | (nxt > .99).astype(np.uint8)) if k < len(ts) else np.zeros(land.shape, np.uint8)
         rgb = f
         a = own * land
-        if hole.any() and k < len(ts):
+        if hole.any():
             # The sky line carries on behind whatever stands in front of it.
             top = land * own
-            a = np.where(hole > 0, behind(top, hole, r), top)
+            # What is made up stays under the thing in front; it only comes out when you look around it.
+            cover = cv2.GaussianBlur(cv2.erode(np.minimum(nxt, land), np.ones((3, 3), np.uint8)), (0, 0), 1.2)
+            a = np.where(hole > 0, np.maximum(top * (1 - smooth(.86, .99, nxt)), behind(top, hole, r) * smooth(.75, .98, cover)), top)
             base = np.where((land > .5)[..., None], f, spread(f.astype(np.float32), ((land > .6) & (hole == 0)).astype(np.float32)).astype(np.uint8)) if (land < .5).any() else f
             rgb = fill(base.astype(np.uint8), hole)
-        if k < len(ts):
+        if k < len(ts) and c.get('speck') != 0:
             # Crumbs of the nearer thing left hanging in the sky.
             n, lab, st, _ = cv2.connectedComponentsWithStats((a > .2).astype(np.uint8), connectivity=8)
             if n > 2:
                 big = st[1:, 4].max(); bad = [i for i in range(1, n) if st[i, 4] < big * .015]
                 a = np.where(cv2.dilate(np.isin(lab, bad).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0, 0, a)
-        out.append((rgb.astype(np.uint8), np.clip(a, 0, 1)))
+        # Deep under a nearer layer this one only shows while a page turns: a plain sheet of its own colour will do there.
+        deep = None
+        if k < len(ts):
+            m = max(9, W // 26); deep = cv2.erode((nxt > .985).astype(np.uint8), np.ones((2 * m + 1, 2 * m + 1), np.uint8)) > 0
+        out.append((rgb.astype(np.uint8), np.clip(a, 0, 1), deep))
+    if 'z' not in c:
+        # As far apart as the things in them are.
+        q = []
+        for k in range(len(ts) + 1):
+            m = (near[k] > .5) & (near[k + 1] < .5) & (land > .5); q.append(float(np.sqrt(np.median(p['z'][m]))) if m.sum() > 50 else (np.sqrt(ts[k - 1]) if k else .2))
+        z = []
+        for v in q: z.append(max(.24 + .66 * v, z[-1] + .07 if z else 0))
+        c['z'] = [round(min(v, .95), 3) for v in z]
+    p['near'] = near
     return out
+
+def extend(p, c, fill=soft_fill):
+    """More ground at the foot of the photo, so its subject can stand at the right height on a tall screen. The app's page covers most of it."""
+    H, W = p['h'], p['w']; peak = c.get('peak') or max_near(p, c); need = (c.get('top', TOP) + .05) / (c.get('wide', WIDE) * H / W) - peak
+    e = c.get('pad', min(.45, max(0., need))); n = round(e * H); c['pad'] = round(n / H, 3)
+    if n < 8: c['pad'] = 0; return p
+    f = p['f']; m = min(n, H // 3); tail = f[H - m:][::-1]; tail = np.concatenate([tail] * (n // m + 1))[:n]
+    p['f'] = np.vstack([f, cv2.GaussianBlur(tail, (0, 0), 2)]); hole = np.zeros((H + n, W), np.uint8); hole[H:] = 1
+    if c.get('foot') != 'mirror': p['f'] = fill(p['f'], hole)
+    p['a'] = np.vstack([p['a'], np.repeat(p['a'][-1:], n, 0)]); y = np.arange(1, n + 1, dtype=np.float32)[:, None]
+    g = np.clip((p['z'][-1] - p['z'][-max(4, H // 12)]) / max(4, H // 12), 0, None); p['z'] = np.vstack([p['z'], np.clip(p['z'][-1:] + g[None] * y, 0, 1)]).astype(np.float32)
+    mh = p['m'].shape[0]; k = round(n * mh / H); last = p['m'][-1:].copy(); last[..., 0] = 0; p['m'] = np.vstack([p['m'], np.repeat(last, k, 0)]); p['h'] = H + n
+    return p
+
+TOP, WIDE = .64, 1.3
+def max_near(p, c):
+    line = skyline(p); cx = c.get('cx', .5); return max(v for i, v in enumerate(line) if abs((i + .5) / len(line) - cx) < .43 / c.get('wide', WIDE))
 
 def tidy(p, c, fill=None):
     """Takes out what doesn't belong: specks and wires left in the sky, and anything the list says to wipe or paint over."""
@@ -103,15 +153,29 @@ def tidy(p, c, fill=None):
     # Hairlines against the sky: wires, not twigs, so only when the list says there are some.
     if c.get('wires'):
         r = c['wires'] if c['wires'] > 1 else 5; k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (r, r)); o = cv2.dilate(cv2.morphologyEx(a, cv2.MORPH_OPEN, k), np.ones((3, 3), np.uint8)); p['a'] = a = np.minimum(a, o)
+    # Haze too thin to stand up as land: anything further than this is sky.
+    if c.get('far'): p['a'] = a = a * smooth(c['far'] * .8, c['far'] * 1.25, p['z'])
+    # Pale things the sky swallowed: anything this near is land, or (solid) anything under land is.
+    if c.get('near'): p['a'] = a = np.maximum(a, smooth(c['near'] * .8, c['near'] * 1.2, p['z']))
+    if c.get('solid'):
+        s = c['solid'] if isinstance(c['solid'], list) else [0, 1]; X0, X1 = round(s[0] * W), round(s[1] * W)
+        a[:, X0:X1] = np.maximum(a[:, X0:X1], smooth(.5, .98, np.maximum.accumulate(cv2.GaussianBlur(a[:, X0:X1], (0, 0), 1), 0)))
     for x0, y0, x1, y1 in c.get('wipe', []):
         X0, Y0, X1, Y1 = round(x0 * W), round(y0 * H), round(x1 * W), round(y1 * H); a[Y0:Y1, X0:X1] = 0
+    unmix(p)
+    if c.get('lift') or c.get('tint'):
+        # A dull or tinted photo brought to an even keel: [gamma, contrast, colour].
+        g, k, sat = (c.get('lift') or [1, 1, 1]); f = (p['f'].astype(np.float32) / 255) * np.array(c.get('tint', [1, 1, 1]), np.float32)
+        f = np.clip(f, 0, 1.2) ** g; f = .42 + (f - .42) * k if k != 1 else f; y = (f * [.3, .59, .11]).sum(2, keepdims=True); f = y + (f - y) * sat
+        # Rolls off instead of clipping.
+        f = np.where(f > .9, .9 + .1 * (1 - np.exp(-(f - .9) / .1)), f); f = np.where(f < .04, .04 * np.exp((f - .04) / .04), f); p['f'] = (np.clip(f, 0, 1) * 255 + .5).astype(np.uint8)
     if c.get('paint'):
         m = np.zeros((H, W), np.uint8)
         for x0, y0, x1, y1 in c['paint']: cv2.rectangle(m, (round(x0 * W), round(y0 * H)), (round(x1 * W), round(y1 * H)), 1, -1)
         p['f'] = (fill or soft_fill)(p['f'], m)
         # What was painted over is as far away as what is around it.
         z = spread(np.repeat(p['z'][..., None], 3, 2), 1 - cv2.dilate(m, np.ones((9, 9), np.uint8)).astype(np.float32))[..., 0]; p['z'] = np.where(m > 0, z, p['z']).astype(np.float32)
-    return p
+    return firm(p, c)
 
 def auto(p, most=3):
     """Where to cut: the distances most outlines jump across and little ground passes through."""
@@ -128,20 +192,72 @@ def auto(p, most=3):
         if all(abs(T[i] - g) > .1 for g in got): got.append(float(T[i]))
     return sorted(round(g * g, 4) for g in got)
 
+def built(p, c, w, h):
+    """How much each spot is building, corrected by hand where the reading missed: lit adds boxes, dark takes them out."""
+    b = np.clip(cv2.resize(p['m'][..., 0], (w, h), interpolation=cv2.INTER_AREA) * 1.15 - .08, 0, 1)
+    if c.get('unlit'): b[:] = 0
+    for key, v in (('lit', 1), ('dark', 0)):
+        for x0, y0, x1, y1 in c.get(key, []):
+            k = np.zeros((h, w), np.float32); e = 1 / (1 + c.get('pad', 0)); k[round(y0 * e * h):round(y1 * e * h), round(x0 * w):round(x1 * w)] = 1; k = cv2.GaussianBlur(k, (0, 0), w / 90)
+            b = b * (1 - k) + k * v
+    return b
+
+def lamps(p, c, near, most=900):
+    """Windows and small dark openings in buildings: where a light goes on after dark. Gives rows of (layer, across, up, size, order)."""
+    W, H = p['w'], p['h']; many = c.get('lamps', .5)
+    if not many: return []
+    g = cv2.cvtColor(p['f'], cv2.COLOR_RGB2GRAY).astype(np.float32) / 255; town = built(p, c, W, H) * p['a']
+    # Not along the outline, where the bright sky makes every edge look like a window.
+    town = town * (cv2.erode(p['a'], np.ones((9, 9), np.uint8)) > .9)
+    rng = np.random.default_rng(5); found = []; used = np.zeros((H // 4 + 1, W // 4 + 1), np.uint8)
+    size = 1.1 + 3.6 * np.sqrt(np.clip(p['z'], 0, 1))        # a window near by is bigger
+    for s in (1.4, 2.2, 3.4, 5):
+        a, b = cv2.GaussianBlur(g, (0, 0), s), cv2.GaussianBlur(g, (0, 0), s * 2.1); R = b - a
+        top = (R == cv2.dilate(R, np.ones((2 * round(s * 1.6) + 1,) * 2, np.uint8))) & (R > .035) & (town > .55) & (a < .5) & (size > s * .55) & (size < s * 2.6)
+        ys, xs = np.nonzero(top); found += [(float(R[y, x]) * (1 + rng.random()), x, y, s) for y, x in zip(ys, xs)]
+    out = []
+    for r, x, y, s in sorted(found, reverse=True):
+        q = max(1, round(s * 2.4 / 4)); X, Y = x // 4, y // 4
+        if used[max(0, Y - q):Y + q + 1, max(0, X - q):X + q + 1].any(): continue
+        used[Y, X] = 1
+        if rng.random() > many: continue
+        k = max(i for i in range(len(near) - 1) if near[i][y, x] > .5)
+        out.append((k, x / W, 1 - y / H, s / W, rng.random()))
+        if len(out) >= most: break
+    return out
+
 def skyline(p, n=24):
     """How high the land reaches, up from the bottom, 0..1, in n places from left to right."""
     a = cv2.resize(p['a'], (n * 8, 400), interpolation=cv2.INTER_AREA) > .5
     top = np.where(a.any(0), 1 - a.argmax(0) / 400, 0); return [round(float(top[i * 8:i * 8 + 8].max()), 3) for i in range(n)]
 
 def facts(id, c, meta, p):
-    line = skyline(p); ar = p['h'] / p['w']; cx = c.get('cx', .5); wide = c.get('wide', 1.35)
-    near = [v for i, v in enumerate(line) if abs((i + .5) / len(line) - cx) < .43 / wide]
-    peak = c.get('peak', max(near)); low = sorted(line)[len(line) // 5]
-    hor = c.get('hor', min(low, peak)); base = c.get('at', min(hor, .5)); foot = c.get('top', .72) - (peak - base) * wide * ar
+    # Heights in the list are measured on the photo as it was taken; the added ground moves them up.
+    e = c.get('pad', 0); up = lambda v: (v + e) / (1 + e)
+    line = skyline(p); ar = p['h'] / p['w']; cx = c.get('cx', .5); wide = c.get('wide', WIDE)
+    peak = up(c['peak']) if 'peak' in c else max_near(p, c); low = sorted(line)[len(line) // 5]
+    hor = up(c['hor']) if 'hor' in c else min(low, peak); base = up(c['at']) if 'at' in c else min(hor, .5); foot = c.get('top', TOP) - (peak - base) * wide * ar
     f = dict(id=id, at=[cx, round(base, 4)], wide=wide, foot=round(foot, 4), peak=round(peak, 4), hor=round(hor, 4), line=line, by=c.get('by') or meta['by'], lic=meta['lic'], page=meta['page'], what=c.get('what') or meta['t'][5:].rsplit('.', 1)[0])
     for k in ('flood', 'base', 'water', 'mist', 'birds', 'faces', 'moon'):
         if k in c: f[k] = c[k]
+    if 'base' in f: f['base'] = round(up(f['base']), 4)
+    if 'mist' in f: f['mist'] = [[i, round(up(y), 4), round(d / (1 + e), 4), q] for i, y, d, q in f['mist']]
     return f
+
+def strip(rgb, a, deep):
+    """The part of a layer worth keeping, and under it a plain sheet of its colours; the app draws that on down to the ground."""
+    b = crop(np.where(deep, 0, a) if deep is not None else a)
+    if b is None or deep is None: return b, rgb, a
+    x0, y0, x1, y1 = b; H = a.shape[0]
+    if y1 >= H - 4: y1 = H
+    f = rgb[y0:y1, x0:x1].astype(np.float32); d = deep[y0:y1, x0:x1]; al = a[y0:y1, x0:x1].copy()
+    if d.any():
+        g = spread(f, ((al > .9) & ~d).astype(np.float32)); k = cv2.GaussianBlur(d.astype(np.float32), (0, 0), 3)[..., None]; f = f * (1 - k) + g * k; al = np.where(d, 1, al)
+    if y1 < H:
+        # Its last row is drawn on downwards, so it has to be calm.
+        n = 14; w = np.linspace(0, 1, n)[:, None, None]; last = cv2.GaussianBlur(f[-n:].mean(0, keepdims=True), (0, 0), 24); f[-n:] = f[-n:] * (1 - w) + last * w
+    R, A = rgb.copy(), a.copy(); R[y0:y1, x0:x1] = np.clip(f, 0, 255).astype(np.uint8); A[y0:y1, x0:x1] = al
+    return (x0, y0, x1, y1), R, A
 
 def crop(a, pad=3):
     ys, xs = np.where(a > .012)
@@ -151,9 +267,11 @@ def crop(a, pad=3):
 def pack(p, c, ls, facts, out, q=80, scale=1):
     W, H = p['w'], p['h']; blobs = []; parts = []; off = 0
     zs = c.get('z') or [round(v, 3) for v in np.linspace(.26, .92 if len(ls) > 2 else .6, len(ls))]
-    for i, (rgb, a) in enumerate(ls):
-        b = crop(a)
+    kept = {}
+    for i, (rgb, a, deep) in enumerate(ls):
+        b, rgb, a = strip(rgb, a, deep)
         if b is None: continue
+        kept[i] = len(parts)
         x0, y0, x1, y1 = b; im = Image.fromarray(np.dstack([rgb, (a * 255 + .5).astype(np.uint8)])[y0:y1, x0:x1], 'RGBA')
         s = scale * c.get('scale', [1] * len(ls))[i]
         if s != 1: im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
@@ -162,11 +280,14 @@ def pack(p, c, ls, facts, out, q=80, scale=1):
         blobs.append(d); off += len(d)
     mw = 320; mh = round(H * mw / W); m = cv2.resize(p['m'], (mw, mh), interpolation=cv2.INTER_AREA)
     z = cv2.resize(np.sqrt(np.clip(p['z'], 0, 1)), (mw, mh), interpolation=cv2.INTER_AREA); la = cv2.resize(p['a'], (mw, mh), interpolation=cv2.INTER_AREA)
-    mm = np.dstack([z, np.clip(m[..., 0] * 1.15 - .08, 0, 1) * la, np.clip(m[..., 1] * 1.2 - .1, 0, 1)])
+    mm = np.dstack([z, built(p, c, mw, mh) * la, np.clip(m[..., 1] * 1.2 - .1, 0, 1)])
     if c.get('dry'): mm[..., 2] = 0
-    if c.get('unlit'): mm[..., 1] = 0
     o = io.BytesIO(); Image.fromarray((mm * 255).astype(np.uint8)).save(o, 'WEBP', quality=82, method=6); d = o.getvalue()
-    facts = dict(facts, w=W, h=H, parts=parts, map=[off, len(d)]); blobs.append(d)
+    facts = dict(facts, w=W, h=H, parts=parts, map=[off, len(d)]); blobs.append(d); off += len(d)
+    # The windows that light up: which layer, where, how big, and in what order they come on.
+    ln = lamps(p, c, p['near'])
+    d = b''.join(struct.pack('>BBHHBB', kept[k], min(255, round(s * 20000)), round(x * 65535), round(y * 65535), round(o * 255), 0) for k, x, y, s, o in ln if k in kept)
+    if d: facts['lamps'] = [off, len(d)]; blobs.append(d)
     head = json.dumps(facts, ensure_ascii=False, separators=(',', ':')).encode()
     with open(out, 'wb') as fo: fo.write(b'TCP1' + struct.pack('>I', len(head)) + head + b''.join(blobs))
-    return dict(size=os.path.getsize(out), parts=[(x['n'] // 1024, x['z']) for x in parts], map=len(d))
+    return dict(size=os.path.getsize(out), lamps=len(ln), parts=[(x['n'] // 1024, x['z']) for x in parts], map=len(d))

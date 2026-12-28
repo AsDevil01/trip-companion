@@ -110,11 +110,10 @@ for id in ids:
         water = g([21, 26, 60, 128, 113, 109]); built = g([1, 25, 48, 84, 0, 61, 79, 85, 42])
         rgb = np.asarray(im, np.float32) / 255
         al, B = matte(rgb, sky, d)
-        # Taken out of the sky, edge pixels lose the sky's colour too.
-        land = 1 - al; f = np.where((land > .02)[..., None], (rgb - al[..., None] * B) / np.maximum(land, .02)[..., None], rgb)
-        f = np.clip(np.where((land > .97)[..., None], rgb, f), 0, 1)
-        Image.fromarray((f * 255 + .5).astype(np.uint8)).save(f'{OUT}/{slug(id)}.jpg', quality=93, subsampling=0)
-        im.resize((900, round(h * 900 / w)), Image.LANCZOS).save(f'{OUT}/{slug(id)}.o.jpg', quality=84)
+        # The photo as it is, how much of each pixel is land, and the colour of the sky there: cut.py takes the sky's colour out of the edges.
+        land = 1 - al
+        im.save(f'{OUT}/{slug(id)}.jpg', quality=94, subsampling=0)
+        Image.fromarray((np.clip(cv2.resize(B, (450, round(h * 450 / w)), interpolation=cv2.INTER_AREA), 0, 1) * 255 + .5).astype(np.uint8)).save(f'{OUT}/{slug(id)}.b.png')
         Image.fromarray((land * 255 + .5).astype(np.uint8)).save(f'{OUT}/{slug(id)}.a.png')
         dw = 900; cv2.imwrite(f'{OUT}/{slug(id)}.d.png', (cv2.resize(d, (dw, round(h * dw / w)), interpolation=cv2.INTER_AREA) * 65535).astype(np.uint16))
         cv2.imwrite(f'{OUT}/{slug(id)}.s.png', cls)

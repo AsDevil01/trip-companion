@@ -24,9 +24,15 @@ jobs:
       - uses: actions/checkout@v4
       - id: s
         run: |
-          n=$(python3 -c "import json,math;print(max(1,min(10,math.ceil(len(json.load(open('e2e/cut/pick.json')))/8))))")
+          job=$(cat e2e/cut/job.txt)
+          # Searching goes gently on Commons: few machines. Cutting shares the work out wider.
+          n=$(python3 -c "
+          import json, math, os
+          f = 'e2e/cut/find.json' if '$job' == 'find' else 'e2e/cut/conf.json' if os.path.exists('e2e/cut/conf.json') else 'e2e/cut/pick.json'
+          k = len(json.load(open(f)))
+          print(max(1, min(4, math.ceil(k / 5)) if '$job' == 'find' else min(12, math.ceil(k / 8))))")
           echo "shards=$(python3 -c "import json;print(json.dumps([f'{i}/$n' for i in range($n)]))")" >> "$GITHUB_OUTPUT"
-          echo "job=$(cat e2e/cut/job.txt)" >> "$GITHUB_OUTPUT"
+          echo "job=$job" >> "$GITHUB_OUTPUT"
   work:
     needs: plan
     runs-on: ubuntu-latest
