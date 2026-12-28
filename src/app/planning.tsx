@@ -3,27 +3,25 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { PaperWorld } from '@/components/PaperWorld';
-import { PaperButton, Seam, useSky } from '@/components/TripHead';
+import { Seam, SkyButton, useSky } from '@/components/TripHead';
 import { Button, Col, Lamps, T } from '@/components/ui';
+import { World } from '@/components/World';
 import { track } from '@/lib/analytics';
 import { planTrip } from '@/lib/api';
 import { useChrome } from '@/lib/chrome';
 import { compactRange } from '@/lib/format';
-import { way } from '@/lib/foryou';
 import { haptic } from '@/lib/haptics';
-import type { Mode } from '@/lib/paper/kit';
-import { sceneFor } from '@/lib/paper/match';
-import { whereIs } from '@/lib/paper/where';
 import { takePendingPlan } from '@/lib/pending';
 import { niceError } from '@/lib/supabase';
 import type { PlanRequest } from '@/lib/types';
+import { sceneFor } from '@/lib/world/match';
+import { whereIs } from '@/lib/world/where';
 
 const STEPS = ['Reading what you asked', 'Finding the way there', 'Looking for stays', 'Filling in the days', 'Adding up the costs'];
 // When each step starts (seconds). Plans usually take 12–35 s, so the last step waits for the real answer.
 const AT = [0, 2, 7, 13, 22];
 
-/** The place goes up piece by piece while the plan is made; your group arrives last, when it's ready. */
+/** The place goes up piece by piece while the plan is made; the last piece stands up when it's ready. */
 export default function Planning() {
   const insets = useSafeAreaInsets();
   const { height, width } = useWindowDimensions();
@@ -82,8 +80,6 @@ export default function Planning() {
   useChrome(top);
   if (!req) return null;
 
-  const m = req.modes?.[0];
-  const mode: Mode = m === 'bus' || m === 'train' || m === 'flight' ? m : m ? 'car' : way(req.start_city, { place, at: w.at }).mode;
   const panel = error ? 300 : 236;
   const picture = Math.max(300, height - panel - insets.bottom);
   const wide = width >= 760;
@@ -92,24 +88,22 @@ export default function Planning() {
   return (
     <View style={{ flex: 1, backgroundColor: ground }}>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }}>
-        <PaperWorld
+        <World
           id={w.id}
           place={place || w.name}
           name={place ? w.say : 'Somewhere good'}
           local={place ? w.local : undefined}
           at={w.at}
           height={picture}
-          // They turn up one by one as the plan fills in.
-          people={done ? req.travellers : Math.min(req.travellers, Math.floor(req.travellers * Math.max(0, (built - 0.12) / 0.7)))}
-          mode={mode}
           build={built}
           lit={step / STEPS.length}
           roof={1 - (insets.top + 58) / picture}
+          note={!w.own}
           label={`${place ? w.say : 'Your trip'} going up piece by piece while the plan is made`}
         />
         <Seam colour={ground} />
         <View style={{ position: 'absolute', top: insets.top + 12, left: 14 }}>
-          <PaperButton icon="arrow-left" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/plan'))} />
+          <SkyButton icon="arrow-left" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/plan'))} />
         </View>
         <View style={{ width: '100%', maxWidth: wide ? 560 : undefined, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 6, paddingBottom: 20 + insets.bottom, gap: 14 }}>
           {error ? (

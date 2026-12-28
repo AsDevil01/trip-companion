@@ -4,7 +4,7 @@ import Svg, { Circle, G, Path, Rect, Text as SvgText } from 'react-native-svg';
 
 import { T } from '@/components/ui';
 import { parseDay } from '@/lib/format';
-import type { Mode } from '@/lib/paper/kit';
+import type { Mode } from '@/lib/mode';
 import { useTheme } from '@/theme';
 
 export type Stamp = { place: string; date: string | null; over: boolean; mode?: Mode | null };

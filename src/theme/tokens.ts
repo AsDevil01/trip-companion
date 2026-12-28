@@ -1,4 +1,4 @@
-// Design tokens. Ink and ocean, on cool cotton paper: the same colours the paper pictures are cut from.
+// Design tokens. Ink and ocean, on a cool pale page: the colours of the pictures' own ground and sky.
 
 export const palette = {
   light: {

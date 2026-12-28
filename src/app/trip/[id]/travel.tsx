@@ -13,7 +13,6 @@ import { bookingTitle, itemIcon, kindIcon, TRAVEL_KINDS } from '@/lib/bookingMet
 import { tripWeather, weatherLabel, type DayWeather } from '@/lib/extras';
 import { addDays, compactRange, day, inr, isoDay, placeName } from '@/lib/format';
 import { inBy, partOfDay, phaseOf, rides, ticketLine } from '@/lib/journey';
-import { vehicle } from '@/lib/mode';
 import { mapsSearch } from '@/lib/partners';
 import { legMinutes, stopPoints } from '@/lib/route';
 import { clockText, greeting, inText, itemMinutes, nextIndex, shiftRest } from '@/lib/today';
@@ -182,10 +181,8 @@ export default function Today() {
   return (
     <Screen bleed>
       <PlaceHead
-        // Leaving and coming home happen in your own city, so that's the picture, with the bus waiting.
+        // Leaving and coming home happen in your own city, so that's the picture.
         {...(ride && phase.k !== 'going' && trip.start_city ? { place: trip.start_city, theme: 'city' } : { place: trip.destination ?? trip.title, theme: trip.theme, hint: trip.title })}
-        mode={ride ? vehicle(ride.kind) : null}
-        people={trip.travellers}
         onBack={() => (router.canGoBack() ? router.back() : router.replace(`/trip/${trip.id}`))}
         backLabel={`Back to ${trip.title}`}
         title={leaving ? `You leave ${partOfDay(ride!.at)}` : phase.k === 'going' ? `On the way to ${there}` : phase.k === 'home' ? 'On the way home' : over ? 'That’s a wrap' : !isToday ? `Day ${idx + 1} will look like this` : next ? greeting(now).replace(/\.$/, '') : 'That’s today done'}

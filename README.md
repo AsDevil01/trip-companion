@@ -20,11 +20,12 @@ This is the **test version** that runs on the web, so friends can use it on any 
 
 ## How it looks
 
-Your trip is a paper pop-up world. Each place has its own picture, cut from paper and lit the way it is there at that hour, with your group standing in it.
+Every trip opens on a real photo of the place, cut into layers that stand one behind the other. The place's name stands in the sky behind them, the light is what it is there at that hour, and the weather is what it is there now. Pages turn from one place to the next.
 
-- `src/lib/paper/` draws the pictures (WebGL2, no libraries, about 70 KB, loaded on its own). `stage.ts` is the engine, `light.ts` the sun, moon and colours for a place and time, `weather.ts` the rain, `kit.ts` and `land.ts` the shared pieces, and `homes.ts`, `places.ts`, `away.ts`, `themes.ts` the pictures themselves. `match.ts` finds the picture for whatever someone typed.
-- `components/PaperWorld` is a living picture, `components/PaperStill` a still one. In a picture the people are the travellers, the vehicle is how they're going, and the lit lamps are the share of things booked.
-- To add a place: draw it in `places.ts` or `away.ts`, add its names to `match.ts` and `names.ts`, and make its link preview (below).
+- `src/lib/world/` shows the pictures (WebGL2, no libraries, about 30 KB, loaded on its own). `stage.ts` is the engine, `glsl.ts` its shaders, `light.ts` the sun, moon and colours for a place and time, `weather.ts` the clouds and rain, `pic.ts` reads a photo's file, and `match.ts` finds the picture for whatever someone typed. A photo is only used for the place it shows; other places get a photo of the same kind of country, and the picture then says where it was taken.
+- `components/World` is a living picture, `components/Still` a still one. The lit windows are the share of things booked.
+- `public/places/` holds the photos, one `.pic` file each (large and small): a header with where things are, the layers as WebP, and a map of how near things are, what is built and what is water. `credits.json` lists the photographers, shown on the "How this test works" page and on pictures that are shared.
+- The photos come from Wikimedia Commons under free licences (CC BY, CC BY-SA, CC0). They are read and cut on GitHub's machine from the `qa` branch: `e2e/cut/conf.json` says which photo and where to cut it, and the "Photo layers" workflow does the rest. Then `src/lib/world/pics.ts` lists the files.
 - `public/to/` holds the page and picture behind each invite link, so WhatsApp shows the place. After adding a picture there, run `node scripts/link-previews.mjs`.
 - Type is Anek (Ek Type) in three widths; colours, radii and shadows are in `src/theme/tokens.ts`. `public/index.html` holds the splash (the same sky as Home) and the page transitions.
 

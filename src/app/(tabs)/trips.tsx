@@ -4,7 +4,7 @@ import { Platform, Pressable, useWindowDimensions, View, ViewStyle } from 'react
 
 import { EMAIL_SIGN_IN } from '@/components/EmailSignIn';
 import { Icon } from '@/components/Icon';
-import { PaperStill } from '@/components/PaperStill';
+import { Still } from '@/components/Still';
 import { EmptyWorld, TabPage, WordTabs } from '@/components/TabPage';
 import { useGround } from '@/components/TripHead';
 import { Button, Card, Col, Empty, Lamps, Row, Skeleton, T } from '@/components/ui';
@@ -12,10 +12,9 @@ import { myTrips } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { compactRange } from '@/lib/format';
 import { partOfDay, phaseOf, type Phase } from '@/lib/journey';
-import { tripMode } from '@/lib/mode';
 import { motionTag } from '@/lib/motion';
 import { onReturn } from '@/lib/offline';
-import { whereIs } from '@/lib/paper/where';
+import { whereIs } from '@/lib/world/where';
 import { isOld } from '@/lib/picks';
 import { supabase } from '@/lib/supabase';
 import { shareFrom } from '@/lib/transitions';
@@ -119,7 +118,7 @@ export default function MyTrips() {
   );
 }
 
-/** A trip as its place: your group standing in it, a lamp lit for each thing booked. */
+/** A trip as its place, with more of its lights on for each thing booked. */
 function TripCard({ t, booked, known }: { t: Trip; booked: Booking[]; known: boolean }) {
   const { c } = useTheme();
   const place = t.destination ?? t.title;
@@ -140,7 +139,7 @@ function TripCard({ t, booked, known }: { t: Trip; booked: Booking[]; known: boo
       }}
       style={({ pressed }) => [{ backgroundColor: ground, borderRadius: radius.card, overflow: 'hidden', transform: [{ translateY: pressed ? 1 : 0 }], ...({ boxShadow: pressed ? 'none' : c.heroShadow } as ViewStyle) }, pointer]}>
       <View {...motionTag({ share: t.id })}>
-        <PaperStill id={w.id} place={w.name} name={w.say} local={w.local} at={w.at} people={t.travellers} mode={tripMode(t)} lit={over ? 1 : total ? done / total : 0.4} roof={0.97} style={{ height: 206 }} />
+        <Still id={w.id} name={w.say} local={w.local} at={w.at} lit={over ? 1 : total ? 0.35 + (0.65 * done) / total : 0.5} roof={0.97} style={{ height: 206 }} />
       </View>
       <View style={{ position: 'absolute', top: 12, right: 12, backgroundColor: '#FFFFFF', borderRadius: 6, paddingVertical: 5, paddingHorizontal: 9, ...({ boxShadow: '0 1px 0 rgba(6, 18, 48, 0.5), 0 3px 8px -2px rgba(6, 18, 48, 0.4)' } as ViewStyle) }}>
         <T v="label" c="#0F1B2E">

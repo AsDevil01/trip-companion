@@ -8,7 +8,7 @@
     <title>Trip Companion</title>
     <meta name="description" content="Plan a trip with friends. One plan, one chat, bookings and costs split fairly. Test version." />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#2F8AD6" />
+    <meta name="theme-color" content="#4584C8" />
 
     <script>
       if (/Android/.test(navigator.userAgent)) document.documentElement.dataset.bar = '';
@@ -50,7 +50,7 @@
     <meta property="og:title" content="Join my trip on Trip Companion" />
     <meta property="og:description" content="One plan, one chat, bookings and costs split fairly. Tap to see the plan." />
     <meta property="og:image" content="https://trip-companion-five.vercel.app/og.jpg" />
-    <meta property="og:image:alt" content="Five friends by the sea at Gokarna, cut from paper, with the words Come along" />
+    <meta property="og:image:alt" content="The old temples of Pattadakal, Karnataka, in evening light, with the words Come along" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -93,7 +93,7 @@
       textarea:focus-visible, input:focus-visible, [role="dialog"]:focus-visible { outline: none; }
 
       /* ---------- Motion ----------
-         Paper: sheets slide over each other and settle. Nothing drifts or fades in on its own. */
+         Pages slide over each other and settle. Nothing drifts or fades in on its own. */
       :root {
         --ease: cubic-bezier(0.2, 0, 0, 1);
         --sheet: cubic-bezier(0.22, 0.9, 0.28, 1);
@@ -103,7 +103,7 @@
       /* Something stands up from the page, hinged at its foot. */
       @keyframes tc-stand { from { transform: perspective(700px) rotateX(-88deg); opacity: 0; } 30% { opacity: 1; } }
       [data-stand] { transform-origin: 50% 100%; animation: tc-stand 0.7s var(--spring) both; animation-delay: calc(var(--i, 0) * 70ms); }
-      /* A slip of paper pushed in from the foot of the screen. */
+      /* A slip pushed in from the foot of the screen. */
       @keyframes tc-slip { from { transform: translateY(calc(100% + 24px)); } }
       [data-slip] { animation: tc-slip 0.42s var(--sheet) both; }
       /* A tick is stamped on. */
@@ -147,7 +147,7 @@
       }
     </style>
 
-    <!-- The splash is Home before its paper stands up: the same sky for this time of day, the same ground, and the name.
+    <!-- The splash is Home before its photo stands up: the same sky for this time of day, the same ground, and the name.
          It shows the moment the page opens, before the app's code arrives, and fades once the app draws. -->
     <style>
       /* Only the letters used here, from Anek Latin by Ek Type (SIL Open Font License). */
@@ -155,13 +155,11 @@
       @font-face { font-family: 'TC Line'; src: url(data:font/woff2;base64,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) format('woff2'); }
       #tc-splash { --sky: clamp(330px, 100% - 326px - env(safe-area-inset-bottom, 0px), 600px); position: fixed; inset: 0; z-index: 5; overflow: hidden; background: var(--ground, #122449); transition: opacity 260ms linear, visibility 0s linear 260ms; }
       body.tc-ready #tc-splash { opacity: 0; visibility: hidden; pointer-events: none; }
-      #tc-splash .sky { position: absolute; left: 0; right: 0; top: 0; height: var(--sky); background: linear-gradient(180deg, var(--top, #2f8ad6) 0%, var(--mid, #7fc3ec) 46%, var(--hor, #fbf1d8) 78%); }
-      #tc-splash svg { position: absolute; left: 0; bottom: -1px; width: 100%; height: 34%; transform-origin: 50% 100%; animation: tc-stand 0.8s var(--spring) both; filter: drop-shadow(0 -2px 2px rgba(8, 18, 44, 0.28)); }
-      #tc-splash svg + svg { height: 21%; animation-delay: 90ms; }
-      #tc-splash h1 { position: absolute; left: 18px; right: 18px; bottom: 52%; margin: 0; font: 400 clamp(56px, 19vw, 104px)/0.84 'TC Splash', system-ui, sans-serif; color: var(--ink, #0f1b2e); text-shadow: 0 2px 1px rgba(8, 18, 44, 0.22); }
+      #tc-splash .sky { position: absolute; left: 0; right: 0; top: 0; height: var(--sky); background: linear-gradient(180deg, var(--top, #4584c8) 0%, var(--mid, #77acdb) 46%, var(--hor, #d9e7f0) 78%); }
+      #tc-splash i { position: absolute; left: 0; right: 0; bottom: -1px; height: 27%; background: var(--ground, #122449); -webkit-mask-image: linear-gradient(0deg, #000 4%, rgba(0, 0, 0, 0.86) 18%, rgba(0, 0, 0, 0.6) 38%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0.09) 82%, transparent); mask-image: linear-gradient(0deg, #000 4%, rgba(0, 0, 0, 0.86) 18%, rgba(0, 0, 0, 0.6) 38%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0.09) 82%, transparent); }
+      #tc-splash h1 { position: absolute; left: 18px; right: 18px; bottom: 52%; margin: 0; font: 400 clamp(56px, 19vw, 104px)/0.84 'TC Splash', system-ui, sans-serif; color: var(--ink, #0f1b2e); }
       #tc-splash p { position: absolute; left: 20px; right: 20px; top: calc(var(--sky) + 22px); margin: 0 auto; max-width: 680px; font: 400 16px/22px 'TC Line', system-ui, sans-serif; color: #e6ecf7; }
       @media (min-width: 760px) { #tc-splash { --sky: clamp(380px, 100% - 326px - env(safe-area-inset-bottom, 0px), 700px); } #tc-splash h1 { left: 5vw; font-size: 148px; } }
-      @media (prefers-reduced-motion: reduce) { #tc-splash svg { animation: none; } }
       .tc-fail { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; color: #0f1b2e; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
       .tc-fail h1 { font-size: 22px; font-weight: 700; margin: 0; }
       .tc-fail p { font-size: 15px; line-height: 21px; opacity: 0.8; margin: 0; max-width: 320px; }
@@ -169,7 +167,7 @@
       @media (prefers-color-scheme: dark) { .tc-fail { color: #eef2f8; } }
     </style>
     <script>
-      // The sky for this moment, from the height of the sun (the same sums and colours as src/lib/paper/light.ts).
+      // The sky for this moment, from the height of the sun (the same sums and colours as src/lib/world/light.ts).
       (function () {
         try {
           var R = Math.PI / 180, t = new Date(), n = t / 864e5 - 10957.5, L = (280.46 + 0.9856474 * n) * R, g = (357.528 + 0.9856003 * n) * R;
@@ -177,9 +175,10 @@
           var h = (((18.697374558 + 24.06570982441908 * n) % 24) * 15 - t.getTimezoneOffset() / 4 - 5) * R - a;
           h = Math.atan2(Math.sin(h), Math.cos(h));
           var p = 13 * R, alt = Math.asin(Math.sin(p) * Math.sin(d) + Math.cos(p) * Math.cos(d) * Math.cos(h)) / R;
+          var N = [-14, '081128', '15264d', '33507f', '060d21'], G = [9, '5788be', 'a5bdcb', 'f6dfb6', '132244'], D = ['4584c8', '77acdb', 'd9e7f0', '122449'];
           var K = h < 0
-            ? [[-14, '081027', '10244b', '24487f', '060d21'], [-7, '101c44', '3d4c86', 'de8f84', '0a1331'], [0.5, '4f79ae', 'd8a9ae', 'ffc48f', '122143'], [9, '5b96c4', 'c8d3c4', 'fbd293', '132244'], [24, '2f8ad6', '7fc3ec', 'fbf1d8', '122449']]
-            : [[-14, '081027', '10244b', '24487f', '060d21'], [-7, '141e46', '4a4079', 'd26e63', '0b1433'], [0.5, '2f4c86', 'b9748a', 'ff9f5c', '111c3d'], [9, '5b96c4', 'c8d3c4', 'fbd293', '132244'], [26, '2f8ad6', '7fc3ec', 'fbf1d8', '122449']];
+            ? [N, [-7, '122150', '465996', 'df9a90', '0a1331'], [0.5, '5e8abd', 'c0a8b6', 'fbc89c', '122143'], G, [24].concat(D)]
+            : [N, [-7, '14224a', '444f86', 'd08a78', '0b1433'], [0.5, '2d4980', 'a78298', 'f6a76d', '111c3d'], G, [26].concat(D)];
           var i = 0;
           while (i < 3 && alt > K[i + 1][0]) i++;
           var v = Math.max(0, Math.min(1, (alt - K[i][0]) / (K[i + 1][0] - K[i][0])));
@@ -188,10 +187,7 @@
           var mix = function (x, y, u) { return 'rgb(' + [0, 1, 2].map(function (k) { return Math.round(ch(x, k) + (ch(y, k) - ch(x, k)) * u); }).join(',') + ')'; };
           var s = document.documentElement.style, c = ['--top', '--mid', '--hor', '--ground'];
           for (var j = 0; j < 4; j++) s.setProperty(c[j], mix(K[i][j + 1], K[i + 1][j + 1], v));
-          var near = K[v > 0.5 ? i + 1 : i];
-          s.setProperty('--far', mix(near[3], near[4], 0.36));
-          s.setProperty('--near', mix(near[3], near[4], 0.68));
-          s.setProperty('--ink', alt < (h < 0 ? 3 : 5) ? '#fbf3e2' : '#0f1b2e');
+          s.setProperty('--ink', alt < (h < 0 ? 0 : 5) ? '#fbf6ea' : '#0f1b2e');
           document.querySelector('meta[name="theme-color"]').content = mix(K[i][1], K[i + 1][1], v);
         } catch (x) {}
       })();
@@ -232,8 +228,7 @@
     <div id="tc-splash" aria-hidden="true">
       <div class="sky">
         <h1>Trip<br />Companion</h1>
-        <svg viewBox="0 0 400 150" preserveAspectRatio="none"><path fill="var(--far, #a7a898)" d="M0 92C26 78 44 40 66 34c18-5 30 26 48 28 22 2 34-52 62-58 26-5 42 58 66 60 18 2 28-24 48-26 26-3 38 40 60 42 20 2 34-14 50-16v86H0z" /></svg>
-        <svg viewBox="0 0 400 100" preserveAspectRatio="none"><path fill="var(--near, #5d687e)" d="M0 40c30-16 62-30 96-24 38 7 58 34 96 34 40 0 60-36 104-38 40-2 70 22 104 20v68H0z" /></svg>
+        <i></i>
       </div>
       <p>Trips with friends, planned in a minute.</p>
     </div>

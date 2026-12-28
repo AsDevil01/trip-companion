@@ -10,7 +10,7 @@ import { headHeights, PageTab, PageTabs, TripHead, TripPoster, useGround } from 
 import { Back, Button, Empty, Loading, Screen, T } from '@/components/ui';
 import { HeadRoomContext } from '@/lib/head';
 import { isOffline, savedAt } from '@/lib/offline';
-import { whereIs } from '@/lib/paper/where';
+import { whereIs } from '@/lib/world/where';
 import { useChatSeen } from '@/lib/seen';
 import { useTrip } from '@/lib/trip';
 import { useTheme } from '@/theme';

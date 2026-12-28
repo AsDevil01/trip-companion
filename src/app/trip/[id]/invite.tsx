@@ -37,12 +37,10 @@ export default function Invite() {
 
   return (
     <Screen bleed>
-      {/* Only the people who have joined stand in the picture, so there's a gap to fill. */}
       <PlaceHead
         place={trip.destination ?? trip.title}
         theme={trip.theme}
         hint={trip.title}
-        people={members.length}
         title="Invite friends"
         line={`${trip.title}, ${compactRange(trip.start_date, trip.end_date)}. ${trip.travellers > members.length ? `${members.length} of ${trip.travellers} have joined.` : `${members.length} ${members.length === 1 ? 'person' : 'people'} in it.`}`}
         backLabel={`Back to ${trip.title}`}

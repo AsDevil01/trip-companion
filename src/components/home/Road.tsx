@@ -8,9 +8,9 @@ import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 import { Photo } from '@/components/photo';
 import { Button, Row, T } from '@/components/ui';
 import type { Stop } from '@/lib/foryou';
-import type { Mode } from '@/lib/paper/kit';
-import { localFace } from '@/lib/paper/letters';
-import { whereIs } from '@/lib/paper/where';
+import type { Mode } from '@/lib/mode';
+import { localFace } from '@/lib/world/letters';
+import { whereIs } from '@/lib/world/where';
 import { useTheme } from '@/theme';
 
 const web = Platform.OS === 'web';

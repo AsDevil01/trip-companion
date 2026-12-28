@@ -4,7 +4,7 @@ import { Linking, Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Glass, PhotoPager, PressScale } from '@/components/photo';
-import { PaperButton, PlaceHead } from '@/components/TripHead';
+import { PlaceHead, SkyButton } from '@/components/TripHead';
 import { Button, Card, Chip, Col, Empty, Field, Notice, Row, Screen, Sheet, Skeleton, T } from '@/components/ui';
 import { hotelsAvailable, searchHotels } from '@/lib/api';
 import { track } from '@/lib/analytics';
@@ -129,14 +129,13 @@ export default function Stays() {
         place={trip.destination ?? where}
         theme={trip.theme}
         hint={trip.title}
-        people={people}
         picture={132}
         title={`Stays in ${town}`}
         line={summary}
         onBack={() => (router.canGoBack() ? router.back() : router.replace(`/trip/${trip.id}/bookings`))}
         right={
           state === 'off' ? null : (
-            <PaperButton
+            <SkyButton
               icon="pencil"
               label="Change"
               word="Change"
