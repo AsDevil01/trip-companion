@@ -56,7 +56,7 @@ export const PICS: Record<string, [string, string, string]> = {
   'any:fort': ['fort', '9bc3efe1', '96d442c1'],
   kashmir: ['kashmir', '902c3e7a', '71c991fd'],
   kanyakumari: ['kanyakumari', '07adad1b', 'd4707380'],
-  bengaluru: ['bengaluru', '4b5c5766', '9a53e1aa'],
+  bengaluru: ['bengaluru', 'a5c6e589', 'e040cf9b'],
   pune: ['pune', 'ba602f6c', '5cf7f47a'],
   delhi: ['delhi', '3ab008be', '1162b642'],
   hyderabad: ['hyderabad', '0517802a', 'd248e4d0'],
