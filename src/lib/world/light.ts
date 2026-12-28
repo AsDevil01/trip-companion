@@ -76,7 +76,8 @@ export type Light = Key & {
   moon: boolean;
   /** 0 new, 0.5 full */
   phase: number;
-  /** Words over the sky, and whether they are light. */
+  /** The name in the sky: what it stands over (the horizon, and from and to, 0..1 up the picture), its colour, and whether that is the light one. */
+  over: [number, number, number];
   text: RGB;
   dark: boolean;
 };
@@ -116,6 +117,8 @@ export type Look = {
   half?: number;
   /** Where the moon hangs: across (-1..1) and up. */
   moon?: [number, number];
+  /** Where the name stands: from and to, 0..1 up the picture. */
+  name?: [number, number];
 };
 
 /** The light for a height of the sun. */
@@ -129,8 +132,6 @@ export function lightFor(o: Look & { alt: number; az?: number; rising?: boolean;
   const out: Record<string, unknown> = {};
   for (const k of cols) out[k] = mixC(A[k], B[k], t);
   for (const k of nums) out[k] = mix(A[k], B[k], t);
-  // Words need one clear colour, never a blend of dark and light.
-  const dark = o.alt < (o.rising ? 0 : 5);
   const hor = o.horizon ?? 0.36;
   const half = o.half ?? 0.36;
   const moon = o.alt < -5;
@@ -144,7 +145,7 @@ export function lightFor(o: Look & { alt: number; az?: number; rising?: boolean;
     const d = ((((o.az ?? 180) - (o.faces ?? 180) + 540) % 360) - 180) / 80;
     sun = { x: clamp(d, -0.72, 0.72) * half, y: hor + (o.alt < 0 ? o.alt * 0.013 : 0.012 + 0.5 * ease(clamp(o.alt / 60)) + 0.05 * clamp(o.alt / 8)), r: mix(0.026, 0.017, clamp(o.alt / 30)) };
   }
-  return { ...(out as Key), alt: o.alt, sun, moon, phase: o.phase ?? 0.5, dark, text: dark ? PALE : INK };
+  return lettered({ ...(out as Key), alt: o.alt, sun, moon, phase: o.phase ?? 0.5, over: [hor, ...(o.name ?? [0.655, 0.84])] });
 }
 
 /** Part of the way from one light to another. */
@@ -158,10 +159,35 @@ export function mixLight(a: Light, b: Light, t: number): Light {
   return out as Light;
 }
 
-/** How bright it is behind words in the sky: the sky itself, and as much cloud as there is in front of it. 0 is overhead, 1 half-way down. */
-export const behind = (l: Pick<Light, 'top' | 'mid' | 'cloud' | 'cloudLow'>, grey: number, down: number) => {
-  const cloud = (c: RGB) => bright([Math.sqrt(c[0]), Math.sqrt(c[1]), Math.sqrt(c[2])]);
-  return mix(bright(mixC(l.top, l.mid, down)), (cloud(l.cloud) + cloud(l.cloudLow)) / 2, 0.1 + 0.68 * clamp((grey - 0.12) / 0.18));
+/** The open sky at a height of the picture, as the stage paints it: pale low down, then quickly the colour overhead. */
+export const openSky = (l: Pick<Light, 'top' | 'mid' | 'hor'>, horizon: number, y: number): RGB => {
+  const u = 1 - Math.exp(-3.4 * clamp((y - horizon) / (1 - horizon)));
+  return u < 0.62 ? mixC(l.hor, l.mid, ease(u / 0.62)) : mixC(l.mid, l.top, ease(clamp((u - 0.62) / 0.36)));
+};
+
+/**
+ * How much of the sky is lit cloud or glow at a height over the horizon (0..1), measured on the pictures themselves.
+ * On a clear day the light lies low; heaps of cloud stand everywhere; a grey lid is heaviest overhead. The steps are the stage's three skies.
+ */
+const lit = (grey: number, up: number) => (grey > 0.55 ? 0.09 + 0.65 * up : grey > 0.12 ? 0.45 : Math.max(0.11, 0.99 - 1.14 * up));
+
+/** How bright it is behind words in the sky. `over`: the horizon, and from and to, 0..1 up the picture. */
+export const behind = (l: Pick<Light, 'top' | 'mid' | 'hor' | 'cloud'>, [horizon, from, to]: [number, number, number], grey: number) => {
+  const cloud = bright([Math.sqrt(l.cloud[0]), Math.sqrt(l.cloud[1]), Math.sqrt(l.cloud[2])]);
+  let sum = 0;
+  for (let i = 0; i < 5; i++) {
+    const y = mix(from, to, i / 4);
+    sum += mix(bright(openSky(l, horizon, y)), cloud, lit(grey, clamp((y - horizon) / (1 - horizon))));
+  }
+  return sum / 5;
+};
+
+/** The name in the colour that reads best against its own sky, never a blend of dark and light. */
+const lettered = (l: Omit<Light, 'text' | 'dark'>, grey = 0): Light => {
+  const back = behind(l, l.over, grey);
+  // On a clear evening the brightness lies low, so most of the name stands on darker sky than the average says.
+  const dark = apart(bright(PALE), back) * (grey > 0.12 ? 1 : 1.2) > apart(bright(INK), back);
+  return { ...l, dark, text: dark ? PALE : INK };
 };
 
 /** The same light on a grey day: colours washed out, the sun behind cloud, lamps on early. 0 is clear, 1 is a downpour. */
@@ -195,11 +221,8 @@ export function cloudy(l: Light, g: number): Light {
     stars: l.stars * (1 - g),
     night: Math.max(l.night, 0.3 * g),
   };
-  // Cloud can turn a dark sky pale, and a pale one dark: the lettering changes over when it could no longer be read.
-  const back = behind(out, g, 0.6);
-  const now = apart(bright(out.text), back);
-  const other = out.dark ? INK : PALE;
-  return now < 3.1 && apart(bright(other), back) > now ? { ...out, dark: !out.dark, text: other } : out;
+  // Cloud can turn a dark sky pale, and a pale one dark.
+  return lettered(out, g);
 }
 
 /** The light at a place at a moment. */

@@ -46,7 +46,7 @@ export type Scene = {
 
 type Item = { l: Layer; box: Box; tex?: WebGLTexture; lamps?: { vao: WebGLVertexArrayObject; buf: WebGLBuffer; n: number }; delay: number; born?: number };
 type Prog = { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> };
-type Set = { scene: Scene; items: Item[]; map?: WebGLTexture; hor: number; lights: { foot: number; flood: number }; born: number; dying: number | null; from?: number };
+type Set = { scene: Scene; items: Item[]; map?: WebGLTexture; hor: number; lights: { foot: number; flood: number }; born: number; dying: number | null; from?: number; /** The colour its name keeps as it folds away. */ ink?: RGB };
 type Kind = 'photo' | 'sky' | 'words' | 'mist' | 'flat' | 'lamp';
 
 const FOCUS = 0.45;
@@ -450,7 +450,11 @@ export class Stage {
       const rise = how === 'rise' && (first || !!named);
       this.hot(2400);
       this.put.clear();
-      for (const s of this.sets) if (s !== set && s.dying === null) s.dying = calm || s === named ? now - 9 : now;
+      for (const s of this.sets)
+        if (s !== set && s.dying === null) {
+          s.ink = this.inkOf(s);
+          s.dying = calm || s === named ? now - 9 : now;
+        }
       set.born = calm ? now - 9 : now + (first || rise ? 0 : this.turn * 0.34);
       if (rise) {
         // The name goes on standing up from where it had got to.
@@ -701,6 +705,11 @@ export class Stage {
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 26);
   }
 
+  /** The colour of a scene's name. It folds away in the colour it had, and stands up in the one it will have, never a blend. */
+  private inkOf(s: Set): RGB {
+    return s.ink ?? (this.lightTo && s.born >= this.lightAt0 ? this.lightTo.text : this.light.text);
+  }
+
   private drawSet(set: Set, t: number) {
     const gl = this.gl;
     const live = this.turning;
@@ -727,7 +736,7 @@ export class Stage {
         gl.useProgram(pr.p);
         this.common(pr, t);
         this.stay(pr.u, it.box, p, st.fold);
-        this.set3(pr.u.uInk, L.text);
+        this.set3(pr.u.uInk, this.inkOf(set));
         this.set3(pr.u.uAir, L.mid);
         gl.uniform3f(pr.u.uFade, 0.16, it.box[1], it.box[3]);
         gl.uniform1f(pr.u.uA, 1);

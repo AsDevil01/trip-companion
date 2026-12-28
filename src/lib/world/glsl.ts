@@ -75,7 +75,7 @@ void main(){
     uv += r * vec2(.006, .0035) * (.25 + deep) * wet / max(vec2(.2), uAt.zw);
   }
   vec4 t = texture(uPic, vec2(uv.x, 1. - uv.y));
-  if (t.a < .004) discard;
+  if (t.a < .06) discard;
   vec3 c = t.rgb / t.a;
   c *= c;
   float y = dot(c, vec3(.3, .59, .11));
@@ -111,7 +111,8 @@ void main(){
   c = c * (1. + c * .06) / (1. + c * .16);
   c *= 1. - .5 * uFoldN;
   c = sqrt(max(c, 0.)) + grain() * .016;
-  o = vec4(c, 1.) * t.a;
+  // Cutting a photo out leaves a breath of its old sky round the outlines. That goes; anything more solid stays as it is.
+  o = vec4(c, 1.) * t.a * smoothstep(.06, .26, t.a);
 }`;
 
 // The sky over the place: its colour for the hour, real clouds, sun or moon, stars.
