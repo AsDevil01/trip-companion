@@ -131,6 +131,12 @@ def layers(p, c, fill=soft_fill):
             if bits.any():
                 like = np.abs(cv2.GaussianBlur(f.astype(np.float32) - spread(f.astype(np.float32), land_on.astype(np.float32)), (0, 0), 2)).max(2) < 34
                 bits &= (cv2.dilate(land_on, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * R + 7, 2 * R + 7))) == 0) | ~like
+            if bits.any():
+                # And a piece that is joined to this layer's own land along much of its edge is no tip of anything nearer.
+                n, lab = cv2.connectedComponents(bits.astype(np.uint8), connectivity=4); P = np.pad(lab, 1); B = np.pad((top > .5) & ~bits & (nxt < .5), 1); rim, met = np.zeros(n), np.zeros(n)
+                for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                    q, w = np.roll(P, (dy, dx), (0, 1)), np.roll(B, (dy, dx), (0, 1)); at = (P > 0) & (q != P); rim += np.bincount(P[at], minlength=n); met += np.bincount(P[at & w], minlength=n)
+                bits &= (met / np.maximum(rim, 1) < .3)[lab]
             if bits.any() and c.get('bits') != 0:
                 near[k + 1] = nxt = np.where(bits, own, nxt).astype(np.float32); hole = hole | bits.astype(np.uint8)
             a = np.where(hole > 0, np.maximum(top * (1 - smooth(.86, .99, nxt)), np.clip((rows - line[None]) / melt[None] + .5, 0, 1) * smooth(.55, .88, np.minimum(nxt, land))), top)
@@ -199,9 +205,15 @@ def max_near(p, c):
     line = skyline(p); cx = c.get('cx', .5); return max(v for i, v in enumerate(line) if abs((i + .5) / len(line) - cx) < .43 / c.get('wide', WIDE))
 
 def traced(p, pts):
-    """A sky line drawn by hand, for pale peaks against pale clouds: pulled to the photo's own strongest edge close to it."""
-    H, W = p['h'], p['w']; X = np.arange(round(pts[0][0] * W), min(W, round(pts[-1][0] * W) + 1)); q = np.array(pts, np.float32)
-    y0 = np.interp(X, q[:, 0] * W, q[:, 1] * H); r = max(4, W // 150); J = np.arange(-r, r + 1); L = cv2.GaussianBlur(cv2.cvtColor(p['f'], cv2.COLOR_RGB2LAB).astype(np.float32), (0, 0), 1.1)
+    """A sky line drawn by hand, for pale peaks against pale clouds: pulled to the photo's own strongest edge close to it.
+    Or [from, to, level, reach]: the outline there is, where it is at least so solid, pulled to an edge within reach of it."""
+    H, W = p['h'], p['w']; r = max(4, W // 150)
+    if isinstance(pts[0], list):
+        X = np.arange(round(pts[0][0] * W), min(W, round(pts[-1][0] * W) + 1)); q = np.array(pts, np.float32); y0 = np.interp(X, q[:, 0] * W, q[:, 1] * H)
+    else:
+        x0, x1, level, reach = pts; X = np.arange(round(x0 * W), min(W, round(x1 * W) + 1)); r = max(r, round(reach * W)); A = p['a'][:, X] > level
+        y0 = np.where(A.any(0), A.argmax(0), H * .5).astype(np.float32); y0 = cv2.GaussianBlur(cv2.medianBlur(y0[None], 5), (0, 0), 2, borderType=cv2.BORDER_REPLICATE)[0]
+    J = np.arange(-r, r + 1); L = cv2.GaussianBlur(cv2.cvtColor(p['f'], cv2.COLOR_RGB2LAB).astype(np.float32), (0, 0), 1.1)
     R = np.clip(np.round(y0[:, None] + J[None]).astype(int), 3, H - 4); cx = X[:, None]; G = np.sqrt(((L[R + 2, cx] - L[R - 2, cx]) ** 2).sum(2)); cost = J[None] ** 2 * (9. / r ** 2) - np.minimum(G, 40)
     # The cheapest way through from left to right, a few rows up or down at a time.
     best = cost[0].copy(); back = np.zeros(R.shape, np.int32); n = len(J); step = np.round(np.diff(np.round(y0))).astype(int); D = range(-4, 5)
@@ -237,7 +249,8 @@ def tidy(p, c, fill=None):
     for x0, y0, x1, y1 in c.get('wipe', []):
         X0, Y0, X1, Y1 = round(x0 * W), round(y0 * H), round(x1 * W), round(y1 * H); a[Y0:Y1, X0:X1] = 0
     e = c.get('edge') or []
-    for pts in (e if not e or isinstance(e[0][0], list) else [e]): traced(p, pts)
+    # One line, or several of them.
+    for pts in (e if not e or len(np.shape(e[0])) == 2 or np.shape(e[0]) == (4,) else [e]): traced(p, pts)
     for x0, y0, x1, y1 in c.get('key', []):
         # Leaves and twigs on a bright sky, told apart by how much of the sky's blue is missing.
         s = (slice(round(y0 * H), round(y1 * H)), slice(round(x0 * W), round(x1 * W))); v = p['f'][s][..., 2].astype(np.float32)
