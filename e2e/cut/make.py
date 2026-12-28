@@ -42,7 +42,10 @@ for id in look.ids:
     t0 = time.time()
     try:
         p = cut.load(look.OUT, n); cut.tidy(p, c, fill); cut.extend(p, c, fill); ls = cut.layers(p, c, fill); f = cut.facts(id, c, look.meta[n], p)
-        big = cut.pack(p, c, ls, f, f'{OUT}/{n}.pic', q=c.get('q', 80)); small = cut.pack(p, c, ls, f, f'{OUT}/{n}.s.pic', q=74, scale=.56); lines.fix(f'{OUT}/{n}.pic')
+        big = cut.pack(p, c, ls, f, f'{OUT}/{n}.pic', q=c.get('q', 80)); small = cut.pack(p, c, ls, f, f'{OUT}/{n}.s.pic', q=74, scale=.56)
+        # The small one is for slow connections: a very busy photo gives up a little finish.
+        if small['size'] > 280_000: small = cut.pack(p, c, ls, f, f'{OUT}/{n}.s.pic', q=58, scale=.54)
+        lines.fix(f'{OUT}/{n}.pic')
         print('MADE', id, c['cuts'], big['size'] // 1024, small['size'] // 1024, 'KB', big['lamps'], 'lamps', [(a, float(b)) for a, b in big['parts']], f'{time.time() - t0:.0f}s', flush=True)
     except Exception as e:
         import traceback; traceback.print_exc(); print(id, 'FAILED', e, flush=True)

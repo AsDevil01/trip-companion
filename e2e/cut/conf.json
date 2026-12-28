@@ -154,6 +154,21 @@
  "ladakh": {
   "t": "File:Sand dunes of Nubra Valley, Ladakh.jpg",
   "near": 0.006,
+  "small": 1,
+  "take": [
+   [
+    0.45,
+    0.512,
+    0.475,
+    0.54
+   ],
+   [
+    0.486,
+    0.508,
+    0.512,
+    0.55
+   ]
+  ],
   "cx": 0.52,
   "wide": 1.5,
   "what": "Camels on the dunes of Nubra Valley, Ladakh",
@@ -191,7 +206,6 @@
   "flood": 1,
   "lamps": 0,
   "top": 0.68,
-  "hide": 1,
   "what": "The Shore Temple, Mahabalipuram",
   "cuts": [
    0.09,
@@ -529,7 +543,9 @@
  },
  "turkey": {
   "t": "File:Uçhisar, Cappadocia 07.jpg",
-  "hide": 1,
+  "hide": [
+   1
+  ],
   "cx": 0.45,
   "wide": 1.2,
   "flood": 0.6,
