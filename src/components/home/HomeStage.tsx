@@ -9,6 +9,7 @@ import { Seam } from '@/components/TripHead';
 import { T } from '@/components/ui';
 import { World } from '@/components/World';
 import { useChrome } from '@/lib/chrome';
+import { exampleDates } from '@/lib/dates';
 import { gpuTier } from '@/lib/gpu';
 import { useGrow } from '@/lib/grow';
 import { useReduceMotion } from '@/lib/motion';
@@ -49,11 +50,12 @@ export type Page = {
   lit?: number;
 };
 
-const EXAMPLES = [
-  { label: 'Hills with friends', text: '4 of us, hills and coffee estates, Christmas long weekend, veg food, bus is fine' },
+/** Trips to start from. The dates move on by themselves, so nobody is offered a holiday that has passed. */
+const examples = (d: ReturnType<typeof exampleDates>) => [
+  { label: 'Hills with friends', text: `4 of us, hills and coffee estates, ${d.next} long weekend, veg food, bus is fine` },
   { label: 'Beach, low budget', text: '5 friends, a quiet beach, next weekend, under ₹8k each' },
-  { label: 'Couple getaway', text: 'Me and my partner, relaxed trip, New Year long weekend, nice stay' },
-  { label: 'Family by train', text: 'Family of 4 with kids, 4 days in January, by train, not too much walking' },
+  { label: 'Couple getaway', text: `Me and my partner, relaxed trip, ${d.later} long weekend, nice stay` },
+  { label: 'Family by train', text: `Family of 4 with kids, 4 days in ${d.month}, by train, not too much walking` },
 ];
 
 function useLater<V>(value: V, ms: number): V {
@@ -109,6 +111,7 @@ export function HomeStage({
   const { width, height } = useSteadyWindow();
   const wide = width >= 760;
   const calm = useReduceMotion();
+  const dates = useMemo(() => exampleDates(), []);
   const [focus, setFocus] = useState(false);
   const page = pages[Math.min(index, pages.length - 1)];
   // Typing on a phone, the keyboard covers the lower half: the picture makes room for the whole box, send button and all.
@@ -250,7 +253,7 @@ export function HomeStage({
         <View style={{ minHeight: 60, justifyContent: 'center' }}>
           {near && !text.trim() ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="always" style={{ marginHorizontal: -20, flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 20, alignItems: 'center' }}>
-              {EXAMPLES.map((e) => (
+              {examples(dates).map((e) => (
                 <Slip
                   key={e.label}
                   label={e.label}
@@ -303,7 +306,7 @@ export function HomeStage({
             multiline
             enterKeyHint="go"
             accessibilityLabel="Describe your trip"
-            placeholder="4 of us, hills, Christmas long weekend, veg food, bus is fine"
+            placeholder={`4 of us, hills, ${dates.next} weekend, veg food, bus is fine`}
             placeholderTextColor={c.mute}
             onKeyPress={(e) => {
               const ev = e.nativeEvent as { key: string; shiftKey?: boolean; isComposing?: boolean };

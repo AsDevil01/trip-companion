@@ -381,6 +381,10 @@ if (want('plan')) {
     await shot(p, 'first-look');
     await acceptConsent(p).catch(async () => note('no consent slip'));
     check('home loads within 15s', Date.now() - t0 < 15000, `${Date.now() - t0} ms`);
+    // The example names a holiday that is still ahead: one of those on the calendar cards below.
+    const example = (await p.getByLabel('Describe your trip').first().getAttribute('placeholder')) ?? '';
+    const holiday = /, ([A-Z][A-Za-z ]+) weekend/.exec(example)?.[1] ?? '?';
+    check('the example trip names a holiday that is still ahead', (await text(p)).includes(holiday), example);
     await sleep(2500);
     await images(p, 'discover');
     await scrollShots(p, 'discover', 5);
@@ -622,6 +626,13 @@ if (tripId && want('look')) {
       await sleep(1500);
       await images(p, 'timeline-day2');
       await scrollShots(p, 'timeline-day2', 3);
+      const broken = await p.evaluate(() =>
+        [...document.querySelectorAll('[dir=auto]')]
+          .filter((e) => e.clientWidth && /^\d{1,2}:\d\d\s?[AP]M$/.test(e.textContent.trim()))
+          .filter((e) => e.getBoundingClientRect().height > parseFloat(getComputedStyle(e).lineHeight) * 1.5 || e.scrollWidth > e.clientWidth)
+          .map((e) => e.textContent),
+      );
+      check('every time stays on one line', broken.length === 0, broken.join(', '));
       const items = p.locator('[role="button"]').filter({ hasText: /\d{1,2}:\d{2}\s?(AM|PM)/ });
       if ((await items.count()) > 1) {
         await items.nth(1).click();
@@ -1715,6 +1726,8 @@ if (want('you')) {
     await p.goto(`${BASE}/you`);
     await sleep(1500);
     await shot(p, 'you');
+    const stamps = await p.evaluate(() => [...document.querySelectorAll('svg text')].filter((t) => /Tight/.test(getComputedStyle(t).fontFamily)).map((t) => [t.textContent, Math.round(parseFloat(getComputedStyle(t).fontSize) * 10) / 10]));
+    check('passport stamps are readable', stamps.length > 0 && stamps.every(([t, px]) => px >= 7.5 && !/,/.test(t)), JSON.stringify(stamps));
     await btn(p, 'Edit name').click().catch(() => note('no Edit name on You'));
     await sleep(700);
     await shot(p, 'you-edit');
