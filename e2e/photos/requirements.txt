@@ -1,0 +1,5 @@
+torch==2.9.*+cpu
+transformers
+pillow
+numpy
+opencv-python-headless

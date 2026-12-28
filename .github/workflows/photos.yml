@@ -1,5 +1,6 @@
-# Fetches the Wikipedia photo behind each place in the app (and any titles in e2e/photos/others.txt), to look them over.
-# Runs when e2e/photos changes on the qa branch; results go to the qa-photos branch.
+# Works on the place photos in the app, on GitHub's own machine: finds openly licensed ones, looks them over, and gets
+# the chosen ones ready. Runs when e2e/photos changes on the qa branch; e2e/photos/job.txt says which job.
+# Results go to the qa-photos branch.
 name: Photos
 
 on:
@@ -10,17 +11,39 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: photos
+  cancel-in-progress: true
+
 jobs:
   photos:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: OUT="$GITHUB_WORKSPACE/results" node e2e/photos/photos.mjs 2>&1 | tee photos.txt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: e2e/photos/requirements.txt
+      - name: Get the tools
+        if: hashFiles('e2e/photos/requirements.txt') != ''
+        run: |
+          grep -qx check e2e/photos/job.txt || pip install -q --extra-index-url https://download.pytorch.org/whl/cpu -r e2e/photos/requirements.txt
+      - name: Do the job
+        run: |
+          set -o pipefail
+          job=$(cat e2e/photos/job.txt)
+          case "$job" in
+            check) run="node e2e/photos/photos.mjs" ;;
+            *) run="python -u e2e/photos/$job.py" ;;
+          esac
+          OUT="$GITHUB_WORKSPACE/results" $run 2>&1 | tee photos.txt
       - name: Publish to the qa-photos branch
+        if: always()
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
