@@ -1,326 +1,65 @@
 {
- "bengaluru": {
-  "t": "File:Vidhana Soudha (Bengaluru) - Panoramic view.jpg",
+ "alleppey": {
+  "t": "File:Nedumudy - Houseboat.jpg",
   "crop": [
-   0.2,
    0,
-   0.8,
+   0,
+   0.88,
    1
   ]
  },
- "bengaluru.2": {
-  "t": "File:Vidhana Soudha, front (01).jpg"
- },
- "bengaluru.3": {
-  "t": "File:Bangalore Palace in 2021.jpg"
- },
- "pune": {
-  "t": "File:The entrance of Shaniwar Wada..JPG"
- },
- "delhi": {
-  "t": "File:India-0037 - Flickr - archer10 (Dennis).jpg"
- },
- "delhi.2": {
-  "t": "File:20191205 Grobowiec Humajuna w Delhi 1055 6794.jpg"
- },
- "delhi.3": {
-  "t": "File:Delhi, India, India Gate.jpg"
- },
- "hyderabad": {
-  "t": "File:Charminar, Hyderabad, Telangana.jpg"
- },
- "hyderabad.2": {
-  "t": "File:Iconic Charminar in Hyderabad, India.jpg"
- },
- "chennai": {
-  "t": "File:Marina Beach (11422627446).jpg"
- },
- "chennai.2": {
-  "t": "File:Marina Beach (11422764973).jpg"
- },
- "chennai.3": {
-  "t": "File:Chennai Lighthouse, Marina Beach, Chennai 01.jpg"
- },
- "kolkata": {
-  "t": "File:Victoria Memorial Kolkata India 04.jpg"
- },
- "kolkata.2": {
-  "t": "File:Victoria Memorial situated in Kolkata.jpg",
-  "w": 2200
- },
- "kochi": {
-  "t": "File:Chinese Fishing Nets - 4.jpg"
- },
- "kochi.2": {
-  "t": "File:Kochi chinese fishing-net-20080215-01a.jpg"
- },
- "kochi.3": {
-  "t": "File:Chinese fishing nets at Fort Kochi beach IMG 20251227 153229872.jpg"
- },
- "agra": {
-  "t": "File:20191204 Taj Mahal Agra 0622 6533 DxO.jpg"
- },
- "agra.2": {
-  "t": "File:Aks The Reflection Taj Mahal.jpg"
- },
- "agra.3": {
-  "t": "File:Taj Mahal (Edited).jpeg"
- },
- "alibaug": {
-  "t": "File:Fort Janjira Unconquered.JPG"
- },
- "alibaug.2": {
-  "t": "File:Kolaba Fort - Alibag.JPG"
- },
- "alleppey": {
-  "t": "File:Nedumudy - Houseboat.jpg"
- },
- "alleppey.2": {
-  "t": "File:Houseboat on Alleppey backwaters (Kerala, India 2023) (52703799657).jpg"
- },
- "alleppey.3": {
-  "t": "File:A Houseboat in Backwaters of Kerala.jpg"
- },
- "hampi": {
-  "t": "File:Complex of Virupaksha Temple, Hampi (01).jpg"
- },
- "hampi.2": {
-  "t": "File:Hampi, India, Temple on top of Matanga Hill.jpg"
- },
- "hampi.3": {
-  "t": "File:Complex of Virupaksha Temple, Hampi (02).jpg"
- },
- "igatpuri": {
-  "t": "File:Kalbhairav pinnacle Scj Edit.jpg"
- },
- "igatpuri.2": {
-  "t": "File:View from Kalsubai peak.jpg"
- },
- "igatpuri.3": {
-  "t": "File:Mt. Kalsubai.jpg"
- },
- "jodhpur": {
-  "t": "File:20191210 Mehrangarh Fort, Jodhpur 0850 7750.jpg"
- },
- "jodhpur.2": {
-  "t": "File:Mehrangarh Fort, Jodhpur, 20191210 0851 7751.jpg"
- },
- "pondicherry": {
-  "t": "File:Pondicherry Beach view.jpg"
- },
- "pondicherry.2": {
-  "t": "File:Promenade Hotel on Puducheery beach road.jpg"
- },
- "pondicherry.3": {
-  "t": "File:Pondicherry beach walkway view 2.jpg"
- },
- "wild": {
-  "t": "File:Elephants getting into Ramganga River, Corbett TR, June 2017, AJT Johnsingh. P1120839.JPG"
- },
- "wild.2": {
-  "t": "File:Elephants in Ramganga River, Corbett TR, June 2017, AJT Johnsingh. P1120858.JPG"
- },
- "wild.3": {
-  "t": "File:Elephant family.jpg"
- },
- "bhutan": {
-  "t": "File:Punakha Dzong, Bhutan 02.jpg"
- },
- "bhutan.2": {
-  "t": "File:Punakha Dzong, Bhutan 03.jpg"
- },
- "bhutan.3": {
-  "t": "File:Rinpung Dzong, Bhutan 01.jpg"
- },
- "dubai": {
-  "t": "File:Burj Khalifa from the sea, Dubai.jpg"
- },
- "dubai.2": {
-  "t": "File:Burj Khalifa from a ferry, Dubai.jpg"
- },
- "maldives": {
-  "t": "File:Diamonds Thudufushi Beach and Water Villas, May 2017 -08.jpg"
- },
- "maldives.2": {
-  "t": "File:Beautiful Bungalows - Rannalhi, Maldives - 2016.jpg"
- },
  "singapore": {
   "t": "File:Singapore (SG), Marina Bay -- 2019 -- 4439-48.jpg",
-  "w": 2600
- },
- "any:plain": {
-  "t": "File:Layers of hills at chopta.jpg"
- },
- "any:plain.2": {
-  "t": "File:Western Ghats- Karnataka 07.jpg"
- },
- "any:hills": {
-  "t": "File:Tea Western Ghats Calvary Mount Idukki Kerala Mar22 R16 05624.jpg"
- },
- "any:hills.2": {
-  "t": "File:Fields TR Bazar NH-181 Nilgiris Aug25 A7CR 07388-HDR.jpg"
- },
- "any:hills.3": {
-  "t": "File:Western ghats kerala.jpg"
- },
- "any:beach": {
-  "t": "File:Puvar 20080220-1.jpg"
- },
- "any:beach.2": {
-  "t": "File:Vagator, Goa, India, Coconut palm trees.jpg"
- },
- "any:backwaters": {
-  "t": "File:Kerala backwater 20080218-11.jpg"
- },
- "any:backwaters.2": {
-  "t": "File:Kerala backwaters, Lagoon, India.jpg"
- },
- "any:backwaters.3": {
-  "t": "File:Kerala Backwaters near Nedumudy - 3.jpg"
- },
- "gokarna": {
-  "t": "File:PXL 20260103 101009613 People and Beach Om Beach Gokarna, Karnataka 08.jpg"
- },
- "gokarna.2": {
-  "t": "File:PXL 20260103 101009613 People and Beach Om Beach Gokarna, Karnataka 43.jpg"
- },
- "gokarna.3": {
-  "t": "File:PXL 20260103 101009613 People and Beach Om Beach Gokarna, Karnataka 17.jpg"
+  "crop": [
+   0.155,
+   0,
+   0.775,
+   1
+  ]
  },
  "mussoorie": {
-  "t": "File:Mussoorie from Sisters Bazaar (5284539228).jpg"
- },
- "mussoorie.2": {
-  "t": "File:Mussoorie Bazaar from Landour (5275310799).jpg"
- },
- "mussoorie.3": {
-  "t": "File:Bandarpunch from Landour (5283927315).jpg"
- },
- "yercaud": {
-  "t": "File:Yercaud Lake MZ7 3588.JPG"
- },
- "istanbul": {
-  "t": "File:Exterior of Sultan Ahmed I Mosque in Istanbul, Turkey 002.jpg"
- },
- "istanbul.2": {
-  "t": "File:Blue Mosque (Istanbul).jpg"
- },
- "istanbul.3": {
-  "t": "File:Sultan Ahmed Mosque(Blue Mosque), Istanbul, Turkey (Ank Kumar) 08.jpg"
- },
- "konark": {
-  "t": "File:Konark Sun Temple Puri district, Odisha, India 3.jpg"
- },
- "konark.2": {
-  "t": "File:Konark Sun Temple Puri district, Odisha, India.jpg"
- },
- "araku valley": {
-  "t": "File:Araku Valley, Visakhapatnam.jpg"
- },
- "araku valley.2": {
-  "t": "File:Araku Valley from Galikonda View Point 02.jpg"
- },
- "vizag": {
-  "t": "File:Rushikonda beach view 001.jpg"
- },
- "vizag.2": {
-  "t": "File:Rushikonda Beach in Visakhapatnam in 2024 March 03.jpg"
- },
- "vizag.3": {
-  "t": "File:Rushikonda Beach in Visakhapatnam in 2024 March 14.jpg"
- },
- "aurangabad": {
-  "t": "File:Bibi ka Maqbara, Aurangabad, Maharashtra 03.jpg"
- },
- "aurangabad.2": {
-  "t": "File:Bibi ka Maqbara, Aurangabad, Maharashtra 01.jpg"
- },
- "aurangabad.3": {
-  "t": "File:Bibi ka Maqbara, Aurangabad, Maharashtra 02.jpg"
- },
- "ellora": {
-  "t": "File:Kailasa temple overview, Ellora.jpg"
- },
- "ellora.2": {
-  "t": "File:Kailasa Temple, Ellora, Aurangabad, Maharashtra, India (2018).jpg"
- },
- "ellora.3": {
-  "t": "File:Kailasa Temple ellora caves.jpg"
+  "t": "File:Mussoorie Bazaar from Landour (5275310799).jpg",
+  "crop": [
+   0,
+   0,
+   0.94,
+   1
+  ]
  },
  "ujjain": {
-  "t": "File:Shipra river.jpg"
- },
- "ujjain.2": {
-  "t": "File:Shri Mahakaleshwar Temple Ujjain - panoramio (2).jpg"
- },
- "ujjain.3": {
-  "t": "File:Shiv at ram ghat ujjain.jpg"
+  "t": "File:Shipra river.jpg",
+  "crop": [
+   0,
+   0,
+   1,
+   0.86
+  ]
  },
  "haridwar": {
-  "t": "File:View of Har Ki Pauri.jpg"
- },
- "haridwar.2": {
   "t": "File:Har Ki Pauri and Clock Tower of Haridwar.jpg",
-  "w": 2200
- },
- "tirupati": {
-  "t": "File:Tirumala Venkateswara temple entrance 09062015.JPG"
- },
- "tirupati.2": {
-  "t": "File:Tirumala 090615.jpg"
- },
- "tirupati.3": {
-  "t": "File:Tirumala Venkateswara Temple, Tirupati (23710079574).jpg"
- },
- "lucknow": {
-  "t": "File:Rumi Darwaza by Akaar.jpg"
- },
- "lucknow.2": {
-  "t": "File:Rumi Darwaza junction 03.jpg"
- },
- "mathura": {
-  "t": "File:Kusum Sarovar Mathura DSC 2266.jpg"
- },
- "mathura.2": {
-  "t": "File:Kusum Sarover Front View.jpg"
- },
- "dharamshala": {
-  "t": "File:Dhauladhar alpenglow above Dharamshala, India.jpg"
- },
- "dharamshala.2": {
-  "t": "File:HPCA Stadium Dharamsala.jpg",
-  "w": 2600
- },
- "dharamshala.3": {
-  "t": "File:The Dhauladhar Range.jpg"
- },
- "rameswaram": {
-  "t": "File:Pamban Railway Bridge Ramanathapuram 03.jpg"
- },
- "rameswaram.2": {
-  "t": "File:Pamban Railway Bridge Ramanathapuram 05.jpg"
- },
- "rameswaram.3": {
-  "t": "File:Pamban bridge near rameshwaram.JPG"
+  "crop": [
+   0.05,
+   0,
+   0.86,
+   1
+  ]
  },
  "spiti": {
   "t": "File:Key Monastery.jpg",
-  "w": 2600
- },
- "spiti.2": {
-  "t": "File:Dhankar Gompa, Spiti.jpg"
- },
- "spiti.3": {
-  "t": "File:Kee monastery Spiti Valley (edited).jpg"
+  "crop": [
+   0.3,
+   0,
+   1,
+   1
+  ]
  },
  "ayodhya": {
-  "t": "File:Ram janma bhumi.jpg"
- },
- "ayodhya.2": {
   "t": "File:River Saryu, Guptar Ghat.jpg",
-  "w": 2200
- },
- "ayodhya.3": {
-  "t": "File:Ram Ki Paidi ghats.jpg"
+  "crop": [
+   0.12,
+   0,
+   1,
+   0.88
+  ]
  }
 }
