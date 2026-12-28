@@ -1,0 +1,64 @@
+bengaluru 32 7 {'cirrussearch-too-busy-error': 36}
+pune 25 1 {'cirrussearch-too-busy-error': 42}
+delhi 26 16 {'cirrussearch-too-busy-error': 51}
+hyderabad 25 20 {'cirrussearch-too-busy-error': 57}
+chennai 34 8 {'cirrussearch-too-busy-error': 61}
+kolkata 25 18 {'cirrussearch-too-busy-error': 67}
+kochi 34 11 {'cirrussearch-too-busy-error': 76}
+agra 28 12 {'cirrussearch-too-busy-error': 88}
+alibaug 34 0 {'cirrussearch-too-busy-error': 108}
+alleppey 27 13 {'cirrussearch-too-busy-error': 113}
+goa 34 21 {'cirrussearch-too-busy-error': 122}
+hampi 24 24 {'cirrussearch-too-busy-error': 145}
+igatpuri 32 1 {'cirrussearch-too-busy-error': 156}
+jodhpur 25 12 {'cirrussearch-too-busy-error': 166}
+jaipur 29 24 {'cirrussearch-too-busy-error': 184}
+munnar 34 20 {'cirrussearch-too-busy-error': 205}
+mysuru 34 27 {'cirrussearch-too-busy-error': 211}
+pondicherry 26 12 {'cirrussearch-too-busy-error': 234}
+wild 32 16 {'cirrussearch-too-busy-error': 248}
+kathmandu and pokhara 24 21 {'cirrussearch-too-busy-error': 260}
+bhutan 34 34 {'cirrussearch-too-busy-error': 268}
+dubai 32 3 {'cirrussearch-too-busy-error': 278}
+maldives 31 16 {'cirrussearch-too-busy-error': 292}
+singapore 34 29 {'cirrussearch-too-busy-error': 300}
+any:plain 28 2 {'cirrussearch-too-busy-error': 309}
+any:hills 34 23 {'cirrussearch-too-busy-error': 315}
+any:beach 30 25 {'cirrussearch-too-busy-error': 319}
+any:backwaters 33 28 {'cirrussearch-too-busy-error': 328}
+any:snow 27 22 {'cirrussearch-too-busy-error': 335}
+gokarna 27 11 {'cirrussearch-too-busy-error': 352}
+thumbs 894 of 894
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/287 [00:00<?, ?it/s]Loading weights: 100%|██████████| 287/287 [00:00<00:00, 5393.38it/s]
+sky bengaluru
+sky pune
+sky delhi
+sky hyderabad
+sky chennai
+sky kolkata
+sky kochi
+sky agra
+sky alibaug
+sky alleppey
+sky goa
+sky hampi
+sky igatpuri
+sky jodhpur
+sky jaipur
+sky munnar
+sky mysuru
+sky pondicherry
+sky wild
+sky kathmandu and pokhara
+sky bhutan
+sky dubai
+sky maldives
+sky singapore
+sky any:plain
+sky any:hills
+sky any:beach
+sky any:backwaters
+sky any:snow
+sky gokarna
+done
