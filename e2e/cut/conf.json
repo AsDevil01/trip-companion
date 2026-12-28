@@ -1,0 +1,1290 @@
+{
+ "mumbai": {
+  "t": "File:Panoramic view of Taj Palace Hotel and Taj Tower with the iconic Gateway of India in the background.jpg",
+  "cx": 0.52,
+  "wide": 1.12,
+  "flood": 1,
+  "water": 1,
+  "birds": true,
+  "what": "The Taj Mahal Palace and the Gateway of India, Mumbai",
+  "cuts": [
+   0.0676,
+   0.3136
+  ]
+ },
+ "ahmedabad": {
+  "t": "File:Jama Masjid, Ahmedabad 01.jpg",
+  "cx": 0.4,
+  "wide": 1.25,
+  "flood": 1,
+  "lamps": 0,
+  "what": "Jama Masjid, Ahmedabad",
+  "cuts": [
+   0.1296,
+   0.2809
+  ]
+ },
+ "jaipur": {
+  "t": "File:Hawa Mahal east facade (14-07-2022).jpg",
+  "cx": 0.5,
+  "wide": 1.22,
+  "flood": 1,
+  "what": "Hawa Mahal, Jaipur",
+  "by": "Chainwit",
+  "cuts": [
+   0.0729,
+   0.2025,
+   0.6561
+  ]
+ },
+ "amritsar": {
+  "t": "File:Golden Temple, Amritsar 02.jpg",
+  "cx": 0.5,
+  "wide": 1.2,
+  "flood": 1,
+  "water": 1,
+  "lamps": 0.3,
+  "what": "The Golden Temple, Amritsar",
+  "cuts": [
+   0.1936
+  ]
+ },
+ "andaman": {
+  "t": "File:Havelock Island, Mangrove tree on the beach, Andaman Islands.jpg",
+  "cx": 0.52,
+  "wide": 1.3,
+  "water": 1,
+  "what": "A mangrove tree on the beach, Havelock Island, Andaman",
+  "cuts": [
+   0.0324,
+   0.0784,
+   0.2601
+  ]
+ },
+ "chikmagalur": {
+  "t": "File:Landscapes of Western Ghats from Mullayyanagiri Betta.jpg",
+  "cx": 0.62,
+  "wide": 1.35,
+  "what": "The Western Ghats from Mullayanagiri, Chikmagalur",
+  "cuts": [
+   0.1296,
+   0.2601
+  ]
+ },
+ "coorg": {
+  "t": "File:Tadiandamol, Tadiyantamol landscape during GRV2019 (159).jpg",
+  "cx": 0.45,
+  "wide": 1.4,
+  "what": "Tadiandamol, Coorg",
+  "cuts": [
+   0.09,
+   0.2304,
+   0.4096
+  ]
+ },
+ "darjeeling": {
+  "t": "File:The kangchenjunga.jpg",
+  "cx": 0.58,
+  "wide": 1.3,
+  "what": "Kangchenjunga",
+  "cuts": [
+   0.4356
+  ]
+ },
+ "gangtok": {
+  "t": "File:Rumtek Monastery 04.jpg",
+  "cx": 0.5,
+  "wide": 1.25,
+  "flood": 1,
+  "lamps": 0.2,
+  "what": "Rumtek Monastery, near Gangtok",
+  "cuts": [
+   0.0625,
+   0.1225,
+   0.2916
+  ]
+ },
+ "jaisalmer": {
+  "t": "File:Gadisar Lake, Jaisalamer.jpg",
+  "cx": 0.55,
+  "wide": 1.45,
+  "flood": 1,
+  "water": 1,
+  "lamps": 0.2,
+  "what": "Gadisar Lake, Jaisalmer",
+  "cuts": [
+   0.0729,
+   0.1369
+  ]
+ },
+ "kodaikanal": {
+  "t": "File:Kodaikanal Lake mountian view.jpg",
+  "cx": 0.42,
+  "wide": 1.4,
+  "water": 1,
+  "what": "Kodaikanal Lake",
+  "cuts": [
+   0.0625,
+   0.3844,
+   0.5625
+  ]
+ },
+ "kutch": {
+  "t": "File:White salt desert at Rann of Kutch.jpg",
+  "cx": 0.42,
+  "wide": 1.3,
+  "what": "The white salt desert, Rann of Kutch",
+  "cuts": []
+ },
+ "ladakh": {
+  "t": "File:Sand dunes of Nubra Valley, Ladakh.jpg",
+  "near": 0.006,
+  "cx": 0.52,
+  "wide": 1.5,
+  "what": "Camels on the dunes of Nubra Valley, Ladakh",
+  "cuts": [
+   0.1024
+  ]
+ },
+ "lonavala": {
+  "t": "File:Rajmachi fort side view.jpg",
+  "far": 0.03,
+  "cx": 0.42,
+  "wide": 1.3,
+  "what": "Rajmachi Fort, near Lonavala",
+  "cuts": [
+   0.0441,
+   0.25
+  ]
+ },
+ "mahabaleshwar": {
+  "t": "File:Mahabaleshwar trip.jpg",
+  "cx": 0.5,
+  "wide": 1.25,
+  "water": 1,
+  "what": "The valley at Mahabaleshwar",
+  "cuts": [
+   0.09,
+   0.2601,
+   0.49
+  ]
+ },
+ "mahabalipuram": {
+  "t": "File:Mamallapuram, Shore Temple, India.jpg",
+  "cx": 0.55,
+  "wide": 1.4,
+  "flood": 1,
+  "lamps": 0,
+  "top": 0.68,
+  "what": "The Shore Temple, Mahabalipuram",
+  "cuts": [
+   0.09,
+   0.25
+  ]
+ },
+ "manali": {
+  "t": "File:Beas Valley - Palchan - Kullu 2014-05-10 2276.JPG",
+  "cx": 0.52,
+  "wide": 1.35,
+  "what": "The Beas valley, near Manali",
+  "cuts": [
+   0.1089,
+   0.2209,
+   0.3844
+  ]
+ },
+ "munnar": {
+  "t": "File:Eravikulam National Park-WUS07189.jpg",
+  "cx": 0.45,
+  "wide": 1.3,
+  "what": "Tea hills by Eravikulam, Munnar",
+  "cuts": [
+   0.1089,
+   0.2704,
+   0.5776
+  ]
+ },
+ "mysuru": {
+  "t": "File:Mysore palace front view 001.jpg",
+  "cx": 0.49,
+  "wide": 1.05,
+  "flood": 1,
+  "what": "Mysuru Palace",
+  "by": "Rijin S",
+  "cuts": [
+   0.25
+  ]
+ },
+ "nainital": {
+  "t": "File:Naini lake, nainital.jpg",
+  "cx": 0.52,
+  "wide": 1.35,
+  "water": 1,
+  "lift": [
+   0.85,
+   1.08,
+   1.15
+  ],
+  "what": "Naini Lake, Nainital",
+  "cuts": [
+   0.4225
+  ]
+ },
+ "ooty": {
+  "t": "File:Vegetables Tea Fields Nilgiris Nov25 A7CR 09820-4 HDR1.jpg",
+  "cx": 0.55,
+  "wide": 1.35,
+  "what": "Tea and vegetable fields in Ketti Valley, near Ooty",
+  "by": "Timothy A. Gonsalves",
+  "cuts": [
+   0.0225,
+   0.0625,
+   0.36
+  ]
+ },
+ "puri": {
+  "t": "File:At Puri beach 05.jpg",
+  "cx": 0.42,
+  "wide": 1.25,
+  "what": "Fishing boats on Puri beach",
+  "cuts": [
+   0.0484,
+   0.3025
+  ]
+ },
+ "rishikesh": {
+  "t": "File:Rishikesh-Lakshman Jhula by Kaustubh Nayyar.jpg",
+  "cx": 0.56,
+  "wide": 1.05,
+  "water": 1,
+  "what": "Lakshman Jhula, Rishikesh",
+  "cuts": [
+   0.04,
+   0.09
+  ]
+ },
+ "shantiniketan": {
+  "t": "File:River Kopai - Ballavpur - Birbhum 2014-06-29 5628.JPG",
+  "cx": 0.6,
+  "wide": 1.3,
+  "water": 1,
+  "what": "The Kopai river, near Shantiniketan",
+  "cuts": [
+   0.49
+  ]
+ },
+ "shillong": {
+  "t": "File:Umiam Lake, Shillong, Meghalaya.jpg",
+  "cx": 0.55,
+  "wide": 1.3,
+  "water": 1,
+  "what": "Umiam Lake, near Shillong",
+  "cuts": [
+   0.0676,
+   0.1369,
+   0.2209
+  ]
+ },
+ "shimla": {
+  "t": "File:Cityscape of Shimla.jpg",
+  "cx": 0.6,
+  "wide": 1.25,
+  "flood": 0.12,
+  "lamps": 0.8,
+  "what": "Christ Church and the town, Shimla",
+  "cuts": [
+   0.4624,
+   0.64
+  ]
+ },
+ "udaipur": {
+  "t": "File:20191207 City Palace, Udaipur 1701 7325.jpg",
+  "cx": 0.42,
+  "wide": 1.4,
+  "flood": 1,
+  "water": 1,
+  "lamps": 0.4,
+  "what": "City Palace on Lake Pichola, Udaipur",
+  "cuts": [
+   0.2209
+  ]
+ },
+ "varanasi": {
+  "t": "File:Varanasi Munshi Ghat3.jpg",
+  "lit": [
+   [
+    0.3,
+    0.1,
+    1,
+    0.74
+   ]
+  ],
+  "cx": 0.58,
+  "wide": 1.2,
+  "flood": 0.9,
+  "water": 1,
+  "lamps": 0.3,
+  "what": "Munshi Ghat, Varanasi",
+  "cuts": [
+   0.1764,
+   0.4096
+  ]
+ },
+ "varkala": {
+  "t": "File:Varkala cliff 07.jpg",
+  "cx": 0.5,
+  "wide": 1.2,
+  "water": 1,
+  "what": "Varkala cliff and beach",
+  "cuts": [
+   0.2025,
+   0.3844
+  ]
+ },
+ "wayanad": {
+  "t": "File:Banasura hills from View Point Wayanad Resort, Pulinjal (4).jpg",
+  "cx": 0.45,
+  "wide": 1.25,
+  "what": "Banasura hills, Wayanad",
+  "cuts": [
+   0.0729,
+   0.2025,
+   0.3364
+  ]
+ },
+ "kathmandu and pokhara": {
+  "t": "File:Swayambhunath temple - an ancient religious architecture of Nepal.jpg",
+  "cx": 0.5,
+  "wide": 1.25,
+  "flood": 1,
+  "near": 0.4,
+  "speck": 0,
+  "lamps": 0,
+  "top": 0.68,
+  "what": "Swayambhunath stupa, Kathmandu",
+  "cuts": [
+   0.4356,
+   0.81
+  ]
+ },
+ "sri lanka": {
+  "t": "File:Lighthouse Galle, Sri Lanka.jpg",
+  "near": 0.3,
+  "wipe": [
+   [
+    0.66,
+    0.17,
+    0.82,
+    0.28
+   ]
+  ],
+  "cx": 0.7,
+  "wide": 1.3,
+  "flood": 1,
+  "water": 1,
+  "top": 0.68,
+  "what": "Galle lighthouse, Sri Lanka",
+  "cuts": [
+   0.25,
+   0.64
+  ]
+ },
+ "almaty": {
+  "t": "File:Кольсай летом.jpg",
+  "cx": 0.45,
+  "wide": 1.35,
+  "water": 1,
+  "what": "Kolsai Lake, near Almaty",
+  "cuts": [
+   0.1089,
+   0.64
+  ]
+ },
+ "bali": {
+  "t": "File:Besakih Bali Indonesia Pura-Besakih-01.jpg",
+  "cx": 0.62,
+  "wide": 1.25,
+  "flood": 1,
+  "lamps": 0.15,
+  "top": 0.7,
+  "what": "Besakih temple, Bali",
+  "cuts": [
+   0.09,
+   0.6241
+  ]
+ },
+ "bangkok": {
+  "t": "File:Wat Arun 03-2012-01.JPG",
+  "cx": 0.53,
+  "wide": 1.25,
+  "flood": 1,
+  "water": 1,
+  "lamps": 0.15,
+  "top": 0.7,
+  "what": "Wat Arun, Bangkok",
+  "cuts": [
+   0.3249
+  ]
+ },
+ "egypt": {
+  "t": "File:All Gizah Pyramids.jpg",
+  "cx": 0.55,
+  "wide": 1.3,
+  "flood": 1,
+  "lamps": 0,
+  "what": "The pyramids of Giza, Egypt",
+  "cuts": [
+   0.1521
+  ]
+ },
+ "japan": {
+  "t": "File:Chureito Pagoda and Mount Fuji 20241022.jpg",
+  "cx": 0.55,
+  "wide": 1.2,
+  "flood": 1,
+  "lamps": 0.15,
+  "top": 0.7,
+  "what": "Chureito Pagoda and Mount Fuji, Japan",
+  "by": "Supanut Arunoprayote",
+  "cuts": [
+   0.1156,
+   0.2704,
+   0.64
+  ]
+ },
+ "langkawi": {
+  "t": "File:Black Sand Beach Langkawi. (50820020372).jpg",
+  "cx": 0.6,
+  "wide": 1.7,
+  "water": 1,
+  "what": "Black Sand Beach, Langkawi",
+  "by": "Bernard Spragg",
+  "cuts": [
+   0.0529,
+   0.1764
+  ]
+ },
+ "london": {
+  "t": "File:Tower Bridge from Shad Thames.jpg",
+  "cx": 0.45,
+  "wide": 1.35,
+  "flood": 1,
+  "water": 1,
+  "what": "Tower Bridge, London",
+  "cuts": [
+   0.1024,
+   0.3249
+  ]
+ },
+ "paris": {
+  "t": "File:Eiffel tower from trocadero.jpg",
+  "cx": 0.5,
+  "wide": 1.2,
+  "flood": 1,
+  "top": 0.72,
+  "what": "The Eiffel Tower, Paris",
+  "cuts": [
+   0.16,
+   0.4624
+  ]
+ },
+ "phuket": {
+  "t": "File:Playa Maya, Ko Phi Phi, Tailandia, 2013-08-19, DD 13.JPG",
+  "cx": 0.5,
+  "wide": 1.2,
+  "water": 1,
+  "what": "Long-tail boats at Maya Bay, near Phuket",
+  "cuts": [
+   0.1764,
+   0.3136
+  ]
+ },
+ "switzerland": {
+  "t": "File:CH.VS.Zermatt Sunnegga Grindjisee Matterhorn 9034 16x9-R 16K.jpg",
+  "cx": 0.44,
+  "wide": 1.4,
+  "water": 1,
+  "what": "The Matterhorn from Grindjisee, Switzerland",
+  "by": "Roy Egloff",
+  "cuts": [
+   0.0324,
+   0.1089
+  ]
+ },
+ "turkey": {
+  "t": "File:Uçhisar, Cappadocia 07.jpg",
+  "cx": 0.45,
+  "wide": 1.2,
+  "flood": 0.6,
+  "lamps": 0.15,
+  "what": "Balloons over Uchisar, Cappadocia",
+  "cuts": [
+   0.4356,
+   0.7396
+  ]
+ },
+ "vietnam": {
+  "t": "File:Vietnam, Ha Long Bay, Kissing Rocks.jpg",
+  "cx": 0.5,
+  "wide": 1.3,
+  "water": 1,
+  "lift": [
+   0.85,
+   1.08,
+   1.15
+  ],
+  "what": "Kissing Rocks, Ha Long Bay, Vietnam",
+  "cuts": [
+   0.0784
+  ]
+ },
+ "goa": {
+  "t": "File:Laterite Cliffs Cola Bay Goa Jan19 DSC06161.jpg",
+  "cx": 0.52,
+  "wide": 1.3,
+  "water": 1,
+  "what": "Cola beach, South Goa",
+  "by": "Timothy A. Gonsalves",
+  "cuts": [
+   0.1089
+  ]
+ },
+ "any:desert": {
+  "t": "File:Sam dunes (Jaisalmer).jpg",
+  "cx": 0.5,
+  "wide": 1.25,
+  "what": "Sam sand dunes, Rajasthan",
+  "cuts": [
+   0.0169,
+   0.1936
+  ]
+ },
+ "any:snow": {
+  "t": "File:Mountains Left Jankar Nala Shingo La Lahaul Oct22 A7C 03556.jpg",
+  "cx": 0.48,
+  "wide": 1.3,
+  "what": "Lahaul, Himachal Pradesh",
+  "by": "Timothy A. Gonsalves",
+  "cuts": [
+   0.4489
+  ]
+ },
+ "any:heritage": {
+  "t": "File:Galaganatha temple complex, Pattadakal.jpg",
+  "cx": 0.5,
+  "wide": 1.25,
+  "flood": 1,
+  "lamps": 0,
+  "top": 0.67,
+  "what": "Pattadakal temples, Karnataka",
+  "cuts": [
+   0.0324,
+   0.49
+  ]
+ },
+ "any:city": {
+  "t": "File:Old Delhi city skyline from Jama Masjid, Delhi, India.jpg",
+  "cx": 0.5,
+  "wide": 1.3,
+  "flood": 0.12,
+  "lamps": 0.8,
+  "what": "Old Delhi from Jama Masjid",
+  "cuts": [
+   0.0196
+  ]
+ },
+ "any:gopuram": {
+  "t": "File:Madurai, India.jpg",
+  "cx": 0.6,
+  "wide": 1.35,
+  "flood": 0.3,
+  "lamps": 0.7,
+  "what": "Meenakshi Temple, Madurai",
+  "cuts": [
+   0.2209,
+   0.5184
+  ]
+ },
+ "any:shikhara": {
+  "t": "File:0121821 Kandariya Mahadeva temple, Khajurajo 001.jpg",
+  "cx": 0.65,
+  "wide": 1.2,
+  "flood": 1,
+  "lamps": 0,
+  "top": 0.68,
+  "what": "Kandariya Mahadeva Temple, Khajuraho",
+  "cuts": [
+   0.1225,
+   0.3844
+  ]
+ },
+ "any:fort": {
+  "t": "File:Gwalior Fort - Morning View.jpg",
+  "cx": 0.5,
+  "wide": 1.25,
+  "flood": 1,
+  "lamps": 0,
+  "what": "Gwalior Fort",
+  "cuts": [
+   0.0625,
+   0.1849
+  ]
+ },
+ "kashmir": {
+  "t": "File:Dal Lake Hazratbal Srinagar.jpg",
+  "cuts": [
+   0.08,
+   0.2
+  ],
+  "z": [
+   0.22,
+   0.34,
+   0.72
+  ],
+  "cx": 0.52,
+  "wide": 1.35,
+  "at": 0.44,
+  "water": 1,
+  "mist": [
+   [
+    0,
+    0.52,
+    0.1,
+    0.7
+   ]
+  ],
+  "what": "Dal Lake, Srinagar"
+ },
+ "kanyakumari": {
+  "t": "File:Thiruvalluvar Statue and Rock Memorial 2020.jpg",
+  "cuts": [
+   0.0961
+  ],
+  "z": [
+   0.3,
+   0.5
+  ],
+  "cx": 0.66,
+  "wide": 1.5,
+  "water": 1,
+  "flood": 1,
+  "birds": true,
+  "lamps": 0.3,
+  "top": 0.7,
+  "what": "Thiruvalluvar Statue and Vivekananda Rock, Kanyakumari"
+ },
+ "bengaluru": {
+  "t": "File:Vidhana Soudha, front (01).jpg",
+  "cx": 0.49,
+  "wide": 1.2,
+  "flood": 1,
+  "wipe": [
+   [
+    0,
+    0.3,
+    0.2,
+    0.592
+   ]
+  ],
+  "lamps": 0.2,
+  "what": "Vidhana Soudha, Bengaluru",
+  "cuts": [
+   0.49,
+   0.7744
+  ]
+ },
+ "pune": {
+  "t": "File:The entrance of Shaniwar Wada..JPG",
+  "cx": 0.48,
+  "wide": 1.15,
+  "flood": 1,
+  "wipe": [
+   [
+    0.462,
+    0,
+    0.495,
+    0.335
+   ]
+  ],
+  "lamps": 0,
+  "what": "Shaniwar Wada, Pune",
+  "cuts": [
+   0.3025,
+   0.6889
+  ]
+ },
+ "delhi": {
+  "t": "File:India-0037 - Flickr - archer10 (Dennis).jpg",
+  "cx": 0.5,
+  "wide": 1.1,
+  "flood": 1,
+  "top": 0.68,
+  "lamps": 0,
+  "speck": 0,
+  "near": 0.42,
+  "lit": [
+   [
+    0.45,
+    0.1,
+    0.57,
+    0.4
+   ]
+  ],
+  "what": "The Red Fort, Delhi",
+  "cuts": [
+   0.7744
+  ]
+ },
+ "hyderabad": {
+  "t": "File:Charminar, Hyderabad, Telangana.jpg",
+  "cx": 0.47,
+  "wide": 1.5,
+  "flood": 1,
+  "top": 0.7,
+  "lamps": 0,
+  "what": "Charminar, Hyderabad",
+  "cuts": [
+   0.1369,
+   0.36
+  ]
+ },
+ "chennai": {
+  "t": "File:Marina Beach (11422764973).jpg",
+  "cx": 0.45,
+  "wide": 1.7,
+  "water": 1,
+  "what": "Marina Beach from the lighthouse, Chennai",
+  "by": "Ashwin Kumar",
+  "cuts": [
+   0.25
+  ]
+ },
+ "kolkata": {
+  "t": "File:Victoria Memorial Kolkata India 04.jpg",
+  "cx": 0.5,
+  "wide": 1.25,
+  "flood": 1,
+  "water": 1,
+  "what": "Victoria Memorial, Kolkata",
+  "cuts": [
+   0.1156,
+   0.25
+  ]
+ },
+ "kochi": {
+  "t": "File:Kochi chinese fishing-net-20080215-01a.jpg",
+  "cx": 0.56,
+  "wide": 1.25,
+  "water": 1,
+  "what": "A Chinese fishing net, Kochi",
+  "cuts": [
+   0.1089
+  ]
+ },
+ "agra": {
+  "t": "File:Taj Mahal (Edited).jpeg",
+  "cx": 0.51,
+  "wide": 1.15,
+  "flood": 1,
+  "near": 0.05,
+  "lamps": 0,
+  "what": "The Taj Mahal, Agra",
+  "by": "Yann, edited by Jim Carter",
+  "cuts": [
+   0.2025,
+   0.4624
+  ]
+ },
+ "alibaug": {
+  "t": "File:Fort Janjira Unconquered.JPG",
+  "cx": 0.5,
+  "wide": 1.2,
+  "water": 1,
+  "flood": 1,
+  "lamps": 0,
+  "what": "Murud-Janjira Fort, south of Alibaug",
+  "cuts": [
+   0.3025
+  ]
+ },
+ "hampi": {
+  "t": "File:Complex of Virupaksha Temple, Hampi (01).jpg",
+  "cx": 0.58,
+  "wide": 1.35,
+  "flood": 1,
+  "top": 0.7,
+  "lamps": 0,
+  "what": "Virupaksha Temple, Hampi",
+  "cuts": [
+   0.0729,
+   0.2704
+  ]
+ },
+ "igatpuri": {
+  "t": "File:Mt. Kalsubai.jpg",
+  "cx": 0.5,
+  "wide": 1.3,
+  "mist": [
+   [
+    0,
+    0.56,
+    0.1,
+    0.6
+   ]
+  ],
+  "what": "Kalsubai in the monsoon, near Igatpuri",
+  "cuts": [
+   0.2025,
+   0.3844
+  ]
+ },
+ "jodhpur": {
+  "t": "File:20191210 Mehrangarh Fort, Jodhpur 0850 7750.jpg",
+  "cx": 0.6,
+  "wide": 1.25,
+  "flood": 1,
+  "lamps": 0.15,
+  "lit": [
+   [
+    0.34,
+    0.02,
+    0.97,
+    0.3
+   ]
+  ],
+  "dark": [
+   [
+    0.82,
+    0.16,
+    1,
+    0.42
+   ],
+   [
+    0.56,
+    0.3,
+    0.82,
+    0.45
+   ],
+   [
+    0.6,
+    0.45,
+    1,
+    0.64
+   ]
+  ],
+  "what": "Mehrangarh Fort, Jodhpur",
+  "cuts": [
+   0.2304,
+   0.64
+  ]
+ },
+ "pondicherry": {
+  "t": "File:Promenade Hotel on Puducheery beach road.jpg",
+  "cx": 0.45,
+  "wide": 1.15,
+  "flood": 0.5,
+  "lamps": 0,
+  "what": "Beach Road, Pondicherry",
+  "cuts": [
+   0.4356
+  ]
+ },
+ "wild": {
+  "t": "File:Elephants in Ramganga River, Corbett TR, June 2017, AJT Johnsingh. P1120858.JPG",
+  "cx": 0.5,
+  "wide": 1.02,
+  "water": 1,
+  "what": "Elephants in the Ramganga river, Corbett",
+  "by": "A. J. T. Johnsingh, WWF-India and NCF",
+  "cuts": [
+   0.1225,
+   0.3969
+  ]
+ },
+ "bhutan": {
+  "t": "File:Punakha Dzong, Bhutan 02.jpg",
+  "cx": 0.5,
+  "wide": 1.25,
+  "flood": 1,
+  "water": 1,
+  "lamps": 0.25,
+  "what": "Punakha Dzong, Bhutan",
+  "cuts": [
+   0.09,
+   0.1849
+  ]
+ },
+ "dubai": {
+  "t": "File:Burj Khalifa from a ferry, Dubai.jpg",
+  "cx": 0.5,
+  "wide": 1.4,
+  "flood": 0.12,
+  "lamps": 0.95,
+  "water": 1,
+  "top": 0.7,
+  "lift": [
+   1.1,
+   1.25,
+   1.15
+  ],
+  "near": 0.05,
+  "what": "Burj Khalifa from the sea, Dubai",
+  "cuts": [
+   0.1296
+  ]
+ },
+ "maldives": {
+  "t": "File:Diamonds Thudufushi Beach and Water Villas, May 2017 -08.jpg",
+  "cx": 0.5,
+  "wide": 1.9,
+  "water": 1,
+  "w": 2200,
+  "what": "The jetty to Thudufushi island, Maldives",
+  "cuts": [
+   0.16,
+   0.4225
+  ]
+ },
+ "any:plain": {
+  "t": "File:Western Ghats- Karnataka 07.jpg",
+  "cx": 0.45,
+  "wide": 1.8,
+  "what": "Paddy fields below the Western Ghats, Karnataka",
+  "cuts": [
+   0.09
+  ]
+ },
+ "any:hills": {
+  "t": "File:Tea Western Ghats Calvary Mount Idukki Kerala Mar22 R16 05624.jpg",
+  "cx": 0.5,
+  "wide": 1.3,
+  "solid": 1,
+  "lift": [
+   0.8,
+   1.12,
+   1.25
+  ],
+  "what": "Tea fields at Calvary Mount, Idukki, Kerala",
+  "by": "Timothy A. Gonsalves",
+  "cuts": [
+   0.04,
+   0.3844
+  ]
+ },
+ "any:beach": {
+  "t": "File:Puvar 20080220-1.jpg",
+  "cx": 0.58,
+  "wide": 1.25,
+  "water": 1,
+  "lamps": 0,
+  "unlit": 1,
+  "what": "A fishing boat on the beach at Poovar, Kerala",
+  "cuts": [
+   0.0484,
+   0.25
+  ]
+ },
+ "any:backwaters": {
+  "t": "File:Kerala backwater 20080218-11.jpg",
+  "cx": 0.5,
+  "wide": 1.2,
+  "water": 1,
+  "what": "Backwaters near Punnamada Lake, Kerala",
+  "cuts": [
+   0.09,
+   0.4356
+  ]
+ },
+ "gokarna": {
+  "t": "File:PXL 20260103 101009613 People and Beach Om Beach Gokarna, Karnataka 08.jpg",
+  "z": [
+   0.5
+  ],
+  "cx": 0.55,
+  "wide": 1.3,
+  "water": 1,
+  "what": "Om Beach, Gokarna",
+  "cuts": []
+ },
+ "yercaud": {
+  "t": "File:Yercaud Lake MZ7 3588.JPG",
+  "cx": 0.5,
+  "wide": 1.3,
+  "water": 1,
+  "what": "Yercaud Lake",
+  "cuts": [
+   0.3025,
+   0.5476
+  ]
+ },
+ "istanbul": {
+  "t": "File:Exterior of Sultan Ahmed I Mosque in Istanbul, Turkey 002.jpg",
+  "cx": 0.5,
+  "wide": 1.0,
+  "flood": 1,
+  "top": 0.7,
+  "lamps": 0,
+  "what": "The Blue Mosque, Istanbul",
+  "cuts": [
+   0.5776
+  ]
+ },
+ "konark": {
+  "t": "File:Konark Sun Temple Puri district, Odisha, India 3.jpg",
+  "cx": 0.58,
+  "wide": 1.25,
+  "flood": 1,
+  "top": 0.68,
+  "lamps": 0,
+  "what": "The Sun Temple, Konark",
+  "cuts": [
+   0.1024,
+   0.3136
+  ]
+ },
+ "araku valley": {
+  "t": "File:Araku Valley, Visakhapatnam.jpg",
+  "cx": 0.5,
+  "wide": 1.35,
+  "paint": [
+   [
+    0.512,
+    0.455,
+    0.548,
+    0.55
+   ]
+  ],
+  "what": "Araku Valley",
+  "cuts": [
+   0.0676,
+   0.49
+  ]
+ },
+ "vizag": {
+  "t": "File:Rushikonda beach view 001.jpg",
+  "cx": 0.5,
+  "wide": 1.2,
+  "water": 1,
+  "what": "Rushikonda beach, Vizag",
+  "cuts": [
+   0.2704,
+   0.64
+  ]
+ },
+ "aurangabad": {
+  "t": "File:Bibi ka Maqbara, Aurangabad, Maharashtra 01.jpg",
+  "cx": 0.5,
+  "wide": 1.15,
+  "flood": 1,
+  "top": 0.7,
+  "lamps": 0,
+  "what": "Bibi ka Maqbara, Aurangabad",
+  "cuts": [
+   0.1936,
+   0.64
+  ]
+ },
+ "ellora": {
+  "t": "File:Kailasa temple overview, Ellora.jpg",
+  "cx": 0.5,
+  "wide": 1.2,
+  "flood": 1,
+  "lamps": 0,
+  "what": "Kailasa Temple, Ellora",
+  "cuts": [
+   0.2209,
+   0.7225
+  ]
+ },
+ "tirupati": {
+  "t": "File:Tirumala Venkateswara temple entrance 09062015.JPG",
+  "cx": 0.5,
+  "wide": 1.2,
+  "flood": 1,
+  "top": 0.68,
+  "lamps": 0.2,
+  "what": "Venkateswara Temple, Tirumala",
+  "cuts": [
+   0.1024,
+   0.5625
+  ]
+ },
+ "lucknow": {
+  "t": "File:Rumi Darwaza by Akaar.jpg",
+  "cx": 0.5,
+  "wide": 1.15,
+  "flood": 1,
+  "top": 0.68,
+  "lamps": 0,
+  "what": "Rumi Darwaza, Lucknow",
+  "cuts": [
+   0.09
+  ]
+ },
+ "mathura": {
+  "t": "File:Kusum Sarovar Mathura DSC 2266.jpg",
+  "cx": 0.52,
+  "wide": 1.3,
+  "flood": 1,
+  "water": 1,
+  "lamps": 0,
+  "what": "Kusum Sarovar, near Mathura",
+  "cuts": [
+   0.64
+  ]
+ },
+ "dharamshala": {
+  "t": "File:Dhauladhar alpenglow above Dharamshala, India.jpg",
+  "cx": 0.5,
+  "wide": 1.25,
+  "lamps": 0.8,
+  "what": "The Dhauladhar range above Dharamshala",
+  "cuts": [
+   0.1024,
+   0.3844
+  ]
+ },
+ "rameswaram": {
+  "t": "File:Pamban Railway Bridge Ramanathapuram 03.jpg",
+  "z": [
+   0.45
+  ],
+  "cx": 0.5,
+  "wide": 1.25,
+  "water": 1,
+  "lamps": 0.3,
+  "what": "The old Pamban railway bridge, Rameswaram",
+  "cuts": []
+ },
+ "alleppey": {
+  "t": "File:Nedumudy - Houseboat.jpg",
+  "crop": [
+   0,
+   0,
+   0.88,
+   1
+  ],
+  "cx": 0.6,
+  "wide": 1.2,
+  "water": 1,
+  "what": "A houseboat at Nedumudy, near Alleppey",
+  "cuts": [
+   0.1764
+  ]
+ },
+ "singapore": {
+  "t": "File:Singapore (SG), Marina Bay -- 2019 -- 4439-48.jpg",
+  "crop": [
+   0.13,
+   0,
+   0.775,
+   1
+  ],
+  "near": 0.09,
+  "cx": 0.5,
+  "wide": 1.0,
+  "flood": 0.4,
+  "lamps": 0.8,
+  "water": 1,
+  "what": "Marina Bay, Singapore",
+  "cuts": [
+   0.2704
+  ]
+ },
+ "mussoorie": {
+  "t": "File:Mussoorie Bazaar from Landour (5275310799).jpg",
+  "crop": [
+   0,
+   0,
+   0.94,
+   1
+  ],
+  "cx": 0.5,
+  "wide": 1.2,
+  "lamps": 0.8,
+  "what": "Mussoorie, seen from Landour",
+  "cuts": [
+   0.04,
+   0.4225
+  ]
+ },
+ "ujjain": {
+  "t": "File:Shipra river.jpg",
+  "crop": [
+   0,
+   0,
+   1,
+   0.86
+  ],
+  "cx": 0.42,
+  "wide": 1.2,
+  "flood": 0.6,
+  "water": 1,
+  "lamps": 0.25,
+  "what": "Ram Ghat on the Shipra, Ujjain",
+  "cuts": [
+   0.3136,
+   0.64
+  ]
+ },
+ "haridwar": {
+  "t": "File:Har Ki Pauri and Clock Tower of Haridwar.jpg",
+  "crop": [
+   0.05,
+   0,
+   0.86,
+   1
+  ],
+  "cx": 0.5,
+  "wide": 1.0,
+  "flood": 1,
+  "water": 1,
+  "top": 0.68,
+  "lamps": 0.2,
+  "what": "Har Ki Pauri, Haridwar",
+  "cuts": [
+   0.16,
+   0.4624
+  ]
+ },
+ "spiti": {
+  "t": "File:Key Monastery.jpg",
+  "crop": [
+   0.3,
+   0,
+   1,
+   1
+  ],
+  "cx": 0.6,
+  "wide": 1.5,
+  "flood": 0.5,
+  "what": "Key Monastery, Spiti",
+  "by": "TheWanderer7562",
+  "cuts": [
+   0.1089,
+   0.49
+  ]
+ },
+ "ayodhya": {
+  "t": "File:River Saryu, Guptar Ghat.jpg",
+  "crop": [
+   0.12,
+   0,
+   1,
+   0.88
+  ],
+  "cx": 0.52,
+  "wide": 1.5,
+  "flood": 0.6,
+  "water": 1,
+  "lift": [
+   0.85,
+   1.05,
+   1.1
+  ],
+  "what": "Ram Ki Paidi, Ayodhya",
+  "cuts": [
+   0.3364
+  ]
+ }
+}
