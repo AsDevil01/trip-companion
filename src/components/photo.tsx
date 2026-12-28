@@ -4,13 +4,13 @@ import { ReactNode, useMemo, useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
 import { motionTag } from '@/lib/motion';
-import { whereIs } from '@/lib/paper/where';
+import { whereIs } from '@/lib/world/where';
 import { usePhoto } from '@/lib/photos';
 import { shareTo } from '@/lib/transitions';
 import { useTheme } from '@/theme';
 
 import { Icon, IconName } from './Icon';
-import { PaperStill } from './PaperStill';
+import { Still } from './Still';
 import { T } from './ui';
 
 const web = Platform.OS === 'web';
@@ -25,8 +25,8 @@ const SHADES: Record<Exclude<Shade, 'none'>, { colors: [string, string, ...strin
 };
 
 /**
- * A photo of a place (looked up on Wikipedia) or a given image URL. Plain paper while it loads; when there is
- * no photo, a paper picture of the place, so the box never looks broken.
+ * A photo of a place (looked up on Wikipedia) or a given image URL. A plain colour while it loads; when there is
+ * no photo, the picture the app keeps for that place or kind of place, so the box never looks broken.
  */
 export function Photo({
   place,
@@ -69,7 +69,7 @@ export function Photo({
         {show ? (
           <Image source={{ uri: src }} style={StyleSheet.absoluteFill} contentFit="cover" transition={220} cachePolicy="memory-disk" onError={() => setFailed(src)} accessible={false} accessibilityLabel="" />
         ) : found === null || failed ? (
-          <PaperPlace place={place ?? near ?? ''} theme={theme} />
+          <PlaceStill place={place ?? near ?? ''} theme={theme} />
         ) : null}
       </View>
       {shade !== 'none' ? <LinearGradient pointerEvents="none" colors={SHADES[shade].colors} locations={SHADES[shade].locations} style={StyleSheet.absoluteFill} /> : null}
@@ -89,10 +89,10 @@ export function Photo({
   );
 }
 
-/** A still paper picture that fills its box. */
-export function PaperPlace({ place, theme, hint, people = 0, style }: { place: string; theme?: string | null; hint?: string | null; people?: number; style?: StyleProp<ViewStyle> }) {
+/** A still picture of a place that fills its box. */
+export function PlaceStill({ place, theme, hint, style }: { place: string; theme?: string | null; hint?: string | null; style?: StyleProp<ViewStyle> }) {
   const w = useMemo(() => whereIs(place, theme, hint), [place, theme, hint]);
-  return <PaperStill id={w.id} place={w.name} at={w.at} people={people} style={[StyleSheet.absoluteFill, style]} />;
+  return <Still id={w.id} at={w.at} style={[StyleSheet.absoluteFill, style]} />;
 }
 
 /** A photo of a sight that only takes up room when one exists. */
@@ -177,7 +177,7 @@ export function PlaceCard({ place, near, title, theme, width, height, onPress }:
   );
 }
 
-/** A slip of paper for use on top of photos: white, or ink for quieter facts. */
+/** A small label for use on top of photos: white, or ink for quieter facts. */
 export function Glass({ label, icon, onPress, strong }: { label: string; icon?: IconName; onPress?: () => void; strong?: boolean }) {
   const inner = (
     <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 6, paddingVertical: 5, paddingHorizontal: 9, backgroundColor: strong ? '#FFFFFF' : 'rgba(12, 22, 48, 0.82)', alignSelf: 'flex-start' }, strong ? ({ boxShadow: '0 1px 0 rgba(6, 18, 48, 0.5), 0 3px 8px -2px rgba(6, 18, 48, 0.4)' } as ViewStyle) : null]}>
@@ -195,7 +195,7 @@ export function Glass({ label, icon, onPress, strong }: { label: string; icon?: 
   );
 }
 
-/** Round paper icon button for use on photos (back, share). */
+/** Round icon button for use on photos (back, share). */
 export function GlassIcon({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
   return (
     <Pressable

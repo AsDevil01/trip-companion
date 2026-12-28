@@ -4,7 +4,7 @@
 // India, and a few abroad. Everything runs on the device from a fixed list of places; nothing is sent anywhere.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import type { Mode } from '@/lib/paper/kit';
+import type { Mode } from '@/lib/mode';
 import { placeAt } from '@/lib/places';
 import type { TripThemeName } from '@/theme/tokens';
 

@@ -7,7 +7,7 @@ import Svg, { Path } from 'react-native-svg';
 import { HomeStage, type Page } from '@/components/home/HomeStage';
 import { Road } from '@/components/home/Road';
 import { Weekends } from '@/components/home/Weekends';
-import { PaperStill } from '@/components/PaperStill';
+import { Still } from '@/components/Still';
 import { Seam } from '@/components/TripHead';
 import { Button, Card, Chip, Row, Sheet, T, UnderClock, useToast } from '@/components/ui';
 import { track } from '@/lib/analytics';
@@ -20,11 +20,10 @@ import { whenIdle } from '@/lib/gpu';
 import { CITIES, themeForPlace } from '@/lib/ideas';
 import { pickTicketImage } from '@/lib/image';
 import { leavingLine, partOfDay, phaseOf } from '@/lib/journey';
-import { tripMode } from '@/lib/mode';
 import { scrollToTop } from '@/lib/motion';
-import { sceneFor } from '@/lib/paper/match';
-import { skyAt } from '@/lib/paper/sky';
-import { whereIs } from '@/lib/paper/where';
+import { sceneFor } from '@/lib/world/match';
+import { skyAt } from '@/lib/world/sky';
+import { whereIs } from '@/lib/world/where';
 import { onReturn } from '@/lib/offline';
 import { setPendingShot } from '@/lib/pending';
 import { isOld } from '@/lib/picks';
@@ -106,8 +105,6 @@ export default function Home() {
 
   // ---------- the pages of the picture ----------
   const picks = useMemo(() => forYou(city, trips, seen, dayNo), [city, trips, seen, dayNo]);
-  // People tend to travel with the same number of friends.
-  const crew = trips.find((t) => t.travellers)?.travellers ?? 4;
   const pages = useMemo<Page[]>(() => {
     const out: Page[] = [];
     if (next) {
@@ -142,17 +139,15 @@ export default function Home() {
         name: w.say,
         local: w.local,
         id: w.id,
+        own: w.own,
         at: w.at,
         line,
         action: { label: onTrip ? 'Open today' : 'Open trip', long: `Open ${next.title}`, go: () => router.push(onTrip ? `/trip/${next.id}/travel` : `/trip/${next.id}`) },
-        people: next.travellers ?? crew,
-        // The bus stands there from the day you leave.
-        mode: phase.k === 'leaving' || phase.k === 'going' || phase.k === 'home' ? tripMode(next) : null,
-        lit: total ? (total - open) / total : 1,
+        lit: total ? 0.35 + (0.65 * (total - open)) / total : 1,
       });
     }
     const h = whereIs(city, 'city');
-    out.push({ key: 'home', tag: city, icon: 'home', name: 'Where to next?', id: h.id, at: h.at, line: 'Say who’s going, when and what you like. You’ll have a full plan in about a minute.', people: crew, mode: null });
+    out.push({ key: 'home', tag: city, icon: 'home', name: 'Where to next?', id: h.id, own: h.own, at: h.at, line: 'Say who’s going, when and what you like. You’ll have a full plan in about a minute.' });
     for (const { spot, why } of picks.picks) {
       const w = whereIs(spot.place, spot.theme);
       const go = way(city, spot);
@@ -162,6 +157,7 @@ export default function Home() {
         name: spot.place,
         local: w.local,
         id: w.id,
+        own: w.own,
         at: spot.at,
         line: `${why ? `${why}. ` : ''}${spot.line}. ${go.text}.`,
         action: {
@@ -172,12 +168,10 @@ export default function Home() {
             plan({ destination: spot.place, length: spot.length });
           },
         },
-        people: crew,
-        mode: go.mode,
       });
     }
     return out;
-  }, [next, things, city, picks, crew, plan]);
+  }, [next, things, city, picks, plan]);
 
   // Which page is up, remembered by name so it holds still when trips arrive.
   const [at, setAt] = useState<string | null>(null);
@@ -327,7 +321,7 @@ export default function Home() {
         </View>
 
         {/* Home again: the page stands on its own ground, so there is nothing below it to look for. */}
-        <PaperStill id={here.id} place={city} at={here.at} people={crew} style={{ height: wide ? 320 : 236 }} />
+        <Still id={here.id} at={here.at} style={{ height: wide ? 320 : 236 }} />
         <Seam colour={ground} />
         <View style={{ backgroundColor: ground, paddingHorizontal: gutter, paddingTop: 2, paddingBottom: 92 + insets.bottom, alignItems: 'center' }}>
           <View ref={end as never} />

@@ -1,5 +1,11 @@
+import { useState } from 'react';
+import { ActivityIndicator, Linking, Platform, Pressable, View } from 'react-native';
+
+import { Icon } from '@/components/Icon';
 import { Back, Card, Col, Notice, Screen, T } from '@/components/ui';
 import { useHotelsAvailable } from '@/lib/hotels';
+import { SITE } from '@/lib/invite';
+import { useTheme } from '@/theme';
 
 const POINTS: [string, string][] = [
   ['Plan', 'Type the trip in your own words: who, where, when, budget, food, how you want to travel. The app fills in everything it understood; you only fix what it got wrong. The AI then builds the days, stays, travel options and a cost per person.'],
@@ -29,12 +35,67 @@ export default function About() {
         ))}
       </Col>
       <Notice icon="info">{`Prices in the plan are AI estimates; check the price on the partner's site before you pay. Trains marked RailCore show the real timetable from RailCore, an independent service that isn't IRCTC.${hotelsOn ? ' Hotel prices in the app are live.' : ''}`}</Notice>
+      <PhotoCredits />
       <T v="caption" c="textSecondary">
-        {`Place photos come from Wikipedia and Wikimedia Commons, under their free licences.${hotelsOn ? ' Hotel photos and prices come from our hotel partner, Nuitée (liteAPI).' : ''}`}
-      </T>
-      <T v="caption" c="textSecondary">
-        The paper pictures are drawn by the app as you watch, in the light and weather of that place at that hour. Weather by Open-Meteo.com (CC BY 4.0). Lettering: Anek by Ek Type, and Noto by Google for the other scripts (SIL Open Font License).
+        {`Photos inside a plan come from Wikipedia and Wikimedia Commons, under their free licences.${hotelsOn ? ' Hotel photos and prices come from our hotel partner, Nuitée (liteAPI).' : ''} Weather by Open-Meteo.com (CC BY 4.0). Lettering: Anek by Ek Type, and Noto by Google for the other scripts (SIL Open Font License).`}
       </T>
     </Screen>
+  );
+}
+
+type Credit = { what: string; by: string; lic: string; page: string };
+
+/** Who took the photos the pictures of places are made from. The list is long, so it is fetched when someone opens it. */
+function PhotoCredits() {
+  const { c } = useTheme();
+  const [open, setOpen] = useState(false);
+  const [list, setList] = useState<Credit[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const load = () => {
+    setFailed(false);
+    fetch(`${Platform.OS === 'web' ? '' : SITE}/places/credits.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then(setList)
+      .catch(() => setFailed(true));
+  };
+  const toggle = () => {
+    setOpen((v) => !v);
+    if (!list) load();
+  };
+  return (
+    <Card gap={6}>
+      <T v="bodyStrong">The pictures of places</T>
+      <T v="caption" c="textSecondary">
+        Each one is a real photo, shared on Wikimedia Commons by the person who took it. The app cuts it into layers and sets it in the light and the weather of that place at that hour. The edited pictures are shared under the same licences.
+      </T>
+      <Pressable accessibilityRole="button" aria-expanded={open} onPress={toggle} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}>
+        <T v="bodyStrong" c="link">
+          {open ? 'Hide the photographers' : 'See the photographers'}
+        </T>
+        <View style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}>
+          <Icon name="arrow-down" size={18} color={c.link} />
+        </View>
+      </Pressable>
+      {open && failed ? (
+        <Pressable accessibilityRole="button" onPress={load} style={{ minHeight: 44, justifyContent: 'center' }}>
+          <T v="caption" c="textSecondary">
+            The list did not load. Check your connection and tap to try again.
+          </T>
+        </Pressable>
+      ) : null}
+      {open && !failed && !list ? <ActivityIndicator color={c.link} style={{ alignSelf: 'flex-start', marginVertical: 8 }} /> : null}
+      {open && list ? (
+        <Col gap={0}>
+          {list.map((p) => (
+            <Pressable key={p.page + p.what} accessibilityRole="link" onPress={() => Linking.openURL(p.page)} style={{ minHeight: 44, justifyContent: 'center', paddingVertical: 6, borderTopWidth: 1, borderTopColor: c.border }}>
+              <T v="caption">{p.what}</T>
+              <T v="caption" c="textSecondary">
+                {`${p.by}, ${p.lic}`}
+              </T>
+            </Pressable>
+          ))}
+        </Col>
+      ) : null}
+    </Card>
   );
 }

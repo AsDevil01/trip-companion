@@ -2,14 +2,14 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Platform, Pressable, View, ViewStyle } from 'react-native';
 
-import { PaperStill } from '@/components/PaperStill';
+import { Still } from '@/components/Still';
 import { EmptyWorld, TabPage } from '@/components/TabPage';
 import { Col, Row, Skeleton, T } from '@/components/ui';
 import { myTrips } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { ago, compactRange, firstName } from '@/lib/format';
 import { onReturn } from '@/lib/offline';
-import { whereIs } from '@/lib/paper/where';
+import { whereIs } from '@/lib/world/where';
 import { supabase } from '@/lib/supabase';
 import type { Message, Trip } from '@/lib/types';
 import { useTheme } from '@/theme';
@@ -104,7 +104,7 @@ function ChatLine({ r, first }: { r: ChatRow; first: boolean }) {
       accessibilityLabel={`Open the ${r.trip.title} chat`}
       onPress={() => router.push(`/trip/${r.trip.id}/chat`)}
       style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, borderTopWidth: first ? 0 : 1, borderColor: c.border, opacity: pressed ? 0.7 : 1 }, Platform.OS === 'web' ? ({ cursor: 'pointer' } as ViewStyle) : null]}>
-      <PaperStill id={w.id} place={w.name} at={w.at} people={Math.min(3, r.trip.travellers)} walk={0.25} style={{ width: 62, height: 62, borderRadius: 8, ...({ boxShadow: c.cardShadow } as ViewStyle) }} />
+      <Still id={w.id} at={w.at} style={{ width: 62, height: 62, borderRadius: 8, ...({ boxShadow: c.cardShadow } as ViewStyle) }} />
       <View style={{ flex: 1, gap: 2 }}>
         <Row between>
           <T v="bodyStrong" lines={1} style={{ flex: 1, fontSize: 17, lineHeight: 22 }}>

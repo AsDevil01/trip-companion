@@ -1,9 +1,8 @@
-// The look of the pictures people send to their group: the place as a paper picture, the trip's name on the ground,
-// and the details on a sheet of paper below. Drawn on this device; nothing is uploaded to make them.
-import { css, groundColour, lightAt } from './paper/light';
-import type { Mode } from './paper/kit';
-import { goldenHour, still } from './paper/still';
-import { whereIs } from './paper/where';
+// The look of the pictures people send to their group: the place itself, the trip's name on the ground, and the details
+// on a pale sheet below. Drawn on this device; nothing is uploaded to make them.
+import { css, lightAt } from './world/light';
+import { creditOf, goldenHour, still } from './world/still';
+import { whereIs } from './world/where';
 
 export const W = 1080;
 export const H = 1350;
@@ -35,15 +34,27 @@ export async function sheet(): Promise<{ canvas: HTMLCanvasElement; ctx: CanvasR
 export const save = (canvas: HTMLCanvasElement) => new Promise<Blob | null>((resolve) => canvas.toBlob((b) => resolve(b), 'image/png'));
 
 /** The place across the top, in late golden light on the day the trip starts. Returns the ground colour under it. */
-export async function picture(ctx: CanvasRenderingContext2D, o: { place: string; theme?: string | null; title?: string; date?: string | null; people: number; mode?: Mode | null; height: number }): Promise<string> {
+export async function picture(ctx: CanvasRenderingContext2D, o: { place: string; theme?: string | null; title?: string; date?: string | null; height: number }): Promise<string> {
   const w = whereIs(o.place, o.theme, o.title);
   const when = goldenHour(w.at[0], w.at[1], o.date);
   const light = lightAt(new Date(when), w.at[0], w.at[1]);
-  const ground = css(groundColour(light));
-  const url = await still({ id: w.id, place: w.name, at: w.at, w: W / 2, h: o.height / 2, sharp: 2, name: w.say, local: w.local, people: o.people, mode: o.mode, lit: 1, when, roof: 0.95 });
+  const ground = css(light.ground);
+  const url = await still({ id: w.id, at: w.at, w: W / 2, h: o.height / 2, sharp: 2, name: w.say, local: w.local, lit: 1, when, roof: 0.95 });
   const img = url ? await loadImage(url) : null;
-  if (img) ctx.drawImage(img, 0, 0, W, o.height);
-  else {
+  if (img) {
+    ctx.drawImage(img, 0, 0, W, o.height);
+    // The photographer's name goes with the photo wherever it's sent.
+    const by = await creditOf(w.id);
+    if (by) {
+      ctx.save();
+      ctx.font = `21px ${SANS}`;
+      ctx.textAlign = 'right';
+      ctx.globalAlpha = 0.78;
+      ctx.fillStyle = css(light.text);
+      ctx.fillText(fit(ctx, by, W * 0.6), W - 30, 40);
+      ctx.restore();
+    }
+  } else {
     const g = ctx.createLinearGradient(0, 0, 0, o.height);
     g.addColorStop(0, css(light.top));
     g.addColorStop(0.5, css(light.mid));
@@ -55,11 +66,11 @@ export async function picture(ctx: CanvasRenderingContext2D, o: { place: string;
     ctx.fillText(fit(ctx, w.say, W - 130), 64, o.height * 0.5);
   }
   // Its ground runs on into whatever comes below.
-  const g = ctx.createLinearGradient(0, o.height - 70, 0, o.height);
-  g.addColorStop(0, ground.replace(/,1\)$/, ',0)'));
-  g.addColorStop(1, ground);
+  const deep = Math.round(o.height * 0.27);
+  const g = ctx.createLinearGradient(0, o.height, 0, o.height - deep);
+  for (const [a, at] of [[1, 0.03], [0.86, 0.18], [0.6, 0.38], [0.3, 0.6], [0.09, 0.82], [0, 1]]) g.addColorStop(at, css(light.ground, a));
   ctx.fillStyle = g;
-  ctx.fillRect(0, o.height - 70, W, 71);
+  ctx.fillRect(0, o.height - deep, W, deep + 1);
   return ground;
 }
 
@@ -78,7 +89,7 @@ export function onGround(ctx: CanvasRenderingContext2D, ground: string, y: numbe
   return y + h;
 }
 
-/** The sheet of paper for the details, its top edge cut by hand. */
+/** The pale sheet for the details, with a loose top edge. */
 export function page(ctx: CanvasRenderingContext2D, y: number) {
   ctx.save();
   ctx.shadowColor = 'rgba(3, 8, 22, 0.5)';
