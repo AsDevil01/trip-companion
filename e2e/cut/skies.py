@@ -20,13 +20,13 @@ Q = {'wisps': ['cirrus clouds blue sky', 'cirrus fibratus', 'cirrocumulus clouds
 font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 11); cand = {}
 for kind, qs in Q.items():
     got = {}
-    for q in qs:
+    for q in (qs if kind != 'moon' else []):
         for extra in ('', ' haswbstatement:P6731=Q63348049|P6731=Q63348069'):
             p = dict(action='query', format='json', formatversion=2, generator='search', gsrsearch=q + extra + ' filetype:bitmap filew:>1900', gsrnamespace=6, gsrlimit=16, prop='imageinfo', iiprop='url|size|mime|extmetadata', iiurlwidth=500, iiextmetadatafilter='LicenseShortName|LicenseUrl|Artist')
             b = fetch('https://commons.wikimedia.org/w/api.php?' + urllib.parse.urlencode(p)); time.sleep(1)
             for g in sorted(((json.loads(b).get('query') or {}).get('pages', []) if b else []), key=lambda g: g.get('index', 99)):
                 i = g['imageinfo'][0]; m = i.get('extmetadata', {}); lic = strip((m.get('LicenseShortName') or {}).get('value'))
-                if not re.match(r'^(cc0|public domain|pd|cc by \d)', lic, re.I) or g['title'] in got or (kind != 'moon' and i['width'] / i['height'] < 1.2): continue
+                if not re.match(r'^(cc0|public domain|pd|cc by(-sa)? \d)', lic, re.I) or g['title'] in got or (kind != 'moon' and i['width'] / i['height'] < 1.2): continue
                 got[g['title']] = dict(t=g['title'], w=i['width'], h=i['height'], lic=lic, by=strip((m.get('Artist') or {}).get('value'))[:80], thumb=i['thumburl'], page=i['descriptionurl'])
     l = list(got.values())[:24]; print(kind, len(got))
     im = Image.new('RGB', (6 * 262, 4 * 190), (24, 24, 28)); d = ImageDraw.Draw(im)
