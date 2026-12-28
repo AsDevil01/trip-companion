@@ -6,6 +6,7 @@
   "flood": 1,
   "water": 1,
   "birds": true,
+  "hide": 1,
   "what": "The Taj Mahal Palace and the Gateway of India, Mumbai",
   "cuts": [
    0.0676,
@@ -190,6 +191,7 @@
   "flood": 1,
   "lamps": 0,
   "top": 0.68,
+  "hide": 1,
   "what": "The Shore Temple, Mahabalipuram",
   "cuts": [
    0.09,
@@ -527,6 +529,7 @@
  },
  "turkey": {
   "t": "File:Uçhisar, Cappadocia 07.jpg",
+  "hide": 1,
   "cx": 0.45,
   "wide": 1.2,
   "flood": 0.6,
@@ -534,7 +537,7 @@
   "what": "Balloons over Uchisar, Cappadocia",
   "cuts": [
    0.4356,
-   0.7396
+   0.7832
   ]
  },
  "vietnam": {

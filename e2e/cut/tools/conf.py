@@ -2,7 +2,7 @@
 import json
 T = json.load(open('/home/claude/photo/titles.json'))
 C = {
- 'mumbai': dict(k=[.26,.56], cx=.52, wide=1.12, flood=1, water=1, birds=True),
+ 'mumbai': dict(k=[.26,.56], cx=.52, wide=1.12, flood=1, water=1, birds=True, hide=1),
  'ahmedabad': dict(k=[.36, .53], cx=.4, wide=1.25, flood=1, lamps=0),
  'jaipur': dict(k=[.27,.45,.81], cx=.5, wide=1.22, flood=1),
  'amritsar': dict(k=[.44], cx=.5, wide=1.2, flood=1, water=1, lamps=.3),
@@ -17,7 +17,7 @@ C = {
  'ladakh': dict(near=.006, k=[.32], cx=.52, wide=1.5),
  'lonavala': dict(far=.03, k=[.21,.5], cx=.42, wide=1.3),
  'mahabaleshwar': dict(k=[.3,.51,.70], cx=.5, wide=1.25, water=1),
- 'mahabalipuram': dict(k=[.3, .5], cx=.55, wide=1.4, flood=1, lamps=0, top=.68),
+ 'mahabalipuram': dict(k=[.3, .5], cx=.55, wide=1.4, flood=1, lamps=0, top=.68, hide=1),
  'manali': dict(k=[.33,.47,.62], cx=.52, wide=1.35),
  'munnar': dict(k=[.33,.52,.76], cx=.45, wide=1.3),
  'mysuru': dict(k=[.5], cx=.49, wide=1.05, flood=1),
@@ -44,7 +44,7 @@ C = {
  'paris': dict(k=[.4, .68], cx=.5, wide=1.2, flood=1, top=.72),
  'phuket': dict(k=[.42,.56], cx=.5, wide=1.2, water=1),
  'switzerland': dict(k=[.18,.33], cx=.44, wide=1.4, water=1),
- 'turkey': dict(k=[.66, .86], cx=.45, wide=1.2, flood=.6, lamps=.15),
+ 'turkey': dict(hide=1, k=[.66, .885], cx=.45, wide=1.2, flood=.6, lamps=.15),
  'vietnam': dict(k=[.28], cx=.5, wide=1.3, water=1, lift=[.85, 1.08, 1.15]),
  'goa': dict(k=[.33], cx=.52, wide=1.3, water=1),
  'any:desert': dict(k=[.13,.44], cx=.5, wide=1.25),

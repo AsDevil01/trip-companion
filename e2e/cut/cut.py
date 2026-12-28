@@ -49,7 +49,8 @@ def spread(img, mask, levels=9):
         c, m = a[-1]
         if min(m.shape) < 4: break
         a.append((cv2.pyrDown(c), cv2.pyrDown(m)))
-    c, m = a[-1]; out = c / np.maximum(m, 1e-4)[..., None] if c.ndim == 3 else c
+    # Where nothing is known for a long way, the colour of the whole will do.
+    c, m = a[-1]; mean = c.sum((0, 1)) / max(float(m.sum()), 1e-4); out = (c + mean * 2e-3) / (m + 2e-3)[..., None]
     for c, m in a[-2::-1]:
         up = cv2.resize(out, (m.shape[1], m.shape[0]), interpolation=cv2.INTER_LINEAR)
         k = np.clip(m * 1.0, 0, 1)[..., None]
@@ -61,25 +62,35 @@ def soft_fill(img, hole):
     n = cv2.GaussianBlur(np.random.default_rng(3).normal(0, 1, img.shape[:2]).astype(np.float32), (0, 0), 1.4)[..., None] * 9
     return np.where(hole[..., None] > 0, np.clip(o + n, 0, 255), img).astype(np.uint8)
 
-def behind(top, hole, r):
-    """The land's edge where something nearer hides it: carried across from where it can be seen on either side."""
-    H, W = top.shape; solid = (top > .5) & (hole == 0); sky = (top <= .5) & (hole == 0); g = 2 * r + 2
-    # A real edge has open sky just above it.
+def ridge(top, hole, r, floor, low=False):
+    """The top edge of a layer's land: where it can really be seen, and carried across where something nearer hides it.
+    Gives two lines (rows from the top, one per column): the edge carried straight across, and how high to paint in what is
+    hidden. That falls away to the floor behind anything wide, so that nothing stands there in its shape while a page turns.
+    `low` keeps it on the floor everywhere: for things in the air, or between lone towers and trees."""
+    H, W = top.shape; solid = (top > .5) & (hole == 0); sky = (top <= .5) & (hole == 0); g = 2 * r + 2; x = np.arange(W)
     above = np.zeros_like(sky); above[g:] = sky[:-g]
-    edge = solid & above; first = np.where(edge.any(0), edge.argmax(0), -1).astype(np.float32)
-    # Where only a gap lower down shows an edge, there may be land hidden higher up: trust the highest solid point.
-    x = np.arange(W); known = first >= 0
-    # Right beside the thing in front, the edge is often its own fringe: step back a little.
-    near = cv2.dilate((hole.any(0)).astype(np.uint8)[None], np.ones((1, 2 * r + 1), np.uint8))[0] > 0
-    calm = known & ~near if (known & ~near).sum() > W * .02 else known
-    if calm.sum() < 4: return (cv2.GaussianBlur((spread(np.repeat(top[..., None], 3, 2).astype(np.float32), 1 - hole.astype(np.float32))[..., 0] > .5).astype(np.float32), (0, 0), 1.2))
-    base = np.interp(x, x[calm], cv2.GaussianBlur(first[calm][None], (0, 0), 2)[0])
-    line = np.where(known & ~near, first, base)
+    # A real edge has open sky just above it, and nothing nearer close by: that would be the nearer thing's own fringe.
+    R = max(8, W // 90); close = cv2.dilate(hole, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * R + 1, 2 * R + 1))) > 0
+    edge = solid & above & ~close; first = np.where(edge.any(0), edge.argmax(0), -1).astype(np.float32); known = first >= 0
+    # Slivers of a few columns prove nothing.
+    n = max(3, W // 220); known = cv2.morphologyEx(known.astype(np.uint8)[None], cv2.MORPH_OPEN, np.ones((1, n), np.uint8))[0] > 0
+    if known.sum() < max(6, W * .012): return close, np.full(W, floor, np.float32), np.full(W, floor, np.float32), known, np.full(W, W / 70, np.float32)
+    # The usual height round about, not that of the last spire or bush before the gap: of the columns next in line, or of those close by, whichever is lower.
+    at = x[known]; q = max(2, round(W * .04)); v = first[known]
+    v = np.array([max(np.median(v[max(0, i - q):i + q + 1]), np.median(v[np.abs(at - at[i]) <= q])) for i in range(len(v))], np.float32)
+    carry = np.interp(x, at, cv2.GaussianBlur(v[None], (0, 0), 2)[0]).astype(np.float32); far = np.abs(x[:, None] - at[None]).min(1)
     # A straight join would look drawn with a ruler.
     w = cv2.GaussianBlur(np.random.default_rng(7).normal(0, 1, (1, W)).astype(np.float32), (0, 0), W / 90)[0]; w = w / (np.abs(w).max() + 1e-6) * H * .006
-    line = cv2.GaussianBlur((line + np.where(known & ~near, 0, w)).astype(np.float32)[None], (0, 0), 1.5)[0]
-    y = np.arange(H, dtype=np.float32)[:, None]
-    return np.clip((y - line[None]) / 2.4 + .5, 0, 1)
+    drop = np.maximum(0, floor - carry); fall = carry + drop * smooth(0, 1, np.maximum(0, far - W * .05) / np.maximum(drop * .9, 1))
+    line = np.full(W, floor, np.float32) if low else np.where(known, np.maximum(first, carry), cv2.GaussianBlur((fall + w).astype(np.float32)[None], (0, 0), W / 220)[0])
+    # The further it is made up, the softer its edge.
+    soft = np.full(W, W / 70) if low else 2.4 + np.where(known, 0, W / 70 * smooth(W * .03, W * .12, far))
+    return close, carry, cv2.GaussianBlur(line.astype(np.float32)[None], (0, 0), 1.5)[0], known, soft.astype(np.float32)
+
+def ground(p, c):
+    """The row a hidden layer may fall away to: where what the picture is of stands on the ground."""
+    e = c.get('pad', 0); up = lambda v: (v + e) / (1 + e); line = sorted(skyline(p)); low = up(c['hor']) if 'hor' in c else line[len(line) // 5]
+    return (1 - min(low, up(c['at']) if 'at' in c else .5)) * p['h']
 
 def layers(p, c, fill=soft_fill):
     """c: cuts [t…] from far to near. Gives back [(rgb, alpha)…] from far to near."""
@@ -88,7 +99,7 @@ def layers(p, c, fill=soft_fill):
     got = [nearer(p, t, c.get('soft', .12)) for t in ts]
     near = [np.ones_like(land)] + [g[0] for g in got] + [np.zeros_like(land)]; jump = [None] + [g[1] for g in got] + [None]
     for k in range(1, len(near)): near[k] = np.minimum(near[k], near[k - 1])
-    el = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1)); out = []
+    el = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1)); out = []; floor = ground(p, c); rows = np.arange(p['h'], dtype=np.float32)[:, None]
     for k in range(len(ts) + 1):
         own, nxt = near[k], near[k + 1]
         # Behind an outline the photo shows nothing of this layer, so it is painted in. Where the ground just runs on,
@@ -96,24 +107,30 @@ def layers(p, c, fill=soft_fill):
         hole = (cv2.dilate(((nxt > .03) & (jump[k + 1] > .2)).astype(np.uint8), el) | (nxt > .99).astype(np.uint8)) if k < len(ts) else np.zeros(land.shape, np.uint8)
         rgb = f
         a = own * land
+        line = None
         if hole.any():
             # The sky line carries on behind whatever stands in front of it.
-            top = land * own
-            # What is made up stays under the thing in front; it only comes out when you look around it.
-            cover = cv2.GaussianBlur(cv2.erode(np.minimum(nxt, land), np.ones((3, 3), np.uint8)), (0, 0), 1.2)
-            a = np.where(hole > 0, np.maximum(top * (1 - smooth(.86, .99, nxt)), behind(top, hole, r) * smooth(.75, .98, cover)), top)
+            top = land * own; close, carry, line, known, melt = ridge(top, hole, r, floor, bool(c.get('hide')))
+            # Tips and edges of the nearer thing that were read as this one: above the land's edge, they go to it.
+            bits = close & (top > .02) & (rows < carry[None] - r) & ~known[None]
+            if bits.any() and c.get('bits') != 0:
+                near[k + 1] = nxt = np.where(bits, own, nxt).astype(np.float32); hole = hole | bits.astype(np.uint8)
+            a = np.where(hole > 0, np.maximum(top * (1 - smooth(.86, .99, nxt)), np.clip((rows - line[None]) / melt[None] + .5, 0, 1) * smooth(.55, .88, np.minimum(nxt, land))), top)
             base = np.where((land > .5)[..., None], f, spread(f.astype(np.float32), ((land > .6) & (hole == 0)).astype(np.float32)).astype(np.uint8)) if (land < .5).any() else f
             rgb = fill(base.astype(np.uint8), hole)
         if k < len(ts) and c.get('speck') != 0:
-            # Crumbs of the nearer thing left hanging in the sky.
+            # Crumbs of the nearer thing left hanging in the sky: they go along with it.
             n, lab, st, _ = cv2.connectedComponentsWithStats((a > .2).astype(np.uint8), connectivity=8)
             if n > 2:
                 big = st[1:, 4].max(); bad = [i for i in range(1, n) if st[i, 4] < big * .015]
-                a = np.where(cv2.dilate(np.isin(lab, bad).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0, 0, a)
+                m = cv2.dilate(np.isin(lab, bad).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+                near[k + 1] = np.where(m, own, near[k + 1]).astype(np.float32); a = np.where(m, 0, a)
         # Deep under a nearer layer this one only shows while a page turns: a plain sheet of its own colour will do there.
         deep = None
         if k < len(ts):
             m = max(9, W // 26); deep = cv2.erode((nxt > .985).astype(np.uint8), np.ones((2 * m + 1, 2 * m + 1), np.uint8)) > 0
+            # Only below the land's edge: above it there is nothing but sky.
+            if line is not None: deep &= rows > line[None] + melt[None] / 2
         out.append((rgb.astype(np.uint8), np.clip(a, 0, 1), deep))
     if 'z' not in c:
         # As far apart as the things in them are.
@@ -252,7 +269,7 @@ def strip(rgb, a, deep):
     if y1 >= H - 4: y1 = H
     f = rgb[y0:y1, x0:x1].astype(np.float32); d = deep[y0:y1, x0:x1]; al = a[y0:y1, x0:x1].copy()
     if d.any():
-        g = spread(f, ((al > .9) & ~d).astype(np.float32)); k = cv2.GaussianBlur(d.astype(np.float32), (0, 0), 3)[..., None]; f = f * (1 - k) + g * k; al = np.where(d, 1, al)
+        g = spread(f, ((al > .9) & ~d).astype(np.float32)); k = cv2.GaussianBlur(d.astype(np.float32), (0, 0), 3)[..., None]; f = f * (1 - k) + g * k
     if y1 < H:
         # Its last row is drawn on downwards, so it has to be calm.
         n = 14; w = np.linspace(0, 1, n)[:, None, None]; last = cv2.GaussianBlur(f[-n:].mean(0, keepdims=True), (0, 0), 24); f[-n:] = f[-n:] * (1 - w) + last * w
