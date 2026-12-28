@@ -15,8 +15,8 @@ export type Sky = {
 /** `grey` is how much cloud there is, 0..1 (see weather.ts). */
 export function skyAt(at: [number, number], when = new Date(), grey = 0): Sky {
   const l = cloudy(lightAt(when, at[0], at[1]), grey);
-  const back = behind(l, grey, 0.12);
+  const back = behind(l, [0.4, 0.9, 0.97], grey);
   // The same as the name below it, unless the other is plainly easier to read.
-  const dark = apart(bright(PALE), back) * (l.dark ? 1.25 : 0.8) > apart(bright(INK), back);
+  const dark = apart(bright(PALE), back) * (l.dark ? 1.25 : 1) > apart(bright(INK), back);
   return { ground: css(l.ground), ink: css(dark ? PALE : INK), dark, top: css(l.top) };
 }
