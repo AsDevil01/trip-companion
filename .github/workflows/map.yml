@@ -20,6 +20,9 @@ jobs:
     container:
       image: mcr.microsoft.com/playwright:v1.65.2-noble
       options: --ipc=host
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

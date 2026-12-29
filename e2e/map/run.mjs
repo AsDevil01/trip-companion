@@ -46,3 +46,4 @@ for (const [name, place, dark, tilt, pick] of want) {
 fs.writeFileSync(path.join(out, 'log.txt'), log.join('\n'));
 await b.close();
 process.exit(0);
+// style check 2
