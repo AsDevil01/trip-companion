@@ -42,7 +42,8 @@ export function legMinutes(a: MapPoint, b: MapPoint, roads?: RoadLeg[]): { mins:
   if (straight < 0.2) return null;
   const known = roads?.find((r) => close(r.from, a) && close(r.to, b));
   if (known) {
-    return { mins: Math.max(5, Math.round(known.mins / 5) * 5), walk: !!known.walk, road: known.km, real: true };
+    // The route's time is for an empty road, so drives get a fifth more; both are rounded up to five minutes.
+    return { mins: Math.ceil((known.mins * (known.walk ? 1 : 1.2)) / 5) * 5, walk: !!known.walk, road: known.km, real: true };
   }
   const road = straight * 1.35;
   if (road < 1.5) return { mins: Math.max(5, Math.round(((road / 4.5) * 60) / 5) * 5), walk: true, road };

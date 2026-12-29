@@ -13,6 +13,7 @@ import { useAuth } from '@/lib/auth';
 import { compactRange } from '@/lib/format';
 import { partOfDay, phaseOf, type Phase } from '@/lib/journey';
 import { motionTag } from '@/lib/motion';
+import { leftText } from '@/lib/go';
 import { onReturn } from '@/lib/offline';
 import { whereIs } from '@/lib/world/where';
 import { isOld } from '@/lib/picks';
@@ -30,6 +31,7 @@ export default function MyTrips() {
   const { profile, isGuest, user } = useAuth();
   const [trips, setTrips] = useState<Trip[] | null>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
+  const [asking, setAsking] = useState<Record<string, string>>({});
   const [tab, setTab] = useState<'upcoming' | 'past'>('upcoming');
   const [refreshing, setRefreshing] = useState(false);
 
@@ -39,6 +41,11 @@ export default function MyTrips() {
       setTrips(ts);
       if (!ts.length) setProgress({});
       if (ts.length) {
+        const ids = ts.map((t) => t.id);
+        // How many have said yes, for trips still waiting for people.
+        Promise.all([supabase.from('trip_go').select('trip_id,need,by,state').in('trip_id', ids).eq('state', 'asking'), supabase.from('trip_yes').select('trip_id,yes').in('trip_id', ids).eq('yes', true)])
+          .then(([g, y]) => setAsking(Object.fromEntries((g.data ?? []).map((x) => [x.trip_id, `${(y.data ?? []).filter((v) => v.trip_id === x.trip_id).length} of ${x.need} said yes${leftText(x.by) ? `, ${leftText(x.by)}` : ', time’s up'}`]))))
+          .catch(() => {});
         const { data } = await supabase.from('bookings').select('trip_id, kind, title, status, details').in('trip_id', ts.map((t) => t.id));
         const p: Progress = {};
         for (const b of (data ?? []) as Booking[]) if (!isOld(b)) (p[b.trip_id] ??= []).push(b);
@@ -93,12 +100,17 @@ export default function MyTrips() {
         <View style={wide ? { flexDirection: 'row', flexWrap: 'wrap', gap: 18 } : { gap: 16 }}>
           {list.map((t) => (
             <View key={t.id} style={wide ? { width: 'calc(50% - 9px)' as never } : undefined}>
-              <TripCard t={t} booked={progress?.[t.id] ?? []} known={!!progress} />
+              <TripCard t={t} booked={progress?.[t.id] ?? []} known={!!progress} asking={asking[t.id]} />
             </View>
           ))}
         </View>
       )}
-      {list.length ? <Button label="Plan a new trip" kind="secondary" icon="plus" grow={false} onPress={() => router.push('/plan')} /> : null}
+      {list.length ? (
+        <Row gap={8} wrap>
+          <Button label="Plan a new trip" kind="secondary" icon="plus" onPress={() => router.push('/plan')} />
+          <Button label="Ask friends first" kind="secondary" icon="users" onPress={() => router.push('/ask' as never)} />
+        </Row>
+      ) : null}
       {EMAIL_SIGN_IN && isGuest && trips?.length && !user?.new_email ? (
         // A guest's trips live in this browser only, so say so where the trips are.
         <Pressable accessibilityRole="button" accessibilityLabel="Save your trips to your email" onPress={() => router.push('/you')} style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: c.sunSoft, borderRadius: radius.card, padding: 14 }, pointer]}>
@@ -119,10 +131,11 @@ export default function MyTrips() {
 }
 
 /** A trip as its place, with more of its lights on for each thing booked. */
-function TripCard({ t, booked, known }: { t: Trip; booked: Booking[]; known: boolean }) {
+function TripCard({ t, booked, known, asking }: { t: Trip; booked: Booking[]; known: boolean; /** "2 of 4 said yes, 3 days left". */ asking?: string }) {
   const { c } = useTheme();
-  const place = t.destination ?? t.title;
-  const w = useMemo(() => whereIs(place, t.theme, t.title), [place, t.theme, t.title]);
+  const open = !t.plan && !t.destination;
+  const place = t.destination ?? (open ? 'Somewhere good' : t.title);
+  const w = useMemo(() => whereIs(place, t.theme, open ? null : t.title), [place, t.theme, t.title, open]);
   const ground = useGround(w.at, false);
   const phase = phaseOf(t, booked);
   const over = phase.k === 'over';
@@ -155,6 +168,11 @@ function TripCard({ t, booked, known }: { t: Trip; booked: Booking[]; known: boo
             {[compactRange(t.start_date, t.end_date), `${t.travellers} ${t.travellers === 1 ? 'person' : 'people'}`].filter(Boolean).join(', ')}
           </T>
         </View>
+        {asking ? (
+          <T v="label" c="#F4C56E">
+            {asking}
+          </T>
+        ) : null}
         {total ? (
           <Row gap={12}>
             <Lamps done={done} total={total} style={{ flex: 1 }} />
@@ -162,7 +180,7 @@ function TripCard({ t, booked, known }: { t: Trip; booked: Booking[]; known: boo
               {done === total ? 'All booked' : `${done} of ${total} booked`}
             </T>
           </Row>
-        ) : known && !over ? (
+        ) : known && !over && !asking && !open ? (
           <T v="label" c="#C9D3E2">
             Nothing to book yet
           </T>

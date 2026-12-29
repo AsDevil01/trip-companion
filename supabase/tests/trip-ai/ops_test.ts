@@ -7,7 +7,7 @@ const plan = {
     { date: '2026-12-21', label: 'North', items: [{ time: '10:00 AM', title: 'Fort', kind: 'sight' }] },
     { date: '2026-12-22', label: 'Leave', items: [] },
   ],
-  getting_there: [{ mode: 'flight', title: '6E 123', price_per_person: 4000, best: true, depart_date: '2026-12-20' }, { mode: 'train', title: 'Goa Exp', price_per_person: 1500, depart_date: '2026-12-20' }],
+  getting_there: [{ mode: 'flight', title: '6E 123', price_per_person: 4000, best: true, depart_date: '2026-12-20' }, { mode: 'train', title: 'Goa Exp', price_per_person: 1500, depart_date: '2026-12-20', rail: { source: 'RailCore' } }],
   getting_back: [{ mode: 'flight', title: '6E 456', price_per_person: 4000, best: true, depart_date: '2026-12-22' }],
   stays: [{ name: 'A', kind: 'hotel', area: 'Baga', price_per_night: 3000, rooms: 2, best: true, title: '' , price_per_person: 0}, { name: 'B', kind: 'hostel', area: 'Anjuna', price_per_night: 1000, rooms: 2, title: '', price_per_person: 0 }],
 };
@@ -81,7 +81,7 @@ Deno.test('a ticket already bought is cleared when the way there changes, and wh
 Deno.test('a bus picked by hand counts as the current one', () => {
   const s = T({ details: { option: { mode: 'train', title: 'Goa Exp', price_per_person: 1500, depart_date: '2026-12-01' } } });
   const snap = snapshot({ ...(s as object), members, me: 'u1' } as never);
-  assert(/T2 train Goa Exp.*\(chosen\)/.test(snap) && !/T1 .*\(chosen\)/.test(snap), snap);
+  assert(/T2 train: Goa Exp.*\(timetable\) \(chosen\)/.test(snap) && /T1 flight: Flight, usually/.test(snap) && !/T1 .*\(chosen\)/.test(snap), snap);
   assert(/Cost per person: ₹7,500 \(travel ₹1,500, stay ₹3,000/.test(snap), snap.split('\n').slice(0, 3).join(' / '));
   // back to the plan's own pick: the hand pick goes, the total is the plan's again
   const r = applyOps(s, [{ op: 'choose_option', option: 'T1' }], members as never, 'u1');
@@ -104,4 +104,18 @@ Deno.test('old place bookings: skipped when choosing, can be marked cancelled', 
 Deno.test('asking for what the trip already is counts as unchanged, not as a failure', () => {
   const r = applyOps(base, [{ op: 'choose_option', option: 'T1' }, { op: 'set_booking', booking: 'K2', status: 'booked' }], members as never, 'u1');
   assert(!r.changes.length && !r.problems.length && r.unchanged === 2, JSON.stringify([r.changes, r.problems, r.unchanged]));
+});
+Deno.test('a guessed bus is a kind of ride everywhere, never a company', () => {
+  const plan2 = { ...plan, getting_there: [{ mode: 'flight', title: '6E 123', depart: '6:00 AM', price_per_person: 4000, best: true }, { mode: 'bus', title: 'KSRTC Airavat Club Class AC Sleeper', depart: '10:30 PM', arrive: '4:30 AM', price_per_person: 1100, price_low: 900, price_high: 1300 }] };
+  const s = { trip: { ...trip, plan: plan2 }, bookings, expenses } as never;
+  const snap = snapshot({ ...(s as object), members, me: 'u1' } as never);
+  assert(/T2 bus: AC sleeper bus, usually 10:30 PM→4:30 AM, ₹900–₹1,300\/person/.test(snap) && !/KSRTC|Airavat|6E/.test(snap.split('Bookings:')[0]), snap);
+  const r = applyOps(s, [{ op: 'choose_option', option: 'T2' }], members as never, 'u1');
+  assert(r.state.bookings[0].title === 'Getting there · AC sleeper bus' && /^Getting there: AC sleeper bus/.test(r.changes[0]), r.changes[0]);
+});
+Deno.test('who is in, and a trip with no plan yet', () => {
+  const go = { need: 3, by: '2030-01-03T15:30:00Z', state: 'asking', yes: [{ user_id: 'u1', yes: true }] };
+  const snap = snapshot({ trip: { ...trip, start_date: null, end_date: null, plan: null }, bookings: [], expenses: [], members, me: 'u1', go } as never);
+  assert(/NO PLAN YET/.test(snap) && /no dates yet/.test(snap), snap);
+  assert(/Who's in: 1 of the 3 needed have said yes \(Asha\)\. Open until Thu, 3 Jan, 9:00 PM\. No answer yet: Ravi\./.test(snap), snap);
 });

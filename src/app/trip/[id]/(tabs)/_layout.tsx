@@ -38,7 +38,9 @@ export default function TripTabs() {
   }, [inChat, newest, mark]);
   const fresh = seen === null || inChat ? 0 : messages.filter((m) => m.created_at > seen && m.user_id !== me && m.kind !== 'system').length;
   const host = useRef<unknown>(null);
-  const place = trip?.destination ?? trip?.title ?? '';
+  // Before there is a plan, the trip is only its people and a chat (see components/Gather.tsx).
+  const open = !!trip && !trip.plan;
+  const place = trip?.destination ?? (open ? 'Somewhere good' : (trip?.title ?? ''));
   const at = useMemo(() => whereIs(place, trip?.theme).at, [place, trip?.theme]);
   const ground = useGround(at);
   // Days changes colour with the hour, so it says which one it opens on; the rest have one page colour each.
@@ -88,29 +90,29 @@ export default function TripTabs() {
   const tabs = (
     <>
       <TabTrigger name="overview" href={base as never} asChild>
-        <PageTab label="Plan" />
+        <PageTab label={open ? 'Who’s in' : 'Plan'} />
       </TabTrigger>
       <TabTrigger name="timeline" href={`${base}/timeline` as never} asChild>
-        <PageTab label="Days" ink={page?.ink} />
+        <PageTab label="Days" ink={page?.ink} hide={open} />
       </TabTrigger>
       <TabTrigger name="map" href={`${base}/map` as never} asChild>
-        <PageTab label="Map" ink={page?.ink} />
+        <PageTab label="Map" ink={page?.ink} hide={open} />
       </TabTrigger>
       <TabTrigger name="bookings" href={`${base}/bookings` as never} asChild>
-        <PageTab label="Book" ink={page?.ink} />
+        <PageTab label="Book" ink={page?.ink} hide={open} />
       </TabTrigger>
       <TabTrigger name="expenses" href={`${base}/expenses` as never} asChild>
-        <PageTab label="Money" ink={page?.ink} />
+        <PageTab label="Money" ink={page?.ink} hide={open} />
       </TabTrigger>
       {/* The chat opens from the Chat button, the faces and the ask bar; its tab shows only while you're in it. */}
       <TabTrigger name="chat" href={`${base}/chat` as never} asChild>
-        <PageTab label="Chat" hide={!inChat} />
+        <PageTab label="Chat" hide={!inChat && !open} />
       </TabTrigger>
     </>
   );
-  const row = { active: Math.max(0, TAB_ORDER.indexOf(last)), count: inChat ? 6 : 5, ground, page };
+  const row = open ? { active: inChat ? 1 : 0, count: 2, ground, page } : { active: Math.max(0, TAB_ORDER.indexOf(last)), count: inChat ? 6 : 5, ground, page };
   const head = { trip, members, bookings, here, fresh, inChat, onBack: back };
-  const foot = offlineAt ? <OfflineBar at={offlineAt} /> : inChat ? null : <AskBar tripId={trip.id} hint={HINTS[last]} />;
+  const foot = offlineAt ? <OfflineBar at={offlineAt} /> : inChat ? null : <AskBar tripId={trip.id} hint={open ? 'Ask: “where is good in January?”' : HINTS[last]} />;
 
   return (
     <HeadRoomContext.Provider value={rooms}>

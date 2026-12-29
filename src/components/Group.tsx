@@ -5,11 +5,11 @@ import { View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { Button, Card, Chip, Col, Eyebrow, Row, Sheet, T, useToast } from '@/components/ui';
 import { track } from '@/lib/analytics';
-import { BUDGET, FOOD, groupSummary, loadPrefs, type MemberPrefs, PACE, prefLabels, type Prefs, RHYTHM, savePrefs } from '@/lib/group';
+import { FOOD, groupSummary, loadPrefs, type MemberPrefs, PACE, prefLabels, type Prefs, RHYTHM, savePrefs } from '@/lib/group';
 import type { Member, Trip } from '@/lib/types';
 import { useTheme } from '@/theme';
 
-export const EMPTY_PREFS: Prefs = { food: null, pace: null, budget: null, rhythm: null };
+export const EMPTY_PREFS: Prefs = { food: null, pace: null, rhythm: null };
 
 function Pick<V extends string>({ title, items, value, onChange }: { title: string; items: { value: V; label: string }[]; value: V | null; onChange: (v: V) => void }) {
   return (
@@ -26,19 +26,18 @@ function Pick<V extends string>({ title, items, value, onChange }: { title: stri
   );
 }
 
-/** Four quick taps: food, pace, budget, mornings. */
+/** Three quick taps: food, pace, mornings. */
 export function PrefsForm({ value, onChange }: { value: Prefs; onChange: (p: Prefs) => void }) {
   return (
     <Col gap={14}>
       <Pick title="Food" items={FOOD} value={value.food} onChange={(food) => onChange({ ...value, food })} />
       <Pick title="Pace" items={PACE} value={value.pace} onChange={(pace) => onChange({ ...value, pace })} />
-      <Pick title="Budget for you, all in" items={BUDGET} value={value.budget} onChange={(budget) => onChange({ ...value, budget })} />
       <Pick title="Mornings" items={RHYTHM} value={value.rhythm} onChange={(rhythm) => onChange({ ...value, rhythm })} />
     </Col>
   );
 }
 
-export const prefsReady = (p: Prefs) => !!(p.food || p.pace || p.budget || p.rhythm);
+export const prefsReady = (p: Prefs) => !!(p.food || p.pace || p.rhythm);
 
 /** The group's tastes on the trip page, with a way to add or change yours. */
 export function GroupCard({ trip, members, me, canEdit, version }: { trip: Trip; members: Member[]; me: string; canEdit: boolean; version: string }) {
@@ -96,7 +95,7 @@ export function GroupCard({ trip, members, me, canEdit, version }: { trip: Trip;
           </T>
         ) : (
           <T v="body" c="textSecondary">
-            Nobody has said what they like yet. Food, pace and budget take four taps.
+            Nobody has said what they like yet. Food, pace and mornings take three taps.
           </T>
         )}
         {inTrip.map((p) => {
@@ -134,11 +133,11 @@ export function GroupCard({ trip, members, me, canEdit, version }: { trip: Trip;
             kind={mine ? 'secondary' : 'primary'}
             icon={mine ? 'pencil' : 'plus'}
             onPress={() => {
-              setDraft(mine ? { food: mine.food, pace: mine.pace, budget: mine.budget, rhythm: mine.rhythm } : EMPTY_PREFS);
+              setDraft(mine ? { food: mine.food, pace: mine.pace, rhythm: mine.rhythm } : EMPTY_PREFS);
               setOpen(true);
             }}
           />
-          {missing ? <Button label="Ask the others" kind="secondary" icon="user-plus" onPress={() => router.push(`/trip/${trip.id}/invite`)} /> : null}
+          {missing ? <Button label="Invite more" kind="secondary" icon="user-plus" onPress={() => router.push(`/trip/${trip.id}/invite`)} /> : null}
         </Row>
       </Card>
       <Sheet visible={open} onClose={() => setOpen(false)} title="What do you like?">

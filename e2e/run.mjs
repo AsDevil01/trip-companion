@@ -191,17 +191,71 @@ const byText = (page, t) => page.getByText(t, { exact: true }).locator('visible=
 const scrollMainToBottom = (page) => page.evaluate(() => document.querySelectorAll('div').forEach((d) => { const s = getComputedStyle(d); if (s.overflowY === 'auto' || s.overflowY === 'scroll') d.scrollTop = d.scrollHeight; }));
 
 /** Opens a booking from the Bookings tab: its Open or View button sits on the same row as the title. */
-/** Joins from an invite: I'm in, then skips the optional questions until the trip opens. */
-async function joinTrip(page) {
-  const open = page.getByRole('button', { name: /^You're in\. Open the trip/ });
-  if (await open.count()) await open.first().click();
-  else await btn(page, "I'm in").click();
-  const deadline = Date.now() + 30000;
-  while (Date.now() < deadline && !/\/trip\/[0-9a-f-]{36}/.test(page.url())) {
-    const skip = page.getByRole('button', { name: 'Skip for now' });
-    if (await skip.count()) await skip.first().click().catch(() => {});
-    await sleep(800);
+/** The steps of the budget slider, as in the app (src/lib/go.ts). */
+const SPENDS = [2000, 2500, 3000, 3500, 4000, 4500, 5000, 5500, 6000, 6500, 7000, 7500, 8000, 9000, 10000, 11000, 12000, 13500, 15000, 17500, 20000, 25000, 30000, 35000, 40000, 50000, 60000, 80000, 100000];
+
+/**
+ * Goes through the private questions, one at a time, to the sealed envelope and on to the trip.
+ * dates: true/false for a trip with dates, or the numbers of the ranges to tick. budget: rupees, or null for no limit.
+ */
+async function answerPrivately(page, o = {}, shots = '') {
+  const { dates = true, budget = 10000, wont = [], note: words = '', tastes = false } = o;
+  const seen = [];
+  for (let i = 0; i < 7; i++) {
+    const title = await page
+      .waitForFunction(() => { const t = document.body.innerText; return /Which one is you\?|^Free |\nFree .*\?|Which of these can you make\?|most you can spend\?|won’t do\?|what do you like\?|\nSealed\n/.exec(t)?.[0]?.trim() || null; }, null, { timeout: 30000 })
+      .then((h) => h.jsonValue());
+    seen.push(title);
+    if (shots) await shot(page, `${shots}-${seen.length}`);
+    if (title === 'Sealed') {
+      await sleep(1600);
+      if (shots) await shot(page, `${shots}-sealed`);
+      await page.getByRole('button', { name: /^(Open the trip|Vote on the dates)$/ }).click();
+      await page.waitForURL(/\/trip\/[0-9a-f-]{36}(\/chat)?(\?|$)/, { timeout: 20000 });
+      return seen;
+    }
+    if (/^Free/.test(title)) await page.getByRole('radio', { name: dates ? 'Yes, I’m free' : 'No, not those days' }).click();
+    else if (/^Which of these/.test(title)) {
+      const boxes = page.getByRole('checkbox');
+      if (Array.isArray(dates)) for (const d of dates) await boxes.nth(d).click();
+      else await page.getByRole('checkbox', { name: 'None of these work' }).click();
+    } else if (/most you can spend/.test(title)) {
+      if (budget === null) await page.getByRole('checkbox', { name: /^No limit/ }).click();
+      else {
+        const s = page.getByRole('slider');
+        await s.focus();
+        const from = Number(await s.inputValue());
+        const to = SPENDS.indexOf(budget);
+        // One step past and back, so standing where it starts counts too.
+        await page.keyboard.press('ArrowRight');
+        for (let k = from + 1; k !== to; k += k > to ? -1 : 1) await page.keyboard.press(k > to ? 'ArrowLeft' : 'ArrowRight');
+        await sleep(200);
+        const says = `₹${budget.toLocaleString('en-IN')}`;
+        check(`${shots || 'private'}: the slider says ${says}`, (await text(page)).includes(says), (await text(page)).slice(0, 200));
+      }
+    } else if (/won’t do/.test(title)) {
+      for (const w of wont) await page.getByRole('checkbox', { name: w }).click();
+      if (words) await page.getByLabel('Something else you can’t or won’t do').fill(words);
+    } else if (/what do you like/.test(title) && tastes) await page.getByRole('button', { name: 'Veg', exact: true }).click();
+    if (shots) await shot(page, `${shots}-${seen.length}-answered`);
+    await page.getByRole('button', { name: /^(Next|None of these|Nothing, I’m easy|Save and seal|Skip and seal)$/ }).click();
+    await page.waitForFunction((t) => !document.body.innerText.includes(t), title, { timeout: 20000 }).catch(() => {});
+    await sleep(500);
   }
+  throw new Error(`the private questions did not end: ${seen.join(' | ')}`);
+}
+
+/** Joins from an invite: I'm in, then the private questions until the trip opens. */
+async function joinTrip(page, answers = {}, shots = '') {
+  const open = page.getByRole('button', { name: /^You're in\. Open the trip/ });
+  if (await open.count()) {
+    await open.first().click();
+    await page.waitForURL(/\/trip\/[0-9a-f-]{36}/, { timeout: 30000 });
+    return;
+  }
+  await btn(page, "I'm in").click();
+  await page.waitForURL(/\/trip\/[0-9a-f-]{36}\/answers/, { timeout: 30000 });
+  await answerPrivately(page, answers, shots);
 }
 
 async function openBooking(page, re) {
@@ -1129,7 +1183,7 @@ if (tripId && want('chat')) {
     const b = await text(p);
     await shot(p, 'bookings-after-train');
     check('bookings: the way back is a train now', /Getting back\s*\n\s*[^\n]*(Express|Exp|Train|train|Mail|Shatabdi|Intercity|Vande)/i.test(b), b.slice(0, 600));
-    check('header: 5 going', /5 (travellers|going)/.test(b), b.slice(0, 200));
+    check('header: 5 going', /(5 (travellers|going)|for 5\b)/.test(b), b.slice(0, 200));
     check('the train is not paid for yet', /To book, nobody yet(?!\s*\n+\s*₹)/.test(b.split(/Getting back\s*\n/)[1] ?? ''), b.slice(0, 700));
   });
   await step('ai-stay-filters', p, async () => {
@@ -1185,7 +1239,7 @@ if (tripId && want('chat')) {
     const o = await text(p);
     await shot(p, 'overview-gokarna');
     check('overview shows Gokarna', /Gokarna/.test(o), o.slice(0, 300));
-    check('people kept at 5 after the new plan', /5 (travellers|going)/.test(o), o.slice(0, 200));
+    check('people kept at 5 after the new plan', /(5 (travellers|going)|for 5\b)/.test(o), o.slice(0, 200));
     // Undo puts the Coorg trip back, so the rest of the run uses it.
     await openTab(p, 'Chat');
     await p.getByRole('button', { name: 'Undo' }).last().click();
@@ -1354,7 +1408,7 @@ if (tripId && want('friend')) {
     await openTrip(p, `${BASE}/trip/${tripId}/invite`, null);
     await sleep(2000);
     await shot(p, 'invite');
-    const [popup] = await Promise.all([p.context().waitForEvent('page', { timeout: 8000 }).catch(() => null), btn(p, 'Share on WhatsApp').click()]);
+    const [popup] = await Promise.all([p.context().waitForEvent('page', { timeout: 8000 }).catch(() => null), p.getByRole('button', { name: /^(Send it|Share) on WhatsApp$/ }).first().click()]);
     if (popup) {
       const u = decodeURIComponent(popup.url());
       shareLink = /https?:\/\/\S+\/to\/[\w-]+\.html\?j=[\w-]+/.exec(u)?.[0] ?? null;
@@ -1584,6 +1638,222 @@ if (tripId && want('friend')) {
   }
 }
 
+// The group trip that happens: ask by a deadline, answer in private, see whether it fits, make it fit; and a trip that
+// starts with the people, before there is a place.
+if (want('together')) {
+  const rest = {};
+  const spy = (page, key) => page.on('request', (r) => {
+    const h = r.headers();
+    if (/\/rest\/v1\//.test(r.url()) && h.authorization && h.apikey) rest[key] = { base: r.url().split('/rest/v1/')[0], headers: { apikey: h.apikey, authorization: h.authorization, 'content-type': 'application/json' } };
+  });
+  /** Reads a table as that person, through the same door the app uses. */
+  const read = async (key, page, q) => (await page.context().request.get(`${rest[key].base}/rest/v1/${q}`, { headers: rest[key].headers })).json();
+  const fitOf = async (key, page, id) => (await page.context().request.post(`${rest[key].base}/functions/v1/fit`, { headers: rest[key].headers, data: { action: 'status', trip_id: id } })).json();
+  spy(p, 'A');
+  const E = await newUser(webkit, 'iPhone 13', 'E');
+  const F = await newUser(chromium, 'Pixel 5', 'F');
+  const [e, f] = [E.page, F.page];
+  spy(e, 'E');
+  spy(f, 'F');
+  let gid = null;
+
+  if (tripId) {
+    let link = null;
+    await step('ask-the-group', p, async () => {
+      await openTrip(p, `${BASE}/trip/${tripId}`, null);
+      await p.getByRole('button', { name: 'Ask the group' }).waitFor({ timeout: 20000 });
+      await shot(p, 'together-is-everyone-in');
+      await p.getByRole('button', { name: 'Ask the group' }).click();
+      await p.getByRole('button', { name: 'Send it on WhatsApp' }).waitFor({ timeout: 15000 });
+      await sleep(1200);
+      check('ask: four going starts at three yeses', (await p.getByLabel('3 have to say yes').count()) > 0);
+      await p.getByRole('button', { name: 'More have to say yes' }).click();
+      check('ask: plus makes it four', (await p.getByLabel('4 have to say yes').count()) > 0);
+      await p.getByRole('button', { name: 'Fewer have to say yes' }).click();
+      await p.getByRole('radio', { name: 'Tomorrow' }).click();
+      await shot(p, 'together-terms');
+      const [popup] = await Promise.all([p.context().waitForEvent('page', { timeout: 8000 }).catch(() => null), p.getByRole('button', { name: 'Send it on WhatsApp' }).click()]);
+      const u = popup ? decodeURIComponent(popup.url()) : '';
+      link = /https?:\/\/\S+\/to\/[\w-]+\.html\?j=[\w-]+/.exec(u)?.[0] ?? null;
+      check('ask: the message has place, cost, how many and by when', /Coorg/.test(u) && /about ₹[\d,]+ each/.test(u) && /It’s on if 3 of us say yes by \w{3} \d+ \w{3}, 9 PM/.test(u) && !!link, u.slice(0, 400));
+      if (popup) await popup.close();
+      await sleep(2000);
+      const go = await read('A', p, `trip_go?trip_id=eq.${tripId}&select=need,by,state`);
+      check('ask: the terms are saved', go[0]?.need === 3 && go[0]?.state === 'asking', JSON.stringify(go));
+      await shot(p, 'together-asked');
+      await openTrip(p, `${BASE}/trip/${tripId}`, null);
+      await p.getByText('1 of 3 said yes').first().waitFor({ timeout: 15000 });
+      await shot(p, 'together-slip-1-of-3');
+    });
+    await step('private-answers', p, async () => {
+      await p.getByRole('button', { name: 'Answer in private' }).click();
+      const seen = await answerPrivately(p, { dates: true, budget: 9000, wont: ['Treks'], tastes: true }, 'answers-A');
+      check('answers: dates, money, what you won’t do, tastes, sealed', seen.length === 5, seen.join(' | '));
+      await sleep(2500);
+      await shot(p, 'together-slip-answered');
+      const t = await text(p);
+      check('one answer says nothing yet about whether it fits', !/Fits everyone|Costs too much/.test(t), t.slice(0, 500));
+    });
+    await step('friends-say-yes', e, async () => {
+      const go = link ?? `${BASE}/join/${tokens[tripId]}`;
+      await e.goto(go);
+      await e.waitForURL(/\/join\//, { timeout: 20000 }).catch(() => {});
+      await e.getByText('It’s on if 3 say yes').waitFor({ timeout: 25000 });
+      await sleep(1500);
+      await shot(e, 'E-invite-with-deadline');
+      check('invite: how many so far and until when', /1 so far, until \w{3} \d+ \w{3}, 9 PM/.test(await text(e)), (await text(e)).slice(0, 400));
+      await e.getByLabel('Your name').fill('QA Esha');
+      // A tight budget and no overnight buses: the plan for four by sleeper bus shouldn't fit any more.
+      await joinTrip(e, { dates: true, budget: 4500, wont: ['Overnight buses'], note: 'Bad knee, so no long walks' }, 'E-answers');
+      await acceptConsent(e).catch(() => {});
+      await sleep(2500);
+      await shot(e, 'E-plan-after-joining');
+      await f.goto(go);
+      await f.getByText('Your yes makes it happen').waitFor({ timeout: 25000 });
+      await shot(f, 'F-last-yes');
+      await f.getByLabel('Your name').fill('QA Farid');
+      await joinTrip(f, { dates: true, budget: null });
+      await acceptConsent(f).catch(() => {});
+      const live = await p.getByText('3 of you are going').first().waitFor({ timeout: 25000 }).then(() => true).catch(() => false);
+      check('it’s on: the planner sees it without reloading', live, (await text(p)).slice(0, 400));
+      await p.getByText('Costs too much for at least one of you').first().waitFor({ timeout: 70000 }).catch(() => {});
+      await shot(p, 'together-its-on');
+      const t = await text(p);
+      check('it says it costs too much for at least one', /Costs too much for at least one of you/.test(t), t.slice(0, 700));
+      check('it says somebody won’t do the overnight bus', /At least one of you won’t do/.test(t), t.slice(0, 700));
+      check('no number or name with it', !/4,500|Bad knee/.test(t) && !/Esha[^\n]*(won’t|budget|can’t)/.test(t), t.slice(0, 700));
+      const chat = await read('A', p, `messages?trip_id=eq.${tripId}&kind=eq.system&select=body&order=created_at`);
+      const lines = chat.map((m) => m.body).join(' | ');
+      check('chat: asked, yeses, and it’s on, in order', /asked who's in.*Esha said yes.*Farid said yes.*It's on! 3 people said yes/.test(lines), lines.slice(-500));
+      check('chat never carries a private answer', !/4,?500|knee|overnight/i.test(lines), lines.slice(-500));
+    });
+    await step('answers-stay-private', p, async () => {
+      for (const [k, page, name] of [['A', p, 'planner'], ['E', e, 'friend'], ['F', f, 'other friend']]) {
+        const rows = await read(k, page, `trip_answers?trip_id=eq.${tripId}&select=*`);
+        check(`private: the ${name} can only read their own answers`, Array.isArray(rows) && rows.length === 1, JSON.stringify(rows).slice(0, 300));
+        const fit = await fitOf(k, page, tripId);
+        check(`private: what the server tells the ${name} has no numbers or names`, fit.ready === true && fit.budget === 'over' && !/4500|9000|knee|Esha/.test(JSON.stringify(fit)), JSON.stringify(fit));
+      }
+      const w = await p.context().request.patch(`${rest.A.base}/rest/v1/trip_answers?trip_id=eq.${tripId}`, { headers: rest.A.headers, data: { max_budget: 1 } });
+      check('private: nobody can write someone’s answers', w.status() >= 400, String(w.status()));
+      const x = await p.context().request.get(`${rest.A.base}/rest/v1/trip_answers?select=*`, { headers: { apikey: rest.A.headers.apikey } });
+      check('private: without signing in there is nothing to read', x.status() >= 400 || (await x.json()).length === 0, String(x.status()));
+    });
+    await step('make-it-fit', p, async () => {
+      await p.getByRole('button', { name: 'Make it fit everyone' }).click();
+      await p.getByText('Reading what everyone answered').waitFor({ timeout: 10000 }).catch(() => {});
+      await shot(p, 'together-making-it-fit');
+      const t0 = Date.now();
+      await p.waitForURL(/\/trip\/[0-9a-f-]{36}\?fresh=1/, { timeout: 170000 });
+      note(`made it fit in ${Math.round((Date.now() - t0) / 1000)}s`);
+      await sleep(5000);
+      await shot(p, 'together-fits-now');
+      const [trip] = await read('A', p, `trips?id=eq.${tripId}&select=plan,destination,budget_per_person,request`);
+      const pp = trip.plan.per_person;
+      const on = (l) => (l ?? []).find((o) => o.best) ?? l?.[0];
+      note(`fits: ₹${pp.total} each, there ${on(trip.plan.getting_there)?.title} ${on(trip.plan.getting_there)?.depart}, back ${on(trip.plan.getting_back)?.title} ${on(trip.plan.getting_back)?.depart}, stay ${on(trip.plan.stays)?.name} ₹${on(trip.plan.stays)?.price_per_night}`);
+      const fit = await fitOf('A', p, tripId);
+      check('made to fit: the budget fits', fit.budget === 'fits', JSON.stringify(fit));
+      check('made to fit: no overnight bus', !fit.clash.length, JSON.stringify(fit.clash));
+      const words = JSON.stringify({ ...trip.plan, per_person: 0 });
+      check('the new plan never says why', !/4,?500|\bbudget (of|limit|is|under|cap)|someone|knee|private/i.test(words), (/.{60}(4,?500|budget (?:of|limit|is|under|cap)|someone|knee|private).{60}/i.exec(words) ?? [''])[0]);
+      check('the lowest budget isn’t written on the trip', trip.budget_per_person !== 4500 && !/4500/.test(JSON.stringify(trip.request)), JSON.stringify(trip.request).slice(0, 300));
+      const t = await text(p);
+      check('the slip says it fits', /Fits everyone’s budget/.test(t), t.slice(0, 600));
+      const names = [...(trip.plan.getting_there ?? []), ...(trip.plan.getting_back ?? [])].filter((o) => !o.rail).map((o) => o.title).join(' | ');
+      note(`ways: ${names}`);
+      check('the plan names kinds of ride, not companies', !/KSRTC|VRL|SRS|IndiGo|Air India|Orange|Akasa|SpiceJet|Airavat/i.test(names), names);
+    });
+  } else note('together: no planned trip, so only the trip that starts with people');
+
+  await step('ask-friends-first', p, async () => {
+    await p.goto(BASE);
+    await homeUp(p);
+    const b = p.getByRole('button', { name: 'Ask your friends' });
+    await b.scrollIntoViewIfNeeded();
+    await sleep(800);
+    await shot(p, 'home-together');
+    await b.click();
+    await p.waitForURL(/\/ask$/, { timeout: 10000 });
+    await sleep(1500);
+    await scrollShots(p, 'ask', 3);
+    const name = p.getByPlaceholder('Your name', { exact: true });
+    if (await name.count()) await name.fill('QA Asha');
+    await p.getByRole('button', { name: 'Make the link' }).click();
+    await p.waitForURL(/\/trip\/[0-9a-f-]{36}\/invite/, { timeout: 20000 });
+    gid = await tripIdFrom(p);
+    await sleep(2000);
+    await shot(p, 'gather-invite');
+    const t = await text(p);
+    check('the message says let’s go somewhere, and the link opens the invite', /Let’s go somewhere together/.test(t) && /\/join\/[\w-]+/.test(t), t.slice(0, 600));
+    const [go] = await read('A', p, `trip_go?trip_id=eq.${gid}&select=need,by,state,windows`);
+    check('dates on offer are saved with it', go?.windows?.length >= 4 && go.need === 3, JSON.stringify(go).slice(0, 300));
+    await openTrip(p, `${BASE}/trip/${gid}`, null);
+    await sleep(1500);
+    await scrollShots(p, 'gather-alone', 3);
+    check('a trip without a place shows only who’s in and the chat', (await p.getByRole('tab').evaluateAll((els) => els.filter((x) => x.getBoundingClientRect().width > 0).map((x) => x.innerText.trim()))).join() === 'Who’s in,Chat');
+  });
+  if (gid) {
+    const token = tokens[gid];
+    await step('friends-tick-their-weekends', e, async () => {
+      await openTrip(p, `${BASE}/trip/${gid}/answers`, null);
+      await answerPrivately(p, { dates: [0, 1, 2], budget: 9000 }, 'gather-A');
+      for (const [page, who, name, a] of [[e, 'E', 'QA Esha', { dates: [1, 2], budget: 8000, wont: ['Flying', 'Cold places'] }], [f, 'F', 'QA Farid', { dates: [1, 3], budget: null }]]) {
+        await page.goto(`${BASE}/join/${token}`);
+        await page.getByRole('button', { name: "I'm in" }).waitFor({ timeout: 30000 });
+        await sleep(800);
+        if (who === 'E') await shot(page, 'gather-E-invite');
+        const n = page.getByLabel('Your name');
+        if (await n.count()) await n.fill(name);
+        await joinTrip(page, a, who === 'E' ? 'gather-E' : '');
+      }
+      await openTrip(p, `${BASE}/trip/${gid}`, null);
+      await p.getByText('Works for all').first().waitFor({ timeout: 20000 });
+      await scrollShots(p, 'gather-ready', 3);
+      const t = await text(p);
+      check('one weekend works for all three, and it comes first', /Dates on offer\s*\n[\s\S]{0,80}Works for all/.test(t), t.slice(0, 900));
+      check('it’s on with three yeses', /3 of you are going/.test(t), t.slice(0, 500));
+    });
+    await step('three-trips-that-fit', p, async () => {
+      await p.getByLabel('What the group is in the mood for').fill('beach and good food');
+      await p.getByRole('button', { name: 'Find trips that fit' }).click();
+      const t0 = Date.now();
+      await p.getByText('Three trips that fit').first().waitFor({ timeout: 90000 });
+      note(`three trips found in ${Math.round((Date.now() - t0) / 1000)}s`);
+      await sleep(2500);
+      await p.getByText('Three trips that fit').first().scrollIntoViewIfNeeded();
+      await scrollShots(p, 'gather-ideas', 4);
+      const [m] = await read('A', p, `messages?trip_id=eq.${gid}&kind=eq.poll&select=id,payload&order=created_at.desc&limit=1`);
+      const picks = m?.payload?.picks ?? [];
+      note(`ideas: ${picks.map((x) => `${x.place} ${x.start} ₹${x.cost} ${x.ride} (${x.why})`).join(' | ')}`, 900);
+      check('three different places, each under the lowest budget', picks.length === 3 && new Set(picks.map((x) => x.place)).size === 3 && picks.every((x) => x.cost <= 8000), JSON.stringify(picks.map((x) => [x.place, x.cost])));
+      check('on the weekend everyone can make, and nobody flies', picks.every((x) => x.free === x.of && !/^Flight/.test(x.ride)), JSON.stringify(picks.map((x) => [x.free, x.of, x.ride])));
+      check('the reasons are about the place, not the people', picks.every((x) => x.why.length > 15 && !/budget|afford|₹|someone|fly|cold/i.test(x.why)), picks.map((x) => x.why).join(' | '));
+      await openTrip(e, `${BASE}/trip/${gid}`, null);
+      await e.getByRole('button', { name: 'Vote for this' }).nth(1).click();
+      const got = await p.getByText(/1 vote: Esha|1 vote: QA/).first().waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
+      check('a friend’s vote shows live', got);
+      await shot(e, 'gather-E-voted');
+    });
+    await step('plan-the-winner', p, async () => {
+      await p.getByRole('button', { name: 'Plan this one' }).nth(1).click();
+      const t0 = Date.now();
+      await p.waitForURL(/\/trip\/[0-9a-f-]{36}\?fresh=1/, { timeout: 170000 });
+      note(`the winner planned in ${Math.round((Date.now() - t0) / 1000)}s`);
+      await sleep(5000);
+      await scrollShots(p, 'gather-planned', 3);
+      const [trip] = await read('A', p, `trips?id=eq.${gid}&select=title,destination,start_date,end_date,travellers,plan`);
+      note(`planned: ${trip.title}, ${trip.destination}, ${trip.start_date} to ${trip.end_date}, for ${trip.travellers}, ₹${trip.plan?.per_person?.total}`);
+      check('the trip has a place, dates, three people and a plan', !!trip.destination && !!trip.start_date && trip.travellers === 3 && trip.plan?.days?.length > 1, JSON.stringify(trip).slice(0, 200));
+      const fit = await fitOf('A', p, gid);
+      check('it fits what they ticked before there was a plan', fit.dates === 'all' && fit.budget === 'fits', JSON.stringify(fit));
+      check('all five tabs are there now', (await p.getByRole('tab', { name: 'Money', exact: true }).locator('visible=true').count()) > 0);
+    });
+  }
+  await E.browser.close();
+  await F.browser.close();
+}
+
 // Someone who said no to analytics still gets feedback through, then deletes all their data.
 if (tripId && want('privacy')) {
   const D = await newUser(chromium, 'Pixel 5', 'D');
@@ -1600,7 +1870,7 @@ if (tripId && want('privacy')) {
     check('welcome does not come back after saying no', !(await d.getByRole('button', { name: "Got it, let's plan" }).isVisible().catch(() => false)));
     await d.goto(`${BASE}/privacy`);
     await sleep(2500);
-    const sw = d.getByRole('switch', { name: 'Help improve the test' });
+    const sw = d.getByRole('switch', { name: 'Help improve the app' });
     check('analytics shows as off', (await sw.getAttribute('aria-checked')) === 'false', await sw.getAttribute('aria-checked'));
     await sw.click();
     await sleep(500);
@@ -1987,7 +2257,7 @@ if (want('asks')) {
       await sleep(1500);
       const b = await text(s);
       await shot(s, 'asks-book');
-      check('asks: the header says how many are going', new RegExp(`${is.people} (travellers|going)`).test(b), b.slice(0, 200));
+      check('asks: the header says how many are going', new RegExp(`(${is.people} (travellers|going)|for ${is.people}\\b)`).test(b), b.slice(0, 200));
       const back = b.split(/Getting back\s*\n/)[1] ?? '';
       check('asks: Book shows the way back that was asked for', /flight|IndiGo|Air India|Akasa|SpiceJet|Air/i.test(back.slice(0, 200)), back.slice(0, 200));
       await openTab(s, 'Overview');

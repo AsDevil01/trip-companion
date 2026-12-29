@@ -3,45 +3,38 @@ import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { EMPTY_PREFS, PrefsForm, prefsReady } from '@/components/Group';
-import { Icon } from '@/components/Icon';
+import { MARIGOLD, Rings } from '@/components/Go';
 import { Faces, PlaceHead, Seam, useSky } from '@/components/TripHead';
-import { Button, Card, Chip, Col, Empty, Field, Loading, Row, Screen, T, UnderClock, useToast } from '@/components/ui';
+import { Button, Card, Col, Empty, Field, Loading, Row, Screen, T, UnderClock, useToast } from '@/components/ui';
 import { World } from '@/components/World';
-import { claimTripPerson, joinTrip, tripPreview } from '@/lib/api';
+import { joinTrip, tripPreview } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { useChrome } from '@/lib/chrome';
 import { range } from '@/lib/format';
-import { declineInvite, previewPeople, type Prefs, savePrefs } from '@/lib/group';
+import { byText, leftText, previewGo, sayYes } from '@/lib/go';
+import { declineInvite, previewPeople } from '@/lib/group';
 import { supabase } from '@/lib/supabase';
-import type { TripPerson } from '@/lib/types';
 import { useSteadyWindow } from '@/lib/window';
 import { whereIs } from '@/lib/world/where';
-import { useTheme } from '@/theme';
 
 type Preview = Awaited<ReturnType<typeof tripPreview>>;
 
-/** A friend opens the invite: says "I'm in" or "Can't make it", then answers a few taps about what they like. */
+/** A friend opens the invite: says "I'm in" or "Can't make it", then answers a few questions in private (trip/[id]/answers). */
 export default function Join() {
   const { token } = useLocalSearchParams<{ token: string }>();
   const { profile, setName, googleEnabled, user } = useAuth();
-  const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const { width, height } = useSteadyWindow();
   const toast = useToast();
   const [p, setP] = useState<Preview | null | undefined>(undefined);
   const [people, setPeople] = useState<{ names: string[]; waiting: number }>({ names: [], waiting: 0 });
   const [name, setNameText] = useState(profile?.name ?? '');
-  const [busy, setBusy] = useState<'in' | 'out' | 'save' | null>(null);
+  const [go, setGo] = useState<Awaited<ReturnType<typeof previewGo>>>(null);
+  const [busy, setBusy] = useState<'in' | 'out' | null>(null);
   // Someone already in the trip (often the planner checking their own link) just opens it.
   const [already, setAlready] = useState(false);
-  const [step, setStep] = useState<'invite' | 'answers' | 'declined'>('invite');
-  const [tripId, setTripId] = useState<string | null>(null);
-  const [prefs, setPrefs] = useState<Prefs>(EMPTY_PREFS);
-  const [unclaimed, setUnclaimed] = useState<TripPerson[]>([]);
-  const [isMe, setIsMe] = useState<string | null>(null);
-  const [datePoll, setDatePoll] = useState(false);
+  const [step, setStep] = useState<'invite' | 'declined'>('invite');
   const [ask, setAsk] = useState(false);
   const nameBox = useRef<{ focus: () => void } | null>(null);
 
@@ -53,13 +46,14 @@ export default function Join() {
           setAlready(!!data);
         }
         if (x) previewPeople(String(token)).then(setPeople).catch(() => {});
+        if (x) setGo(await previewGo(String(token)).catch(() => null));
         setP(x);
         track('invite_opened', { found: !!x });
       })
       .catch(() => setP(null));
   }, [token, user]);
 
-  const where = whereIs(p?.destination ?? p?.title ?? 'Trip', p?.theme, p?.title);
+  const where = whereIs(p?.destination ?? 'Somewhere good', p?.theme, p?.destination ? p.title : null);
   const { ground, top } = useSky(where.at);
   useChrome(p ? top : null);
 
@@ -84,16 +78,10 @@ export default function Join() {
     try {
       if (name.trim() && name.trim() !== profile?.name) await setName(name);
       const id = await joinTrip(String(token), name.trim() || undefined);
-      track('invite_joined');
-      setTripId(id);
-      // Anything the planner added before they joined, and a date vote waiting for them.
-      const [{ data: waiting }, { data: polls }] = await Promise.all([
-        supabase.from('trip_people').select('*').eq('trip_id', id).is('claimed_by', null),
-        supabase.from('messages').select('id,payload').eq('trip_id', id).eq('kind', 'poll').order('created_at', { ascending: false }).limit(10),
-      ]);
-      setUnclaimed((waiting ?? []) as TripPerson[]);
-      setDatePoll((polls ?? []).some((m) => (m.payload as { type?: string; closed?: boolean } | null)?.type === 'dates' && !(m.payload as { closed?: boolean }).closed));
-      setStep('answers');
+      track('invite_joined', { counted: go?.state === 'asking' });
+      // "I'm in" is a yes when the trip is counting them.
+      if (go && go.state !== 'off') await sayYes(id, true).catch(() => {});
+      router.replace(`/trip/${id}/answers?new=1` as never);
     } catch (e) {
       toast((e as Error).message);
     } finally {
@@ -114,33 +102,20 @@ export default function Join() {
     }
   };
 
-  const finish = async (save: boolean) => {
-    if (!tripId) return;
-    setBusy('save');
-    try {
-      if (isMe) await claimTripPerson(isMe);
-      if (save && prefsReady(prefs)) {
-        await savePrefs(tripId, prefs);
-        track('prefs_saved', { from: 'invite' });
-      }
-      router.replace(datePoll ? (`/trip/${tripId}/chat` as never) : `/trip/${tripId}`);
-    } catch (e) {
-      toast((e as Error).message);
-      setBusy(null);
-    }
-  };
-
   const going = people.names;
   const count = going.length + people.waiting;
   const inviter = p.owner_name || 'A friend';
-  const place = p.destination ?? p.title;
+  const place = p.destination ?? 'Somewhere good';
   const dates = range(p.start_date, p.end_date);
   // First names, the organiser's first: "Asha, Ben and 2 more are going."
   const shown = going.filter((n) => n && n !== 'Guest').slice(0, 3);
   const rest = count - shown.length;
   const list = rest > 0 ? `${shown.join(', ')} and ${rest} more` : shown.length > 1 ? `${shown.slice(0, -1).join(', ')} and ${shown[shown.length - 1]}` : shown[0];
+  // A trip friends are asked about before there is a place.
+  const open = !p.destination;
   const whoGoes = shown.length ? `${list} ${count > 1 ? 'are' : 'is'} going.` : count > 1 ? `${count} people are going.` : '';
-  const header = <PlaceHead place={place} theme={p.theme} hint={p.title} title={step === 'answers' ? 'You’re in' : p.title} line={[step === 'answers' ? p.title : null, dates].filter(Boolean).join(', ')} />;
+  const header = <PlaceHead place={place} theme={p.theme} hint={p.title} title={p.title} line={dates} />;
+  const counting = go?.state === 'asking' && !!leftText(go.by);
 
   if (step === 'declined')
     return (
@@ -157,48 +132,10 @@ export default function Join() {
       </Screen>
     );
 
-  if (step === 'answers')
-    return (
-      <Screen bleed>
-        {header}
-        <Card gap={14} style={{ padding: 18 }}>
-          <Col gap={4}>
-            <T v="title">What do you like?</T>
-            <T v="caption" c="textSecondary">
-              Four taps. The group sees it, and Trip AI uses it when it changes the plan.
-            </T>
-          </Col>
-          {unclaimed.length ? (
-            <Col gap={8}>
-              <T v="label" c="textSecondary">
-                The planner may have added you already. Which one is you?
-              </T>
-              <Row gap={6} wrap>
-                {unclaimed.map((x) => (
-                  <Chip key={x.id} label={x.name} selected={isMe === x.id} onPress={() => setIsMe(isMe === x.id ? null : x.id)} />
-                ))}
-              </Row>
-            </Col>
-          ) : null}
-          <PrefsForm value={prefs} onChange={setPrefs} />
-          {datePoll ? (
-            <Row gap={8} style={{ backgroundColor: c.tag, borderRadius: 10, padding: 10 }}>
-              <Icon name="calendar" size={16} color={c.tagText} />
-              <T v="caption" c="tagText" style={{ flex: 1 }}>
-                The group is voting on dates. You&apos;ll see the vote next.
-              </T>
-            </Row>
-          ) : null}
-          <Button label={datePoll ? 'Save and pick dates' : 'Save and open the trip'} grow={false} loading={busy === 'save'} disabled={!prefsReady(prefs) && !isMe} onPress={() => finish(true)} />
-          <Button label="Skip for now" kind="ghost" grow={false} disabled={busy === 'save'} onPress={() => finish(false)} />
-        </Card>
-      </Screen>
-    );
-
   // The invite opens big: the place fills the screen, so the first look sells the trip.
   // With the keyboard up, or on a very small phone, it gives way to the name box and the buttons.
   const wide = width >= 760;
-  const picture = Math.max(height < 360 ? 84 : height < 600 ? 150 : 320, height - (already || profile?.name ? 300 : 366) - insets.bottom);
+  const picture = Math.max(height < 360 ? 84 : height < 600 ? 150 : 320, height - (already || profile?.name ? 300 : 366) - (counting ? 96 : 0) - insets.bottom);
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: ground }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
@@ -216,10 +153,23 @@ export default function Join() {
             <Row gap={10} style={{ marginTop: 2 }}>
               <Faces people={(going.length ? going : [inviter]).map((n, i) => ({ user_id: String(i), name: n }))} ring={ground} size={28} />
               <T c="#D5DEEE" style={{ flex: 1, fontSize: 15, lineHeight: 20 }}>
-                {[dates, whoGoes].filter(Boolean).join('. ')}
+                {[open ? 'No place yet: you all decide' : dates, whoGoes].filter(Boolean).join('. ')}
               </T>
             </Row>
           </Col>
+          {counting && go ? (
+            <Row gap={13} style={{ backgroundColor: MARIGOLD, borderRadius: 11, paddingHorizontal: 15, paddingVertical: 13 }}>
+              <Col gap={1} style={{ flex: 1 }}>
+                <T v="bodyStrong" c="#0F1B2E" style={{ fontSize: 17, lineHeight: 21 }}>
+                  {go.yes >= go.need - 1 && !already ? 'Your yes makes it happen' : `It’s on if ${go.need} say yes`}
+                </T>
+                <T c="#3A3524" style={{ fontSize: 14, lineHeight: 18 }}>
+                  {`${go.yes} so far, until ${byText(new Date(go.by))}`}
+                </T>
+              </Col>
+              <Rings names={Array.from({ length: Math.min(go.yes, 5) }, () => '✓')} need={Math.min(go.need, 5)} slip={{ bg: MARIGOLD, ink: '#0F1B2E', sub: '', soft: '' }} size={24} />
+            </Row>
+          ) : null}
           {!already && !profile?.name ? (
             <Col gap={6}>
               <Field ref={nameBox} accessibilityLabel="Your name" value={name} onChangeText={setNameText} placeholder="Your name, so they know it’s you" maxLength={40} autoComplete="given-name" returnKeyType="done" onSubmitEditing={named(join)} />
@@ -239,7 +189,7 @@ export default function Join() {
             </Row>
           )}
           <T v="caption" c="#A9B7D2">
-            {`See the plan, vote on stays and rides, chat and split costs. ${googleEnabled ? 'No app to install and no sign-up; you can add Google later to use it on another phone.' : 'No app to install and no sign-up.'}`}
+            {`${open ? 'Say yes, then tick the weekends you can make and set your budget. Nobody sees those answers.' : 'Say yes, then set your dates and budget in private. Nobody sees those answers, only whether the trip fits everyone.'} ${googleEnabled ? 'No app to install and no sign-up; you can add Google later to use it on another phone.' : 'No app to install and no sign-up.'}`}
           </T>
         </View>
       </ScrollView>

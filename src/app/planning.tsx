@@ -7,17 +7,18 @@ import { Seam, SkyButton, useSky } from '@/components/TripHead';
 import { Button, Col, Lamps, T } from '@/components/ui';
 import { World } from '@/components/World';
 import { track } from '@/lib/analytics';
-import { planTrip } from '@/lib/api';
+import { fitTrip, planTrip } from '@/lib/api';
 import { useChrome } from '@/lib/chrome';
 import { compactRange } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
-import { takePendingPlan } from '@/lib/pending';
+import { takePendingFit, takePendingPlan } from '@/lib/pending';
 import { niceError } from '@/lib/supabase';
 import type { PlanRequest } from '@/lib/types';
 import { sceneFor } from '@/lib/world/match';
 import { whereIs } from '@/lib/world/where';
 
-const STEPS = ['Reading what you asked', 'Finding the way there', 'Looking for stays', 'Filling in the days', 'Adding up the costs'];
+const FIRST = 'Reading what you asked';
+const STEPS = [FIRST, 'Finding the way there', 'Looking for stays', 'Filling in the days', 'Adding up the costs'];
 // When each step starts (seconds). Plans usually take 12–35 s, so the last step waits for the real answer.
 const AT = [0, 2, 7, 13, 22];
 
@@ -25,7 +26,9 @@ const AT = [0, 2, 7, 13, 22];
 export default function Planning() {
   const insets = useSafeAreaInsets();
   const { height, width } = useWindowDimensions();
-  const [req] = useState<PlanRequest | null>(() => takePendingPlan());
+  // Either a new trip, or a plan for a trip people have already answered for.
+  const [job] = useState(() => takePendingFit());
+  const [req] = useState<PlanRequest | null>(() => (job ? { destination: job.destination, start_city: job.start_city, start_date: job.start_date, end_date: job.end_date, travellers: job.travellers, who: 'friends', length: 'weekend' } : takePendingPlan()));
   const [step, setStep] = useState(0);
   const [built, setBuilt] = useState(0.04);
   const [slow, setSlow] = useState(false);
@@ -51,7 +54,7 @@ export default function Planning() {
       timers.forEach(clearTimeout);
       clearInterval(rise);
     };
-    planTrip(req)
+    (job ? fitTrip(job) : planTrip(req))
       .then(({ trip_id }) => {
         track('plan_ready', { seconds: Math.round((Date.now() - t0) / 1000) });
         haptic.success();
@@ -67,7 +70,7 @@ export default function Planning() {
       })
       .finally(stop);
     return stop;
-  }, [req, attempt]);
+  }, [req, job, attempt]);
 
   const place = req?.destination?.trim() || '';
   const typed = req?.text ?? '';
@@ -115,17 +118,17 @@ export default function Planning() {
                 <T c="#D5DEEE">{error}</T>
               </Col>
               <Button label="Try again" icon="refresh" kind="amber" grow={false} onPress={() => setAttempt((a) => a + 1)} />
-              <Button label="Change what I asked" kind="secondary" grow={false} onPress={() => router.back()} />
+              <Button label={job ? 'Back to the trip' : 'Change what I asked'} kind="secondary" grow={false} onPress={() => (router.canGoBack() ? router.back() : router.replace(job ? `/trip/${job.trip_id}` : '/plan'))} />
             </Col>
           ) : (
             <>
               <Lamps done={step} total={STEPS.length} style={{ height: 18 }} />
               <View accessibilityLiveRegion="polite" style={{ gap: 3, minHeight: 74 }}>
                 <T v="title" c="#FFFFFF" style={{ fontSize: 26, lineHeight: 31 }}>
-                  {done ? 'Your plan is ready' : STEPS[step]}
+                  {done ? 'Your plan is ready' : job && !step ? 'Reading what everyone answered' : STEPS[step]}
                 </T>
                 <T c="#D5DEEE" style={{ fontSize: 16, lineHeight: 21 }}>
-                  {done ? 'Opening it now' : detail(step, req)}
+                  {done ? 'Opening it now' : job && !step ? 'It stays private: the plan fits, and that’s all it says' : detail(step, req)}
                 </T>
               </View>
               <T v="caption" c="#A9B7D2">

@@ -18,20 +18,27 @@ export const isOld = (b: { details?: Booking['details'] | null }) => !!b.details
 
 const legOf = (bookings: Booking[], prefix: string) => bookings.find((b) => !isOld(b) && b.title.startsWith(`${prefix} ·`));
 
-/** The plan's estimate per person, plus or minus what the group's own picks cost. */
+/**
+ * What the trip costs each. It starts as the plan's estimate and gets exact as people pick and book: a ride they chose
+ * replaces the plan's own, a hotel they chose counts at its price, and once something is booked what was paid counts.
+ */
 export function perPerson(trip: Trip, bookings: Booking[]) {
   const plan = trip.plan;
   const pp = plan?.per_person;
   if (!plan || !pp) return null;
+  const people = Math.max(1, trip.travellers);
   const own = <T extends Option>(list?: T[]) => list?.find((o) => o.best) ?? list?.[0];
   const nights = Math.max(1, nightsBetween(trip.start_date, trip.end_date));
-  const night = (o?: StayOption) => ((o?.price_per_night ?? 0) * (o?.rooms ?? 1) * nights) / Math.max(1, trip.travellers);
-  const travel =
-    (currentPick(plan.getting_there, legOf(bookings, 'Getting there'))?.price_per_person ?? 0) -
-    (own(plan.getting_there)?.price_per_person ?? 0) +
-    (currentPick(plan.getting_back, legOf(bookings, 'Getting back'))?.price_per_person ?? 0) -
-    (own(plan.getting_back)?.price_per_person ?? 0);
-  const stay = Math.round(night(currentPick(plan.stays, legOf(bookings, 'Stay'))) - night(own(plan.stays)));
-  const up = (n: number) => Math.max(0, n);
-  return { ...pp, travel: up(pp.travel + travel), stay: up(pp.stay + stay), total: up(pp.total + travel + stay) };
+  const night = (o?: StayOption) => ((o?.price_per_night ?? 0) * (o?.rooms ?? 1) * nights) / people;
+  const paid = (b?: Booking) => (b?.status === 'booked' && Number(b.amount) > 0 ? Number(b.amount) / people : null);
+  const leg = (list: TravelOption[] | undefined, name: string) => {
+    const b = legOf(bookings, name);
+    return (paid(b) ?? currentPick(list, b)?.price_per_person ?? 0) - (own(list)?.price_per_person ?? 0);
+  };
+  const up = (n: number) => Math.max(0, Math.round(n));
+  const travel = up(pp.travel + leg(plan.getting_there, 'Getting there') + leg(plan.getting_back, 'Getting back'));
+  const bed = legOf(bookings, 'Stay');
+  const pick = currentPick(plan.stays, bed);
+  const stay = up(paid(bed) ?? (pick && pick !== own(plan.stays) ? night(pick) : pp.stay));
+  return { ...pp, travel, stay, total: up(pp.total - pp.travel - pp.stay + travel + stay) };
 }

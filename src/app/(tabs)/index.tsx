@@ -6,6 +6,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { HomeStage, type Page } from '@/components/home/HomeStage';
 import { Road } from '@/components/home/Road';
+import { Together } from '@/components/home/Together';
 import { Weekends } from '@/components/home/Weekends';
 import { Still } from '@/components/Still';
 import { Seam } from '@/components/TripHead';
@@ -109,7 +110,9 @@ export default function Home() {
     const out: Page[] = [];
     if (next) {
       const now = new Date();
-      const w = whereIs(next.destination ?? next.title, next.theme, next.title);
+      // Friends are being asked, and there is no place yet.
+      const nowhere = !next.destination;
+      const w = whereIs(next.destination ?? 'Somewhere good', next.theme, nowhere ? null : next.title);
       const phase = phaseOf(next, things, now);
       const onTrip = phase.k !== 'ahead' && phase.k !== 'none';
       const days = next.plan?.days ?? [];
@@ -131,7 +134,9 @@ export default function Home() {
                 ? `${says}. Add the last spends and settle up.`
                 : phase.k === 'ahead'
                   ? `${phase.days === 1 ? says : `${compactRange(next.start_date, next.end_date)}, you leave in ${phase.days} days`}. ${left}`
-                  : `No dates yet. ${left}`;
+                  : nowhere
+                    ? 'No place yet. See who’s in and which dates suit everyone.'
+                    : `No dates yet. ${left}`;
       out.push({
         key: 'trip',
         tag: phase.k === 'leaving' ? `Leaving ${partOfDay(phase.ride.at)}` : onTrip ? 'Your trip now' : 'Your trip',
@@ -277,6 +282,15 @@ export default function Home() {
               />
             </Card>
           ) : null}
+
+          <Together
+            name={profile?.name?.trim() ?? ''}
+            wide={wide}
+            onAsk={() => {
+              track('ask_friends_tapped', { from: 'home' });
+              router.push('/ask' as never);
+            }}
+          />
 
           {weekends.length ? (
             <View style={{ gap: 12 }}>

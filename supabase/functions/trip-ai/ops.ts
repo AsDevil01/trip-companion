@@ -1,5 +1,6 @@
 // Trip AI's edits: the operations it may ask for, checked and applied to a working copy of the trip, with a
 // plain-English line per change. Pure functions (no database), so they are easy to test.
+import { rideName } from './kinds.ts';
 import { cleanItem, dayName, daysBetween, equalSplit, inr, iso, type Item, itemChange, minutes, nearbyRide, niceTime, peopleAsked, shift, str, travelAsked, wayIn } from './words.ts';
 
 export { equalSplit, type Item, itemChange, ITEM_KINDS, minutes, niceTime } from './words.ts';
@@ -61,6 +62,11 @@ type Option = {
   arrive?: string;
   duration?: string;
   price_per_person: number;
+  /** What this kind of ride usually costs each, from low to high. */
+  price_low?: number;
+  price_high?: number;
+  /** Set for a real train from the timetable. */
+  rail?: unknown;
   best?: boolean;
   depart_date?: string;
   name?: string;
@@ -265,15 +271,29 @@ const nightsOf = (t: TripRow) => Math.max(1, t.start_date && t.end_date ? daysBe
 
 const sortDay = (d: Day) => d.items.sort((a, b) => (minutes(a.time) ?? 9999) - (minutes(b.time) ?? 9999));
 
+export type Go = { need: number; by: string; state: string; yes: { user_id: string; yes: boolean }[] };
+/** "Who's in: 2 of the 4 needed have said yes (Asha, Ben), by Thu 31 Dec, 9:00 PM. No answer yet: Chitra." */
+function whoIsIn(g: Go, members: Member[]): string {
+  const said = new Map(g.yes.map((y) => [y.user_id, y.yes]));
+  const names = (want: boolean | undefined) => members.filter((m) => said.get(m.user_id) === want).map((m) => m.name);
+  const [yes, no, none] = [names(true), names(false), names(undefined)];
+  const by = new Date(Date.parse(g.by) + 330 * 60_000);
+  const h = by.getUTCHours();
+  const till = `${dayName(by.toISOString().slice(0, 10))}, ${h % 12 || 12}:${String(by.getUTCMinutes()).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+  const state = g.state === 'on' ? "It's on" : g.state === 'off' ? 'Called off for now' : Date.parse(g.by) < Date.now() ? `Time was up ${till}` : `Open until ${till}`;
+  return `Who's in: ${yes.length} of the ${g.need} needed have said yes${yes.length ? ` (${yes.join(', ')})` : ''}. ${state}.${none.length ? ` No answer yet: ${none.join(', ')}.` : ''}${no.length ? ` Can't make it: ${no.join(', ')}.` : ''}`;
+}
+
 /** The text snapshot the model sees, with the refs it uses for edits. */
-export function snapshot(s: { trip: TripRow; bookings: BookingRow[]; expenses: ExpenseRow[]; members: Member[]; me: string; destination?: string | null; startCity?: string | null }) {
-  const p = s.trip.plan;
+export function snapshot(s: { trip: TripRow; bookings: BookingRow[]; expenses: ExpenseRow[]; members: Member[]; me: string; destination?: string | null; startCity?: string | null; go?: Go | null }) {
+  const p = s.trip.plan ?? ({ days: [], getting_there: [], getting_back: [], stays: [] } as unknown as Plan);
   const who = (id: string) => {
     const i = s.members.findIndex((m) => m.user_id === id);
     return i >= 0 ? `M${i + 1} ${s.members[i].name}` : 'someone who left';
   };
   const lines: string[] = [];
-  lines.push(`Trip "${s.trip.title}" to ${s.destination ?? p.destination ?? '?'} from ${s.startCity ?? '?'}, ${s.trip.start_date} to ${s.trip.end_date}, ${s.trip.travellers} people${s.trip.budget_per_person ? `, budget ${inr(s.trip.budget_per_person)} per person` : ''}.`);
+  if (!s.trip.plan) lines.push('THERE IS NO PLAN YET: no place, no days, nothing to change.');
+  lines.push(`Trip "${s.trip.title}" to ${s.destination ?? p.destination ?? '(no place yet)'} from ${s.startCity ?? '?'}, ${s.trip.start_date ? `${s.trip.start_date} to ${s.trip.end_date}` : 'no dates yet'}, ${s.trip.travellers} people${s.trip.budget_per_person ? `, budget ${inr(s.trip.budget_per_person)} per person` : ''}.`);
   const on = Object.fromEntries(LEGS.map(([k, name, list]) => [k, current(p[list], legOf(s.bookings, name))]));
   if (p.per_person) {
     // The plan's estimate is for its own picks: add what a bus or stay picked by hand costs more or less.
@@ -285,12 +305,16 @@ export function snapshot(s: { trip: TripRow; bookings: BookingRow[]; expenses: E
   }
   lines.push('People:');
   s.members.forEach((m, i) => lines.push(`  M${i + 1} ${m.name} (${m.role})${m.user_id === s.me ? ' ← the person asking' : ''}`));
+  if (s.go) lines.push(whoIsIn(s.go, s.members));
   lines.push('Days:');
   (p.days ?? []).forEach((d, i) => {
     lines.push(`  D${i + 1} ${dayName(d.date)} (${d.date}) "${d.label}"`);
     d.items.forEach((it, j) => lines.push(`    D${i + 1}.${j + 1} ${it.time} ${it.title} [${it.kind}]${it.place ? ` at ${it.place}` : ''}${it.duration ? `, ${it.duration}` : ''}${it.cost_per_person ? `, ${inr(it.cost_per_person)}/person` : ''}`));
   });
-  const opt = (o: Option) => `${o.mode ?? ''} ${o.title}, ${o.depart ?? ''}→${o.arrive ?? ''}${o.depart_date ? ` leaves ${o.depart_date}` : ''}, ${inr(o.price_per_person)}/person${o === on.T || o === on.B ? ' (chosen)' : ''}`;
+  // A guess is named by its kind, with "usually"; only a train from the timetable has a name and real times.
+  const usual = (o: Option) => (o.price_low && o.price_high ? `${inr(o.price_low)}–${inr(o.price_high)}` : `about ${inr(o.price_per_person)}`);
+  const opt = (o: Option) =>
+    `${o.mode ?? 'ride'}: ${rideName(o)}, ${o.rail ? '' : 'usually '}${o.depart ?? ''}→${o.arrive ?? ''}${o.depart_date ? ` leaves ${o.depart_date}` : ''}, ${o.rail ? inr(o.price_per_person) : usual(o)}/person${o.rail ? ' (timetable)' : ''}${o === on.T || o === on.B ? ' (chosen)' : ''}`;
   lines.push('Ways there:');
   (p.getting_there ?? []).forEach((o, i) => lines.push(`  T${i + 1} ${opt(o)}`));
   lines.push('Ways back:');
@@ -410,14 +434,14 @@ export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, o
       pp.travel = Math.max(0, (pp.travel ?? 0) + add);
       pp.total = Math.max(0, (pp.total ?? 0) + add);
       if (booking) {
-        booking.title = `${prefix} · ${chosen.title}`.slice(0, 160);
+        booking.title = `${prefix} · ${rideName(chosen)}`.slice(0, 160);
         if (['bus', 'train', 'flight', 'cab', 'drive'].includes(String(chosen.mode))) booking.kind = String(chosen.mode);
         booking.details = {
           ...booking.details,
           when: chosen.depart_date ? `${dayName(chosen.depart_date)}, ${chosen.depart ?? ''}`.replace(/, $/, '') : chosen.depart,
         };
       }
-      changes.push(`${prefix}: ${chosen.title}${delta ? ` (${delta > 0 ? '+' : '−'}${inr(Math.abs(delta))} per person)` : ''}${cancel}`);
+      changes.push(`${prefix}: ${rideName(chosen)}${delta ? ` (${delta > 0 ? '+' : '−'}${inr(Math.abs(delta))} per person)` : ''}${cancel}`);
     }
     return true;
   };

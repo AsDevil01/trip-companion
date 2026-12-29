@@ -56,7 +56,7 @@ Deno.test('people in a message', () => {
   eq([wayIn('train'), wayIn('own car'), wayIn('bus or train'), wayIn('Gokarna'), wayIn(undefined)], ['train', 'drive', null, null, null]);
 });
 Deno.test('end to end: people and the way back change together, and a booked way back asks first', () => {
-  const plan = { days: [{ date: '2027-02-12', label: 'a', items: [] }], per_person: { total: 100, travel: 50, stay: 50, food: 0, local: 0 }, getting_there: [{ mode: 'bus', title: 'X', price_per_person: 800, best: true }], getting_back: [{ mode: 'bus', title: 'Y', price_per_person: 800, best: true }, { mode: 'train', title: 'Z Exp', price_per_person: 500 }], stays: [] };
+  const plan = { days: [{ date: '2027-02-12', label: 'a', items: [] }], per_person: { total: 100, travel: 50, stay: 50, food: 0, local: 0 }, getting_there: [{ mode: 'bus', title: 'X', price_per_person: 800, best: true }], getting_back: [{ mode: 'bus', title: 'Y', price_per_person: 800, best: true }, { mode: 'train', title: 'Z Exp', price_per_person: 500, rail: {} }], stays: [] };
   const start = { trip: { title: 'T', start_date: '2027-02-12', end_date: '2027-02-12', travellers: 4, budget_per_person: null, plan }, bookings: [{ id: 'b', kind: 'bus', title: 'Getting back · Y', status: 'booked', status_source: null, details: {}, amount: 3200, paid_by: 'u1' }], expenses: [] };
   const ops = mend([{ op: 'set_trip', travellers: 5 }, { op: 'set_travel', which: 'back', destination: 'train' }], "We are 5 people now, and let's come back by train", 'Done.', 4);
   const r = applyOps(start as never, ops, [{ user_id: 'u1', role: 'owner', name: 'A' }], 'u1');

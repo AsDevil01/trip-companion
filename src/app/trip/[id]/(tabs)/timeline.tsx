@@ -31,6 +31,8 @@ import { useTheme } from '@/theme';
 
 const web = typeof document !== 'undefined';
 const pointer: ViewStyle = web ? ({ cursor: 'pointer' } as ViewStyle) : {};
+/** The browser scrolls the day up and down and leaves the sideways swipe to us, instead of going a page back with it. */
+const sideways = web ? ({ touchAction: 'pan-y pinch-zoom' } as unknown as ViewStyle) : null;
 
 export default function Days() {
   const { trip, bookings, messages } = useTrip();
@@ -87,16 +89,17 @@ export default function Days() {
   };
   // A sideways swipe turns the page. The strip of days, and the phone's own swipe back from the edge, are left alone.
   const down = (e: GestureResponderEvent) => {
-    const { pageX: x, pageY: y } = e.nativeEvent;
+    const at = finger(e);
     const wide = web ? window.innerWidth : 1000;
-    start.current = e.nativeEvent.touches.length === 1 && x > 28 && x < wide - 28 ? { x, y } : null;
+    start.current = e.nativeEvent.touches.length === 1 && at.x > 28 && at.x < wide - 28 ? at : null;
   };
   const up = (e: GestureResponderEvent) => {
     const s = start.current;
     start.current = null;
     if (!s) return;
-    const dx = e.nativeEvent.pageX - s.x;
-    const dy = e.nativeEvent.pageY - s.y;
+    const at = finger(e);
+    const dx = at.x - s.x;
+    const dy = at.y - s.y;
     if (Math.abs(dx) > 64 && Math.abs(dx) > Math.abs(dy) * 2) go(sel + (dx < 0 ? 1 : -1), 'swipe');
   };
 
@@ -130,13 +133,13 @@ export default function Days() {
   return (
     <View style={{ flex: 1, backgroundColor: toneZ.bg }}>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }}>
-        <View ref={top as never} style={{ flexGrow: 1 }} onTouchStart={down} onTouchEnd={up}>
+        <View ref={top as never} style={{ flexGrow: 1 }}>
           <View style={{ backgroundColor: tone0.bg, paddingTop: tight + 12, paddingBottom: 6 }}>
             <Middle max={max}>
               <DaySwitch days={days} sel={sel} tone={tone0} onPick={(i) => go(i, 'tap')} />
             </Middle>
           </View>
-          <View key={sel} {...(turn ? motionTag({ turn }) : {})} style={{ flexGrow: 1, marginTop: -1 }}>
+          <View key={sel} {...(turn ? motionTag({ turn }) : {})} style={[{ flexGrow: 1, marginTop: -1 }, sideways]} onTouchStart={down} onTouchEnd={up}>
             <View style={{ backgroundColor: tone0.bg, paddingTop: 10, paddingBottom: 14 }}>
               <Middle max={max}>
                 <View style={{ paddingHorizontal: 20, gap: 5 }}>
@@ -318,6 +321,13 @@ export default function Days() {
       </Sheet>
     </View>
   );
+}
+
+/** Where the finger is. On the web the place is on the touch, not on the event. */
+function finger(e: GestureResponderEvent): { x: number; y: number } {
+  const n = e.nativeEvent;
+  const t = n.changedTouches?.[0] ?? n.touches?.[0] ?? n;
+  return { x: t.pageX, y: t.pageY };
 }
 
 /** The day keeps to a readable width; the sky behind it doesn't. */

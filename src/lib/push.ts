@@ -4,8 +4,8 @@ import { Platform } from 'react-native';
 
 import { supabase } from './supabase';
 
-export type ReminderPrefs = { day: boolean; travel: boolean; packing: boolean; settle: boolean };
-export const DEFAULT_PREFS: ReminderPrefs = { day: true, travel: true, packing: true, settle: true };
+export type ReminderPrefs = { go: boolean; day: boolean; travel: boolean; packing: boolean; settle: boolean };
+export const DEFAULT_PREFS: ReminderPrefs = { go: true, day: true, travel: true, packing: true, settle: true };
 
 /** 'unsupported' (old browser, or an iPhone that hasn't added the app to its Home Screen), 'blocked' (said no), 'off', 'on'. */
 export type PushState = 'unsupported' | 'ios-home' | 'blocked' | 'off' | 'on';
@@ -88,7 +88,7 @@ export function sendTestReminder(): Promise<{ sent: number }> {
 }
 
 export async function reminderPrefs(): Promise<ReminderPrefs> {
-  const { data } = await supabase.from('reminder_prefs').select('day, travel, packing, settle').maybeSingle();
+  const { data } = await supabase.from('reminder_prefs').select('go, day, travel, packing, settle').maybeSingle();
   return data ? (data as ReminderPrefs) : DEFAULT_PREFS;
 }
 

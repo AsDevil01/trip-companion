@@ -5,6 +5,7 @@ import { track } from '@/lib/analytics';
 import { DEFAULT_PREFS, PushState, pushState, reminderPrefs, ReminderPrefs, saveReminderPrefs, sendTestReminder, turnOffPush, turnOnPush } from '@/lib/push';
 
 const KINDS: { key: keyof ReminderPrefs; title: string; sub: string }[] = [
+  { key: 'go', title: 'Who’s in', sub: 'The day before a deadline if you haven’t answered, and when a trip is on' },
   { key: 'day', title: 'Each trip morning', sub: "7:30 AM: the day's first stop and how many there are" },
   { key: 'travel', title: 'Before you travel', sub: 'About 45 minutes before a bus, train or flight leaves' },
   { key: 'packing', title: 'Packing', sub: '2 days before you leave, and the evening before if it isn’t done' },

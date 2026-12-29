@@ -1,4 +1,4 @@
-// What friends answer from the invite link: who's going, their tastes, and votes tied to a booking.
+// What friends answer from the invite link and the group sees: who's going, their tastes, and votes tied to a booking.
 import { TRAVEL_KINDS } from './bookingMeta';
 import { niceError, supabase } from './supabase';
 import type { Booking, StayOption, TravelOption } from './types';
@@ -6,9 +6,9 @@ import { kindOfRide } from './ways';
 
 export type Food = 'veg' | 'egg' | 'jain' | 'any';
 export type Pace = 'relaxed' | 'balanced' | 'packed';
-export type Budget = 'low' | 'mid' | 'high' | 'any';
 export type Rhythm = 'early' | 'late' | 'either';
-export type Prefs = { food: Food | null; pace: Pace | null; budget: Budget | null; rhythm: Rhythm | null };
+/** What the group sees of each other's tastes. Budgets are private (lib/go.ts). */
+export type Prefs = { food: Food | null; pace: Pace | null; rhythm: Rhythm | null };
 export type MemberPrefs = Prefs & { user_id: string; updated_at: string };
 
 export const FOOD: { value: Food; label: string }[] = [
@@ -22,12 +22,6 @@ export const PACE: { value: Pace; label: string }[] = [
   { value: 'balanced', label: 'Balanced' },
   { value: 'packed', label: 'See it all' },
 ];
-export const BUDGET: { value: Budget; label: string }[] = [
-  { value: 'low', label: 'Under ₹5k' },
-  { value: 'mid', label: '₹5k–10k' },
-  { value: 'high', label: '₹10k–20k' },
-  { value: 'any', label: 'No limit' },
-];
 export const RHYTHM: { value: Rhythm; label: string }[] = [
   { value: 'early', label: 'Early riser' },
   { value: 'late', label: 'Late starts' },
@@ -35,7 +29,7 @@ export const RHYTHM: { value: Rhythm; label: string }[] = [
 ];
 
 const label = <V extends string>(list: { value: V; label: string }[], v: V | null) => list.find((x) => x.value === v)?.label ?? null;
-export const prefLabels = (p: Prefs) => [label(FOOD, p.food), label(PACE, p.pace), label(BUDGET, p.budget), p.rhythm === 'either' ? null : label(RHYTHM, p.rhythm)].filter(Boolean) as string[];
+export const prefLabels = (p: Prefs) => [label(FOOD, p.food), label(PACE, p.pace), p.rhythm === 'either' ? null : label(RHYTHM, p.rhythm)].filter(Boolean) as string[];
 
 export async function previewPeople(token: string): Promise<{ names: string[]; waiting: number }> {
   const { data } = await supabase.rpc('trip_preview_people', { p_token: token });
@@ -49,12 +43,12 @@ export async function declineInvite(token: string, name?: string) {
 }
 
 export async function savePrefs(tripId: string, p: Prefs) {
-  const { error } = await supabase.rpc('set_trip_prefs', { p_trip: tripId, p_food: p.food, p_pace: p.pace, p_budget: p.budget, p_rhythm: p.rhythm });
+  const { error } = await supabase.rpc('set_trip_prefs', { p_trip: tripId, p_food: p.food, p_pace: p.pace, p_budget: null, p_rhythm: p.rhythm });
   if (error) throw new Error(niceError(error));
 }
 
 export async function loadPrefs(tripId: string): Promise<MemberPrefs[]> {
-  const { data } = await supabase.from('trip_prefs').select('user_id,food,pace,budget,rhythm,updated_at').eq('trip_id', tripId);
+  const { data } = await supabase.from('trip_prefs').select('user_id,food,pace,rhythm,updated_at').eq('trip_id', tripId);
   return (data ?? []) as MemberPrefs[];
 }
 
@@ -76,11 +70,7 @@ export function groupSummary(all: MemberPrefs[]) {
     else if (first[1] === second[1]) lines.push('Mixed on pace');
     else lines.push(`${first[1]} of ${n} want ${WANTS[first[0].value]}`);
   }
-  // The lowest budget anyone picked is the one the plan has to fit.
-  const order: Budget[] = ['low', 'mid', 'high'];
-  const tight = order.find((b) => all.some((p) => p.budget === b));
-  if (tight) lines.push(`Keep it ${label(BUDGET, tight)?.replace('Under', 'under')} each`);
-  return { lines, vegMajority: vegish * 2 > n, vegCount: vegish, tightBudget: tight ?? null };
+  return { lines, vegMajority: vegish * 2 > n, vegCount: vegish };
 }
 
 export type BookingPoll = {
