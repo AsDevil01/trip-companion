@@ -11,6 +11,8 @@ export type SceneOptions = {
   base?: number;
   /** Nothing of the name goes above this, 0..1, to leave room for a row of buttons over the sky. */
   roof?: number;
+  /** What else lies over the sky, like buttons, in the picture's own measure: the moon keeps clear of it. */
+  over?: Box[];
   /** Smaller layers, for phones with little memory. */
   scale?: number;
 };
@@ -30,7 +32,7 @@ export const horizonOf = (f: Facts, half: number, o: SceneOptions = {}) => {
 /** How the light has to deal with the name: what it stands in front of, and where the moon has to keep clear of it. */
 const lookAt = (f: Partial<Facts>, b: Box, half: number, o: SceneOptions): Look => {
   const n = o.words && layName(o.words, { half, base: o.base, roof: o.roof });
-  return { half, moon: moonSpot(f, b, half, n, o.roof), name: n && [n.base, n.top] };
+  return { half, moon: moonSpot(f, b, half, [...(n?.rows ?? []), ...(o.over ?? [])], n?.base, o.roof), name: n && [n.base, n.top] };
 };
 
 /** What the light needs to know about a picture of this shape. */

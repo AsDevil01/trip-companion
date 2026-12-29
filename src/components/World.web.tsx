@@ -11,7 +11,7 @@ import { cloudy, css, type Light, lightAt } from '@/lib/world/light';
 import { getPic, loadSky, loadWorld, wantPic } from '@/lib/world/load';
 import type { Pic } from '@/lib/world/pic';
 import { WHAT } from '@/lib/world/pics';
-import type { Stage } from '@/lib/world/stage';
+import type { Box, Stage } from '@/lib/world/stage';
 import { useAir } from '@/lib/world/weather';
 import { type Lay, layName } from '@/lib/world/words';
 
@@ -32,7 +32,7 @@ function wantsSmall(w: number, h: number): boolean {
   return Math.max(w * 1.1, h * 1.35) * sharp < 1250;
 }
 
-export function World({ id, place, name, local, at, height, lit = 1, build = null, base, roof, when, onTurn, label, note, next, style, children }: WorldProps) {
+export function World({ id, place, name, local, at, height, lit = 1, build = null, base, roof, over, when, onTurn, label, note, next, style, children }: WorldProps) {
   const box = useRef<HTMLDivElement | null>(null);
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const stage = useRef<Stage | null>(null);
@@ -62,10 +62,10 @@ export function World({ id, place, name, local, at, height, lit = 1, build = nul
   const plain = useMemo(() => cloudy(lightAt(t ? new Date(t) : new Date(), lat, lon), grey), [t, lat, lon, tick, grey]);
 
   // What the drawing code needs next; it reads this whenever it is ready.
-  const want = useRef({ id, place, name, local, at, lit, build, base, roof, height, rain, snow, grey, t });
+  const want = useRef({ id, place, name, local, at, lit, build, base, roof, over, height, rain, snow, grey, t });
   const apply = useRef<() => void>(() => {});
   useEffect(() => {
-    want.current = { id, place, name, local, at, lit, build, base, roof, height, rain, snow, grey, t };
+    want.current = { id, place, name, local, at, lit, build, base, roof, over, height, rain, snow, grey, t };
     apply.current();
   });
 
@@ -98,6 +98,11 @@ export function World({ id, place, name, local, at, height, lit = 1, build = nul
           base: w.base,
           // The room kept for the buttons over the sky is so many pixels, whatever the picture's height has become.
           roof: w.roof === undefined ? undefined : 1 - ((1 - w.roof) * w.height) / Math.max(1, el.clientHeight),
+          over: w.over?.map(([x, y, wide, high]): Box => {
+            const tall = Math.max(1, el.clientHeight);
+            const left = (x < 0 ? el.clientWidth + x : x) / tall - half();
+            return [left, 1 - (y + high) / tall, left + wide / tall, 1 - y / tall];
+          }),
           scale: tier === 'high' ? 1 : 0.62,
         });
         const lightOf = (pic: Pic | null, w = want.current) => {

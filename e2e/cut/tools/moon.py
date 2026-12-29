@@ -5,7 +5,7 @@ CITIES=['bengaluru','mumbai','delhi','hyderabad','chennai','pune','kolkata','koc
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome'); res={}
-        for k in ('moonold','moon'):
+        for k in (['moonold','moon'] if 'old' in sys.argv else ['moon']):
             pg=await b.new_page(); pg.on('pageerror',lambda e:print('ERR',str(e)[:300]))
             await pg.goto(f'http://127.0.0.1:8111/proto/{k}.html'); await pg.wait_for_function("document.title==='ready'")
             res[k]=await pg.evaluate('([s,c])=>run(s,c)',[SHAPES,CITIES])

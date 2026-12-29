@@ -21,6 +21,8 @@ export type WorldProps = {
   base?: number;
   /** Keeps the name below this, 0..1 up the picture, when buttons sit over the sky. */
   roof?: number;
+  /** Buttons lying over the sky, in pixels: from the left (below 0: from the right), from the top, width, height. The moon keeps clear of them. */
+  over?: [number, number, number, number][];
   /** The moment to show; now by default. */
   when?: Date;
   /** Called when someone swipes the picture sideways: 1 is onwards, -1 is back. */
