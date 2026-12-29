@@ -56,7 +56,7 @@ The Supabase URL, publishable key and PostHog project key in the code are public
 
 The main funnel: `guest_started` → `discover_plan_tapped` → `trip_text_parsed` → `plan_form_submitted` → `plan_requested` → `plan_created` → `invite_shared` → `trip_joined` → `partner_opened` → `booking_marked_booked` → `expense_added` → `payment_marked`.
 
-Hotels: `stays_opened` → `hotels_searched` → `hotel_opened` → `hotel_room_chosen` → `hotel_prebooked` → `hotel_payment_shown` → `hotel_booked` (and `hotels_search_changed`, `hotel_prebook_failed`, `hotel_book_failed`).
+Hotels: `stays_opened` → `hotels_searched` → `hotel_opened` → `hotel_room_chosen` → `hotel_prebooked` → `hotel_payment_shown` → `hotel_booked` (and `hotels_search_changed`, `hotel_prebook_failed`, `hotel_book_failed`). When the first answer names fewer than 6 places the app looks again: `hotels_searched` says how many came `first` and how many in all (`results`).
 
 Other events: `example_tapped`, `long_weekend_tapped`, `trip_words_changed`, `book_for_me_tapped`, `idea_tapped`, `plan_ready`, `plan_failed`, `invite_opened`, `chat_sent`, `ai_asked`, `ai_flagged`, `proposal_applied`, `proposal_dismissed`, `proposal_undone`, `option_chosen`, `booking_added`, `booking_not_yet`, `booking_not_needed`, `ticket_read_started`, `ticket_read_done`, `timeline_item_opened`, `maps_opened`, `navigate_tapped`, `hungry_tapped`, `settle_reminder_shared`, `story_shared`, `expense_deleted`, `role_changed`, `member_removed`, `trip_left`, `trip_deleted`, `name_set`, `home_city_set`, `appearance_changed`, `trip_themes_toggled`, `google_sign_in_started`, `signed_out`, `data_downloaded`, `data_deleted`, `feedback` (length only; the text goes to the `feedback` table), `app_error` (a screen failed to load or crashed).
 

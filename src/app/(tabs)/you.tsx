@@ -47,12 +47,12 @@ export default function You() {
           seen.add(place.toLowerCase());
           stamps.push({ place, date: t.start_date, over: !!t.end_date && t.end_date < today, mode: tripMode(t) });
         }
-        let people = 0;
-        if (ts.length) {
-          const { data } = await supabase.from('trip_members').select('user_id').in('trip_id', ts.map((t) => t.id));
-          people = new Set((data ?? []).map((m) => m.user_id).filter((x) => x && x !== user?.id)).size;
-        }
-        if (on) setMine({ trips: ts.length, places: seen.size, people, stamps });
+        const got = { trips: ts.length, places: seen.size, people: 0, stamps };
+        if (on) setMine(got);
+        if (!ts.length) return;
+        const { data } = await supabase.from('trip_members').select('user_id').in('trip_id', ts.map((t) => t.id));
+        const people = new Set((data ?? []).map((m) => m.user_id).filter((x) => x && x !== user?.id)).size;
+        if (on && people) setMine({ ...got, people });
       })
       .catch(() => {});
     offlineFiles().then((n) => on && setSaved(n));
@@ -96,7 +96,7 @@ export default function You() {
               }}
             />
           </Row>
-          <Stamps list={mine?.stamps ?? []} />
+          <Stamps list={mine?.stamps ?? null} />
         </View>
       </View>
 
