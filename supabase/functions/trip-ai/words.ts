@@ -128,3 +128,54 @@ export function isQuestion(text: string): boolean {
   if (/^(what|which|should|shall|is|are|was|do|does|did|how|why|where|when|who|any|anything|would it|will it|isn'?t|aren'?t|kya|kaun|kitna)\b/.test(t)) return true;
   return /\?\s*$/.test(t) && !/\b(please|pls)\b/.test(t);
 }
+
+const WAYS: [string, RegExp][] = [
+  ['train', /\b(trains?|rail(way)?)\b/],
+  ['flight', /\b(flights?|fly(ing)?|plane|by air)\b/],
+  ['cab', /\b(cabs?|taxis?)\b/],
+  ['drive', /\b(drive|driving|cars?|self[- ]drive)\b/],
+  ['bus', /\b(bus(es)?)\b/],
+];
+/** The one way to travel these words name ("by train", "our own car"), if they name exactly one. */
+export function wayIn(words: unknown): string | null {
+  const t = String(words ?? '').toLowerCase();
+  const found = WAYS.filter(([, re]) => re.test(t));
+  return found.length === 1 ? found[0][0] : null;
+}
+
+export type Leg = { mode: string; which: 'there' | 'back' | 'both' };
+/**
+ * Ways to travel a message plainly asks for: "let's come back by train" is a train back, "go by bus and return by train"
+ * is one of each. Only wording that asks counts, so "the train was late last time" gives nothing.
+ */
+export function travelAsked(text: string): Leg[] {
+  const asks =
+    /\b(?:by|take|taking|catch|catching|get|want|prefer|use|via|switch(?:ing)? to|change (?:it )?to)\s+(?:(?:a|an|the|our|my|own|overnight|night|sleeper|early|late|morning|evening|direct|first|last|ac|volvo)\s+)*(?:trains?|bus|flights?|plane|cabs?|taxis?|cars?)\b|\b(?:let'?s|lets|we'?ll|we will|we want to|can we|could we|i'?ll|we should|rather)\s+(?:just\s+|all\s+|both\s+)?(?:fly|drive)\b|\b(?:trains?|bus|flights?|cab|taxi|car|fly|drive)\s+(?:instead|back|there|home|both ways)\b/;
+  const out: Leg[] = [];
+  for (const part of text
+    .toLowerCase()
+    .replace(/’/g, "'")
+    .split(/[,;.!?\n]+|\b(?:and|but|then)\b/)) {
+    const mode = asks.test(part) ? wayIn(part) : null;
+    if (!mode) continue;
+    const back = /\b(back|return|returning|home)\b/.test(part);
+    const there = /\b(there|going|onward|up)\b/.test(part);
+    out.push({ mode, which: back === there ? 'both' : back ? 'back' : 'there' });
+  }
+  // One leg named and the other way left open: "go by bus and come back by train".
+  if (out.length === 2 && out[0].mode !== out[1].mode) {
+    if (out[1].which === 'back' && out[0].which === 'both') out[0].which = 'there';
+    if (out[0].which === 'back' && out[1].which === 'both') out[1].which = 'there';
+  }
+  return out;
+}
+
+/** How many people a message says are going in all ("we are 5 now", "make it 6 people"), or null. "2 of us will skip the trek" is not that. */
+export function peopleAsked(text: string): number | null {
+  const t = text.toLowerCase().replace(/’/g, "'");
+  const m =
+    /\b(?:we are|we're|we'll be|we will be|make it|make us|now it's|it's now)\s+(?:now\s+|only\s+|just\s+)?(\d{1,2})\s*(?:people|persons|pax|travell?ers|adults|of us)?(?=\s*(?:now\b|going\b|in all\b|[,.!?]|$|and\b))/.exec(t) ??
+    /\b(\d{1,2})\s+(?:people|persons|pax|travell?ers|adults|of us)\s+(?:are\s+)?(?:now|going|coming|in all)\b/.exec(t);
+  const n = m ? Number(m[1]) : 0;
+  return n >= 1 && n <= 30 ? n : null;
+}

@@ -3,7 +3,7 @@
 // Planners' changes apply at once with Undo; deleting expenses, changing booked things and changes asked by
 // members wait for a planner's tap.
 import { admin, askAI, caller, cors, fail, json, logCall, underQuota } from './shared.ts';
-import { applyOps, type BookingRow, type ExpenseRow, ITEM_KINDS, type Member, type Op, OPS, snapshot, type State, type TripRow } from './ops.ts';
+import { applyOps, type BookingRow, type ExpenseRow, ITEM_KINDS, type Member, mend, type Op, OPS, snapshot, type State, type TripRow } from './ops.ts';
 import { findMore } from './more.ts';
 import { chatLine, isQuestion } from './words.ts';
 
@@ -98,7 +98,7 @@ You can change the trip directly. Put every edit in "changes" using the refs fro
 - add_item (day, time, title, kind, optional place/duration/cost_per_person/note), update_item (item + fields to change), move_item (item, to_day, optional time), remove_item (item)
 - replace_day (day, items = the complete new list, optional label) for "redo day 2", "make it relaxed", or many edits to one day
 - set_trip (start_date and end_date together, travellers = everyone going, budget_per_person, food = veg/any, pace = relaxed/packed, trip_title)
-- set_travel (mode = bus/train/flight/drive/cab, which = there/back/both) for "go by train", "let's fly instead", "we'll drive": the app picks the best option of that mode and finds some if the plan has none
+- set_travel (mode = bus/train/flight/drive/cab, which = there/back/both) for "go by train", "let's fly instead", "we'll drive": the app picks the best option of that mode and finds some if the plan has none. "Come back by train" is {"op":"set_travel","mode":"train","which":"back"}
 - choose_option (option = T2, B1 or S2) to switch to one specific way there, way back or stay
 - set_stay_filters (max_price_per_night, breakfast, free_cancellation, sort) for "hotels under 3k", "with breakfast", "cheapest first"; it also sets the filters on the Stays screen
 - change_place (destination and/or start_city) for "let's go to Gokarna instead", "we're starting from Mysuru": the whole trip is planned again for the new place, keeping dates, people, budget and preferences
@@ -552,7 +552,8 @@ Deno.serve(async (req) => {
   // "Can you / could you / please …" is a request, so it still goes straight in.
   const asksOnly = isQuestion(text);
   const renameAsked = /\b(rename|name|title|call (it|the trip))\b/i.test(text);
-  const ops = (Array.isArray(out.changes) ? out.changes : []).filter((o) => o && (OPS as readonly string[]).includes(o.op)).map((o) => (o.op === 'set_trip' && !renameAsked ? { ...o, trip_title: undefined } : o));
+  const given = (Array.isArray(out.changes) ? out.changes : []).filter((o) => o && (OPS as readonly string[]).includes(o.op)).map((o) => (o.op === 'set_trip' && !renameAsked ? { ...o, trip_title: undefined } : o));
+  const ops = mend(given, asksOnly ? '' : text, String(out.answer ?? ''), trip.travellers);
   let result = ops.length ? applyOps(state as never, ops, state.members, user.id) : null;
   // "Go by train" when the plan has no train yet: find some, save them, and make the change again.
   const missing: string[] = [];
@@ -655,6 +656,8 @@ Deno.serve(async (req) => {
   if (landing === 'suggested' && asksOnly) answer += `\n\nNothing has changed yet. ${canEdit(me?.role) ? 'Tap Apply below if you want this change.' : 'A planner can apply this with one tap.'}`;
   else if (landing === 'suggested' && canEdit(me?.role)) answer += `\n\nTap Apply below to make this change${result?.why.length ? `: ${result.why.join(' and ')}, so I'm checking first` : ''}.`;
   else if (landing === 'suggested' && !/suggest/i.test(answer)) answer += '\n\nI’ve sent this to the planners as a suggestion.';
+  // Part of what was asked couldn't be used: never let the answer pass for all of it.
+  if ((landing === 'applied' || landing === 'suggested') && result?.problems.length) answer += `\n\nNot all of that went through: only what's listed below ${landing === 'applied' ? 'changed' : 'is ready to apply'}. Ask me again for the rest.`;
   if (landing === 'conflict') answer = 'Someone changed the plan while I was working on it. Ask me again and I’ll use the latest version.';
 
   await a.from('messages').insert({
