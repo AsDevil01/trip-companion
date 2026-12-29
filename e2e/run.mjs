@@ -255,6 +255,8 @@ async function joinTrip(page, answers = {}, shots = '') {
   }
   await btn(page, "I'm in").click();
   await page.waitForURL(/\/trip\/[0-9a-f-]{36}\/answers/, { timeout: 30000 });
+  await sleep(1800);
+  check('nothing covers the private questions', (await page.getByRole('dialog', { name: 'Welcome' }).count()) === 0);
   await answerPrivately(page, answers, shots);
 }
 

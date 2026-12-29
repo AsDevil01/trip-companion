@@ -227,7 +227,7 @@ export default function AnswersPage() {
               <Icon name="lock" size={17} color={AMBER} strokeWidth={2.1} />
             </View>
             <T c="#D5DEEE" style={{ flex: 1, fontSize: 15, lineHeight: 20 }}>
-              {step === 'wont' ? 'Trip AI reads this without your name. Nobody in the trip sees it.' : `Nobody in the trip sees this${hostName ? `, not even ${hostName}` : ''}. They only see whether it fits everyone.`}
+              {step === 'wont' ? 'Nobody in the trip sees this. Trip AI reads it without your name, and Google, whose free AI it runs on, may keep it.' : `Nobody in the trip sees this${hostName ? `, not even ${hostName}` : ''}. They only see whether it fits everyone.`}
             </T>
           </Row>
         ) : null}
