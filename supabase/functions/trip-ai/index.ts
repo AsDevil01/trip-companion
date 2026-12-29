@@ -5,7 +5,7 @@
 import { admin, askAI, caller, cors, fail, json, logCall, underQuota } from './shared.ts';
 import { applyOps, type BookingRow, type ExpenseRow, ITEM_KINDS, type Member, mend, type Op, OPS, snapshot, type State, type TripRow } from './ops.ts';
 import { findMore } from './more.ts';
-import { chatLine, isQuestion } from './words.ts';
+import { chatLine, claimsDone, isQuestion, isThanks } from './words.ts';
 
 const itemSchema = {
   type: 'object',
@@ -51,6 +51,7 @@ const schema = {
           start_date: { type: 'string', description: 'YYYY-MM-DD' },
           end_date: { type: 'string', description: 'YYYY-MM-DD' },
           travellers: { type: 'integer' },
+          rooms: { type: 'integer', description: 'Rooms to stay in, all together' },
           budget_per_person: { type: 'integer' },
           trip_title: { type: 'string' },
           option: { type: 'string', description: 'T1, B2 or S1' },
@@ -97,7 +98,7 @@ const SYSTEM = `You are Trip AI inside a group trip-planning app in India. You h
 You can change the trip directly. Put every edit in "changes" using the refs from the snapshot (D2 = day 2, D2.3 = its 3rd item, T1/B1 = ways there/back, S1 = stays, K1 = bookings, E1 = expenses, M1 = people):
 - add_item (day, time, title, kind, optional place/duration/cost_per_person/note), update_item (item + fields to change), move_item (item, to_day, optional time), remove_item (item)
 - replace_day (day, items = the complete new list, optional label) for "redo day 2", "make it relaxed", or many edits to one day
-- set_trip (start_date and end_date together, travellers = everyone going, budget_per_person, food = veg/any, pace = relaxed/packed, trip_title)
+- set_trip (start_date and end_date together, travellers = everyone going, rooms = only when they say how many rooms they want, budget_per_person, food = veg/any, pace = relaxed/packed, trip_title)
 - set_travel (mode = bus/train/flight/drive/cab, which = there/back/both) for "go by train", "let's fly instead", "we'll drive": the app picks the best option of that mode and finds some if the plan has none. "Come back by train" is {"op":"set_travel","mode":"train","which":"back"}
 - choose_option (option = T2, B1 or S2) to switch to one specific way there, way back or stay
 - set_stay_filters (max_price_per_night, breakfast, free_cancellation, sort) for "hotels under 3k", "with breakfast", "cheapest first"; it also sets the filters on the Stays screen
@@ -552,8 +553,9 @@ Deno.serve(async (req) => {
   // "Can you / could you / please …" is a request, so it still goes straight in.
   const asksOnly = isQuestion(text);
   const renameAsked = /\b(rename|name|title|call (it|the trip))\b/i.test(text);
-  const given = (Array.isArray(out.changes) ? out.changes : []).filter((o) => o && (OPS as readonly string[]).includes(o.op)).map((o) => (o.op === 'set_trip' && !renameAsked ? { ...o, trip_title: undefined } : o));
-  const ops = mend(given, asksOnly ? '' : text, String(out.answer ?? ''), trip.travellers);
+  const roomsAsked = /\b(rooms?|kamr[aeo]\w*)\b/i.test(text);
+  const given = (Array.isArray(out.changes) ? out.changes : []).filter((o) => o && (OPS as readonly string[]).includes(o.op)).map((o) => ({ ...o, ...(o.op === 'set_trip' && !renameAsked ? { trip_title: undefined } : {}), ...(roomsAsked ? {} : { rooms: undefined }) }));
+  const ops = mend(given, asksOnly ? '' : text, String(out.answer ?? ''), trip.travellers, `${trip.destination ?? ''} ${trip.start_city ?? ''}`);
   let result = ops.length ? applyOps(state as never, ops, state.members, user.id) : null;
   // "Go by train" when the plan has no train yet: find some, save them, and make the change again.
   const missing: string[] = [];
@@ -628,16 +630,16 @@ Deno.serve(async (req) => {
     if (canEdit(me?.role) && !asksOnly) replanLanding = 'now';
     else if (me?.role !== 'viewer') {
       replanLanding = 'suggested';
-      const where = replan.destination ?? `from ${replan.start_city}`;
+      const where = replan.destination ? `for ${replan.destination}` : `from ${replan.start_city}`;
       await a.from('messages').insert({
         trip_id: trip.id,
         user_id: user.id,
         kind: 'proposal',
-        body: `Plan the trip again for ${where}`,
+        body: `Plan the trip again ${where}`,
         payload: {
           v: 2,
-          summary: `Plan the trip again for ${where}`,
-          changes: [`New plan for ${where}`],
+          summary: `Plan the trip again ${where}`,
+          changes: [`New plan ${where}`],
           ops: [],
           replan,
           base: trip.updated_at,
@@ -658,6 +660,8 @@ Deno.serve(async (req) => {
   else if (landing === 'suggested' && !/suggest/i.test(answer)) answer += '\n\nI’ve sent this to the planners as a suggestion.';
   // Part of what was asked couldn't be used: never let the answer pass for all of it.
   if ((landing === 'applied' || landing === 'suggested') && result?.problems.length) answer += `\n\nNot all of that went through: only what's listed below ${landing === 'applied' ? 'changed' : 'is ready to apply'}. Ask me again for the rest.`;
+  // "I've updated the rooms", with nothing to show for it: say so plainly.
+  if (!asksOnly && !ops.length && claimsDone(answer) && !isThanks(text)) answer += /\b(undo|revert|back to how|change (it|that) back)\b/i.test(text) ? '\n\nNothing has changed yet, though. To take a change back, tap Undo on its card.' : '\n\nNothing in the plan has changed yet, though. Tell me the day, the stop or the booking and I’ll change it.';
   if (landing === 'conflict') answer = 'Someone changed the plan while I was working on it. Ask me again and I’ll use the latest version.';
 
   await a.from('messages').insert({

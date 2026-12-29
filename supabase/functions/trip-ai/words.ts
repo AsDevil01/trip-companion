@@ -129,6 +129,19 @@ export function isQuestion(text: string): boolean {
   return /\?\s*$/.test(t) && !/\b(please|pls)\b/.test(t);
 }
 
+/** The answer reports a change as made ("I've updated the rooms", "Moved lunch to 2 PM"), not one from before ("already"). */
+export const claimsDone = (answer: string): boolean =>
+  answer
+    .replace(/’/g, "'")
+    .split(/(?<=[.!?])\s+|\n+/)
+    .some(
+      (x) =>
+        /^(?:(?:ok|okay|sure|great|done|got it)[,.!]?\s+)?(?:(?:I've|I have)\s+(?:now\s+|just\s+)?(?:updated|changed|switched|set|moved|added|removed|dropped|replaced|swapped|extended|shortened|reduced|increased|cut|made|put|noted down|undone|reverted|restored|cancelled|canceled|deleted|booked)\b|(?:Updated|Changed|Switched|Moved|Added|Removed|Dropped|Replaced|Swapped|Extended|Shortened|Reduced|Increased|Undone|Reverted|Restored|Cancelled|Canceled|Deleted)\b)/i.test(x.trim()) &&
+        !/\b(already|earlier|before|suggest\w*)\b/i.test(x),
+    );
+/** "Thanks!", "ok great": nothing is being asked. */
+export const isThanks = (text: string): boolean => /^(?:(?:ok|okay|great|nice|cool|super|perfect|good|awesome|thanks?|thank you|thx|ty|theek hai|accha|shukriya|dhanyavaad|👍|🙏|❤️)[\s,.!]*)+$/iu.test(text.trim());
+
 const WAYS: [string, RegExp][] = [
   ['train', /\b(trains?|rail(way)?)\b/],
   ['flight', /\b(flights?|fly(ing)?|plane|by air)\b/],
@@ -144,24 +157,52 @@ export function wayIn(words: unknown): string | null {
 }
 
 export type Leg = { mode: string; which: 'there' | 'back' | 'both' };
-/**
- * Ways to travel a message plainly asks for: "let's come back by train" is a train back, "go by bus and return by train"
- * is one of each. Only wording that asks counts, so "the train was late last time" gives nothing.
- */
-export function travelAsked(text: string): Leg[] {
-  const asks =
-    /\b(?:by|take|taking|catch|catching|get|want|prefer|use|via|switch(?:ing)? to|change (?:it )?to)\s+(?:(?:a|an|the|our|my|own|overnight|night|sleeper|early|late|morning|evening|direct|first|last|ac|volvo)\s+)*(?:trains?|bus|flights?|plane|cabs?|taxis?|cars?)\b|\b(?:let'?s|lets|we'?ll|we will|we want to|can we|could we|i'?ll|we should|rather)\s+(?:just\s+|all\s+|both\s+)?(?:fly|drive)\b|\b(?:trains?|bus|flights?|cab|taxi|car|fly|drive)\s+(?:instead|back|there|home|both ways)\b/;
-  const out: Leg[] = [];
-  for (const part of text
+const RIDE = '(?:(?:a|an|the|our|my|own|overnight|night|sleeper|early|late|morning|evening|direct|first|last|ac|volvo)\\s+)*(?:trains?|bus|flights?|plane|cabs?|taxis?|cars?)\\b';
+const BY = new RegExp(`\\bby\\s+${RIDE}`);
+const TAKE = new RegExp(`\\b(?:take|taking|catch|catching|get|want|prefer|use|via|switch(?:ing)? to|change (?:it )?to)\\s+${RIDE}`);
+const GO = /\b(?:let'?s|lets|we'?ll|we will|we want to|can we|could we|i'?ll|we should|rather)\s+(?:just\s+|all\s+|both\s+)?(?:fly|drive)\b|\b(?:flights?|fly)\s+(?:instead|back|there|home|both ways|to)\b/;
+const TURN = /\b(?:trains?|bus|cab|taxi|car|drive)\s+(?:instead|back|there|home|both ways)\b/;
+const JOURNEY = /\b(?:back|return|returning|home|both ways|instead|rather|switch(?:ing)?|change|let'?s|lets|we'?ll|we will|we want to|we should)\b/;
+// A ride on one day or to one spot ("a cab to the fort on day 1") is part of the plan, not the way to the trip or back.
+const ONE_SPOT =
+  /\b(?:day|d)\s*\d|\b(?:from|till|until|at)\s+\d|\b(?:hotel|resort|homestay|hostel|stay|room|station|airport|stand|stop|beach|fort|falls|waterfall|temple|church|market|museum|cafe|restaurant|breakfast|lunch|dinner|trek|scuba|explor\w*|roam\w*|visit\w*|tour|reach\w*|sightsee\w*|local\w*|around|nearby|daily|tomorrow|today|tonight)\b/;
+const ON_THE_WAY = new Set('go come get return travel drive fly take catch be have save way journey trip both there back home train trains bus flight flights plane cab taxi car own sleeper overnight night morning evening early late direct first last ac volvo'.split(' '));
+type Ride = Leg & { asked: boolean; nearby: boolean };
+/** Every ride a message names, one per part of it: whether the wording asks for it, and whether it is only a ride nearby. */
+function rides(text: string, places: string): Ride[] {
+  const ours = new Set(places.toLowerCase().match(/[a-z]{3,}/g) ?? []);
+  const known = (w?: string) => !!w && (ON_THE_WAY.has(w) || ours.has(w));
+  const elsewhere = (part: string) => [...part.matchAll(/\b(?:to|from|till|until|for|at|near)\s+([a-z']+)(?=(?:\s+([a-z']+))?)/g)].some(([, a, b]) => !known(a) && !(/^(?:the|a|an|our|my)$/.test(a) && known(b)));
+  return text
     .toLowerCase()
     .replace(/’/g, "'")
-    .split(/[,;.!?\n]+|\b(?:and|but|then)\b/)) {
-    const mode = asks.test(part) ? wayIn(part) : null;
-    if (!mode) continue;
-    const back = /\b(back|return|returning|home)\b/.test(part);
-    const there = /\b(there|going|onward|up)\b/.test(part);
-    out.push({ mode, which: back === there ? 'both' : back ? 'back' : 'there' });
-  }
+    .split(/[,;.!?\n]+|\b(?:and|but|then)\b/)
+    .flatMap((part) => {
+      const mode = wayIn(part);
+      if (!mode) return [];
+      const back = /\b(back|return|returning|home)\b/.test(part);
+      const there = /\b(there|going|onward|up)\b/.test(part);
+      return [
+        {
+          mode,
+          which: back === there ? 'both' : back ? 'back' : 'there',
+          asked: BY.test(part) || GO.test(part) || ((TAKE.test(part) || TURN.test(part)) && JOURNEY.test(part)),
+          nearby: ONE_SPOT.test(part) || elsewhere(part),
+        } as Ride,
+      ];
+    });
+}
+/** True when a message names this way to travel only for a ride nearby: "take a cab to the fort". */
+export const nearbyRide = (text: string, places: string, mode: string): boolean => rides(text, places).some((r) => r.mode === mode && r.nearby);
+/**
+ * Ways to travel to the trip and back that a message plainly asks for: "let's come back by train" is a train back, "go by
+ * bus and return by train" is one of each. Only wording that asks counts ("the train was late last time" gives nothing),
+ * and only about the journey itself. `places` are the trip's place and starting city, so "fly to Goa" can count.
+ */
+export function travelAsked(text: string, places = ''): Leg[] {
+  const out: Leg[] = rides(text, places)
+    .filter((r) => r.asked && !r.nearby)
+    .map(({ mode, which }) => ({ mode, which }));
   // One leg named and the other way left open: "go by bus and come back by train".
   if (out.length === 2 && out[0].mode !== out[1].mode) {
     if (out[1].which === 'back' && out[0].which === 'both') out[0].which = 'there';
@@ -170,12 +211,23 @@ export function travelAsked(text: string): Leg[] {
   return out;
 }
 
-/** How many people a message says are going in all ("we are 5 now", "make it 6 people"), or null. "2 of us will skip the trek" is not that. */
-export function peopleAsked(text: string): number | null {
+const HEADS = '(?:people|persons|pax|travell?ers|adults|of us)';
+const ALL = '(?=\\s*(?:now\\b|in all\\b|in total\\b|[,.;!?]|$|and\\b))';
+const GROUP = [
+  new RegExp(`\\b(?:we are|we're|we'll be|we will be)\\s+(?:now\\s+|only\\s+|just\\s+)?(\\d{1,2})(?:\\s*${HEADS})?${ALL}`),
+  new RegExp(`\\b(?:make it|make us|now it's|it's now|there are|there will be|there'll be)\\s+(?:now\\s+|only\\s+|just\\s+)?(\\d{1,2})\\s*${HEADS}${ALL}`),
+  new RegExp(`\\b(\\d{1,2})\\s+${HEADS}\\s+(?:are\\s+)?(?:now|in all|in total)\\b`),
+  new RegExp(`\\bnow\\s+(?:only\\s+|just\\s+)?(\\d{1,2})\\s+${HEADS}(?=\\s*(?:going\\s*)?(?:[,.;!?]|$|and\\b))`),
+];
+const ANY_HEADS = new RegExp(`\\b(\\d{1,2})\\s+${HEADS}(?=\\s*(?:[,.;!?]|$|(?:and|now|going|in all|in total|by|from)\\b))`);
+/**
+ * How many people a message says are going in all ("we are 5 now", "make it 6 people"), or null. "Make it 8" on its own is
+ * more often a time, and "2 of us going for scuba" is not the whole group. In a message that moves the whole trip
+ * ("Gokarna instead, 5 of us"), any number of people is.
+ */
+export function peopleAsked(text: string, newPlace = false): number | null {
   const t = text.toLowerCase().replace(/’/g, "'");
-  const m =
-    /\b(?:we are|we're|we'll be|we will be|make it|make us|now it's|it's now)\s+(?:now\s+|only\s+|just\s+)?(\d{1,2})\s*(?:people|persons|pax|travell?ers|adults|of us)?(?=\s*(?:now\b|going\b|in all\b|[,.!?]|$|and\b))/.exec(t) ??
-    /\b(\d{1,2})\s+(?:people|persons|pax|travell?ers|adults|of us)\s+(?:are\s+)?(?:now|going|coming|in all)\b/.exec(t);
+  const m = [...GROUP, ...(newPlace ? [ANY_HEADS] : [])].map((re) => re.exec(t)).find(Boolean);
   const n = m ? Number(m[1]) : 0;
   return n >= 1 && n <= 30 ? n : null;
 }

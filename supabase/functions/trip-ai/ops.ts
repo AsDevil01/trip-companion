@@ -1,6 +1,6 @@
 // Trip AI's edits: the operations it may ask for, checked and applied to a working copy of the trip, with a
 // plain-English line per change. Pure functions (no database), so they are easy to test.
-import { cleanItem, dayName, daysBetween, equalSplit, inr, iso, type Item, itemChange, minutes, niceTime, peopleAsked, shift, str, travelAsked, wayIn } from './words.ts';
+import { cleanItem, dayName, daysBetween, equalSplit, inr, iso, type Item, itemChange, minutes, nearbyRide, niceTime, peopleAsked, shift, str, travelAsked, wayIn } from './words.ts';
 
 export { equalSplit, type Item, itemChange, ITEM_KINDS, minutes, niceTime } from './words.ts';
 
@@ -25,6 +25,8 @@ export type Op = {
   start_date?: string;
   end_date?: string;
   travellers?: number;
+  /** set_trip: rooms to stay in, all together */
+  rooms?: number;
   budget_per_person?: number;
   trip_title?: string;
   option?: string;
@@ -66,6 +68,8 @@ type Option = {
   area?: string;
   price_per_night?: number;
   rooms?: number;
+  /** People to a room, kept from when the stay was planned (set the first time the group changes). */
+  sleeps?: number;
 };
 // deno-lint-ignore no-explicit-any
 export type Plan = Record<string, any> & {
@@ -153,32 +157,87 @@ const modeOf = (v: unknown) => {
   return MODES.includes(m) ? m : null;
 };
 
+const WHEN = /^(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day|january|february|march|april|may|june|july|august|september|october|november|december|christmas|new year|diwali|holi|day|today|tomorrow|breakfast|lunch|dinner)\b/i;
+/** Wording that moves the trip itself: "go to X instead", "starting from X", "ab X chalte hain". */
+const MOVES = /\b(?:go(?:ing)? to|instead|rather|(?:change|switch|move|shift)\b.*\bto|start(?:ing)?|leav(?:e|ing) from|from|chal(?:te|o|ein|enge|na)?|jaa?(?:na|te|enge|yenge))\b/;
+const TRIP_WIDE = ['travellers', 'rooms', 'budget_per_person', 'food', 'pace', 'start_date', 'end_date'] as const;
+/**
+ * A new place (or starting city) written in the wrong field or on another change goes where it belongs, and what came
+ * along with it ({ op: 'change_place', destination: 'Gokarna', travellers: 5, mode: 'train' }) becomes changes of its own.
+ * Only a name the person typed counts, and not the place the trip already goes to.
+ */
+function withPlace(ops: Op[], asked: string, answer: string, places: string): Op[] {
+  const said = asked.toLowerCase();
+  const old = places.toLowerCase();
+  const typed = (v: unknown) => {
+    const t = str(v, 60);
+    return t.length > 2 && said.includes(t.toLowerCase()) && !old.includes(t.toLowerCase()) ? t : undefined;
+  };
+  const from = (name: string) => new RegExp(`\\b(?:from|start(?:ing)?(?: in| at| from)?)\\s+${name.toLowerCase().replace(/[^\\p{L}\\p{N} ]/gu, '.')}`, 'u').test(said);
+  const out: Op[] = [];
+  for (const o of ops) {
+    if (o.op === 'change_place') {
+      let { destination, start_city } = o;
+      if (!str(destination) && !str(start_city)) {
+        const name = [o.place, o.title, o.label, o.option, o.note].map(typed).find(Boolean);
+        if (name && from(name)) start_city = name;
+        else destination = name;
+      }
+      const wide = Object.fromEntries(TRIP_WIDE.filter((k) => o[k] !== undefined).map((k) => [k, o[k]]));
+      out.push({ op: 'change_place', destination, start_city });
+      if (Object.keys(wide).length && !ops.some((x) => x.op === 'set_trip')) out.push({ op: 'set_trip', ...wide });
+      if (modeOf(o.mode) && !ops.some((x) => x.op === 'set_travel')) out.push({ op: 'set_travel', mode: o.mode, which: o.which ?? 'both' });
+    } else if (o.op === 'set_trip' && !o.trip_title && MOVES.test(said) && !ops.some((x) => x.op === 'change_place') && (typed(o.destination) || typed(o.start_city))) {
+      const { destination, start_city, ...rest } = o;
+      out.push(rest, { op: 'change_place', destination: typed(destination), start_city: typed(start_city) });
+    } else out.push(o);
+  }
+  // "Making a new plan for Gokarna", with nothing in the list: it is made.
+  const claim = ops.length ? null : /\bnew plan\b[^.!?\n]*?\b(?:for|from|to|in)\s+(\p{Lu}[\p{L}'’-]*(?:\s+\p{Lu}[\p{L}'’-]*)*)/u.exec(answer);
+  const name = claim && !/\bday\s*\d/i.test(`${asked} ${claim[0]}`) && !WHEN.test(claim[1]) ? typed(claim[1]) : undefined;
+  if (name) out.push({ op: 'change_place', ...(from(name) ? { start_city: name } : { destination: name }) });
+  return out;
+}
+
 /**
  * Puts right where the model slipped, going by the person's own words: a way to travel written in the wrong field
  * ({ op: 'set_travel', which: 'back', destination: 'train' }), or a change its answer reports as made but left out of
- * the list. `asked` is empty for a question, where nothing is added.
+ * the list. `asked` is empty for a question, where nothing is added. `places` are the trip's place and starting city.
  */
-export function mend(ops: Op[], asked: string, answer: string, travellers: number): Op[] {
-  const legs = travelAsked(asked);
-  const out = ops.map((o): Op => {
+export function mend(ops: Op[], asked: string, answer: string, travellers: number, places = ''): Op[] {
+  const moved = withPlace(ops, asked, answer, places);
+  const place = moved.find((o) => o.op === 'change_place');
+  const legs = travelAsked(asked, place ? `${places} ${place.destination ?? ''} ${place.start_city ?? ''}` : places);
+  const out = moved.map((o): Op => {
     if (o.op !== 'set_travel') return o;
     const which = ['there', 'back', 'both'].includes(String(o.which)) ? o.which : legs.length === 1 ? legs[0].which : o.which;
     const said = legs.find((l) => l.which === which) ?? (legs.length === 1 ? legs[0] : undefined);
-    const mode = modeOf(o.mode) ?? [o.mode, o.destination, o.title, o.option, o.label, o.note, o.kind, o.place].map(wayIn).find(Boolean) ?? said?.mode ?? o.mode;
+    const stray = [o.mode, o.destination, o.title, o.option, o.label, o.note, o.kind, o.place].map(wayIn).find(Boolean);
+    const mode = modeOf(o.mode) ?? (stray && !nearbyRide(asked, places, stray) ? stray : null) ?? said?.mode ?? o.mode;
     return { op: 'set_travel', mode, which };
   });
   // A sentence that says it is done: "Switched the way back to train.", not "I couldn't find a train." or "Shall I switch to train?".
-  const claims = (what: RegExp) =>
+  const claims = (what: RegExp, not?: RegExp) =>
     answer
       .replace(/’/g, "'")
       .split(/(?<=[.!?])\s+|\n+/)
-      .some((x) => what.test(x) && /\b(switched|changed|updated|moved|set|made|picked|swapped|planned|now|done)\b/i.test(x) && !/\b(can'?t|cannot|couldn'?t|could not|unable|unfortunately|isn'?t|aren'?t|not available|no (direct|trains?|bus(es)?|flights?|cabs?))\b|\bthere('s| is| are) no\b|\?\s*$/i.test(x));
+      .some((x) => what.test(x) && !not?.test(x) && /\b(switched|changed|updated|moved|set|made|picked|swapped|planned|now|done)\b/i.test(x) && !/\b(can'?t|cannot|couldn'?t|could not|unable|unfortunately|isn'?t|aren'?t|not available|no (direct|trains?|bus(es)?|flights?|cabs?))\b|\bthere('s| is| are) no\b|\?\s*$/i.test(x));
   const NAMED: Record<string, RegExp> = { train: /\btrain/i, bus: /\bbus/i, flight: /\b(fl(y|ight)|plane)/i, drive: /\b(driv|car\b)/i, cab: /\b(cab|taxi)/i };
-  const travelDone = out.some((o) => o.op === 'set_travel' || o.op === 'change_place' || (o.op === 'choose_option' && /^[TB]/i.test(String(o.option).trim())));
-  if (!travelDone) for (const l of legs) if (claims(NAMED[l.mode])) out.push({ op: 'set_travel', mode: l.mode, which: l.which });
-  const n = peopleAsked(asked);
-  const peopleDone = out.some((o) => o.op === 'change_place' || (o.op === 'set_trip' && o.travellers));
-  if (n && n !== travellers && !peopleDone && claims(new RegExp(`\\b${n}\\b`))) out.push({ op: 'set_trip', travellers: n });
+  // "Gokarna instead, 5 of us, by train": the new plan is made from what the trip says, so the rest of the message has to be
+  // in it first. Left out without a word is enough here; the answer only has to not say no.
+  const refuses = (what: RegExp) => answer.split(/(?<=[.!?])\s+|\n+/).some((x) => what.test(x) && /\b(can['’]?t|cannot|couldn['’]?t|unable|unfortunately|no|not|isn['’]?t|aren['’]?t)\b|\?\s*$/i.test(x));
+  const missed = (what: RegExp, not?: RegExp) => (place ? !refuses(what) : claims(what, not));
+  const travelDone = out.some((o) => o.op === 'set_travel' || (o.op === 'choose_option' && /^[TB]/i.test(String(o.option).trim())));
+  // A ride the AI put into a day ("a cab to the caves on day 2") is where those words went: it isn't the journey as well.
+  const inDays = JSON.stringify(out.filter((o) => /_item$|^replace_day$/.test(o.op)));
+  if (!travelDone)
+    for (const l of legs) {
+      const elsewhere = NAMED[l.mode].test(inDays) || (l.which === 'there' && inDays !== '[]');
+      if (!elsewhere && missed(NAMED[l.mode], /\bday\s*\d/i)) out.push({ op: 'set_travel', mode: l.mode, which: l.which });
+    }
+  const n = peopleAsked(asked, !!place);
+  const peopleDone = out.some((o) => o.op === 'set_trip' && o.travellers);
+  if (n && n !== travellers && !peopleDone && missed(new RegExp(`\\b${n}\\b(?!\\s*(?:am|pm|a\\.m|p\\.m|:|o'?clock|days?|nights?|k\\b|%|stars?|hours?|hrs?|min|rooms?|km))`, 'i'))) out.push({ op: 'set_trip', travellers: n });
   return out;
 }
 
@@ -197,6 +256,11 @@ const LEGS = [
   ['S', 'Stay', 'stays'],
 ] as const;
 const stayShare = (o: Option | undefined, nights: number, people: number) => ((o?.price_per_night ?? 0) * (o?.rooms ?? 1) * nights) / Math.max(1, people);
+/**
+ * People to a room as the stay was planned: two, more when it was planned that way (three to a room, a villa), or one
+ * bed each in a hostel. Kept on the stay: working it out again from rooms already rounded up drifts to a room each.
+ */
+const sleeps = (o: Option, people: number) => o.sleeps ?? Math.max(/hostel|dorm|bunk/i.test(`${o.kind} ${o.name}`) ? 1 : 2, Math.ceil(people / Math.max(1, o.rooms ?? 1)));
 const nightsOf = (t: TripRow) => Math.max(1, t.start_date && t.end_date ? daysBetween(t.start_date, t.end_date) : (t.plan.nights ?? 1));
 
 const sortDay = (d: Day) => d.items.sort((a, b) => (minutes(a.time) ?? 9999) - (minutes(b.time) ?? 9999));
@@ -268,6 +332,10 @@ export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, o
   let memberSafe = true;
   const needMore: Outcome['needMore'] = [];
   let replan: Outcome['replan'] = null;
+  // The days, rides and stay of a trip that moves are about to be replaced: people, dates and the way to travel are only
+  // noted for the new plan, and what is booked for the old place is dealt with when it is made.
+  const moving = ops.some((o) => o.op === 'change_place' && (str(o.destination) || str(o.start_city)));
+  const ways: string[] = [];
   const req = (state.trip.request ??= {});
   const dayAt = (n?: number) => (n && n >= 1 && n <= plan.days.length ? plan.days[n - 1] : null);
   const label = (n: number) => `Day ${n}`;
@@ -445,6 +513,7 @@ export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, o
         break;
       }
       case 'set_trip': {
+        const roomsWere = current(plan.stays, legOf(state.bookings, 'Stay'))?.rooms;
         if (op.trip_title) {
           state.trip.title = str(op.trip_title, 80);
           plan.title = state.trip.title;
@@ -480,7 +549,7 @@ export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, o
             plan.end_date = end;
             plan.nights = want - 1;
             changes.push(`Dates: ${dayName(start)} → ${dayName(end)}`);
-            const held = state.bookings.filter((b) => b.status === 'booked').map((b) => b.title.split(' · ')[0]);
+            const held = moving ? [] : state.bookings.filter((b) => b.status === 'booked').map((b) => b.title.split(' · ')[0]);
             if (held.length) {
               confirm(`${held.slice(0, 3).join(' and ')} ${held.length === 1 ? 'is' : 'are'} booked for the old dates`);
               changes.push(`Booked for the old dates: ${held.slice(0, 4).join(', ')}. Change or cancel ${held.length === 1 ? 'it' : 'them'}.`);
@@ -500,25 +569,54 @@ export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, o
             else if (now > 2 && (req.who === 'solo' || req.who === 'couple' || !req.who)) req.who = 'friends';
             // Rooms grow or shrink with the group, and each person's share of the stay follows.
             const nights = nightsOf(state.trip);
-            const perRoom = (o: Option) => Math.max(1, was / Math.max(1, o.rooms ?? 1));
             const share = (o: Option | undefined, people: number) => stayShare(o, nights, people);
             const chosen = (plan.stays ?? []).find((o) => o.best) ?? plan.stays?.[0];
             const stayBooked = state.bookings.some((b) => b.title.startsWith('Stay ·') && b.status === 'booked');
             const before = share(chosen, was);
             // A booked stay keeps its rooms (that is what was booked); the other options are resized.
-            for (const o of plan.stays ?? []) if (!(stayBooked && o === chosen)) o.rooms = Math.max(1, Math.min(20, Math.ceil(now / perRoom(o))));
+            const held = stayBooked ? current(plan.stays, legOf(state.bookings, 'Stay')) : undefined;
+            for (const o of plan.stays ?? []) {
+              o.sleeps = sleeps(o, was);
+              if (o !== held) o.rooms = Math.max(1, Math.min(20, Math.ceil(now / o.sleeps)));
+            }
             const delta = Math.round(share(chosen, now) - before);
             if (delta && plan.per_person) {
               plan.per_person.stay = Math.max(0, (plan.per_person.stay ?? 0) + delta);
               plan.per_person.total = Math.max(0, (plan.per_person.total ?? 0) + delta);
             }
-            if (chosen && stayBooked && now > was) changes.push(`Stay is booked for ${was} people: check it has room for ${now}`);
-            else if (chosen && !stayBooked) {
-              const seen = current(plan.stays, legOf(state.bookings, 'Stay')) ?? chosen;
-              changes.push(`Stay: ${seen.rooms} room${seen.rooms === 1 ? '' : 's'} at ${seen.name}`);
+            if (!moving) {
+              if (chosen && stayBooked && now > was) changes.push(`Stay is booked for ${was} people: check it has room for ${now}`);
+              else if (chosen && !stayBooked && !op.rooms) {
+                const seen = current(plan.stays, legOf(state.bookings, 'Stay')) ?? chosen;
+                changes.push(`Stay: ${seen.rooms} room${seen.rooms === 1 ? '' : 's'} at ${seen.name}`);
+              }
+              const seats = state.bookings.filter((b) => b.status === 'booked' && /^Getting (there|back) ·/.test(b.title)).map((b) => b.title.split(' · ')[0]);
+              if (seats.length && now > was) changes.push(`${seats.join(' and ')} ${seats.length === 1 ? 'is' : 'are'} booked for ${was}: book ${now - was} more`);
             }
-            const seats = state.bookings.filter((b) => b.status === 'booked' && /^Getting (there|back) ·/.test(b.title)).map((b) => b.title.split(' · ')[0]);
-            if (seats.length && now > was) changes.push(`${seats.join(' and ')} ${seats.length === 1 ? 'is' : 'are'} booked for ${was}: book ${now - was} more`);
+          }
+        }
+        if (op.rooms !== undefined && op.rooms !== null) {
+          const people = Math.max(1, state.trip.travellers);
+          const rooms = Math.round(Number(op.rooms));
+          const booked = state.bookings.some((b) => b.title.startsWith('Stay ·') && b.status === 'booked');
+          const seen = current(plan.stays, legOf(state.bookings, 'Stay'));
+          if (!(rooms >= 1 && rooms <= Math.min(20, people)) || moving || !seen) problems.push(moving ? 'rooms can be set once the new plan is ready' : `can't stay in ${op.rooms} rooms`);
+          else if (booked && seen.rooms !== rooms) changes.push(`Stay is booked with ${seen.rooms} room${seen.rooms === 1 ? '' : 's'}: ask ${seen.name} to make it ${rooms}`);
+          else if (!booked && (seen.rooms !== rooms || roomsWere !== rooms)) {
+            // The plan's estimate counts its own pick; the share of it moves with the rooms.
+            const own = (plan.stays ?? []).find((o) => o.best) ?? plan.stays?.[0];
+            const nights = nightsOf(state.trip);
+            const before = stayShare(own, nights, people);
+            for (const o of plan.stays ?? []) {
+              o.rooms = rooms;
+              o.sleeps = Math.ceil(people / rooms);
+            }
+            const delta = Math.round(stayShare(own, nights, people) - before);
+            if (delta && plan.per_person) {
+              plan.per_person.stay = Math.max(0, (plan.per_person.stay ?? 0) + delta);
+              plan.per_person.total = Math.max(0, (plan.per_person.total ?? 0) + delta);
+            }
+            changes.push(`Stay: ${rooms} room${rooms === 1 ? '' : 's'} at ${seen.name}${delta ? ` (${delta > 0 ? '+' : '−'}${inr(Math.abs(delta))} per person)` : ''}`);
           }
         }
         if (op.budget_per_person && op.budget_per_person !== state.trip.budget_per_person) {
@@ -540,6 +638,10 @@ export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, o
         const mode = modeOf(op.mode);
         if (!mode) {
           problems.push(`unknown way to travel ${op.mode}`);
+          break;
+        }
+        if (moving) {
+          if (!ways.includes(mode)) ways.push(mode);
           break;
         }
         const which = op.which === 'there' || op.which === 'back' ? [op.which] : ['there', 'back'];
@@ -671,6 +773,10 @@ export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, o
       default:
         problems.push(`unknown change ${String((op as Op).op)}`);
     }
+  }
+  if (ways.length && JSON.stringify(req.modes ?? []) !== JSON.stringify(ways)) {
+    req.modes = ways;
+    changes.push(`Travel: by ${ways.map((m) => MODE_WORD[m]).join(' and ')}`);
   }
   // Nothing to do and nothing wrong: the trip already is the way they asked.
   if (!changes.length && !problems.length && !needMore.length && !replan) unchanged = Math.max(unchanged, ops.length);
