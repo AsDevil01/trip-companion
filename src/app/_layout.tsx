@@ -148,16 +148,17 @@ function ConsentGate() {
       live = false;
     };
   }, []);
-  // Never over an invite: that screen has its own question. It waits for the next one, for a clear first look, and
-  // for anyone who is in the middle of typing.
+  // Never over an invite or the private questions after it: those screens ask something themselves. It waits for the next
+  // one, for a clear first look, and for anyone who is in the middle of typing.
+  const busy = path.startsWith('/join/') || path.endsWith('/answers');
   useEffect(() => {
-    if (!need || askedOn !== null || path.startsWith('/join/')) return;
+    if (!need || askedOn !== null || busy) return;
     const t = setInterval(() => {
       const typing = typeof document !== 'undefined' && /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName ?? '');
       if (!typing) setAskedOn(path);
     }, 1200);
     return () => clearInterval(t);
-  }, [need, askedOn, path]);
+  }, [need, askedOn, path, busy]);
   const decide = (on: boolean) => {
     setItem('consent.v1', on);
     setConsent(on);
