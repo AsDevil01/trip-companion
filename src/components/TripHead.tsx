@@ -23,6 +23,11 @@ import { useTheme } from '@/theme';
 const web = Platform.OS === 'web';
 const pointer: ViewStyle = web ? ({ cursor: 'pointer' } as ViewStyle) : {};
 const PICTURE = 172;
+/** Where the buttons lie over the sky: back on the left, up to two on the right. */
+const buttons = (inset: number): [number, number, number, number][] => [
+  [14, inset + 9, 36, 36],
+  [-202, inset + 9, 190, 36],
+];
 const TITLE = 64;
 const TABS = 42;
 const BAR = 54;
@@ -117,7 +122,7 @@ export function TripHead({ trip, members, bookings, here, fresh, inChat, onBack,
       style={[{ zIndex: 4, height: web ? room : undefined }, web ? ({ position: 'absolute', top: 0, left: 0, right: 0, willChange: 'transform' } as unknown as ViewStyle) : null]}>
       <View ref={(el: unknown) => shareTo(el, place)} style={{ height: PICTURE + insets.top, overflow: 'hidden', backgroundColor: ground }}>
         <View ref={picture as never} {...motionTag({ move: '' })}>
-          <World id={w.id} place={w.name} at={w.at} height={PICTURE + insets.top} lit={bookings.length ? 0.35 + (0.65 * done) / bookings.length : 1} note={!w.own} />
+          <World id={w.id} place={w.name} at={w.at} height={PICTURE + insets.top} over={buttons(insets.top)} lit={bookings.length ? 0.35 + (0.65 * done) / bookings.length : 1} note={!w.own} />
         </View>
         {/* Folded, what's left of the picture lies behind the phone's clock: the ground covers it. */}
         {web && insets.top ? <View ref={lid as never} pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: insets.top, backgroundColor: ground, opacity: 0 }} /> : null}
@@ -155,7 +160,7 @@ export function PlaceHead({ place, theme, hint, lit = 1, title, line, onBack, ba
   useChrome(top);
   return (
     <View style={{ marginHorizontal: -bleed, marginTop: bleed ? -16 : 0, backgroundColor: ground }}>
-      <World id={w.id} place={w.name} at={w.at} height={picture + insets.top} lit={lit} note={!w.own} />
+      <World id={w.id} place={w.name} at={w.at} height={picture + insets.top} over={buttons(insets.top)} lit={lit} note={!w.own} />
       <View style={{ backgroundColor: ground, marginTop: -1, paddingHorizontal: 20, paddingTop: 2, paddingBottom: 16, gap: 2 }}>
         <T v="display" c="#FFFFFF" lines={2} style={{ fontSize: title.length <= 21 ? 30 : 25, lineHeight: title.length <= 21 ? 33 : 28 }}>
           {title}

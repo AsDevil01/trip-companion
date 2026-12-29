@@ -142,20 +142,23 @@ export function clear(f: Facts, b: Box, half: number, name: { left: number; wide
   return [b[0], b[1] - down * tall, b[2], b[3] - down * tall];
 }
 
-/** Open sky for the moon in a picture of this shape: beside what it's of and below the name, or else where it is clear of land and letters alike. */
-export function moonSpot(f: Pick<Facts, 'moon' | 'line'>, [x0, y0, x1, y1]: Box, half: number, name?: { base: number; rows: Box[] }, roof = 0.93): [number, number] {
+/**
+ * Open sky for the moon in a picture of this shape: beside what it's of and below the name, or else where it is clear of land, letters and buttons alike.
+ * `over`: what lies over the sky, the name's lines among it. `base`: where the name stands.
+ */
+export function moonSpot(f: Pick<Facts, 'moon' | 'line'>, [x0, y0, x1, y1]: Box, half: number, over: Box[] = [], base?: number, roof = 0.93): [number, number] {
   if (f.moon) return f.moon;
   const line = (f.line ?? []).map((v, i, all): [number, number] => [x0 + ((i + 0.5) / all.length) * (x1 - x0), y0 + v * (y1 - y0)]);
   // The highest the land gets near that spot.
   const land = (x: number) => line.reduce((top, [at, v]) => (Math.abs(at - x * half) < 0.09 ? Math.max(top, v) : top), 0);
-  // How far a spot is from the nearest letter, edge, roof or tree. Close to land is all right: it may come up from behind a hill.
+  // How far a spot is from the nearest letter, button, edge, roof or tree. Close to land is all right: it may come up from behind a hill.
   const room = (x: number, y: number) => {
     let d = Math.min(half - Math.abs(x * half) + 0.01, roof - y + 0.02);
     for (const [at, v] of line) d = Math.min(d, Math.hypot(at - x * half, Math.max(0, y - v)) + 0.01);
-    for (const [a, b, c, e] of name?.rows ?? []) d = Math.min(d, Math.hypot(Math.max(0, a - x * half, x * half - c), Math.max(0, b - y, y - e)));
+    for (const [a, b, c, e] of over) d = Math.min(d, Math.hypot(Math.max(0, a - x * half, x * half - c), Math.max(0, b - y, y - e)));
     return d;
   };
-  const under = name ? name.base - 0.075 : 0.84;
+  const under = base === undefined ? 0.84 : base - 0.075;
   let best: [number, number] = [0.62, under];
   let most = 0.085;
   for (const x of [0.62, 0.78, 0.4, -0.55, -0.75, 0.15, -0.25]) {
