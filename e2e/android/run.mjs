@@ -99,6 +99,7 @@ await step('A page turns under the finger', async () => {
   phone.sideways(0.2, 0.8);
   const back = await until((id) => id === home);
   await sleep(1500);
+  phone.shot('back-home');
   check('A swipe the other way turns back', back?.[1] === home, JSON.stringify(back));
 });
 
