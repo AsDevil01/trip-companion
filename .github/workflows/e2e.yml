@@ -5,7 +5,7 @@ name: E2E on the live site
 on:
   push:
     branches: [qa]
-    paths-ignore: ['e2e/android/**', 'e2e/photos/**', 'e2e/cut/**', 'e2e/map/**', 'e2e/facts/**', '.github/workflows/**']
+    paths-ignore: ['e2e/android/**', 'e2e/photos/**', 'e2e/cut/**', 'e2e/map/**', 'e2e/facts/**', 'e2e/official/**', '.github/workflows/**']
 
 permissions:
   contents: write
