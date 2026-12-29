@@ -285,6 +285,8 @@ await step('Chat with the keyboard', async () => {
   check('Chat: the keyboard steps aside for the answer', !phone.keyboardUp());
   await sleep(16000);
   phone.shot('chat-answer');
+  const over = await phone.eval(() => ({ chip: /New message/.test(document.body.innerText), thinking: /Trip AI is thinking|Next in line/.test(document.body.innerText) }));
+  check('Chat: the answer is in view, with nothing left to scroll to', !over.chip, JSON.stringify(over));
   // A message to the group: the keyboard stays, ready for the next one.
   await phone.press('Trip AI', 'switch', 'last');
   await sleep(600);
