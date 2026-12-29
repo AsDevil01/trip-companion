@@ -1,6 +1,6 @@
 // Trip AI's edits: the operations it may ask for, checked and applied to a working copy of the trip, with a
 // plain-English line per change. Pure functions (no database), so they are easy to test.
-import { cleanItem, dayName, daysBetween, equalSplit, inr, iso, type Item, itemChange, minutes, niceTime, shift, str } from './words.ts';
+import { cleanItem, dayName, daysBetween, equalSplit, inr, iso, type Item, itemChange, minutes, niceTime, peopleAsked, shift, str, travelAsked, wayIn } from './words.ts';
 
 export { equalSplit, type Item, itemChange, ITEM_KINDS, minutes, niceTime } from './words.ts';
 
@@ -143,6 +143,44 @@ const MODE_WORD: Record<string, string> = {
 };
 
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
+
+const modeOf = (v: unknown) => {
+  const m = String(v ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/^(own )?car$/, 'drive')
+    .replace(/^plane$/, 'flight');
+  return MODES.includes(m) ? m : null;
+};
+
+/**
+ * Puts right where the model slipped, going by the person's own words: a way to travel written in the wrong field
+ * ({ op: 'set_travel', which: 'back', destination: 'train' }), or a change its answer reports as made but left out of
+ * the list. `asked` is empty for a question, where nothing is added.
+ */
+export function mend(ops: Op[], asked: string, answer: string, travellers: number): Op[] {
+  const legs = travelAsked(asked);
+  const out = ops.map((o): Op => {
+    if (o.op !== 'set_travel') return o;
+    const which = ['there', 'back', 'both'].includes(String(o.which)) ? o.which : legs.length === 1 ? legs[0].which : o.which;
+    const said = legs.find((l) => l.which === which) ?? (legs.length === 1 ? legs[0] : undefined);
+    const mode = modeOf(o.mode) ?? [o.mode, o.destination, o.title, o.option, o.label, o.note, o.kind, o.place].map(wayIn).find(Boolean) ?? said?.mode ?? o.mode;
+    return { op: 'set_travel', mode, which };
+  });
+  // A sentence that says it is done: "Switched the way back to train.", not "I couldn't find a train." or "Shall I switch to train?".
+  const claims = (what: RegExp) =>
+    answer
+      .replace(/’/g, "'")
+      .split(/(?<=[.!?])\s+|\n+/)
+      .some((x) => what.test(x) && /\b(switched|changed|updated|moved|set|made|picked|swapped|planned|now|done)\b/i.test(x) && !/\b(can'?t|cannot|couldn'?t|could not|unable|unfortunately|isn'?t|aren'?t|not available|no (direct|trains?|bus(es)?|flights?|cabs?))\b|\bthere('s| is| are) no\b|\?\s*$/i.test(x));
+  const NAMED: Record<string, RegExp> = { train: /\btrain/i, bus: /\bbus/i, flight: /\b(fl(y|ight)|plane)/i, drive: /\b(driv|car\b)/i, cab: /\b(cab|taxi)/i };
+  const travelDone = out.some((o) => o.op === 'set_travel' || o.op === 'change_place' || (o.op === 'choose_option' && /^[TB]/i.test(String(o.option).trim())));
+  if (!travelDone) for (const l of legs) if (claims(NAMED[l.mode])) out.push({ op: 'set_travel', mode: l.mode, which: l.which });
+  const n = peopleAsked(asked);
+  const peopleDone = out.some((o) => o.op === 'change_place' || (o.op === 'set_trip' && o.travellers));
+  if (n && n !== travellers && !peopleDone && claims(new RegExp(`\\b${n}\\b`))) out.push({ op: 'set_trip', travellers: n });
+  return out;
+}
 
 /** Booked for the place before this one: kept so it can be cancelled, no longer part of the trip. */
 const oldPlace = (b: BookingRow) => (b.details as { old?: { label?: string; cancelled?: boolean } }).old;
@@ -499,11 +537,8 @@ export function applyOps(start: Omit<State, 'addExpenses' | 'removeExpenses'>, o
         break;
       }
       case 'set_travel': {
-        const mode = String(op.mode ?? '')
-          .toLowerCase()
-          .replace(/^car$/, 'drive')
-          .replace(/^plane$/, 'flight');
-        if (!MODES.includes(mode)) {
+        const mode = modeOf(op.mode);
+        if (!mode) {
           problems.push(`unknown way to travel ${op.mode}`);
           break;
         }

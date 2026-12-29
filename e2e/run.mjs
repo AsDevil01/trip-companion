@@ -1940,6 +1940,133 @@ if (want('more')) {
   }
 }
 
+// One person tells Trip AI what they want in many ways, one message after another. After each one the trip itself has
+// to say what was asked, and nothing else may have moved: this is what people judge the app by.
+if (want('asks')) {
+  const S = await newUser(chromium, 'Pixel 7', 'S');
+  const s = S.page;
+  let mine = null;
+  let rest = null;
+  s.on('request', (r) => {
+    const h = r.headers();
+    if (/\/rest\/v1\//.test(r.url()) && h.authorization && h.apikey) rest = { base: r.url().split('/rest/v1/')[0], headers: { apikey: h.apikey, authorization: h.authorization } };
+  });
+  /** The trip as it is stored, read as this person (the app reads the same row). */
+  const now = async () => {
+    const r = await S.context.request.get(`${rest.base}/rest/v1/trips?id=eq.${mine}&select=destination,start_date,end_date,travellers,request,plan`, { headers: rest.headers });
+    const t = (await r.json())[0];
+    const on = (l) => ((l ?? []).find((o) => o.best) ?? l?.[0])?.mode ?? null;
+    const f = t.request?.stay_filters ?? {};
+    return { place: t.destination, start: t.start_date, end: t.end_date, people: t.travellers, there: on(t.plan?.getting_there), back: on(t.plan?.getting_back), food: t.request?.food ?? 'any', cap: f.max_price ?? null, breakfast: !!f.breakfast, days: t.plan?.days?.length ?? 0 };
+  };
+  const say = async (words, label) => {
+    const box = s.getByPlaceholder('Ask, or tell it what to change');
+    if (!(await box.count())) await tapLowest(s, 'Trip AI');
+    await s.getByPlaceholder('Ask, or tell it what to change').fill(words);
+    await s.getByRole('button', { name: 'Send' }).click();
+    const t0 = Date.now();
+    const r = await waitForAI(s, label, () => s.waitForResponse((x) => /functions\/v1\/trip-ai/.test(x.url()) && x.request().method() === 'POST' && x.status() === 200, { timeout: 150000 }));
+    await sleep(2500);
+    await scrollMainToBottom(s);
+    await sleep(400);
+    await shot(s, label);
+    const t = await text(s);
+    return { ...r, ms: Date.now() - t0, said: t.slice(Math.max(0, t.lastIndexOf(words))).replace(/\s*\n+\s*/g, ' / ').slice(0, 420) };
+  };
+  await step('asks-plan-a-trip', s, async () => {
+    await s.goto(BASE);
+    await acceptConsent(s).catch(() => {});
+    await homeUp(s);
+    await s.getByLabel('Describe your trip').fill('Goa from Bengaluru, 12 to 14 February, 4 of us, by bus, 15k each');
+    await btn(s, 'Plan it').click();
+    await s.getByRole('button', { name: 'Plan my trip' }).waitFor({ timeout: 30000 });
+    await s.waitForFunction(() => !document.body.innerText.includes('Reading your trip'), null, { timeout: 30000 });
+    const name = s.getByPlaceholder('Your name');
+    if (await name.count()) await name.fill('QA Sana');
+    await s.getByRole('button', { name: 'Plan my trip' }).click();
+    await s.waitForURL(/\/trip\/[0-9a-f-]{36}/, { timeout: 170000 });
+    mine = await tripIdFrom(s);
+    await sleep(3000);
+    const t = await now();
+    note(`asks: trip ${mine} ${JSON.stringify(t)}`);
+    check('asks: the trip is planned for 4 to Goa by bus', t.people === 4 && /Goa/.test(t.place) && t.there === 'bus', JSON.stringify(t));
+  });
+  const y = new Date().getMonth() >= 2 ? new Date().getFullYear() + 1 : new Date().getFullYear();
+  // What is asked, what the trip must say afterwards, and what may also have moved because of the wording.
+  const ASKS = [
+    ['We are 5 people now, and let\'s come back by train', { people: 5, back: 'train' }],
+    ['actually 6 of us, and we will fly there', { people: 6, there: 'flight' }],
+    ['make it 2 people and both ways by train', { people: 2, there: 'train', back: 'train' }],
+    ['hum 4 log hain aur bus se jaana hai', { people: 4, there: 'bus' }, ['back']],
+    ['3 of us, veg food only, return by flight', { people: 3, food: 'veg', back: 'flight' }],
+    ['Can you move it to 19 to 21 February and make it 4 of us', { start: `${y}-02-19`, end: `${y}-02-21`, people: 4 }],
+    ['one more friend is joining, and we are coming back by bus', { people: 5, back: 'bus' }],
+    ['two people dropped out so let\'s drive both ways', { people: 3, there: ['drive', 'cab'], back: ['drive', 'cab'] }],
+    ['4 people. come back by train. hotels under 3000 with breakfast', { people: 4, back: 'train', cap: 3000, breakfast: true }],
+    ['go by bus and come back by flight, 6 people', { people: 6, there: 'bus', back: 'flight' }],
+  ];
+  const good = (have, w) => (Array.isArray(w) ? w.includes(have) : have === w);
+  for (const [i, [words, wants, may = []]] of mine ? ASKS.entries() : []) {
+    await step(`ask-${i + 1}`, s, async () => {
+      if (!/\/chat/.test(s.url())) {
+        await openTrip(s, `${BASE}/trip/${mine}/chat`, null);
+        await sleep(2000);
+      }
+      const was = await now();
+      const r = await say(words, `ask-${i + 1}`);
+      const is = await now();
+      note(`asked "${words}" (${r.ms} ms): ${JSON.stringify(is)} :: ${r.said}`, 900);
+      const wrong = Object.entries(wants).filter(([k, v]) => !good(is[k], v)).map(([k, v]) => `${k} is ${is[k]}, asked for ${v}`);
+      const moved = Object.keys(is).filter((k) => !(k in wants) && !may.includes(k) && is[k] !== was[k]).map((k) => `${k} went ${was[k]} → ${is[k]} unasked`);
+      check(`"${words}": all of it is in the trip`, r.what === 'done' && !wrong.length, `${r.what}. ${wrong.join('; ')} :: ${r.said}`);
+      check(`"${words}": nothing else moved`, !moved.length, moved.join('; '));
+    });
+  }
+  if (mine) {
+    await step('ask-a-question', s, async () => {
+      const was = await now();
+      const r = await say('Should we come back by train? What do you think?', 'ask-question');
+      const is = await now();
+      check('a question changes nothing by itself', r.what === 'done' && JSON.stringify(is) === JSON.stringify(was), `${JSON.stringify(was)} → ${JSON.stringify(is)} :: ${r.said}`);
+    });
+    await step('asks-seen-everywhere', s, async () => {
+      const is = await now();
+      await openTab(s, 'Bookings');
+      await sleep(1500);
+      const b = await text(s);
+      await shot(s, 'asks-book');
+      check('asks: the header says how many are going', new RegExp(`${is.people} (travellers|going)`).test(b), b.slice(0, 200));
+      const back = b.split(/Getting back\s*\n/)[1] ?? '';
+      check('asks: Book shows the way back that was asked for', /flight|IndiGo|Air India|Akasa|SpiceJet|Air/i.test(back.slice(0, 200)), back.slice(0, 200));
+      await openTab(s, 'Overview');
+      await sleep(1500);
+      await scrollShots(s, 'asks-plan', 2);
+    });
+    await step('asks-undo', s, async () => {
+      await openTab(s, 'Chat');
+      await sleep(1500);
+      const was = await now();
+      await s.getByRole('button', { name: 'Undo' }).last().click();
+      await sleep(4000);
+      const is = await now();
+      await shot(s, 'asks-undo');
+      check('asks: Undo puts the last change back', is.people === 4 && is.back === 'train', `${JSON.stringify(was)} → ${JSON.stringify(is)}`);
+    });
+    // Leaves nothing behind: the trip is deleted through the app's own button.
+    await step('asks-clean-up', s, async () => {
+      await openTab(s, 'Overview');
+      await scrollMainToBottom(s);
+      await sleep(600);
+      await btn(s, 'Delete this trip').click();
+      await sleep(700);
+      await btn(s, 'Delete trip').click();
+      await sleep(3000);
+      check('asks: the trip is gone from My trips', !/Goa/.test((await s.goto(`${BASE}/trips`), await sleep(2500), await text(s))));
+    });
+  }
+  await S.browser.close();
+}
+
 if (want('desktop')) {
   const D = await newUser(chromium, null, 'D', { viewport: { width: 1366, height: 800 } });
   const d = D.page;
