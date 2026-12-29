@@ -171,10 +171,10 @@ export default function AnswersPage() {
         ) : null}
 
         {step === 'dates' && planned ? (
-          <Col gap={9}>
+          <View accessibilityRole="radiogroup" style={{ gap: 9 }}>
             <Pick one label="Yes, I’m free" on={a.dates_for === key && a.dates_ok === true} onPress={() => set({ dates_ok: true, dates_for: key })} />
             <Pick one label="No, not those days" on={a.dates_for === key && a.dates_ok === false} onPress={() => set({ dates_ok: false, dates_for: key })} />
-          </Col>
+          </View>
         ) : null}
         {step === 'dates' && !planned ? <Weekends windows={windows} a={a} set={set} /> : null}
 
@@ -189,7 +189,7 @@ export default function AnswersPage() {
                   <Pressable
                     key={x.value}
                     accessibilityRole="checkbox"
-                    accessibilityState={{ checked: on }}
+                    aria-checked={on}
                     accessibilityLabel={x.label}
                     onPress={() => {
                       haptic.select();
@@ -267,7 +267,7 @@ function Pick({ label, sub, on, onPress, one }: { label: string; sub?: string; o
   return (
     <Pressable
       accessibilityRole={one ? 'radio' : 'checkbox'}
-      accessibilityState={{ checked: on }}
+      aria-checked={on}
       accessibilityLabel={sub ? `${label}, ${sub}` : label}
       onPress={() => {
         haptic.select();

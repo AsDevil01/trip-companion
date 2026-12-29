@@ -2,6 +2,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, 
 
 import { loadTripBundle } from './api';
 import { useAuth } from './auth';
+import { loadGo } from './go';
 import { niceError, supabase } from './supabase';
 import { isOffline, onConnection, onReturn, savedTrip, saveTrip } from './offline';
 import { isOld } from './picks';
@@ -155,9 +156,14 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
     setData(withMine(b));
     setError(b.trip ? null : 'You’re not in this trip any more, or it was deleted. Ask a friend in it for the invite link to join again.');
   }, [id, withMine]);
+  // Who said yes is asked for along with the trip, so its card is there when the page opens and doesn't push it down.
+  const uid = user?.id ?? '';
+  const go = useRef<Promise<unknown> | null>(null);
   const refresh = useCallback(async () => {
+    go.current ??= loadGo(id, uid).catch(() => null);
     try {
       await load();
+      await Promise.race([go.current, new Promise((r) => setTimeout(r, 900))]);
     } catch (e) {
       // No signal: show the copy saved on this device, if there is one.
       const saved = isOffline(e) ? await savedTrip<Bundle>(id) : null;
@@ -170,7 +176,7 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
     } finally {
       if (alive.current) setLoading(false);
     }
-  }, [id, load, withMine]);
+  }, [id, load, uid, withMine]);
   // The live updates stop while the phone keeps the app in the background, or when the signal drops. This fetches what was
   // missed; if that fails, what's on screen stays and it tries twice more.
   const catchUp = useCallback(async () => {

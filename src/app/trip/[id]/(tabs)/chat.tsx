@@ -10,7 +10,8 @@ import { useHeadRoom } from '@/lib/head';
 import { applySuggestion, askTrip, postSystem, setTripDates, type Replan, replanTrip, sendFeedback, sendMessage, undoChange, updateBooking, updatePlan, updateProposal } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
-import { clock, day, niceDates } from '@/lib/format';
+import { clock, day, inr, niceDates } from '@/lib/format';
+import type { FitPick } from '@/lib/go';
 import { type BookingPoll, decideBookingPoll, pickPatch } from '@/lib/group';
 import { useGrow } from '@/lib/grow';
 import { newId } from '@/lib/id';
@@ -743,7 +744,6 @@ function DatePollCard({ m, me, trip, members, who, nameOf, canVote, canEdit, can
             key={i}
             accessibilityRole="checkbox"
             aria-checked={on}
-            accessibilityState={{ checked: on, disabled: !canVote || p.closed }}
             accessibilityLabel={`${o}, ${n} can make it`}
             disabled={!canVote || p.closed}
             onPress={() => toggle(i)}
@@ -823,6 +823,8 @@ function PollCard({ m, me, who, nameOf, canVote, canClose, onDecide }: { m: Mess
   const votes = [...Object.entries(p.votes ?? {}).filter(([u]) => u !== me), ...(mine === null ? [] : [[me, mine] as [string, number]])];
   const counts = p.options.map((_, i) => votes.filter(([, v]) => v === i).length);
   const top = Math.max(0, ...counts);
+  // The three trips that fit everyone: when, and about how much.
+  const trips = (p as { picks?: FitPick[] }).picks;
   const vote = async (i: number) => {
     const v = mine === i ? null : i;
     setTapped({ v, was: sent });
@@ -851,7 +853,7 @@ function PollCard({ m, me, who, nameOf, canVote, canClose, onDecide }: { m: Mess
           <Pressable
             key={i}
             accessibilityRole="button"
-            accessibilityState={{ selected: chosen, disabled: !canVote || p.closed }}
+            aria-pressed={chosen}
             accessibilityLabel={`${o.replace(/ · /g, ', ')}, ${n} ${n === 1 ? 'vote' : 'votes'}`}
             disabled={!canVote || p.closed}
             onPress={() => vote(i)}
@@ -868,6 +870,11 @@ function PollCard({ m, me, who, nameOf, canVote, canClose, onDecide }: { m: Mess
                 {votes.length ? `${n} (${pct}%)` : ''}
               </T>
             </Row>
+            {trips?.[i] ? (
+              <T v="caption" c="textSecondary" style={{ paddingHorizontal: 12, paddingBottom: 7, marginTop: -6 }}>
+                {`${rangeLabel(trips[i].start, trips[i].end)}, about ${inr(trips[i].cost)} each`}
+              </T>
+            ) : null}
             {names.length ? (
               <T v="label" c="textSecondary" style={{ paddingHorizontal: 12, paddingBottom: 7, marginTop: -4 }}>
                 {names.join(', ')}
@@ -878,7 +885,7 @@ function PollCard({ m, me, who, nameOf, canVote, canClose, onDecide }: { m: Mess
       })}
       <Row between>
         <T v="label" c="textSecondary">
-          {votes.length ? `${votes.length} ${votes.length === 1 ? 'vote' : 'votes'}${!p.closed && canVote ? '. Tap again to take it back' : ''}` : 'No votes yet'}
+          {votes.length ? `${votes.length} ${votes.length === 1 ? 'vote' : 'votes'}${!p.closed && canVote ? (mine === null ? '. Tap yours' : '. Tap again to take it back') : ''}` : 'No votes yet'}
         </T>
         {canClose && !p.closed ? (
           <Button

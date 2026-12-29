@@ -415,7 +415,7 @@ export function Terms({ need, onNeed, times, pick, onPick }: { need: number; onN
             {times.map((d, i) => {
               const on = i === Math.min(pick, times.length - 1);
               return (
-                <Pressable key={d.label} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={d.label} onPress={() => onPick(i)} style={[{ minHeight: 42, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 9, backgroundColor: on ? INK : WAITING.soft }, pointer]}>
+                <Pressable key={d.label} accessibilityRole="radio" aria-checked={on} accessibilityLabel={d.label} onPress={() => onPick(i)} style={[{ minHeight: 42, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 9, backgroundColor: on ? INK : WAITING.soft }, pointer]}>
                   <T v="bodyStrong" c={on ? MARIGOLD : INK}>
                     {d.label}
                   </T>

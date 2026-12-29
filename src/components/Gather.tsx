@@ -245,7 +245,7 @@ export function Dates({ picked, onChange }: { picked: string[]; onChange: (k: st
         const k = windowKey(w);
         const on = picked.includes(k);
         return (
-          <Pressable key={k} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={`${w.label}${w.note ? `, ${w.note}` : ''}`} onPress={() => onChange(on ? picked.filter((x) => x !== k) : [...picked, k])} style={[{ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderColor: c.hairline }, pointer]}>
+          <Pressable key={k} accessibilityRole="checkbox" aria-checked={on} accessibilityLabel={`${w.label}${w.note ? `, ${w.note}` : ''}`} onPress={() => onChange(on ? picked.filter((x) => x !== k) : [...picked, k])} style={[{ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderColor: c.hairline }, pointer]}>
             <View style={{ width: 24, height: 24, borderRadius: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.action : 'transparent', borderWidth: on ? 0 : 1.6, borderColor: c.borderStrong }}>{on ? <Icon name="check" size={15} color={c.onAction} strokeWidth={2.6} /> : null}</View>
             <Col gap={0} style={{ flex: 1 }}>
               <T v="bodyStrong">{range(w.start, w.end)}</T>
