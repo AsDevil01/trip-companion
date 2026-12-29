@@ -1,0 +1,6 @@
+coorg-light: 1074 KB 
+coorg-tilt: 1901 KB 
+manali-tilt: 1757 KB 
+gokarna-tilt: 2346 KB 
+hampi-tilt: 1534 KB 
+manali-dark-tilt: 1942 KB 
