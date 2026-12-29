@@ -1,0 +1,110 @@
+Coorg: wikivoyage 3 from 6 pages, wikidata 0, osm 15, 5s
+Chikmagalur: wikivoyage 2 from 5 pages, wikidata 0, osm 4, 4s
+Wayanad: wikivoyage 12 from 5 pages, wikidata 0, osm 20, 4s
+Ooty: wikivoyage 6 from 4 pages, wikidata 0, osm 10, 4s
+Kodaikanal: wikivoyage 2 from 1 pages, wikidata 0, osm 6, 4s
+Munnar: wikivoyage 9 from 1 pages, wikidata 0, osm 17, 4s
+Yercaud: wikivoyage 0 from 2 pages, wikidata 0, osm 4, 4s
+Gokarna: wikivoyage 6 from 4 pages, wikidata 0, osm 0, 4s
+Pondicherry: wikivoyage 5 from 2 pages, wikidata 2, osm 21, 4s
+   overpass 429
+Varkala: wikivoyage 13 from 4 pages, wikidata 0, osm 86, 42s
+Goa: wikivoyage 3 from 16 pages, wikidata 3, osm 32, 10s
+   overpass 429
+   overpass 504
+   overpass ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+   overpass 504
+Alleppey: wikivoyage 3 from 3 pages, wikidata 0, osm 34, 165s
+Kanyakumari: wikivoyage 5 from 2 pages, wikidata 0, osm 16, 4s
+Hampi: wikivoyage 4 from 2 pages, wikidata 0, osm 13, 4s
+Mysuru: wikivoyage 12 from 2 pages, wikidata 1, osm 11, 4s
+Mahabalipuram: wikivoyage 4 from 2 pages, wikidata 0, osm 13, 4s
+Madurai: wikivoyage 4 from 1 pages, wikidata 0, osm 12, 4s
+Rameswaram: wikivoyage 1 from 2 pages, wikidata 0, osm 2, 4s
+Tirupati: wikivoyage 0 from 2 pages, wikidata 0, osm 3, 4s
+Bandipur: wikivoyage 0 from 3 pages, wikidata 0, osm 1, 4s
+   overpass 429
+   overpass 504
+Araku Valley: wikivoyage 0 from 1 pages, wikidata 0, osm 0, 41s
+Visakhapatnam: wikivoyage 5 from 1 pages, wikidata 0, osm 12, 5s
+Kochi: wikivoyage 37 from 6 pages, wikidata 0, osm 62, 6s
+   overpass 429
+Hyderabad: wikivoyage 27 from 8 pages, wikidata 0, osm 64, 77s
+   overpass HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpret
+   overpass 504
+   overpass HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpret
+   overpass 504
+   overpass HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpret
+   overpass 504
+   gave up on 12.97 77.59
+Bengaluru: wikivoyage 38 from 7 pages, wikidata 0, osm 0, 1068s
+   overpass HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpret
+   overpass 504
+   overpass HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpret
+Chennai: wikivoyage 34 from 5 pages, wikidata 0, osm 61, 670s
+   overpass HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpret
+   overpass 504
+   overpass HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpret
+   overpass 504
+   overpass HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpret
+Lonavala: wikivoyage 0 from 3 pages, wikidata 0, osm 9, 1009s
+   overpass HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpret
+   overpass 504
+   overpass HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpret
+Mahabaleshwar: wikivoyage 5 from 3 pages, wikidata 0, osm 1, 626s
+Igatpuri: wikivoyage 2 from 4 pages, wikidata 1, osm 9, 141s
+Alibaug: wikivoyage 1 from 3 pages, wikidata 2, osm 53, 4s
+Pune: wikivoyage 22 from 6 pages, wikidata 2, osm 134, 5s
+Mumbai: wikivoyage 62 from 12 pages, wikidata 2, osm 305, 7s
+Aurangabad: wikivoyage 2 from 3 pages, wikidata 0, osm 2, 8s
+   overpass 429
+   overpass 504
+   overpass ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+Udaipur: wikivoyage 18 from 5 pages, wikidata 0, osm 12, 135s
+Jaipur: wikivoyage 22 from 3 pages, wikidata 1, osm 57, 7s
+Jodhpur: wikivoyage 3 from 1 pages, wikidata 0, osm 7, 4s
+Jaisalmer: wikivoyage 6 from 2 pages, wikidata 0, osm 3, 4s
+Kutch: wikivoyage 10 from 4 pages, wikidata 0, osm 3, 14s
+Ahmedabad: wikivoyage 24 from 8 pages, wikidata 0, osm 54, 6s
+   overpass 429
+Ujjain: wikivoyage 1 from 2 pages, wikidata 0, osm 370, 44s
+   overpass ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+Khajuraho: wikivoyage 2 from 2 pages, wikidata 0, osm 1, 77s
+   overpass HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpret
+   overpass 504
+   overpass HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpret
+   overpass 504
+   overpass HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpret
+Gwalior: wikivoyage 3 from 1 pages, wikidata 0, osm 4, 1019s
+   overpass HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpret
+Agra: wikivoyage 0 from 2 pages, wikidata 0, osm 8, 308s
+   overpass HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpret
+   overpass 504
+   overpass HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpret
+   overpass 504
+   overpass HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpret
+   overpass 504
+   gave up on 27.49 77.67
+Mathura: wikivoyage 2 from 3 pages, wikidata 0, osm 0, 1071s
+   overpass HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpret
+   overpass 504
+   overpass HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpret
+Lucknow: wikivoyage 11 from 1 pages, wikidata 0, osm 63, 634s
+   overpass HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpret
+Ayodhya: wikivoyage 1 from 1 pages, wikidata 0, osm 0, 308s
+   overpass HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpret
+   overpass 504
+   overpass HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpret
+   overpass 504
+   overpass HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpret
+   overpass 504
+   gave up on 25.32 83.01
+Varanasi: wikivoyage 9 from 3 pages, wikidata 1, osm 0, 1070s
+   overpass HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpret
+   overpass 504
+   overpass HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpret
+Delhi: wikivoyage 66 from 11 pages, wikidata 0, osm 270, 677s
+   overpass HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpret
+   overpass 504
+   overpass HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpret
+Amritsar: wikivoyage 9 from 2 pages, wikidata 1, osm 9, 634s

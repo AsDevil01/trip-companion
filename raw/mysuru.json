@@ -1,0 +1,291 @@
+{
+"place": "Mysuru",
+"on": "2026-12-29",
+"pages": [
+"Mysore",
+"Srirangapatna"
+],
+"voyage": [
+{
+"name": "BookCab",
+"hours": "24 hr",
+"url": "http://www.bookcab.in/mysore/car-rental",
+"phone": "+91 92 4100 4100",
+"kind": "listing",
+"page": "Mysore",
+"page_edit": "2026-11-15"
+},
+{
+"name": "Mysore Zoo",
+"alt": "Sri Chamarajendra Zoological Gardens",
+"lat": "12.30114",
+"long": "76.66786",
+"hours": "Wed-Mon 8AM-5:30PM",
+"price": "₹40 for adults, ₹10 for children over 5, battery operated vehicle tour ₹100, ₹20 for camera and ₹50 for video camera (camcorder)",
+"url": "http://mysorezoo.info/",
+"wikidata": "Q3523523",
+"phone": "+91 821 252 0302",
+"content": "The zoo was established under royal patronage in 1892, making it one of the oldest in the world. Mysore Zoo has had a successful breeding program and houses animals from more than 40 different countries, along with native Indian fauna, including Royal Bengal tigers, white tigers, elephants, fallow deer, Himalayan black bears, Gaur (Indian bison), white peafowl and African rhinos. The zoo is also h",
+"kind": "see",
+"page": "Mysore",
+"page_edit": "2026-11-15"
+},
+{
+"name": "Mysore Palace",
+"lat": "12.303889",
+"long": "76.654444",
+"price": "₹100 for both Indian and foreign adults",
+"url": "https://mysorepalace.gov.in",
+"lastedit": "2024-10-28",
+"wikidata": "Q456575",
+"content": "Definitely the number one attraction in Mysore. Intricately carved rosewood doors and ceilings, some with inlaid ivory work, marble figurines, collections of caskets, paintings of the members of the royal family and other objects of personal use exhibit such opulence, and over time have been preserved remarkably well. The guards quick out the public from the palace premises (gardens) around 18:00 ",
+"kind": "see",
+"page": "Mysore",
+"page_edit": "2026-11-15"
+},
+{
+"name": "Jayalakshmi Vilas",
+"lat": "12.313927",
+"long": "76.622227",
+"hours": "Fri-Mon 10AM-5PM",
+"lastedit": "2026-04-05",
+"wikidata": "Q6167485",
+"content": "It was built by Maharani Regent Vani Vilasa Sannidhana, wife of Chamaraja Wodeyar, for her daughter Jayalakshami. It has around 200 rooms, an exotic dancing hall and a Kalyanmantap with intricately carved wood pillars. It was converted into a museum and stores artefacts about local folk and performing arts, tools and objects of various artisans and other archaeological findings. Princess Jayalaksh",
+"kind": "see",
+"page": "Mysore",
+"page_edit": "2026-11-15"
+},
+{
+"name": "Chamundeshwari Temple",
+"lat": "12.272475",
+"long": "76.670703",
+"price": "₹30 regular entry, ₹100 VIP (no queue)",
+"lastedit": "2024-10-28",
+"wikidata": "Q1061529",
+"phone": "+91 821-259-0027",
+"content": "A beautiful temple of Goddess Chamundeshwari (or Chamundi Devi) with marvellous architecture. Wheelchair access is available. AC Volvo buses go up to Chamundi Hill and back from the city bus stand every twenty minutes (Nr. 201, ₹20). If you want to take the steps (and snap a picture at the Chumandi Hill viewpoint), take either 203, 205 or 401A (₹10) and get off at JSS College, from where you walk ",
+"kind": "see",
+"page": "Mysore",
+"page_edit": "2026-11-15"
+},
+{
+"name": "Folklore Museum",
+"lat": "12.313651",
+"long": "76.622322",
+"hours": "closed Sun",
+"lastedit": "2026-04-05",
+"wikidata": "Q5464421",
+"content": "Founded in 1968 and located in the University of Mysore campus, the museum has over 6500 folk art and folklore articles on display and exhibits arts and crafts from all over the state of Karnataka. It is housed in Jayalakhmi Mansion situated at Manasa Gangotri. The museum has detailed exhibits of \"Yakshagana\" and \"Puppet art\".",
+"kind": "see",
+"page": "Mysore",
+"page_edit": "2026-11-15"
+},
+{
+"name": "Jaganmohan Palace and Art Gallery",
+"lat": "12.306837",
+"long": "76.649861",
+"hours": "daily 8:30AM-5:30PM",
+"price": "₹60",
+"lastedit": "2026-04-05",
+"wikidata": "Q6122134",
+"phone": "+91 821 242 3693",
+"content": "A former palace that has been converted into an art gallery and function hall. The palace for some time was home to the Wodeyar dynasty. The art gallery features paintings of many styles, including Mughlai, Mysorean and European. The most prominent works are those of Raja Ravi Varma, which are over 100 years old. A big part of the exhibition is comprised of very similar portraits of members of the",
+"kind": "see",
+"page": "Mysore",
+"page_edit": "2026-11-15"
+},
+{
+"name": "Melody World Wax Museum",
+"lat": "12.30223",
+"long": "76.67789",
+"hours": "Daily 9:30AM-7PM",
+"price": "₹50",
+"url": "http://www.melodyworld.in",
+"lastedit": "2021-06-29",
+"phone": "+91 8217624257",
+"content": "Established in October 2010, this unique wax museum is based on musicians and musical instruments from all over the World. Exhibits a collection of over 100 life-size wax statues and over 1,500 types of musical instruments.",
+"kind": "see",
+"page": "Mysore",
+"page_edit": "2026-11-15"
+},
+{
+"name": "Regional Museum of Natural History",
+"lat": "12.305853",
+"long": "76.674100",
+"hours": "10AM-5PM (closed Mon)",
+"price": "Free",
+"url": "http://nmnh.nic.in/mysore.htm",
+"lastedit": "2026-04-05",
+"wikidata": "Q7309109",
+"phone": "+91 821 244 7046",
+"content": "Has exhibits on plants, animals, and geology of the southern region of India. They conduct a show at intervals. They also have a cute watch tower for bird watching. The museum is situated in a beautiful garden. You can even visit the place just sit to in the gardens in the lush green surroundings. This facility is run by the central government of India.",
+"kind": "see",
+"page": "Mysore",
+"page_edit": "2026-11-15"
+},
+{
+"name": "Anjali Ashram",
+"lat": "12.290800",
+"long": "76.684480",
+"price": "Free entry",
+"lastedit": "2026-04-05",
+"wikidata": "Q25346055",
+"phone": "+91 8212473226",
+"content": "Anjali Ashram has a unique architectural design. The entrance to the ashram is marked by an outer mandapa. On both sides of this mandapa, there are two footpaths in a curved fashion, taking you to the inner area directly. If you walk directly through the mandapa, you reach another structure used for meditations and prayer meetings. Then comes the hostel for inmates. Then comes the sanctum. The las",
+"kind": "see",
+"page": "Mysore",
+"page_edit": "2026-11-15"
+},
+{
+"name": "Brindavan Gardens",
+"lat": "12.42415",
+"long": "76.57303",
+"price": "₹20 for all above 7 years, ₹50 for camera",
+"lastedit": "2025-05-28",
+"content": "Gardens and musical fountain at the Krishna Raja Sagara Dam. At 25 km from the city, the garden has seen better days. The garden has a variety of flower beds and water fountains running the length of the garden. More than half the fountains aren't working. On the left side of the river is the garden, and on the right is the musical fountain area. One can take a motor boat to cross the river at ₹20",
+"kind": "do",
+"page": "Mysore",
+"page_edit": "2026-11-15"
+},
+{
+"name": "Gumbaz",
+"lat": "12.410000",
+"long": "76.713900",
+"hours": "closes by 6PM",
+"lastedit": "2026-04-05",
+"wikidata": "Q21022143",
+"content": "This tomb and mosque were built by Tipu Sultan as a tribute to his illustrious father Hyder Ali (1722 - 1784), after his death. The dome is at the eastern extreme of Srirangapatna. It enshrines the cenotaphs of Hyder Ali, his wife Fakr-Un-Nisa and Tipu Sultan, after he died in 1799. Very beautiful tomb, mosque and many gardens.",
+"kind": "see",
+"page": "Srirangapatna",
+"page_edit": "2026-09-27"
+}
+],
+"wikidata": [
+{
+"id": "Q139948820",
+"name": "Smile Dental Care",
+"coord": "Point(76.6171 12.3013)",
+"site": "https://greenyellow-snake-builder-czct1b3rxu7xuti5.hostingersite.com/work",
+"aliases": "",
+"open": [],
+"closed": [],
+"fees": [],
+"from": [
+"10:30"
+],
+"to": [
+"20:30"
+]
+}
+],
+"osm": [
+{
+"fee": "yes",
+"name": "Sand museum",
+"opening_hours": "Mo-Su 08:30-18:30",
+"tourism": "museum",
+"website": "https://www.mysoretourism.org.in/mysore-sand-sculpture-museum",
+"id": "node/3276157874",
+"lat": 12.2950285,
+"lon": 76.6820189,
+"edited": "2023-05-05"
+},
+{
+"name": "Melody World Wax Museum",
+"opening_hours": "10:00-19:00",
+"tourism": "museum",
+"id": "node/3276157977",
+"lat": 12.3023964,
+"lon": 76.6777198,
+"edited": "2019-08-16"
+},
+{
+"amenity": "marketplace",
+"name": "RMC",
+"opening_hours": "Su-Fr 09:00-19:00",
+"id": "node/5004567159",
+"lat": 12.447951,
+"lon": 76.3852464,
+"edited": "2017-07-31"
+},
+{
+"name": "Muskan footwear",
+"natural": "saddle",
+"opening_hours": "Mo-Sa 10:00-22:00",
+"id": "node/6779102365",
+"lat": 12.5242207,
+"lon": 76.8942651,
+"edited": "2019-09-07"
+},
+{
+"amenity": "theatre",
+"name": "Nandha theatre",
+"opening_hours": "Mo-Su 07:30-22:00",
+"id": "node/6779124724",
+"lat": 12.5280012,
+"lon": 76.8990413,
+"edited": "2019-09-07"
+},
+{
+"leisure": "park",
+"name": "Happy Man Park",
+"opening_hours": "Mo-Su 09:00-21:00",
+"id": "node/8984979753",
+"lat": 12.2995862,
+"lon": 76.6251346,
+"edited": "2021-08-06"
+},
+{
+"check_date": "2026-08-20",
+"name": "Payana Car Museum",
+"name:en": "Payana Car Museum",
+"opening_hours": "Mo-Su 09:00-19:30",
+"tourism": "museum",
+"id": "node/12000235169",
+"lat": 12.3898439,
+"lon": 76.6680101,
+"edited": "2026-08-20"
+},
+{
+"name": "Kukkarahalli Kere",
+"natural": "water",
+"opening_hours": "Mo-Su 05:30-10:00,15:30-19:00",
+"wikidata": "Q6442499",
+"wikipedia": "en:Kukkarahalli Lake",
+"id": "way/24360210",
+"lat": 12.3103703,
+"lon": 76.6320824,
+"edited": "2025-12-16"
+},
+{
+"leisure": "water_park",
+"name": "GRS Fantasy Park",
+"opening_hours": "Mo-Sa 10:30-18:00; Su, PH 10:30-19:00",
+"tourism": "theme_park",
+"website": "https://www.grsfantasypark.com/",
+"id": "way/28240152",
+"lat": 12.3539709,
+"lon": 76.633591,
+"edited": "2026-07-20"
+},
+{
+"leisure": "park",
+"name": "Basavanagudi Park",
+"opening_hours": "24/7",
+"id": "way/915104671",
+"lat": 12.3490469,
+"lon": 76.6207063,
+"edited": "2024-05-18"
+},
+{
+"leisure": "park",
+"name": "Kukkarahalli Lake Park",
+"name:en": "Kukkarahalli Lake Park",
+"opening_hours": "Mo-Su 05:30-10:00",
+"id": "relation/9994370",
+"lat": 12.3102422,
+"lon": 76.6316,
+"edited": "2025-12-17"
+}
+]
+}

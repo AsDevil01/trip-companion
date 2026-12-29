@@ -1,0 +1,742 @@
+{
+"place": "Lucknow",
+"on": "2026-12-29",
+"pages": [
+"Lucknow"
+],
+"voyage": [
+{
+"name": "Bara Imambara",
+"alt": "बड़ा इमामबाड़ा Baṛā Imāmbāṛā",
+"lat": "26.869104",
+"long": "80.912885",
+"price": "₹500 for foreigners",
+"lastedit": "2026-01-11",
+"wikidata": "Q3630998",
+"content": "A large and impressive tomb complex built in 1783. There is an interesting labyrinth inside, called Bhool Bhulaiya (भूल भुलैया Bhūl Bhulaiyā). You could easily spend half a day wandering around these beautiful but crumbling examples of Mughal architecture. If you hire a guide, do not expect him to know the way around; some are known to get lost in the labyrinth. The ticket also includes the Chhota",
+"kind": "see",
+"page": "Lucknow",
+"page_edit": "2026-11-15"
+},
+{
+"name": "The Residency",
+"lat": "26.861800",
+"long": "80.925700",
+"price": "₹300 for foreigners, ₹25 for Indian citizens",
+"lastedit": "2026-01-11",
+"wikidata": "Q7760279",
+"content": "The bloody history of the demise of this Raj-era compound is immortalised in the museum in the basement. This was the scene of the 1857 First Battle for Independence, referred to by the British as `The Indian Mutiny.´ Although you can still clearly see numerous cannon ball marks in the ruined buildings, thankfully it is a peaceful place today. So much so in fact, that you are likely to stumble acr",
+"kind": "see",
+"page": "Lucknow",
+"page_edit": "2026-11-15"
+},
+{
+"name": "Ambedkar Memorial",
+"lat": "26.847930",
+"long": "80.975970",
+"price": "Free",
+"lastedit": "2026-01-11",
+"wikidata": "Q4741185",
+"content": "A large, 107-acre development to honour Dr. Bhimrao Ramji Ambedkar who was the architect of the Indian constitution. Impressive stone work, statues and fountains intermix with carefully sculpted gardens.",
+"kind": "see",
+"page": "Lucknow",
+"page_edit": "2026-11-15"
+},
+{
+"name": "National Botanical Research Institute",
+"lat": "26.855578",
+"long": "80.952414",
+"hours": "6:00AM–9:30AM",
+"url": "http://www.nbri.res.in/",
+"lastedit": "2019-12-09",
+"wikidata": "Q3567811",
+"content": "A botanical garden, and a good place for nature lovers. It features peacocks, a cactus museum, and research labs.",
+"kind": "see",
+"page": "Lucknow",
+"page_edit": "2026-11-15"
+},
+{
+"name": "TORNOS",
+"alt": "Lucknow Walks",
+"hours": "10AM–7PM",
+"price": "₹15",
+"url": "http://www.tornosindia.com",
+"lastedit": "2015-07-21",
+"phone": "+91-522-2349472",
+"content": "They offer some great heritage walks including a culinary walk.",
+"kind": "do",
+"page": "Lucknow",
+"page_edit": "2026-11-15"
+},
+{
+"name": "Indira Gandhi Planetarium",
+"lat": "25.611000",
+"long": "85.144000",
+"hours": "Tue-Sun shows 1–6PM (45-min shows 1–1:40PM English, 2:30-3PM, 5PM Hindi)",
+"price": "₹25",
+"url": "http://igplanetarium.org/",
+"lastedit": "2026-01-11",
+"wikidata": "Q7145111",
+"phone": "+91 2629176",
+"content": "A building in the shape of Saturn.",
+"kind": "do",
+"page": "Lucknow",
+"page_edit": "2026-11-15"
+},
+{
+"name": "Nawab Wajid Ali Shah Prani Udyan",
+"alt": "नवाब वाजीद आली शाह प्राणी उद्यान Navāb Vājīd Alī Śah Prāṇī Udyān",
+"lat": "26.846070",
+"long": "80.954630",
+"hours": "closed Mon",
+"url": "http://lucknowzoo.in",
+"lastedit": "2026-01-11",
+"wikidata": "Q6697780",
+"content": "The central zoo of Lucknow, established in 1921, and popularly known as Banarasi Bagh (बनारसी बाग़ Banārasī Bāġ) or Chidiya Ghar (चिड़ियाघर Ciṛiyāghar). The zoo is home to 463 mammals, 298 birds, and 72 reptiles representing 97 species, including tiger, lion, wolf, gibbon, black bear, rhino, blackbuck, swamp deer, barking deer, hog deer, elephant, giraffe, zebra, European otters, hill mynah, giant",
+"kind": "do",
+"page": "Lucknow",
+"page_edit": "2026-11-15"
+},
+{
+"name": "Janeshwar Mishra Park",
+"lat": "26.8349",
+"long": "80.9887",
+"hours": "Daily 5AM-9PM",
+"price": "Entre is free, ₹100 per gondola boat ride",
+"lastedit": "2023-05-26",
+"wikidata": "Q18126216",
+"phone": "+91 7398 729922",
+"content": "An urban park spread over 376 acres and partially modelled on London's Hyde Park. It has a human-made lake, cycling and jogging tracks, a sports centre and gymnasium and even gondolas.",
+"kind": "do",
+"page": "Lucknow",
+"page_edit": "2026-11-15"
+},
+{
+"name": "Sanatkada",
+"hours": "11AM-8PM",
+"content": "Sells wide variety of crafts, including woven and hand embroidered garments, short tops, sarees, dupattas, home furnishings, artefacts, silver jewellery and accessories, organic honey, jams, preserves and herbs.",
+"kind": "buy",
+"page": "Lucknow",
+"page_edit": "2026-11-15"
+},
+{
+"name": "The Tornos Studio",
+"alt": "Indira Nagar",
+"hours": "2",
+"url": "http://www.tornosindia.com/studio",
+"phone": "+91 2349472",
+"content": "They have great collection of book on Indian Mutiny. One can visit to read or watch a film on Lucknow. They will offer tea/coffee free of cost. But nothing is for sale - great place for evening. All this by appointment (call: 0522-2349472)",
+"kind": "buy",
+"page": "Lucknow",
+"page_edit": "2026-11-15"
+},
+{
+"name": "Lulu Mall",
+"lat": "26.7846",
+"long": "80.9916",
+"hours": "10AM–10PM",
+"url": "https://lucknow-new-live.in3.cdn-alpha.com/",
+"lastedit": "2023-01-02",
+"phone": "+91 522-3539001",
+"content": "The mall houses over 300 national and international brands, , family entertainment centre, food court, parking facility with a multi level car park.",
+"kind": "buy",
+"page": "Lucknow",
+"page_edit": "2026-11-15"
+}
+],
+"wikidata": [],
+"osm": [
+{
+"amenity": "place_of_worship",
+"name": "Praise Jesus",
+"opening_hours": "24/7",
+"religion": "christian",
+"id": "node/4464642393",
+"lat": 26.7789015,
+"lon": 80.9189645,
+"edited": "2024-03-10"
+},
+{
+"amenity": "place_of_worship",
+"name": "Emmanuel A G Church",
+"opening_hours": "24/7",
+"religion": "christian",
+"id": "node/4466935390",
+"lat": 26.7904928,
+"lon": 80.910678,
+"edited": "2024-03-10"
+},
+{
+"leisure": "park",
+"name": "zhar",
+"opening_hours": "24/7",
+"id": "node/6824640954",
+"lat": 26.858999,
+"lon": 81.0211491,
+"edited": "2022-04-14"
+},
+{
+"description": "erwerewrewrewrewr",
+"leisure": "park",
+"name": "dasdsad",
+"opening_hours": "Mo-Fr 09:00-17:00",
+"id": "node/8146557476",
+"lat": 26.8873283,
+"lon": 81.069116,
+"edited": "2023-08-20"
+},
+{
+"amenity": "place_of_worship",
+"name": "Shani Mandir",
+"opening_hours": "Mo-Su 05:00-21:30",
+"religion": "hindu",
+"id": "node/9590885646",
+"lat": 26.7778367,
+"lon": 80.9431459,
+"edited": "2022-03-19"
+},
+{
+"leisure": "park",
+"name": "Virangana uda devi pasi park",
+"opening_hours": "Mo-Su 05:00-21:00",
+"id": "node/13418238701",
+"lat": 26.8529376,
+"lon": 80.9325704,
+"edited": "2025-12-30"
+},
+{
+"amenity": "place_of_worship",
+"name": "Hanumant dham",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "node/13418239901",
+"lat": 26.8571761,
+"lon": 80.9354522,
+"edited": "2025-12-30"
+},
+{
+"leisure": "park",
+"name": "Begum Hazrat Mahal Park",
+"opening_hours": "Mo-Su 09:00-20:00",
+"id": "node/13418240001",
+"lat": 26.8557493,
+"lon": 80.9343728,
+"edited": "2025-12-30"
+},
+{
+"amenity": "marketplace",
+"name": "Shaunak Wholesale Bazaar",
+"opening_hours": "Th-Tu 09:00-21:30",
+"id": "node/13698725801",
+"lat": 26.8757457,
+"lon": 80.9827263,
+"edited": "2026-04-01"
+},
+{
+"amenity": "place_of_worship",
+"name": "Shahi Badi Masjid",
+"opening_hours": "Mo-Su 04:00-00:00",
+"id": "node/13980725801",
+"lat": 26.8608148,
+"lon": 80.8875282,
+"edited": "2026-07-01"
+},
+{
+"leisure": "park",
+"name": "Kalindi van park",
+"opening_hours": "Mo-Su 04:00-22:00",
+"id": "way/209681570",
+"lat": 26.7597061,
+"lon": 80.9524262,
+"edited": "2025-12-30"
+},
+{
+"leisure": "park",
+"name": "Sector 15 Park",
+"opening_hours": "24/7",
+"id": "way/211659226",
+"lat": 26.8844139,
+"lon": 80.993076,
+"edited": "2023-01-18"
+},
+{
+"amenity": "place_of_worship",
+"name": "Ram Krishna Math",
+"name:en": "Sri Ramakrishna Math Lucknow",
+"opening_hours": "Mo-Su 05:00-12:00,16:00-21:00",
+"website": "https://www.rkml.org/math/index.php",
+"id": "way/211742722",
+"lat": 26.8739938,
+"lon": 80.9397463,
+"edited": "2023-10-15"
+},
+{
+"leisure": "park",
+"name": "Nehru Bal Vatika",
+"opening_hours": "8 A.M.",
+"id": "way/211992049",
+"lat": 26.8874328,
+"lon": 80.938361,
+"edited": "2025-05-25"
+},
+{
+"fee": "yes",
+"leisure": "park",
+"name": "Gautam Buddha Park",
+"id": "way/212500741",
+"lat": 26.8695397,
+"lon": 80.9196744,
+"edited": "2026-04-06"
+},
+{
+"leisure": "park",
+"name": "Residency Park",
+"opening_hours": "sunrise-sunset",
+"id": "way/212503403",
+"lat": 26.8613401,
+"lon": 80.9256282,
+"edited": "2025-12-25"
+},
+{
+"charge": "₹15",
+"fee": "yes",
+"leisure": "park",
+"name": "Raja Ram Pal Singh Park",
+"name:en": "Raja Ram Pal Singh Park",
+"id": "way/212819239",
+"lat": 26.8517365,
+"lon": 80.9314614,
+"edited": "2026-01-18"
+},
+{
+"name": "राज्य संग्रहालय लखनऊ",
+"name:en": "State Museum Lucknow",
+"opening_hours": "Tu-Su 09:00-16:00",
+"tourism": "museum",
+"id": "way/212876827",
+"lat": 26.8453913,
+"lon": 80.9549823,
+"edited": "2018-08-18"
+},
+{
+"leisure": "park",
+"name": "Shiv Park",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/213490511",
+"lat": 26.8452557,
+"lon": 80.8780713,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "C-Block, Sec-6 Park",
+"opening_hours": "Mo-Su 08:00-22:00",
+"id": "way/213490516",
+"lat": 26.8450872,
+"lon": 80.8805648,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "Park and Temple",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/213497158",
+"lat": 26.8449305,
+"lon": 80.8768595,
+"edited": "2023-08-20"
+},
+{
+"access": "private",
+"leisure": "park",
+"name": "AB1 Right Lawn",
+"opening_hours": "24/7",
+"id": "way/352549874",
+"lat": 26.8522984,
+"lon": 81.0499621,
+"edited": "2025-08-21"
+},
+{
+"access": "private",
+"leisure": "park",
+"name": "AB1 Left Lawn",
+"opening_hours": "24/7",
+"id": "way/352549875",
+"lat": 26.8517163,
+"lon": 81.0511379,
+"edited": "2025-08-21"
+},
+{
+"leisure": "park",
+"name": "diamond apartment park",
+"opening_hours": "24hrs",
+"id": "way/883756246",
+"lat": 26.8366995,
+"lon": 80.9401525,
+"edited": "2020-12-11"
+},
+{
+"charge": "according to age group u-12 , u-14 , u-16, u-19, u-23",
+"description": "The Creators Cricket Club Ground is fully featured sports / cricket ground where professional cricket academy like The Creators Cricket Club is giving training of professional cricket , advance level fitness training as well as strong mental preparation,",
+"fee": "yes",
+"leisure": "stadium",
+"name": "The Creators Cricket Ground Lucknow",
+"name:en": "The Creators Cricket Ground Lucknow",
+"note": "The Creators Cricket Club Ground is fully featured sports / cricket ground where professional cricket academy like The Creators Cricket Club is giving training of professional cricket , advance level fitness training as well as strong mental preparation.",
+"website": "https://www.thecreatorscricketclub.com/",
+"id": "way/895033001",
+"lat": 26.9375662,
+"lon": 80.9739,
+"edited": "2025-01-13"
+},
+{
+"access": "permit",
+"charge": "u-12, u-14, u-16, u-19, u-23 age group wise",
+"description": "The Creators Cricket Club Ground is fully featured sports / cricket ground where professional cricket academy like The Creators Cricket Club is giving training of professional cricket , advance level fitness training as well as strong mental preparation,",
+"fee": "yes",
+"leisure": "pitch",
+"name": "The Creators Cricket Club Ground",
+"name:en": "The Creators Cricket Club Ground",
+"note": "The Creators Cricket Club Ground is fully featured sports / cricket ground where professional cricket academy like The Creators Cricket Club is giving training of professional cricket , advance level fitness training as well as strong mental preparation.",
+"id": "way/895249212",
+"lat": 26.9375662,
+"lon": 80.9738634,
+"edited": "2021-03-19"
+},
+{
+"description": "Park in Vardan Khand near Greenwood Apartments in Gomtinagar Extension",
+"leisure": "park",
+"name": "Sector-1 Park",
+"opening_hours": "24/7",
+"id": "way/968140588",
+"lat": 26.8373644,
+"lon": 81.0040782,
+"edited": "2021-07-28"
+},
+{
+"leisure": "park",
+"name": "Children's Park",
+"opening_hours": "24/7",
+"id": "way/968143901",
+"lat": 26.8403919,
+"lon": 81.0027237,
+"edited": "2021-07-28"
+},
+{
+"leisure": "park",
+"name": "E Block, Sector-11 Park",
+"opening_hours": "Mo-Su 08:00-22:00",
+"id": "way/970831859",
+"lat": 26.847955,
+"lon": 80.8780132,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "Jai Jagat Park",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/977136896",
+"lat": 26.8473449,
+"lon": 80.8739975,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "Saqib Park",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/977137314",
+"lat": 26.8476706,
+"lon": 80.8730051,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "F Block, Park -3",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/977137751",
+"lat": 26.8472449,
+"lon": 80.8721654,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "Sri Sai Hanuman Park",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/977137893",
+"lat": 26.8457736,
+"lon": 80.8753434,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "Jai Jagat Park",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/977138113",
+"lat": 26.8450402,
+"lon": 80.8748221,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "F Block, Park -2",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/977139098",
+"lat": 26.8472699,
+"lon": 80.8731451,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "Raj Gopala Chari Park",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/977139375",
+"lat": 26.8447247,
+"lon": 80.8753951,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "Kunwar Jyoti Prasad Park",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/977139581",
+"lat": 26.8443344,
+"lon": 80.876044,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "Maa Siddheshwari Mandir Park",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/977140038",
+"lat": 26.845073,
+"lon": 80.8763745,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "Shiv Pal Park",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/977140370",
+"lat": 26.8441106,
+"lon": 80.8766893,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "Ekta Park",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/977140865",
+"lat": 26.8432365,
+"lon": 80.8759977,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "Tadiyan Mandir Park",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/977141304",
+"lat": 26.8427945,
+"lon": 80.8780511,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "Swapneshwar Mahadev Park",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/977144434",
+"lat": 26.8444125,
+"lon": 80.8829046,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "Trigut Park",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/977145063",
+"lat": 26.8469744,
+"lon": 80.8833201,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "C Block, Sector - 12 Park",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/977145497",
+"lat": 26.8472442,
+"lon": 80.8827954,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "Pandit Ram Prasad Bismil Park",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/977146658",
+"lat": 26.8494713,
+"lon": 80.8808347,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "Mukteshwar Mahadev Park",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/977147528",
+"lat": 26.8491472,
+"lon": 80.8816757,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "Sector -12, Park",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/977147922",
+"lat": 26.8476001,
+"lon": 80.880326,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "Vaishno Mata Park",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/977148604",
+"lat": 26.8469783,
+"lon": 80.8786611,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "E - Block New Park",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/977148834",
+"lat": 26.8470846,
+"lon": 80.8776206,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "Maa Annapurna Park",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/977150299",
+"lat": 26.8500572,
+"lon": 80.8800461,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "Children's Park",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/977150609",
+"lat": 26.849452,
+"lon": 80.8785369,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "F - Block, Park -1",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/977151197",
+"lat": 26.8496401,
+"lon": 80.8772975,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "Shaheed Bhagat Singh Park",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/977151637",
+"lat": 26.8498474,
+"lon": 80.8766524,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "Shaheed Zia Ul Haq Park",
+"opening_hours": "24/7",
+"id": "way/1040495011",
+"lat": 26.8894252,
+"lon": 80.9720894,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "Gomti RiverFront Park",
+"opening_hours": "08:00-22:00",
+"id": "way/1137839363",
+"lat": 26.8449973,
+"lon": 80.9703754,
+"edited": "2026-08-02"
+},
+{
+"leisure": "park",
+"name": "Tikona Park",
+"opening_hours": "sunrise-sunset",
+"id": "way/1172781068",
+"lat": 26.7810669,
+"lon": 80.91257,
+"edited": "2023-05-14"
+},
+{
+"leisure": "park",
+"name": "38 2 Mohan Road Geeta Sukhdev Park",
+"opening_hours": "Thursday 4:30 am-10 pm  Friday 4:30 am-10 pm  Saturday 4:30 am-10 pm  Sunday 4:30 am-10 pm  Monday 12 am-11 pm  Tuesday 4:30 am-10 pm  Wednesday 4:30 am-10 pm",
+"id": "way/1175952208",
+"lat": 26.8410134,
+"lon": 80.8525927,
+"edited": "2024-04-27"
+},
+{
+"amenity": "marketplace",
+"name": "Naveen Market",
+"opening_hours": "Thursday 8 am-8:30 pm  Friday 8 am-8:30 pm  Saturday 8 am-8:30 pm  Sunday 8 am-8:30 pm  Monday 8 am-8:30 pm  Tuesday 8 am-8:30 pm  Wednesday 8 am-8:30 pm",
+"id": "way/1175953039",
+"lat": 26.8411406,
+"lon": 80.8530968,
+"edited": "2024-04-27"
+},
+{
+"name": "Picture Gallery",
+"name:en": "Hussainnabad Imambara (Hussainabad Picture Gallery)",
+"opening_hours": "Sa-Th 10:00-18:00",
+"tourism": "museum",
+"id": "way/1269878461",
+"lat": 26.8749968,
+"lon": 80.9075408,
+"edited": "2025-03-11"
+},
+{
+"name": "1857 Memorial Museum Residency",
+"name:en": "1857 Memorial Museum",
+"opening_hours": "Mo-Su 09:00-17:00; Fr closed",
+"tourism": "museum",
+"id": "way/1461480937",
+"lat": 26.861453,
+"lon": 80.9254275,
+"edited": "2025-12-25"
+},
+{
+"access": "yes",
+"leisure": "park",
+"name": "radhanikunj",
+"opening_hours": "Mo-Fr 08:00-17:00",
+"id": "way/1544868914",
+"lat": 26.7901416,
+"lon": 80.9642803,
+"edited": "2026-07-26"
+},
+{
+"leisure": "park",
+"name": "Dalibagh Officers Club",
+"opening_hours": "Mo-Su 07:00-22:00",
+"id": "way/1546401399",
+"lat": 26.84939,
+"lon": 80.9582684,
+"edited": "2026-07-31"
+},
+{
+"amenity": "marketplace",
+"name": "Budhh Bazar",
+"opening_hours": "We 10:00-22:00;",
+"id": "relation/20423191",
+"lat": 26.8738781,
+"lon": 80.9583317,
+"edited": "2026-04-08"
+}
+]
+}

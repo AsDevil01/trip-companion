@@ -1,0 +1,102 @@
+{
+"place": "Lonavala",
+"on": "2026-12-29",
+"pages": [
+"Karjat",
+"Lonavala",
+"Matheran"
+],
+"voyage": [],
+"wikidata": [],
+"osm": [
+{
+"fee": "no",
+"name": "Kondane Cave",
+"natural": "cave_entrance",
+"opening_hours": "sunrise-sunset",
+"id": "node/4982135572",
+"lat": 18.8393588,
+"lon": 73.3844066,
+"edited": "2017-07-20"
+},
+{
+"leisure": "park",
+"name": "yashwant nagar garden",
+"opening_hours": "24/7",
+"id": "node/10537819256",
+"lat": 18.7400031,
+"lon": 73.6744318,
+"edited": "2023-01-10"
+},
+{
+"leisure": "park",
+"name": "sarasvati park;saravati park",
+"opening_hours": "Mo-Su 09:00-21:00",
+"id": "node/10538393645",
+"lat": 18.7816057,
+"lon": 73.3499363,
+"edited": "2023-01-11"
+},
+{
+"access": "private",
+"leisure": "park",
+"name": "PATHAN PROPERTY TAMHINI (32)",
+"opening_hours": "24/7",
+"id": "node/13986051812",
+"lat": 18.438823,
+"lon": 73.4395128,
+"edited": "2026-07-03"
+},
+{
+"access": "yes",
+"leisure": "park",
+"name": "def park",
+"opening_hours": "sunrise-sunset",
+"id": "way/359295773",
+"lat": 18.6656867,
+"lon": 73.7252713,
+"edited": "2026-11-18"
+},
+{
+"leisure": "park",
+"name": "Sangria Park",
+"opening_hours": "24/7",
+"id": "way/694642948",
+"lat": 18.5741771,
+"lon": 73.68061,
+"edited": "2019-06-05"
+},
+{
+"access": "permissive",
+"charge": "80",
+"description": "good garden",
+"fee": "yes",
+"leisure": "park",
+"name": "belmondo gardenia",
+"opening_hours": "sunrise-sunset",
+"id": "way/943908482",
+"lat": 18.661434,
+"lon": 73.7067586,
+"edited": "2025-07-07"
+},
+{
+"description": "anytime available",
+"leisure": "park",
+"name": "p.p.gagangiri road",
+"opening_hours": "sunrise-sunset",
+"id": "way/1130779720",
+"lat": 18.7696937,
+"lon": 73.3775079,
+"edited": "2023-01-11"
+},
+{
+"leisure": "park",
+"name": "Lions Club",
+"opening_hours": "Mo-Sa 08:00-20:00",
+"id": "way/1458970898",
+"lat": 18.7215167,
+"lon": 73.6797915,
+"edited": "2025-12-16"
+}
+]
+}

@@ -1,0 +1,113 @@
+{
+"place": "Jaisalmer",
+"on": "2026-12-29",
+"pages": [
+"Jaisalmer",
+"Khuri"
+],
+"voyage": [
+{
+"name": "Jaisalmer War Museum",
+"lat": "26.941431",
+"long": "71.024714",
+"hours": "Wed-Mon 9:30AM-8PM",
+"lastedit": "2023-01-27",
+"wikidata": "Q21190715",
+"content": "A museum displaying India's modern military history. There is a hall dedicated to the noted Battle of Longewala fought near Jaisalmer during the Indo-Pakistani War of 1971.",
+"kind": "see",
+"page": "Jaisalmer",
+"page_edit": "2026-11-20"
+},
+{
+"name": "Jaisalmer Folklore Museum",
+"alt": "Desert Cultural Centre",
+"lat": "26.9107",
+"long": "70.9191",
+"price": "Entry fee: ₹5",
+"url": "http://www.rajasthanvisit.com/JaisalmerFolklore-Museum.htm",
+"lastedit": "2023-01-27",
+"wikidata": "Q60768108",
+"content": "A museum showcasing Rajasthan's folk heritage, arts and customs. There are two nightly half-hour long traditional puppet shows, starting at 6:30PM and 7:30 respectively, which is the highlight in the museum.",
+"kind": "see",
+"page": "Jaisalmer",
+"page_edit": "2026-11-20"
+},
+{
+"name": "Sunset point",
+"hours": "until sunset",
+"price": "₹300 maintenance fee (including camera)",
+"lastedit": "2023-11-20",
+"content": "Lovely cenotaphs. Fantastic pictures.",
+"kind": "see",
+"page": "Jaisalmer",
+"page_edit": "2026-11-20"
+},
+{
+"name": "Jewel Caravan",
+"lat": "26.91501",
+"long": "70.913551",
+"hours": "9AM-9PM",
+"url": "http://jewelcaravan.weebly.com/index.html",
+"phone": "+91 8239101312",
+"content": "Large choice of silver jewellery, Tibetan jewellery, precious and semi-precious gemstones. Lovely Kashmiri textiles collection. Singing bowls and statues. Friendly service.",
+"kind": "buy",
+"page": "Jaisalmer",
+"page_edit": "2026-11-20"
+},
+{
+"name": "Shayama Cashmere Store",
+"alt": "Sushil Barsa's",
+"hours": "8AM to 8PM",
+"url": "http://shayamacashmerestore.com/",
+"phone": "+91 9251291610",
+"content": "Mr. Sushil Kumar, the owner, is a very honest and knowledgeable person. In this store, there is a nice collection of cashmere pashmina shawls.",
+"kind": "buy",
+"page": "Jaisalmer",
+"page_edit": "2026-11-20"
+},
+{
+"name": "Indian crafts Boutique-Museum",
+"hours": "9AM-9PM",
+"price": "Free",
+"content": "Nice informative brochures available about jewelry making and different jewelry styles in India, detailed explanations about textile production. Insight into Indian history and local history as well: Jaisalmer, the silk trade, etc. For those interested in alternative medicine, there is even information about ayurveda, chakras and meditation tools. Nicely presented and fairly well researched.",
+"kind": "buy",
+"page": "Jaisalmer",
+"page_edit": "2026-11-20"
+}
+],
+"wikidata": [],
+"osm": [
+{
+"charge": "4k",
+"check_date": "2025-12-30",
+"fee": "no",
+"name": "Kalp Desert Camp",
+"name:en": "Kalp Desert Camp",
+"tourism": "camp_site",
+"id": "node/13417262830",
+"lat": 26.8649867,
+"lon": 70.5607,
+"edited": "2025-12-30"
+},
+{
+"fee": "yes",
+"historic": "fort",
+"name": "Khabah Fort",
+"tourism": "attraction",
+"id": "way/1234512608",
+"lat": 26.8114998,
+"lon": 70.6735326,
+"edited": "2026-04-29"
+},
+{
+"fee": "yes",
+"historic": "manor",
+"name": "Patwa Haveli (government museum)",
+"tourism": "attraction",
+"id": "relation/10885735",
+"lat": 26.9162587,
+"lon": 70.9147607,
+"edited": "2024-01-27"
+}
+]
+}

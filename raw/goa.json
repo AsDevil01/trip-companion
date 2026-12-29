@@ -1,0 +1,429 @@
+{
+"place": "Goa",
+"on": "2026-12-29",
+"pages": [
+"Anjuna",
+"Baga",
+"Bogmalo",
+"Calangute",
+"Candolim",
+"Colva",
+"Goa",
+"Mapusa",
+"Margao",
+"North Goa",
+"Old Goa",
+"Palolem",
+"Panaji",
+"Ponda",
+"South Goa",
+"Vagator"
+],
+"voyage": [
+{
+"name": "Goa Science Centre and Planetarium",
+"lat": "15.477427",
+"long": "73.809075",
+"price": "₹10 (less for students)",
+"url": "http://goasciencecentre.org.in/",
+"lastedit": "2024-02-28",
+"wikidata": "Q5575103",
+"phone": "+91 832-2463426",
+"content": "At a scenic location along Miramar Beach, this is a great place for kids. There's also a movie theatre showing 3D science-related films..",
+"kind": "see",
+"page": "Panaji",
+"page_edit": "2026-12-19"
+},
+{
+"name": "German honorary consulate",
+"hours": "Mon-Fri 10AM-5PM",
+"url": "http://www.india.diplo.de/Vertretung/indien/en/05__Mumbai/Departments/Dep__GK__Honorary__Consul__Goa__Seite.html",
+"phone": "+91 832 243 0793",
+"content": "Mr. Dean Menezes serves as Germany's honorary consul within the State of Goa. Only limited services",
+"kind": "listing",
+"page": "Panaji",
+"page_edit": "2026-12-19"
+},
+{
+"name": "Butterfly Conservatory Of Goa",
+"hours": "9:00 to 5:00",
+"price": "₹100",
+"url": "https://www.facebook.com/ButterflyConservatoryOfGoa/",
+"phone": "+91 99755 92347",
+"content": "Butterfly park and conservatory with over 100 species of free-flying butterflies.",
+"kind": "see",
+"page": "Ponda",
+"page_edit": "2026-11-02"
+}
+],
+"wikidata": [
+{
+"id": "Q5575115",
+"name": "Goa State Museum",
+"coord": "Point(73.833611111 15.495916666)",
+"site": "http://goamuseum.gov.in/",
+"aliases": "State Archaeology Museum, Panaji",
+"open": [
+"Monday to Friday"
+],
+"closed": [],
+"fees": [],
+"from": [],
+"to": []
+},
+{
+"id": "Q6940795",
+"name": "Museum of Christian Art",
+"coord": "Point(73.907297 15.501346)",
+"site": "http://www.museumofchristianart.com/",
+"aliases": "MoCA",
+"open": [
+"all days of the week"
+],
+"closed": [],
+"fees": [],
+"from": [],
+"to": []
+},
+{
+"id": "Q24942720",
+"name": "Museum of Goa",
+"coord": "Point(73.795263 15.525516)",
+"site": "http://www.museumofgoa.com/",
+"aliases": "Museum of Goa (MOG)|MOG",
+"open": [
+"Tuesday to Sunday"
+],
+"closed": [],
+"fees": [],
+"from": [],
+"to": []
+}
+],
+"osm": [
+{
+"amenity": "marketplace",
+"name": "Chapora Fish Market",
+"opening_hours": "Mo-Su 09:30-17:30",
+"id": "node/3105409183",
+"lat": 15.6084022,
+"lon": 73.7384847,
+"edited": "2019-02-09"
+},
+{
+"name": "Dharohar: National Museum of Customs and GST",
+"opening_hours": "Tu-Su 09:30-17:30",
+"tourism": "museum",
+"id": "node/4288422920",
+"lat": 15.501018,
+"lon": 73.82824,
+"edited": "2026-07-28"
+},
+{
+"charge": "10₹",
+"fee": "yes",
+"name": "Archeological Museum",
+"name:en": "Archeological Museum",
+"opening_hours": "Sa-Th 09:00-17:00; Fr off",
+"tourism": "museum",
+"id": "node/4532503789",
+"lat": 15.5030859,
+"lon": 73.9108979,
+"edited": "2023-07-09"
+},
+{
+"name": "Ash",
+"name:en": "Ash",
+"opening_hours": "Mo-Su 09:00-22:00",
+"tourism": "attraction",
+"id": "node/4650850291",
+"lat": 15.6786859,
+"lon": 73.7063915,
+"edited": "2024-01-06"
+},
+{
+"name": "Aguada Rocky Beach",
+"natural": "beach",
+"opening_hours": "24/7",
+"id": "node/5809643255",
+"lat": 15.4918737,
+"lon": 73.768097,
+"edited": "2021-02-09"
+},
+{
+"amenity": "marketplace",
+"name": "Verem Market",
+"opening_hours": "Mo-Su 07:00-20:00",
+"id": "node/7948473842",
+"lat": 15.5074496,
+"lon": 73.8097969,
+"edited": "2025-08-18"
+},
+{
+"amenity": "marketplace",
+"name": "Arpora Night Market",
+"opening_hours": "Sa 21:00-04:00",
+"id": "node/8266180053",
+"lat": 15.5766815,
+"lon": 73.7617671,
+"edited": "2020-12-28"
+},
+{
+"amenity": "marketplace",
+"name": "Tibetan Market",
+"opening_hours": "Mo-Sa 09:00-21:30",
+"id": "node/8407493042",
+"lat": 15.5459822,
+"lon": 73.7604918,
+"edited": "2021-02-09"
+},
+{
+"description": "Beautiful view point perched on a hill top, facing Caranzalem bay, accessible by motor road, cobblestoned street and 4 benches available for seating",
+"name": "Caranzalem Bay View Point",
+"opening_hours": "24/7",
+"tourism": "viewpoint",
+"id": "node/10242095781",
+"lat": 15.4596344,
+"lon": 73.7975788,
+"edited": "2025-11-04"
+},
+{
+"fee": "yes",
+"name": "Museum of Christian Art",
+"tourism": "museum",
+"website": "https://www.museumofchristianart.com/",
+"wikidata": "Q6940795",
+"wikipedia": "en:Museum of Christian Art",
+"id": "node/11623115969",
+"lat": 15.5012472,
+"lon": 73.9069533,
+"edited": "2025-01-08"
+},
+{
+"description": "Jet car (water car) rides on the Mandovi river",
+"name": "Jet Cars Goa",
+"opening_hours": "Mo-Su 09:00-18:00",
+"tourism": "attraction",
+"website": "https://jetcarsgoa.com",
+"id": "node/14506393623",
+"lat": 15.5128613,
+"lon": 73.8431856,
+"edited": "2026-12-20"
+},
+{
+"name": "Aguada Lighthouse",
+"name:en": "Aguada Lighthouse",
+"opening_hours": "10:00-17:30",
+"id": "way/156468582",
+"lat": 15.4919968,
+"lon": 73.772558,
+"edited": "2026-10-05"
+},
+{
+"alt_name": "Mapusa Market",
+"amenity": "marketplace",
+"name": "Mapusa Municipal Market",
+"opening_hours": "Mo-Sa 08:30-18:30",
+"wikidata": "Q6754242",
+"id": "way/156504125",
+"lat": 15.5886163,
+"lon": 73.8118534,
+"edited": "2026-02-03"
+},
+{
+"name": "Morjim Turtle Beach",
+"name:en": "Morjim Beach",
+"natural": "beach",
+"opening_hours": "08:30-18:30",
+"id": "way/156967124",
+"lat": 15.6225007,
+"lon": 73.7308118,
+"edited": "2025-11-10"
+},
+{
+"fee": "yes",
+"historic": "yes",
+"name": "Archiepiscopal Palace",
+"opening_hours": "Mo-Su 09:00-17:00",
+"tourism": "museum",
+"id": "way/201244223",
+"lat": 15.5038839,
+"lon": 73.9116483,
+"edited": "2025-01-07"
+},
+{
+"description": "City park with bandstands, statue and markers of trees.",
+"leisure": "park",
+"name": "Francisco Luis Gomes Garden",
+"opening_hours": "24/7",
+"id": "way/318664371",
+"lat": 15.4959018,
+"lon": 73.8193007,
+"edited": "2022-09-10"
+},
+{
+"amenity": "place_of_worship",
+"name": "Our Lady of the Immaculate Conception",
+"opening_hours": "00:00-00:00",
+"religion": "christian",
+"wikidata": "Q7111015",
+"wikipedia": "en:Our Lady of the Immaculate Conception Church, Goa",
+"id": "way/429448104",
+"lat": 15.4985448,
+"lon": 73.8297359,
+"edited": "2026-12-18"
+},
+{
+"fee": "no",
+"leisure": "garden",
+"name": "Farmagudi Circle",
+"id": "way/615282983",
+"lat": 15.4134471,
+"lon": 73.9883792,
+"edited": "2025-02-13"
+},
+{
+"leisure": "park",
+"name": "Childrens Park Porvorim",
+"opening_hours": "24/7",
+"id": "way/665872191",
+"lat": 15.5183501,
+"lon": 73.8290678,
+"edited": "2023-06-27"
+},
+{
+"alt_name": "Municipal Garden, Mapusa",
+"leisure": "park",
+"name": "Dr. Ram Manohar Lohia Garden",
+"opening_hours": "24/7",
+"id": "way/665874852",
+"lat": 15.5906076,
+"lon": 73.81052,
+"edited": "2026-11-30"
+},
+{
+"access": "yes",
+"fee": "no",
+"leisure": "garden",
+"name": "Art Park",
+"id": "way/1086578579",
+"lat": 15.5283414,
+"lon": 73.8343571,
+"edited": "2026-04-23"
+},
+{
+"access": "yes",
+"amenity": "parking",
+"fee": "yes",
+"name": "Arambol Beach Parking",
+"natural": "sand",
+"id": "way/1158113968",
+"lat": 15.6873699,
+"lon": 73.7044484,
+"edited": "2023-04-17"
+},
+{
+"amenity": "marketplace",
+"name": "Panjim Market",
+"opening_hours": "Mo-Su 06:00-21:00",
+"id": "way/1323657968",
+"lat": 15.4994196,
+"lon": 73.8220783,
+"edited": "2026-12-20"
+},
+{
+"alt_name": "Franciscan Hospitallers Sisters",
+"amenity": "place_of_worship",
+"name": "Church of St. John of God",
+"opening_hours": "09:00-12:00, 16:00-18:30",
+"religion": "christian",
+"id": "way/1349180244",
+"lat": 15.5005522,
+"lon": 73.907827,
+"edited": "2025-01-07"
+},
+{
+"historic": "castle",
+"name": "Fort Aguada",
+"name:en": "Aguada Fort",
+"opening_hours": "Mo-Su 09:00-17:30",
+"website": "https://aguada-fort.business.site",
+"id": "relation/6411420",
+"lat": 15.492311,
+"lon": 73.7740343,
+"edited": "2024-05-15"
+},
+{
+"access": "yes",
+"historic": "castle",
+"name": "Chapora Fort",
+"opening_hours": "Mo-Su 09:00-17:00",
+"wikidata": "Q5073352",
+"id": "relation/15959326",
+"lat": 15.6059263,
+"lon": 73.7360558,
+"edited": "2026-11-09"
+},
+{
+"historic": "castle",
+"name": "Cabo de Rama",
+"name:en": "Cabo de Rama",
+"opening_hours": "Mo-Su 09:00-17:30",
+"wikidata": "Q5015741",
+"id": "node/2714781658",
+"lat": 15.0886314,
+"lon": 73.9216425,
+"edited": "2017-10-15"
+},
+{
+"name": "Bhagwan Mahaveer Wildlife sanctuary",
+"name:en": "Bhagwan Mahaveer Wildlife sanctuary",
+"opening_hours": "Mo-Su 08:30-16:00",
+"tourism": "attraction",
+"id": "node/4548108303",
+"lat": 15.3401129,
+"lon": 74.2495669,
+"edited": "2022-12-30"
+},
+{
+"leisure": "resort",
+"name": "cilantro-agonda",
+"opening_hours": "24/7",
+"tourism": "attraction",
+"id": "node/7249779785",
+"lat": 15.0495336,
+"lon": 73.9848489,
+"edited": "2026-12-16"
+},
+{
+"leisure": "park",
+"name": "Freedom Fighters Memorial Park.",
+"opening_hours": "24/7",
+"id": "node/7954230494",
+"lat": 15.1820353,
+"lon": 73.9976076,
+"edited": "2023-08-20"
+},
+{
+"access": "yes",
+"leisure": "park",
+"name": "lions park",
+"opening_hours": "sunrise-sunset",
+"id": "way/852001250",
+"lat": 15.2595949,
+"lon": 74.1071179,
+"edited": "2024-06-29"
+},
+{
+"charge": "100 Rs",
+"fee": "yes",
+"historic": "manor",
+"name": "Braganza House",
+"tourism": "museum",
+"id": "way/1408882771",
+"lat": 15.2612755,
+"lon": 74.0435426,
+"edited": "2026-12-14"
+}
+]
+}

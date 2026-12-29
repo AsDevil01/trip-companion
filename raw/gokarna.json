@@ -1,0 +1,88 @@
+{
+"place": "Gokarna",
+"on": "2026-12-29",
+"pages": [
+"Gokarna",
+"Karwar",
+"Murdeshwar",
+"Honavar"
+],
+"voyage": [
+{
+"name": "Om Beach",
+"lat": "14.5192559",
+"long": "74.3226284",
+"price": "Rickshaw from Gokarna town is ₹200",
+"lastedit": "2023-01-23",
+"content": "The most famous of the beaches, it's popular with those wanting to stay a few days or weeks and stare at the sea or play Frisbee, like young Israelis travelling on the Hummus trail. Om beach is so named because the shape is like that of the Hindu religious symbol \"Om\". Om Beach is about one kilometre from the main Gokarna town and fully approachable by road, unlike Kudle. It is possible to get to ",
+"kind": "go",
+"page": "Gokarna",
+"page_edit": "2026-03-26"
+},
+{
+"name": "Paradise Beach",
+"alt": "Full-moon beach",
+"lat": "14.518193",
+"long": "74.337449",
+"price": "Boat fee from Gokarna ₹150-175, from Om ₹100",
+"lastedit": "2023-01-23",
+"content": "At the southern end of the Half-moon Beach, a small trail leads to Paradise Beach, also known as Full-moon Beach. The thing to remember here is after crossing the first set of rocks, you should not try to climb the hill. Rather try getting around it. It's a much easier climb. The steep climb up the hill will take you to the next village, Bellekan. This is the last of the Gokarna beaches. Pretty mu",
+"kind": "go",
+"page": "Gokarna",
+"page_edit": "2026-03-26"
+},
+{
+"name": "Villa Casuarina",
+"lat": "14.571896",
+"long": "74.309932",
+"price": "From ₹1500",
+"url": "https://villacasuarina.com/",
+"lastedit": "2019-08-06",
+"phone": "+91 8105233027",
+"content": "A homestay styled in the local coastal architecture, close to the beach, in the midst of a 1.25 acre casuarina grove.",
+"kind": "listing",
+"page": "Gokarna",
+"page_edit": "2026-03-26"
+},
+{
+"name": "Sharavathi Backwater Boating",
+"alt": "Honnavar Backwater Boat Cruise",
+"lat": "14.2655",
+"long": "74.4375",
+"hours": "08:00–18:00",
+"price": "₹400–1500 per boat trip",
+"lastedit": "2026-09-10",
+"content": "Motorboat and shikara-style boat rides through the pristine Sharavathi river backwaters and tidal creeks. Popular routes navigate through lush mangrove forests, under the historic railway and road bridges, and around Mavinkurve and other river islands towards the Arabian Sea confluence. Sunset boat rides offer spectacular coastal photography.",
+"kind": "do",
+"page": "Honavar",
+"page_edit": "2026-11-07"
+},
+{
+"name": "Kandla Mangrove Boardwalk",
+"alt": "Mangrove Nature Trail",
+"lat": "14.2585",
+"long": "74.4410",
+"hours": "09:00–18:00",
+"price": "Nominal entry fee",
+"lastedit": "2026-09-10",
+"content": "Elevated wooden timber boardwalk constructed over the sensitive tidal mangrove marsh. Visitors can walk amidst mature mangrove roots (Rhizophora and Avicennia) while spotting kingfishers, mudskippers, and migratory shorebirds.",
+"kind": "do",
+"page": "Honavar",
+"page_edit": "2026-11-07"
+},
+{
+"name": "Kasarkod Blue Flag Eco Beach Walk",
+"lat": "14.2616",
+"long": "74.4321",
+"hours": "06:00–19:00",
+"price": "Free",
+"lastedit": "2026-09-10",
+"content": "Stroll along the 5-km stretch of clean golden sands. Awarded the international Blue Flag certification for eco-tourism standards, featuring solar-powered energy, children's park, purified drinking water, shower facilities, and lifeguard stations.",
+"kind": "do",
+"page": "Honavar",
+"page_edit": "2026-11-07"
+}
+],
+"wikidata": [],
+"osm": []
+}

@@ -1,0 +1,148 @@
+{
+"place": "Igatpuri",
+"on": "2026-12-29",
+"pages": [
+"Bhandardara",
+"Nashik",
+"Igatpuri",
+"Trimbakeshwar"
+],
+"voyage": [
+{
+"name": "Hotel New Samadhan",
+"hours": "8AM-11PM",
+"price": "₹.1999/-",
+"lastedit": "2024-07-02",
+"phone": "+91 9881723444",
+"content": "Free parking, free Wi-Fi (common area), bicycle hire, nightclub, car rental onsite, shuttle accessibility. Dogs allowed, cats allowed. Private bathrooms with shower. Restaurant.",
+"kind": "listing",
+"page": "Bhandardara",
+"page_edit": "2026-11-10"
+},
+{
+"name": "MFL's Zonkers Adventure Park",
+"lat": "20.009185",
+"long": "73.663603",
+"hours": "Mon-Fri 11AM-10PM, Sat Sun 11AM-9PM",
+"price": "Ranging between ₹100 and ₹500 per person per activity",
+"lastedit": "2016-01-21",
+"phone": "+91 98905 54880",
+"content": "Features go karting, artificial rock climbing, rope activities, archery and various other activities.",
+"kind": "do",
+"page": "Nashik",
+"page_edit": "2026-12-01"
+}
+],
+"wikidata": [
+{
+"id": "Q28153719",
+"name": "Pragati Aerospace Museum",
+"coord": "Point(73.949 20.102777777)",
+"site": null,
+"aliases": "Hindustan Aeronautics Limited Pragati Museum|HAL Museum",
+"open": [
+"Sunday"
+],
+"closed": [
+"Monday to Saturday"
+],
+"fees": [],
+"from": [],
+"to": []
+}
+],
+"osm": [
+{
+"description": "Considered the spot at which Lord Rama bathed",
+"name": "Ramkund",
+"opening_hours": "24/7",
+"tourism": "attraction",
+"website": "https://nashik.gov.in/en/tourist-place/ramkund-nashik/",
+"id": "node/4115262090",
+"lat": 20.0072639,
+"lon": 73.7924901,
+"edited": "2026-01-12"
+},
+{
+"description": "Texture Painting on Canvas by Needle, Hyper realistic paintings. ",
+"fee": "yes",
+"name": "WeGo Art Gallery and Art Exhibition",
+"opening_hours": "Mo-Su 09:00-21:00",
+"tourism": "gallery",
+"id": "node/6312668051",
+"lat": 19.9653882,
+"lon": 73.7734037,
+"edited": "2024-01-27"
+},
+{
+"amenity": "place_of_worship",
+"name": "Ganpati Mandir",
+"opening_hours": "Mo-Su 06:00-22:00; PH open",
+"religion": "hindu",
+"id": "node/6822142594",
+"lat": 19.982857,
+"lon": 73.777939,
+"edited": "2019-09-25"
+},
+{
+"leisure": "park",
+"name": "MTDC boat club",
+"opening_hours": "Mo-Su 09:00-21:00",
+"id": "node/10218802926",
+"lat": 20.0556309,
+"lon": 73.676145,
+"edited": "2022-11-25"
+},
+{
+"leisure": "park",
+"name": "Sant Tukaram Maharaj Garden and jogging track",
+"opening_hours": "Mo-Su 08:00-22:00",
+"id": "node/13131402924",
+"lat": 20.0143449,
+"lon": 73.7116987,
+"edited": "2025-09-09"
+},
+{
+"amenity": "place_of_worship",
+"name": "Shani Maharaj",
+"opening_hours": "sunrise-sunset",
+"religion": "hindu",
+"id": "way/566023744",
+"lat": 20.044179,
+"lon": 73.8048693,
+"edited": "2018-03-03"
+},
+{
+"leisure": "park",
+"name": "NMC Garden",
+"opening_hours": "24/7",
+"id": "way/1020818300",
+"lat": 19.9814711,
+"lon": 73.8038302,
+"edited": "2023-08-20"
+},
+{
+"access": "customers",
+"alt_name": "Nashik Caves",
+"fee": "yes",
+"historic": "archaeological_site",
+"name": "Pandav Leni Caves",
+"tourism": "attraction",
+"website": "https://nashik.gov.in/en/tourist-place/pandav-caves/",
+"wikidata": "Q7130537",
+"id": "way/1466071634",
+"lat": 19.9405034,
+"lon": 73.7486995,
+"edited": "2026-02-13"
+},
+{
+"leisure": "park",
+"name": "community park",
+"opening_hours": "06:00–21:00",
+"id": "way/1475594394",
+"lat": 19.9460317,
+"lon": 73.8429264,
+"edited": "2026-09-09"
+}
+]
+}

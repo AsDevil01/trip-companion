@@ -1,0 +1,49 @@
+{
+"place": "Yercaud",
+"on": "2026-12-29",
+"pages": [
+"Salem (India)",
+"Yercaud"
+],
+"voyage": [],
+"wikidata": [],
+"osm": [
+{
+"amenity": "place_of_worship",
+"name": "Hanuman Temple",
+"opening_hours": "Mo-Su 05:00-21:00",
+"religion": "hindu",
+"id": "node/4517325090",
+"lat": 11.6312868,
+"lon": 78.1491064,
+"edited": "2022-05-26"
+},
+{
+"fee": "yes",
+"leisure": "park",
+"name": "Anna Park",
+"id": "way/381681331",
+"lat": 11.7846738,
+"lon": 78.2115189,
+"edited": "2026-07-07"
+},
+{
+"leisure": "park",
+"name": "Rose Garden - Yercaud",
+"opening_hours": "sunrise-sunset",
+"id": "way/1328608907",
+"lat": 11.7737985,
+"lon": 78.2020257,
+"edited": "2024-10-27"
+},
+{
+"leisure": "park",
+"name": "Silk Farm - Yercaud",
+"opening_hours": "sunrise-sunset",
+"id": "way/1328608908",
+"lat": 11.7732362,
+"lon": 78.2004081,
+"edited": "2024-10-27"
+}
+]
+}

@@ -1,0 +1,116 @@
+{
+"place": "Jodhpur",
+"on": "2026-12-29",
+"pages": [
+"Jodhpur"
+],
+"voyage": [
+{
+"name": "Mehrangarh Fort",
+"lat": "26.298056",
+"long": "73.018889",
+"price": "₹ 600",
+"url": "http://www.mehrangarh.org/",
+"wikidata": "Q1483099",
+"content": "Dominates the city and is the largest fort in all Rajasthan. Founded in 1458 as the site of Rao Jodha's new capital — hence the name, Jodhpur — the city has grown around it, and in the 500 years that have passed the fort has never been taken by force. It's easy to see why: it occupies the entire top of a 150-m hill with commanding views all around, with 3 km of massive ramparts built around the ed",
+"kind": "see",
+"page": "Jodhpur",
+"page_edit": "2026-12-21"
+},
+{
+"name": "Jaswant Thada",
+"lat": "26.303889",
+"long": "73.025278",
+"price": "Entry ₹50 foreigners, ₹30 Indian. It is also free on the birthday of the Fort (about the 12th of May)",
+"wikidata": "Q2757674",
+"content": "Royal cenotaphs built in marble, with a picturesque location next to a natural desert lake with lots of birds. Great view over the city and of the fort, as well as small well-kept gardens.",
+"kind": "see",
+"page": "Jodhpur",
+"page_edit": "2026-12-21"
+},
+{
+"name": "Ghanta Ghar",
+"alt": "Clock tower",
+"lat": "26.2951",
+"long": "73.024",
+"price": "₹100",
+"lastedit": "2019-02-01",
+"wikidata": "Q5555624",
+"content": "An architectural masterpiece built by Maharaja Sardar Singhji in 1910. It is illuminated with colorful lights at night.",
+"kind": "see",
+"page": "Jodhpur",
+"page_edit": "2026-12-21"
+}
+],
+"wikidata": [],
+"osm": [
+{
+"leisure": "park",
+"name": "(Shree Pravshnath park )Prabhu Pravshnath nagar pal balaji",
+"opening_hours": "24/7",
+"id": "node/8050197426",
+"lat": 26.2392882,
+"lon": 72.9642227,
+"edited": "2020-10-27"
+},
+{
+"description": "100 rupees fee",
+"name": "State Museum Mandor",
+"opening_hours": "Mo-Su 09:45-17:15",
+"tourism": "museum",
+"id": "node/10265161070",
+"lat": 26.3527405,
+"lon": 73.0326026,
+"edited": "2022-12-15"
+},
+{
+"access": "private",
+"charge": "800/hour",
+"description": "\"The D3 box provides a playground for playing cricket. We also provide the equipment needed to play cricket. We charge customer on hourly basis for playing cricket. In an hour, we allow a maximum of 12 players to enter the field.\"",
+"fee": "yes",
+"leisure": "pitch",
+"name": "D3 Box Cricket",
+"id": "node/10848154443",
+"lat": 26.1943726,
+"lon": 73.0278265,
+"edited": "2023-04-28"
+},
+{
+"leisure": "park",
+"name": "Manasgar park",
+"opening_hours": "Mo-Su 09:00-21:00",
+"id": "node/12592454413",
+"lat": 26.3083305,
+"lon": 73.0426588,
+"edited": "2025-02-18"
+},
+{
+"check_date:opening_hours": "2026-11-18",
+"leisure": "amusement_arcade",
+"name": "The Gamepad",
+"opening_hours": "Mo-Su 10:00-22:00",
+"id": "node/12963729809",
+"lat": 26.2711226,
+"lon": 72.9749064,
+"edited": "2026-11-18"
+},
+{
+"leisure": "park",
+"name": "Gandhi Maidan",
+"opening_hours": "sunrise-sunset",
+"id": "way/250268904",
+"lat": 26.2781488,
+"lon": 73.0097612,
+"edited": "2025-02-18"
+},
+{
+"leisure": "park",
+"name": "Mansagar",
+"opening_hours": "sunrise-sunset",
+"id": "way/753621772",
+"lat": 26.3083715,
+"lon": 73.0426634,
+"edited": "2019-12-09"
+}
+]
+}

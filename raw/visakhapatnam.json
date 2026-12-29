@@ -1,0 +1,192 @@
+{
+"place": "Visakhapatnam",
+"on": "2026-12-29",
+"pages": [
+"Visakhapatnam"
+],
+"voyage": [
+{
+"name": "Dolphin's Nose Lighthouse",
+"lat": "17.676419",
+"long": "83.292719",
+"price": "₹10 for adults",
+"lastedit": "2025-07-04",
+"content": "A lighthouse providing an aerial view of the port and the city.",
+"kind": "see",
+"page": "Visakhapatnam",
+"page_edit": "2026-11-06"
+},
+{
+"name": "INS Kursura Museum",
+"lat": "17.717293",
+"long": "83.330116",
+"price": "₹40 for adults, ₹20 for children",
+"url": "http://vmrda.gov.in/kursura.aspx",
+"lastedit": "2025-07-03",
+"wikidata": "Q11706566",
+"phone": "+91 89125 63429",
+"content": "A museum in a decommissioned submarine of the Indian Navy. This is the first of its kind in South Asia. This submarine is one of the earliest submarines procured from Russia. The experience of working in the submarine is explained. The museum is manned by retired naval people. There is a fee to take a camera or video camera inside.",
+"kind": "see",
+"page": "Visakhapatnam",
+"page_edit": "2026-11-06"
+},
+{
+"name": "TU-142 Aircraft Museum",
+"lat": "17.718002",
+"long": "83.329812",
+"price": "₹70 for adults, ₹40 for children (4-10)",
+"lastedit": "2026-05-28",
+"wikidata": "Q60743815",
+"content": "The first military aviation museum in India. It exhibits a decommissioned Russian Tupolev Tu-142 anti-submarine aircraft of the Indian Navy, the heaviest, fastest and highest-flying turboprop. It is possible to see the inside of the aircraft, and real engines are displayed.",
+"kind": "see",
+"page": "Visakhapatnam",
+"page_edit": "2026-11-06"
+},
+{
+"name": "Varaha Lakshmi Narasimha Temple",
+"lat": "17.766400",
+"long": "83.250500",
+"hours": "📵 Mobile phones and other electronics not allowed",
+"url": "http://simhachalamdevasthanam.net/",
+"lastedit": "2026-05-07",
+"wikidata": "Q2620389",
+"content": "This is an architectural splendour, although some of the sculptures were defaced during the Islamic invasions. The temple inscriptions date the earliest donors to the 10th-11th centuries. The exact date of construction is unknown. It is 15 km from the city and is dedicated to the Narasimha avatar of Lord Vishnu, which is his half-man, half-lion avatar. The temple bears reference to the Chola and C",
+"kind": "see",
+"page": "Visakhapatnam",
+"page_edit": "2026-11-06"
+},
+{
+"name": "Tenneti Park",
+"lat": "17.747944",
+"long": "83.349915",
+"price": "Free",
+"lastedit": "2025-07-03",
+"wikidata": "Q28154517",
+"content": "A coastal park in the city, known for its scenery and recreational amenities. It is named after Tenneti Viswanadham, a freedom fighter and social reformer. Overlooking the Bay of Bengal, the park has views of the sea with the surrounding coastline and the cityscape. Its beauty and luxuriant carpet grass intertwined with concrete pathways make it ideal for romantic couples. Additionally, Tenneti Pa",
+"kind": "do",
+"page": "Visakhapatnam",
+"page_edit": "2026-11-06"
+}
+],
+"wikidata": [],
+"osm": [
+{
+"leisure": "park",
+"name": "Triangle Gym and Park",
+"opening_hours": "24/7",
+"id": "node/6743836382",
+"lat": 17.700263,
+"lon": 82.9986596,
+"edited": "2019-08-25"
+},
+{
+"charge": "10 Rupees adults",
+"fee": "yes",
+"name": "Kambalkonda Wildlife Sanctuary",
+"tourism": "zoo",
+"id": "node/11725933805",
+"lat": 17.8200933,
+"lon": 83.3079695,
+"edited": "2024-03-12"
+},
+{
+"amenity": "place_of_worship",
+"check_date": "2025-08-26",
+"name": "Sri Pydithalli Ammavari Temple",
+"opening_hours": "Mo,We-Th,Sa-Su off",
+"religion": "hindu",
+"id": "node/13098640447",
+"lat": 17.9055023,
+"lon": 83.4268014,
+"edited": "2025-08-26"
+},
+{
+"historic": "ship",
+"name": "INS Kursura Museum",
+"opening_hours": "Mo-Sa 14:00-20:30",
+"tourism": "attraction",
+"wikidata": "Q11706566",
+"wikipedia": "en:INS Kursura (S20)",
+"id": "way/170618228",
+"lat": 17.7172764,
+"lon": 83.3301259,
+"edited": "2024-06-21"
+},
+{
+"alt_name": "Aquarium Complex",
+"name": "Matsyadarshini",
+"opening_hours": "Mo-Su 09:00-21:00",
+"tourism": "aquarium",
+"id": "way/263983586",
+"lat": 17.7128537,
+"lon": 83.319892,
+"edited": "2018-10-18"
+},
+{
+"leisure": "park",
+"name": "INS Kursura Submarine Museum",
+"opening_hours": "Mo-Su 14:00-20:30, Su 10:00-12:30,14:00-20:30",
+"id": "way/635582175",
+"lat": 17.7171082,
+"lon": 83.3298253,
+"edited": "2024-07-05"
+},
+{
+"name": "TU 142 Aircraft Museum",
+"opening_hours": "Mo-Su 14:00-8:30",
+"tourism": "museum",
+"wikidata": "Q60743815",
+"wikipedia": "en:TU 142 Aircraft Museum",
+"id": "way/635586146",
+"lat": 17.7181651,
+"lon": 83.3299291,
+"edited": "2025-02-08"
+},
+{
+"leisure": "park",
+"name": "Gandhi Park",
+"opening_hours": "24/7",
+"id": "way/733609931",
+"lat": 17.7226337,
+"lon": 83.3075659,
+"edited": "2024-02-11"
+},
+{
+"description": "Walking Track with Outdoor Gym",
+"leisure": "park",
+"name": "SARWA Park",
+"opening_hours": "Mo-Su 07:00-23:00",
+"id": "way/912867800",
+"lat": 17.7235803,
+"lon": 83.31658,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "Budha Park",
+"opening_hours": "Mo-Su 04:30-08:30,16:30-20:30",
+"id": "way/1126525671",
+"lat": 17.746314,
+"lon": 83.3404238,
+"edited": "2023-01-02"
+},
+{
+"leisure": "park",
+"name": "local park",
+"opening_hours": "Mo-Su 08:00-22:00",
+"id": "way/1424031288",
+"lat": 17.825068,
+"lon": 83.3533068,
+"edited": "2025-08-22"
+},
+{
+"leisure": "park",
+"name": "GVMC PARK",
+"opening_hours": "Mo-Su 06:00-23:00",
+"id": "way/1457649826",
+"lat": 17.7462029,
+"lon": 83.3308994,
+"edited": "2025-12-11"
+}
+]
+}

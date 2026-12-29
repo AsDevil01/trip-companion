@@ -1,0 +1,362 @@
+{
+"place": "Wayanad",
+"on": "2026-12-29",
+"pages": [
+"Kalpetta",
+"Sultan Bathery",
+"Vythiri",
+"Wayanad",
+"Mananthavady"
+],
+"voyage": [
+{
+"name": "Chembra Peak",
+"lat": "11.512222",
+"long": "76.089444",
+"price": "₹20 for visiting area entry",
+"url": "https://www.keralatourism.org/ecotourism/trekking-programs/chembra-trek/14",
+"lastedit": "2017-11-01",
+"wikidata": "Q5090344",
+"content": "Standing tall at 2100 m, the Chembra Peak is the highest peak in Wayanad, and a favorite trekking spot. It is part of the Western Ghats. The trek to the top can take up to 2 hours. The heart-shaped lake on the peak forms one of the attractions for the mountain trek here. To do the trek, you need to pay an entrance fee from the entry guard house near Meppadi. Typically, start the trek in the mornin",
+"kind": "see",
+"page": "Kalpetta",
+"page_edit": "2026-10-27"
+},
+{
+"name": "Attamala View Point",
+"lat": "11.498973",
+"long": "76.175668",
+"hours": "7:00 AM to 6:00 PM",
+"price": "₹300 for glass bridge and ₹50 for view point",
+"lastedit": "2026-05-30",
+"content": "Attamala View Point, often called the \"Gavi of Wayanad\" or Love Valley, is a breathtaking viewpoint known for its misty 360-degree panoramic views of deep valleys, rolling hills, and sprawling tea plantations. This spot is highly famous for hosting India's First Digital Glass Bridge.",
+"kind": "see",
+"page": "Kalpetta",
+"page_edit": "2026-10-27"
+},
+{
+"name": "Pookode Lake",
+"alt": "Pookot",
+"lat": "11.54246",
+"long": "76.02722",
+"price": "₹10 for entry, ₹30 for boating",
+"url": "http://www.wayanad.com/pages/pookode-lake",
+"lastedit": "2017-11-01",
+"wikidata": "Q7228548",
+"content": "Pookode is a scenic lake spread over 13 acres and surrounded by greenery, with boating facilities. The Panamaram river originates from this lake. Blue lotus, lillies and many fresh water fish species can be sighted along the way. A rare species of fish named Pethia Pookodensis is said to be exclusively found here. A calm walk around the lake can also be done. Be safe while walking, as there are le",
+"kind": "see",
+"page": "Kalpetta",
+"page_edit": "2026-10-27"
+},
+{
+"name": "Soochippara Falls",
+"alt": "Sentinel Rocks.",
+"lat": "11.51222",
+"long": "76.16306",
+"hours": "8AM to 5PM",
+"price": "₹20 . Additional for camera.",
+"lastedit": "2017-11-01",
+"content": "Spectacular three tiered waterfalls in Vellarimala, surrounded by dense equatorial forest vegetation. Soochipara means 'Needle-like rock'. The 15-20 min drive from Meppadi offers scenic views of some of the best tea estates in Wayanad. The waterfalls are 200 m (656 ft) and offer a cliff face that is ideal for rock climbing. The waterfalls are a bit crowded at times. 32 lady volunteers of the VSS c",
+"kind": "see",
+"page": "Kalpetta",
+"page_edit": "2026-10-27"
+},
+{
+"name": "Regional Agricultural Research Station",
+"alt": "RARS",
+"lat": "11.580056",
+"long": "76.070557",
+"hours": "9AM – 5PM",
+"price": "₹20, additional ₹20 for camera",
+"url": "http://rarsamb.kau.in/",
+"lastedit": "2017-11-01",
+"content": "RARS conducts agricultural research on paddy, tropical fruits, spices and vegetables. It has a horticulture division which houses many rare ornamental plants and flowers. RARS was successful in developing 13 varieties of paddy. The area is well-developed for taking calm walks amidst the bridges, paddy fields and statues. A moon garden is located near the entrance. A fruit garden is under construct",
+"kind": "see",
+"page": "Kalpetta",
+"page_edit": "2026-10-27"
+},
+{
+"name": "Boating at Pookode Lake.",
+"price": "₹30 for 2",
+"url": "http://www.wayanad.com/pages/pookode-lake",
+"lastedit": "2017-01-11",
+"content": "Boating can be done on Pookode lake for a nominal fee",
+"kind": "do",
+"page": "Kalpetta",
+"page_edit": "2026-10-27"
+},
+{
+"name": "Edakkal Caves",
+"lat": "11.62580",
+"long": "76.23560",
+"hours": "9AM-4PM (last entry)",
+"price": "₹30",
+"lastedit": "2017-10-31",
+"wikidata": "Q2372682",
+"content": "This must-see location of breathtaking beauty in the Ambukuthy Mountain is not a cave in the real sense. As stated in the India Antiquary, it is only a cleft about 96 ft long and 22 ft wide in the rock. The name Edakkal (Eda+kal) means \"middle of the rock\". It is a fissure made by a corner of rock splitting off from the main Entrance to Edakkal Caves due to some natural causes. The depth of the cl",
+"kind": "see",
+"page": "Sultan Bathery",
+"page_edit": "2026-11-04"
+},
+{
+"name": "Naz's Farm House",
+"price": "₹8,500 per night",
+"url": "https://nazsfarmhouse.in",
+"lastedit": "2026-09-05",
+"phone": "+91 99465 64710",
+"content": "Independent farmhouse homestay near Thamarassery on the Kozhikode-Wayanad road, about 6 km from Thamarassery town. Whole property rented, not a single room: two bedrooms, a rooftop loft, garden terrace.",
+"kind": "listing",
+"page": "Wayanad",
+"page_edit": "2026-09-10"
+},
+{
+"name": "Latin Church",
+"lat": "11.80234",
+"long": "76.00483",
+"price": "Free",
+"content": "This church is on a hilltop in the exact middle of Mananthavady town. Unfortunately the ancient church is now 'renovated' into a concrete building.",
+"kind": "see",
+"page": "Mananthavady",
+"page_edit": "2026-10-30"
+},
+{
+"name": "Pazhassi Museum and Garden",
+"hours": "Tue-Sun 9AM-1PM and 2-5PM",
+"price": "₹5",
+"lastedit": "2017-10-31",
+"content": "Memorial of the Lion of Kerala Veera Pazhassi Raja, who organized a guerrilla warfare against the British East India Company.",
+"kind": "see",
+"page": "Mananthavady",
+"page_edit": "2026-10-30"
+},
+{
+"name": "Tholpetty Sanctuary",
+"lat": "11.9441",
+"long": "75.9824",
+"hours": "6AM – 8AM and 3PM – 5PM",
+"url": "https://www.keralatourism.org/destination/tholpetty-wildlife-sanctuary/381",
+"lastedit": "2017-10-31",
+"phone": "+91 4935 250853",
+"content": "Tholpetty wildlife reserve forest is another UNESCO international biosphere reserve apart from Muthanga, part of Nilgiris reserve. Two entry batches are permitted.",
+"kind": "see",
+"page": "Mananthavady",
+"page_edit": "2026-10-30"
+},
+{
+"name": "Wayanad Wildlife Sanctuary",
+"alt": "Muthanga Wildlife Sanctuary",
+"lat": "11.709",
+"long": "76.326",
+"hours": "6AM-4PM",
+"price": "₹250",
+"url": "https://www.keralatourism.org/destination/muthanga-wildlife-sanctuary/12",
+"lastedit": "2017-11-01",
+"phone": "+91 4936 271010",
+"content": "Established in 1973, the Wayanad Muthanga Wildlife Sanctuary is contiguous to the protected area network of Nagarhole and Bandipur of Karnataka on the northeast and Mudumalai of Tamil Nadu on the southeast. Rich in bio-diversity, the sanctuary is an integral part of the Nilgiri Biosphere Reserve, which has been established with the specific objective of conserving the biological heritage of the re",
+"kind": "see",
+"page": "Mananthavady",
+"page_edit": "2026-10-30"
+}
+],
+"wikidata": [],
+"osm": [
+{
+"fee": "no",
+"name": "Pazhasi Cave",
+"natural": "cave_entrance",
+"id": "node/3414510411",
+"lat": 11.3640551,
+"lon": 76.1013841,
+"edited": "2015-03-23"
+},
+{
+"name": "Arippara Waterfalls",
+"opening_hours": "Mo-Su 09:00-17:00",
+"tourism": "attraction",
+"id": "node/3760329319",
+"lat": 11.4381033,
+"lon": 76.0465043,
+"edited": "2024-05-22"
+},
+{
+"leisure": "park",
+"name": "Playing Ground",
+"opening_hours": "24/7",
+"id": "node/6615196063",
+"lat": 11.5654684,
+"lon": 76.1614948,
+"edited": "2019-07-14"
+},
+{
+"name": "Pathology Museum",
+"opening_hours": "Mo-Sa 08:00-18:00",
+"tourism": "museum",
+"id": "node/6615218728",
+"lat": 11.5625263,
+"lon": 76.1614752,
+"edited": "2019-07-14"
+},
+{
+"access": "customers",
+"leisure": "resort",
+"name": "Wayanad De  Mount  Resort By RAK rooms",
+"natural": "yes",
+"opening_hours": "24/7",
+"website": "www.wayanaddemountresort.com",
+"id": "node/13483584411",
+"lat": 11.6128088,
+"lon": 75.9913733,
+"edited": "2026-01-25"
+},
+{
+"description": "The 2024 Wayanad landslides were a series of landslides that occurred in Punjirimattom, Mundakkai, Chooralmala, and Vellarimala villages in Meppadi panchayat, Vythiri taluk in Wayanad district, Kerala",
+"fee": "no",
+"name": "2024 Wayanad landslides",
+"tourism": "attraction",
+"id": "node/13621217102",
+"lat": 11.78178,
+"lon": 76.23267,
+"edited": "2026-03-05"
+},
+{
+"description": "Adyanpara Falls is a cascading waterfall in the Kurmbalangodu village of Nilambur taluk in Kerala, India. It is 14 kilometres (8.7 mi) from Nilambur town, and attracts tourists from various parts of K",
+"fee": "no",
+"name": "Adyanpara Falls",
+"tourism": "attraction",
+"id": "node/13621217105",
+"lat": 11.354444,
+"lon": 76.203333,
+"edited": "2026-03-05"
+},
+{
+"name": "Brahmagiri Eco tourism Center",
+"opening_hours": "Mo-Su 07:00-09:00",
+"tourism": "attraction",
+"id": "node/14380297485",
+"lat": 11.910826,
+"lon": 76.0002154,
+"edited": "2026-11-15"
+},
+{
+"fee": "yes",
+"name": "Kanthanpara Waterfalls",
+"natural": "water",
+"opening_hours": "Mo-Su 09:00-16:30",
+"tourism": "attraction",
+"id": "way/762820946",
+"lat": 11.5235522,
+"lon": 76.1528461,
+"edited": "2023-08-31"
+},
+{
+"amenity": "place_of_worship",
+"name": "St.Sebastians church chengome",
+"opening_hours": "24/7",
+"religion": "christian",
+"id": "way/802811297",
+"lat": 11.8906848,
+"lon": 75.7802152,
+"edited": "2023-03-31"
+},
+{
+"amenity": "place_of_worship",
+"name": "moorchilakkavu temple",
+"opening_hours": "24/7",
+"religion": "hindu",
+"id": "way/803246339",
+"lat": 11.89197,
+"lon": 75.8051454,
+"edited": "2021-01-14"
+},
+{
+"amenity": "place_of_worship",
+"name": "jadayattakavu",
+"opening_hours": "Mo-Fr 09:00-12:00,13:30-18:30; Sa 09:00-17:00; PH closed",
+"religion": "hindu",
+"id": "way/803336733",
+"lat": 11.7835979,
+"lon": 76.1654351,
+"edited": "2020-05-13"
+},
+{
+"amenity": "place_of_worship",
+"name": "Moyiloth Sree Maha Vishnu Kshetram",
+"opening_hours": "Mo-Su 06:00-08:30",
+"religion": "hindu",
+"id": "way/803400388",
+"lat": 11.5502558,
+"lon": 75.7466327,
+"edited": "2020-09-26"
+},
+{
+"amenity": "place_of_worship",
+"name": "St Joseph's church",
+"opening_hours": "24/7",
+"religion": "christian",
+"id": "way/804180242",
+"lat": 11.5570985,
+"lon": 76.1420965,
+"edited": "2020-05-15"
+},
+{
+"amenity": "place_of_worship",
+"name": "temple",
+"opening_hours": "Mo-Fr 09:00-12:00,13:30-18:30; Sa 09:00-17:00; PH closed",
+"religion": "hindu",
+"id": "way/804385355",
+"lat": 11.7802175,
+"lon": 76.1731034,
+"edited": "2020-05-15"
+},
+{
+"amenity": "place_of_worship",
+"name": "Seetha lava kusha temple",
+"opening_hours": "Mo-Fr 09:00-12:00,13:30-18:30; Sa 09:00-17:00; PH open",
+"religion": "hindu",
+"id": "way/804586165",
+"lat": 11.7927567,
+"lon": 76.1687216,
+"edited": "2020-05-16"
+},
+{
+"name": "Karapuzha Dam",
+"opening_hours": "09:00-18:00",
+"waterway": "dam",
+"wikidata": "Q12060960",
+"wikipedia": "en:Karapuzha Dam",
+"id": "way/810414624",
+"lat": 11.6181128,
+"lon": 76.1739816,
+"edited": "2023-08-31"
+},
+{
+"amenity": "marketplace",
+"description": "Fish, Beef, Mutton and Chicken",
+"name": "Fresh To Home",
+"opening_hours": "Mo-Su 06:00-20:00",
+"id": "way/989290417",
+"lat": 11.7498556,
+"lon": 76.0183521,
+"edited": "2021-11-03"
+},
+{
+"name": "Pazhassi Raja Landscape Museum",
+"opening_hours": "Mo-Su 09:00-17:30",
+"tourism": "museum",
+"id": "way/994985944",
+"lat": 11.817939,
+"lon": 76.2174341,
+"edited": "2022-07-12"
+},
+{
+"name": "Enna Ooru Tribal Heritage Village",
+"opening_hours": "Mo-Su 09:00-17:00",
+"tourism": "theme_park",
+"website": "https://enooru.co.in/",
+"id": "way/1154334820",
+"lat": 11.5290507,
+"lon": 76.0161048,
+"edited": "2024-11-21"
+}
+]
+}

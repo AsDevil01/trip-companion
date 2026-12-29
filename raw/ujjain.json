@@ -1,0 +1,3363 @@
+{
+"place": "Ujjain",
+"on": "2026-12-29",
+"pages": [
+"Indore",
+"Ujjain"
+],
+"voyage": [
+{
+"name": "Regional Park",
+"lat": "22.67750",
+"long": "75.85703",
+"hours": "9AM - 10PM",
+"content": "The most beautiful park in town. It was developed by Indore Development Authority on the banks of ancient pipliyapala lake. The park has been developed beautifully with estimated cost of ₹70 crores. The amazing light work in night and various new species of plants make  it most attractive. The park is divided in four parts, the lake having been renewed and fitted with five jet-fountains which in n",
+"kind": "do",
+"page": "Indore",
+"page_edit": "2026-11-20"
+}
+],
+"wikidata": [],
+"osm": [
+{
+"amenity": "marketplace",
+"name": "Night market",
+"opening_hours": "Mo-Su 18:00-23:00",
+"id": "node/11462729170",
+"lat": 23.1899782,
+"lon": 75.7621353,
+"edited": "2025-04-16"
+},
+{
+"leisure": "park",
+"name": "Sai temple",
+"opening_hours": "sunrise-sunset",
+"id": "way/813033676",
+"lat": 23.1596006,
+"lon": 75.780987,
+"edited": "2020-06-05"
+},
+{
+"leisure": "park",
+"name": "DD Garden",
+"opening_hours": "Mo-Su 10:00-22:00",
+"id": "node/10895503079",
+"lat": 22.6882372,
+"lon": 75.862064,
+"edited": "2023-05-14"
+},
+{
+"name": "Kamla Nehru Prani Sangralaya",
+"opening_hours": "Tu-Su 09:00-18:00",
+"tourism": "zoo",
+"id": "node/11690381779",
+"lat": 22.7042532,
+"lon": 75.8778515,
+"edited": "2025-07-21"
+},
+{
+"access": "yes",
+"fee": "no",
+"leisure": "garden",
+"name": "FH sector garden",
+"id": "node/12595902393",
+"lat": 22.7562549,
+"lon": 75.8857209,
+"edited": "2025-02-17"
+},
+{
+"leisure": "park",
+"name": "Holkar Cricket Stadium",
+"opening_hours": "Mo-Sa 12:00-19:00",
+"id": "way/191824828",
+"lat": 22.7242537,
+"lon": 75.8796619,
+"edited": "2023-02-03"
+},
+{
+"fee": "yes",
+"historic": "monument",
+"name": "Rajwada Palace",
+"opening_hours": "Mo-Sa 11:00-19:00; PH closed",
+"wikidata": "Q7286493",
+"wikipedia": "en:Rajwada",
+"id": "way/191830230",
+"lat": 22.718016,
+"lon": 75.8547632,
+"edited": "2026-06-05"
+},
+{
+"leisure": "park",
+"name": "Sardar Gokul Singh Udhyan",
+"opening_hours": "24/7",
+"id": "way/192119566",
+"lat": 22.6919298,
+"lon": 75.8601405,
+"edited": "2025-05-29"
+},
+{
+"leisure": "park",
+"name": "Ramesh Sharma Udhyan",
+"opening_hours": "Mo-Su 06:00-09:00,17:00-21:00",
+"id": "way/192119571",
+"lat": 22.6916494,
+"lon": 75.8640782,
+"edited": "2025-05-29"
+},
+{
+"leisure": "park",
+"name": "Sitlamata Mandir Ground",
+"opening_hours": "24/7",
+"id": "way/370134241",
+"lat": 22.7304099,
+"lon": 75.8257647,
+"edited": "2019-07-11"
+},
+{
+"leisure": "park",
+"name": "Gulab Bagh Park",
+"opening_hours": "24/7",
+"id": "way/669975849",
+"lat": 22.7684158,
+"lon": 75.9073117,
+"edited": "2019-02-12"
+},
+{
+"leisure": "park",
+"name": "Dindayal Upadhyay Garden",
+"opening_hours": "24/7",
+"id": "way/669975851",
+"lat": 22.7552121,
+"lon": 75.8897527,
+"edited": "2026-01-17"
+},
+{
+"leisure": "park",
+"name": "Chartered Accountants Udyaan",
+"opening_hours": "Mo-Fr 08:00-18:00",
+"id": "way/669976540",
+"lat": 22.7650275,
+"lon": 75.8844459,
+"edited": "2019-02-13"
+},
+{
+"leisure": "park",
+"name": "Atal Khel Parisar",
+"opening_hours": "24/7",
+"id": "way/669978212",
+"lat": 22.7635733,
+"lon": 75.8944881,
+"edited": "2019-02-12"
+},
+{
+"leisure": "park",
+"name": "Chikitsak Nagar Garden",
+"opening_hours": "24/7",
+"id": "way/669978291",
+"lat": 22.754606,
+"lon": 75.9059197,
+"edited": "2019-02-12"
+},
+{
+"leisure": "park",
+"name": "Bombay Hospital Park",
+"opening_hours": "24/7",
+"id": "way/669978292",
+"lat": 22.7562001,
+"lon": 75.9039322,
+"edited": "2019-02-12"
+},
+{
+"leisure": "park",
+"name": "Radha Krishna Vatika",
+"opening_hours": "24/7",
+"id": "way/669978798",
+"lat": 22.754321,
+"lon": 75.8926602,
+"edited": "2019-02-12"
+},
+{
+"leisure": "park",
+"name": "Sant Shiromani Balinathji Maharaj Udyaan",
+"opening_hours": "Mo-Su 05:00-10:00,17:00-22:30",
+"id": "way/669982265",
+"lat": 22.7665301,
+"lon": 75.8927031,
+"edited": "2021-12-08"
+},
+{
+"leisure": "park",
+"name": "CJRM Ground",
+"opening_hours": "24/7",
+"id": "way/669982897",
+"lat": 22.7613202,
+"lon": 75.8779563,
+"edited": "2019-02-12"
+},
+{
+"leisure": "park",
+"name": "Vaishnav Dham Mandir Garden",
+"opening_hours": "24/7",
+"id": "way/669983378",
+"lat": 22.7548027,
+"lon": 75.8877035,
+"edited": "2019-02-12"
+},
+{
+"leisure": "park",
+"name": "Navgrah Vatika Udyaan",
+"opening_hours": "24/7",
+"id": "way/670223259",
+"lat": 22.7665096,
+"lon": 75.8985195,
+"edited": "2019-02-13"
+},
+{
+"leisure": "park",
+"name": "Rahwasi Sangh Udyaan",
+"opening_hours": "Mo-Su 10:00-21:00",
+"id": "way/670223501",
+"lat": 22.7561977,
+"lon": 75.8856019,
+"edited": "2019-10-02"
+},
+{
+"leisure": "park",
+"name": "Chhatpuja Maidaan",
+"opening_hours": "Mo-Fr 06:00-22:00",
+"id": "way/670224179",
+"lat": 22.7535461,
+"lon": 75.8887495,
+"edited": "2019-02-13"
+},
+{
+"leisure": "park",
+"name": "Satya Sai Nagar Garden",
+"opening_hours": "24/7",
+"id": "way/670224304",
+"lat": 22.7652315,
+"lon": 75.9027412,
+"edited": "2019-02-13"
+},
+{
+"leisure": "park",
+"name": "Scheme Number 94 Park",
+"opening_hours": "24/7",
+"id": "way/670224318",
+"lat": 22.7606758,
+"lon": 75.9049688,
+"edited": "2019-02-13"
+},
+{
+"leisure": "park",
+"name": "Tulsi Park",
+"opening_hours": "24/7",
+"id": "way/670224319",
+"lat": 22.7613015,
+"lon": 75.9028727,
+"edited": "2019-02-13"
+},
+{
+"leisure": "park",
+"name": "Chandra Shekhar Azaad Udyaan",
+"opening_hours": "24/7",
+"id": "way/670224582",
+"lat": 22.7573757,
+"lon": 75.889992,
+"edited": "2023-02-03"
+},
+{
+"leisure": "park",
+"name": "Gurunanak Udyaan",
+"opening_hours": "Mo-Su 06:00-20:00",
+"id": "way/670225528",
+"lat": 22.7597033,
+"lon": 75.883305,
+"edited": "2019-02-13"
+},
+{
+"fee": "yes",
+"leisure": "park",
+"name": "Meghdhoot Upwan",
+"opening_hours": "Mo-Su 10:00-22:00",
+"id": "way/670225852",
+"lat": 22.751231,
+"lon": 75.8863717,
+"edited": "2025-02-19"
+},
+{
+"leisure": "park",
+"name": "Anurag Nagar Park",
+"opening_hours": "24/7",
+"id": "way/670226513",
+"lat": 22.7634039,
+"lon": 75.9029223,
+"edited": "2019-02-13"
+},
+{
+"leisure": "park",
+"name": "Mansarovar Nagar Park",
+"opening_hours": "24/7",
+"id": "way/670226799",
+"lat": 22.7600426,
+"lon": 75.9084597,
+"edited": "2019-02-13"
+},
+{
+"leisure": "park",
+"name": "Colony Park",
+"opening_hours": "Mo-Su 8:00-22:00",
+"id": "way/670227848",
+"lat": 22.7592474,
+"lon": 75.8854156,
+"edited": "2019-02-13"
+},
+{
+"leisure": "park",
+"name": "Nagar Nigam Park",
+"opening_hours": "24/7",
+"id": "way/670228752",
+"lat": 22.7570656,
+"lon": 75.891451,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Anurag Nagar Garden",
+"opening_hours": "24/7",
+"id": "way/670228753",
+"lat": 22.7618853,
+"lon": 75.9034599,
+"edited": "2019-02-13"
+},
+{
+"leisure": "park",
+"name": "Gitanjali Vatika",
+"opening_hours": "Mo-Su 05:00-22:00",
+"id": "way/670228754",
+"lat": 22.758869,
+"lon": 75.881871,
+"edited": "2019-02-13"
+},
+{
+"leisure": "park",
+"name": "Basant Vihar Park",
+"opening_hours": "24/7",
+"id": "way/670229610",
+"lat": 22.75727,
+"lon": 75.901661,
+"edited": "2019-02-13"
+},
+{
+"leisure": "park",
+"name": "Pathak Udyaan",
+"opening_hours": "24/7",
+"id": "way/670230324",
+"lat": 22.7594988,
+"lon": 75.8844031,
+"edited": "2019-02-13"
+},
+{
+"leisure": "park",
+"name": "Shanti Nagar Main Garden",
+"opening_hours": "24/7",
+"id": "way/670230325",
+"lat": 22.7597088,
+"lon": 75.9030195,
+"edited": "2019-02-13"
+},
+{
+"leisure": "park",
+"name": "Bharat Mata Mandir Park",
+"opening_hours": "Mo-Su 06:00-12:00,17:00-22:00",
+"id": "way/670231243",
+"lat": 22.7543797,
+"lon": 75.8786724,
+"edited": "2021-12-09"
+},
+{
+"leisure": "park",
+"name": "Parshuram Udhyaan",
+"opening_hours": "Mo-Su 06:00-09:00,17:00-21:00",
+"id": "way/670232464",
+"lat": 22.7566825,
+"lon": 75.8790815,
+"edited": "2021-12-09"
+},
+{
+"leisure": "park",
+"name": "Chikatsak Nagar Park",
+"opening_hours": "Mo-Su 05:00-10:00,16:00-21:00",
+"id": "way/670232470",
+"lat": 22.755719,
+"lon": 75.9054295,
+"edited": "2019-03-04"
+},
+{
+"leisure": "park",
+"name": "Veena Nagar Garden",
+"opening_hours": "24/7",
+"id": "way/670232842",
+"lat": 22.7586976,
+"lon": 75.9072652,
+"edited": "2019-02-13"
+},
+{
+"leisure": "park",
+"name": "Rajesh Joshi Garden",
+"opening_hours": "Mo-Su 08:00-16:00",
+"id": "way/670235675",
+"lat": 22.7599867,
+"lon": 75.8821862,
+"edited": "2019-10-02"
+},
+{
+"leisure": "park",
+"name": "Shree Krishna Vatika",
+"opening_hours": "Mo-Su 10:00-21:00",
+"id": "way/670236899",
+"lat": 22.7573701,
+"lon": 75.8817423,
+"edited": "2019-02-13"
+},
+{
+"leisure": "park",
+"name": "Gokul Udhyan",
+"opening_hours": "24/7",
+"id": "way/670239056",
+"lat": 22.7551564,
+"lon": 75.8821698,
+"edited": "2019-02-13"
+},
+{
+"leisure": "park",
+"name": "Mahalakshmi Nagar Park",
+"opening_hours": "24/7",
+"id": "way/670239215",
+"lat": 22.7561692,
+"lon": 75.9086662,
+"edited": "2019-02-13"
+},
+{
+"leisure": "park",
+"name": "Nagar Nigam Park",
+"opening_hours": "24/7",
+"id": "way/670239399",
+"lat": 22.7552306,
+"lon": 75.8897701,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Residents Welfare Association",
+"opening_hours": "Mo-Su 8:00-22:00",
+"id": "way/670240421",
+"lat": 22.7595652,
+"lon": 75.8872532,
+"edited": "2019-02-13"
+},
+{
+"leisure": "park",
+"name": "Playing Ground",
+"opening_hours": "Mo-Su 06:00-18:00",
+"id": "way/670240495",
+"lat": 22.7602788,
+"lon": 75.8767171,
+"edited": "2019-02-13"
+},
+{
+"leisure": "park",
+"name": "Anurag Nagar Park",
+"opening_hours": "24/7",
+"id": "way/670240595",
+"lat": 22.7601291,
+"lon": 75.9006592,
+"edited": "2019-02-13"
+},
+{
+"leisure": "park",
+"name": "Ambedkar Garden",
+"opening_hours": "Mo-Su 06:00-12:00,15:00-22:00",
+"id": "way/670240724",
+"lat": 22.7487154,
+"lon": 75.8826475,
+"edited": "2025-08-26"
+},
+{
+"leisure": "park",
+"name": "Ekta Mandal Park",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/670242280",
+"lat": 22.7561532,
+"lon": 75.8827427,
+"edited": "2019-02-13"
+},
+{
+"leisure": "park",
+"name": "Suyash Vihar Udyan 1",
+"opening_hours": "Mo-Su 06:00-12:00,15:00-22:00",
+"id": "way/670243133",
+"lat": 22.7506373,
+"lon": 75.880668,
+"edited": "2021-12-19"
+},
+{
+"leisure": "park",
+"name": "Suyash Vihar Garden 2",
+"opening_hours": "Mo-Su 06:00-12:00,15:00-22:00",
+"id": "way/670243427",
+"lat": 22.7512187,
+"lon": 75.8807317,
+"edited": "2021-12-19"
+},
+{
+"leisure": "park",
+"name": "Ma Vaishnav Dham Udyaan",
+"opening_hours": "24/7",
+"id": "way/670243716",
+"lat": 22.7680993,
+"lon": 75.8904326,
+"edited": "2019-02-13"
+},
+{
+"leisure": "park",
+"name": "IDA Public Park",
+"opening_hours": "24/7",
+"id": "way/670243717",
+"lat": 22.7701162,
+"lon": 75.8908967,
+"edited": "2019-02-13"
+},
+{
+"leisure": "park",
+"name": "Triveneshwar Mahadev Mandir",
+"opening_hours": "24/7",
+"id": "way/670243718",
+"lat": 22.7647877,
+"lon": 75.8896536,
+"edited": "2019-02-13"
+},
+{
+"leisure": "park",
+"name": "Suyash Vihar udyaan 3",
+"opening_hours": "Mo-Su 06:00-12:00,15:00-22:00",
+"id": "way/670244170",
+"lat": 22.7517207,
+"lon": 75.8807968,
+"edited": "2021-12-19"
+},
+{
+"leisure": "park",
+"name": "Nagar Nigam Park",
+"opening_hours": "Mo-Su 17:00-21:00",
+"id": "way/670294477",
+"lat": 22.7585079,
+"lon": 75.8963066,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "BH Bhaiyu Maharaj Udhyan",
+"opening_hours": "Mo-Su 06:00-18:00",
+"id": "way/670425573",
+"lat": 22.7537855,
+"lon": 75.8791767,
+"edited": "2023-02-03"
+},
+{
+"leisure": "park",
+"name": "Anand Park",
+"opening_hours": "24/7",
+"id": "way/670425574",
+"lat": 22.7549409,
+"lon": 75.8835229,
+"edited": "2019-02-14"
+},
+{
+"leisure": "park",
+"name": "Colony Park",
+"opening_hours": "24/7",
+"id": "way/670929045",
+"lat": 22.7493264,
+"lon": 75.8989486,
+"edited": "2019-02-16"
+},
+{
+"leisure": "park",
+"name": "Children's Park",
+"opening_hours": "24/7",
+"id": "way/671216422",
+"lat": 22.7373773,
+"lon": 75.8946028,
+"edited": "2019-02-18"
+},
+{
+"leisure": "park",
+"name": "Children's Park",
+"opening_hours": "24/7",
+"id": "way/671222850",
+"lat": 22.7474652,
+"lon": 75.89799,
+"edited": "2019-10-21"
+},
+{
+"leisure": "park",
+"name": "Ahinsa Garden",
+"opening_hours": "24/7",
+"id": "way/671268197",
+"lat": 22.7388543,
+"lon": 75.8874406,
+"edited": "2019-02-18"
+},
+{
+"leisure": "park",
+"name": "Colonel Bist Park",
+"opening_hours": "\"Mo-Su 5:30-10:00; Mo-Su 17:00-20:00\"",
+"id": "way/671277258",
+"lat": 22.7382289,
+"lon": 75.890047,
+"edited": "2019-02-18"
+},
+{
+"leisure": "park",
+"name": "Shree Vardhman Vidyasagar Vatika",
+"opening_hours": "Mo-Su 08:00-20:00",
+"id": "way/671292466",
+"lat": 22.7352035,
+"lon": 75.8974965,
+"edited": "2019-02-18"
+},
+{
+"leisure": "park",
+"name": "Shree Nagar Extension Garden",
+"opening_hours": "Mo-Su 08:30-10:30,15:30-20:30",
+"id": "way/671296653",
+"lat": 22.7320611,
+"lon": 75.8964876,
+"edited": "2021-12-10"
+},
+{
+"leisure": "park",
+"name": "Anoop Nagar Rahwasi Sangh Udyaan",
+"opening_hours": "Mo-Su 05:30-10:30,15:30-20:30",
+"id": "way/671299076",
+"lat": 22.7311922,
+"lon": 75.8932587,
+"edited": "2021-12-10"
+},
+{
+"leisure": "park",
+"name": "Maa Narmade Har Udhyan",
+"opening_hours": "24/7",
+"id": "way/671300449",
+"lat": 22.7476162,
+"lon": 75.8803341,
+"edited": "2019-10-21"
+},
+{
+"leisure": "park",
+"name": "Ravi Nagar Udyaan",
+"opening_hours": "Mo-Su 06:00-11:00,17:00-21:00",
+"id": "way/671300610",
+"lat": 22.7295711,
+"lon": 75.8961578,
+"edited": "2021-12-10"
+},
+{
+"leisure": "park",
+"name": "Bajrang Nagar Garden",
+"opening_hours": "24/7",
+"id": "way/671302034",
+"lat": 22.7469613,
+"lon": 75.8802027,
+"edited": "2019-02-18"
+},
+{
+"leisure": "park",
+"name": "Shreeji Mandir Garden",
+"opening_hours": "Mo-Su 06:30-21:30",
+"id": "way/671302858",
+"lat": 22.727472,
+"lon": 75.896666,
+"edited": "2019-02-18"
+},
+{
+"leisure": "park",
+"name": "Bajrang Nagar Park",
+"opening_hours": "24/7",
+"id": "way/671302970",
+"lat": 22.7459481,
+"lon": 75.8846578,
+"edited": "2019-02-18"
+},
+{
+"leisure": "park",
+"name": "Balaji Mandir Garden",
+"opening_hours": "24/7",
+"id": "way/671303219",
+"lat": 22.7304343,
+"lon": 75.9031483,
+"edited": "2019-02-18"
+},
+{
+"leisure": "park",
+"name": "P. Pu. Sadhvi Maa Kankashvari Devi Udhyan",
+"opening_hours": "24/7",
+"id": "way/671303958",
+"lat": 22.7465956,
+"lon": 75.8834106,
+"edited": "2019-02-18"
+},
+{
+"leisure": "park",
+"name": "Sheetal Nagar Udyaan",
+"opening_hours": "24/7",
+"id": "way/671304871",
+"lat": 22.7289861,
+"lon": 75.9011118,
+"edited": "2019-02-18"
+},
+{
+"leisure": "park",
+"name": "Vishvakarma Suman Vatika",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/671304953",
+"lat": 22.7470123,
+"lon": 75.8732517,
+"edited": "2019-10-21"
+},
+{
+"leisure": "park",
+"name": "Shitla Mata Mandir Garden",
+"opening_hours": "24/7",
+"id": "way/671304973",
+"lat": 22.7448114,
+"lon": 75.8813037,
+"edited": "2019-02-18"
+},
+{
+"leisure": "park",
+"name": "Vrindavan Udyaan",
+"opening_hours": "Mo-Su 06:00-21:30",
+"id": "way/671306704",
+"lat": 22.7273483,
+"lon": 75.8919588,
+"edited": "2019-02-18"
+},
+{
+"leisure": "park",
+"name": "Regency Garden",
+"opening_hours": "Mo-Su 10:00-18:00",
+"id": "way/671306920",
+"lat": 22.7279963,
+"lon": 75.8988059,
+"edited": "2019-02-18"
+},
+{
+"leisure": "park",
+"name": "Doctor Rekha Gandhi Udyaan",
+"opening_hours": "Mo-Su 05:00-22:00",
+"id": "way/671307304",
+"lat": 22.7286539,
+"lon": 75.893334,
+"edited": "2019-10-28"
+},
+{
+"leisure": "park",
+"name": "IDA Park",
+"opening_hours": "24/7",
+"id": "way/671307682",
+"lat": 22.747094,
+"lon": 75.8773609,
+"edited": "2019-10-21"
+},
+{
+"leisure": "park",
+"name": "IDA Park",
+"opening_hours": "24/7",
+"id": "way/671307921",
+"lat": 22.7463828,
+"lon": 75.8785826,
+"edited": "2019-10-21"
+},
+{
+"leisure": "park",
+"name": "Chandra Lok Colony Udyaan",
+"opening_hours": "Mo-Su 06:30-10:30,17:00-22:00",
+"id": "way/671307922",
+"lat": 22.7284619,
+"lon": 75.8987086,
+"edited": "2025-07-12"
+},
+{
+"leisure": "park",
+"name": "Baikunth Dham Garden Number 1",
+"opening_hours": "Mo-Su 05:00-20:00",
+"id": "way/671309853",
+"lat": 22.7273124,
+"lon": 75.8950111,
+"edited": "2019-02-18"
+},
+{
+"leisure": "park",
+"name": "Vaikunth Dham Udyaan Number 2",
+"opening_hours": "Mo-Su 06:00-10:00,18:00-22:00",
+"id": "way/671310957",
+"lat": 22.7282411,
+"lon": 75.8959865,
+"edited": "2025-07-12"
+},
+{
+"leisure": "park",
+"name": "Radhe Nagar Park",
+"opening_hours": "24/7",
+"id": "way/671311717",
+"lat": 22.7405846,
+"lon": 75.8876202,
+"edited": "2019-02-18"
+},
+{
+"leisure": "park",
+"name": "Chandra Lok Colony Garden Number 2",
+"opening_hours": "Mo-Su 06:00-20:00",
+"id": "way/671311718",
+"lat": 22.7270833,
+"lon": 75.8978615,
+"edited": "2025-07-10"
+},
+{
+"leisure": "park",
+"name": "Ravidas Udyaan",
+"opening_hours": "24/7",
+"id": "way/671312501",
+"lat": 22.7328119,
+"lon": 75.884757,
+"edited": "2019-02-18"
+},
+{
+"leisure": "park",
+"name": "Gokul Udhyan",
+"opening_hours": "24/7",
+"id": "way/671312502",
+"lat": 22.7401084,
+"lon": 75.8851574,
+"edited": "2019-02-18"
+},
+{
+"leisure": "park",
+"name": "Shree Mahavir Garden",
+"opening_hours": "Mo-Su 06:00-21:00",
+"id": "way/671312651",
+"lat": 22.7348862,
+"lon": 75.8962451,
+"edited": "2019-02-18"
+},
+{
+"leisure": "park",
+"name": "Triveni Udhyan",
+"opening_hours": "24/7",
+"id": "way/671312783",
+"lat": 22.7396415,
+"lon": 75.8832254,
+"edited": "2019-02-18"
+},
+{
+"leisure": "park",
+"name": "Kalpana Lok Garden",
+"opening_hours": "Mo-Su 06:00-21:00",
+"id": "way/671313236",
+"lat": 22.728265,
+"lon": 75.8972025,
+"edited": "2019-02-18"
+},
+{
+"leisure": "park",
+"name": "Suniket Garden",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/671314133",
+"lat": 22.7308291,
+"lon": 75.898207,
+"edited": "2019-02-18"
+},
+{
+"leisure": "park",
+"name": "Rajendra Dharkar Udhyan",
+"opening_hours": "24/7",
+"id": "way/671315871",
+"lat": 22.7373812,
+"lon": 75.8885897,
+"edited": "2024-10-10"
+},
+{
+"leisure": "park",
+"name": "General Vedhya Udhyan",
+"opening_hours": "24/7",
+"id": "way/671319240",
+"lat": 22.736728,
+"lon": 75.8870664,
+"edited": "2024-10-10"
+},
+{
+"leisure": "park",
+"name": "Swargiya Shree Rajesh Joshi Udyaan",
+"opening_hours": "24/7",
+"id": "way/671335255",
+"lat": 22.7485289,
+"lon": 75.8709309,
+"edited": "2019-10-21"
+},
+{
+"leisure": "park",
+"name": "Ahilya Mata Colony Udhyan",
+"opening_hours": "24/7",
+"id": "way/671514518",
+"lat": 22.7300505,
+"lon": 75.8725664,
+"edited": "2019-02-19"
+},
+{
+"leisure": "park",
+"name": "Jaay Builders Colony Udhyan",
+"opening_hours": "24/7",
+"id": "way/671514519",
+"lat": 22.7290412,
+"lon": 75.8726496,
+"edited": "2019-02-19"
+},
+{
+"leisure": "park",
+"name": "Public Park",
+"opening_hours": "24/7",
+"id": "way/671537445",
+"lat": 22.7298545,
+"lon": 75.8828903,
+"edited": "2019-02-19"
+},
+{
+"leisure": "park",
+"name": "Motibaba Garden",
+"opening_hours": "Mo-Su 05:00-12:00,15:00-22:00",
+"id": "way/671599245",
+"lat": 22.7398635,
+"lon": 75.8758213,
+"edited": "2019-03-04"
+},
+{
+"leisure": "park",
+"name": "Jay Girnaari Udyaan",
+"opening_hours": "Mo-Su 6:00-22:00",
+"id": "way/671627339",
+"lat": 22.7484606,
+"lon": 75.8736929,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Kankeshwari Infotech Udyaan",
+"opening_hours": "24/7",
+"id": "way/671637867",
+"lat": 22.7447242,
+"lon": 75.8758118,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Ayodhya Nagri Udyaan",
+"opening_hours": "Mo-Su 5:00-18:00",
+"id": "way/671649126",
+"lat": 22.7411189,
+"lon": 75.875032,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Shivam Garden",
+"opening_hours": "Mo-Su 09:00-23:00",
+"id": "way/671750761",
+"lat": 22.7420371,
+"lon": 75.8945263,
+"edited": "2019-02-20"
+},
+{
+"leisure": "park",
+"name": "Lions Citizen Udhyan",
+"opening_hours": "24/7",
+"id": "way/671799482",
+"lat": 22.7323104,
+"lon": 75.8900269,
+"edited": "2019-02-20"
+},
+{
+"leisure": "park",
+"name": "Public Park",
+"opening_hours": "24/7",
+"id": "way/671799484",
+"lat": 22.7282613,
+"lon": 75.8820172,
+"edited": "2019-02-20"
+},
+{
+"leisure": "park",
+"name": "Keshav Vatika",
+"opening_hours": "24/7",
+"id": "way/671799485",
+"lat": 22.7317655,
+"lon": 75.8777994,
+"edited": "2019-02-20"
+},
+{
+"leisure": "park",
+"name": "M Sector Udyaan",
+"opening_hours": "Mo-Su 6:00-24:00",
+"id": "way/671879424",
+"lat": 22.7394429,
+"lon": 75.8749187,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Geeta Nagar Garden",
+"opening_hours": "Mo-Su 08:00-22:00",
+"id": "way/673643641",
+"lat": 22.7131936,
+"lon": 75.8943527,
+"edited": "2019-02-28"
+},
+{
+"leisure": "park",
+"name": "Paricharika Nagar Chota Udhyaan",
+"opening_hours": "24/7",
+"id": "way/673643642",
+"lat": 22.7137379,
+"lon": 75.8961317,
+"edited": "2019-02-28"
+},
+{
+"leisure": "park",
+"name": "Bakhtawar Park",
+"opening_hours": "24/7",
+"id": "way/673643643",
+"lat": 22.71503,
+"lon": 75.8955703,
+"edited": "2019-02-28"
+},
+{
+"leisure": "park",
+"name": "Krishi Vihar Udhyaan",
+"opening_hours": "24/7",
+"id": "way/673643644",
+"lat": 22.7155131,
+"lon": 75.8967262,
+"edited": "2019-02-28"
+},
+{
+"leisure": "park",
+"name": "Girdhar Nagar Udhyaan",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/673643645",
+"lat": 22.7145871,
+"lon": 75.8969276,
+"edited": "2019-02-28"
+},
+{
+"leisure": "park",
+"name": "Children's Park",
+"opening_hours": "24/7",
+"id": "way/673643646",
+"lat": 22.7122718,
+"lon": 75.902107,
+"edited": "2019-10-23"
+},
+{
+"leisure": "park",
+"name": "Tirupati Garden",
+"opening_hours": "Mo-Su 05:00-11:00,17:00-22:30",
+"id": "way/673645854",
+"lat": 22.7151179,
+"lon": 75.8931704,
+"edited": "2021-12-10"
+},
+{
+"leisure": "park",
+"name": "Vandana Nagar Park",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/673647400",
+"lat": 22.7150643,
+"lon": 75.8987404,
+"edited": "2019-02-28"
+},
+{
+"leisure": "park",
+"name": "Baktawar Ram Nagar Bada Bagicha",
+"opening_hours": "24/7",
+"id": "way/673648976",
+"lat": 22.7163123,
+"lon": 75.8966305,
+"edited": "2019-02-28"
+},
+{
+"leisure": "park",
+"name": "Swargiya Shri Shankarlal Ji Pachori Udhyaan",
+"opening_hours": "24/7",
+"id": "way/673650522",
+"lat": 22.7162548,
+"lon": 75.8975023,
+"edited": "2019-02-28"
+},
+{
+"leisure": "park",
+"name": "Padmavati Garden",
+"opening_hours": "24/7",
+"id": "way/673660819",
+"lat": 22.7130454,
+"lon": 75.8928666,
+"edited": "2019-02-28"
+},
+{
+"leisure": "park",
+"name": "Shri Swami Vivekanand Park",
+"opening_hours": "Mo-Su 06:00-09:00,17:00-21:00",
+"id": "way/673664851",
+"lat": 22.7163958,
+"lon": 75.9024677,
+"edited": "2022-07-04"
+},
+{
+"leisure": "park",
+"name": "Kanchan Bagh Park 1",
+"opening_hours": "Mo-Su 5:00-21:00",
+"id": "way/673791926",
+"lat": 22.7192898,
+"lon": 75.8827373,
+"edited": "2019-03-01"
+},
+{
+"leisure": "park",
+"name": "Ratlam Kothi udhyan 2",
+"opening_hours": "24/7",
+"id": "way/673792750",
+"lat": 22.7172791,
+"lon": 75.882964,
+"edited": "2019-03-01"
+},
+{
+"leisure": "park",
+"name": "Lala Ram Nagar Park",
+"opening_hours": "24/7",
+"id": "way/673795656",
+"lat": 22.7151933,
+"lon": 75.8914566,
+"edited": "2019-03-01"
+},
+{
+"leisure": "park",
+"name": "Lalaram Garden",
+"opening_hours": "24/7",
+"id": "way/673879023",
+"lat": 22.714696,
+"lon": 75.8891102,
+"edited": "2019-03-01"
+},
+{
+"leisure": "park",
+"name": "Seva Sardar Nagar Udhyan",
+"opening_hours": "24/7",
+"id": "way/673879027",
+"lat": 22.7176019,
+"lon": 75.8895012,
+"edited": "2019-03-01"
+},
+{
+"leisure": "park",
+"name": "Ratlam Kothi Udhyan",
+"opening_hours": "24/7",
+"id": "way/673879029",
+"lat": 22.716731,
+"lon": 75.8814941,
+"edited": "2019-03-01"
+},
+{
+"leisure": "park",
+"name": "Kanchan Bagh 2",
+"opening_hours": "24/7",
+"id": "way/673879030",
+"lat": 22.7187128,
+"lon": 75.8817328,
+"edited": "2019-03-01"
+},
+{
+"leisure": "park",
+"name": "kanchan bagh 3",
+"opening_hours": "\"Mo-Su 6:00-10:00; Mo-Su 17:00-21:00\"",
+"id": "way/673879031",
+"lat": 22.7193907,
+"lon": 75.8815102,
+"edited": "2019-03-01"
+},
+{
+"leisure": "park",
+"name": "C K Naydu Park",
+"opening_hours": "Mo-Su 06:00-20:00",
+"id": "way/673879672",
+"lat": 22.722749,
+"lon": 75.8879357,
+"edited": "2019-10-28"
+},
+{
+"leisure": "park",
+"name": "Saket Nagar Bagicha",
+"opening_hours": "24/7",
+"id": "way/673933549",
+"lat": 22.7223181,
+"lon": 75.8983014,
+"edited": "2019-03-01"
+},
+{
+"leisure": "park",
+"name": "Public Park",
+"opening_hours": "24/7",
+"id": "way/673933550",
+"lat": 22.7225587,
+"lon": 75.8923818,
+"edited": "2019-03-01"
+},
+{
+"leisure": "park",
+"name": "Saket Garden",
+"opening_hours": "Mo-Su 05:00-14:00,16:30-22:00",
+"id": "way/673933551",
+"lat": 22.7242355,
+"lon": 75.8974673,
+"edited": "2021-12-10"
+},
+{
+"leisure": "park",
+"name": "Gulmohar Bagicha",
+"opening_hours": "24/7",
+"id": "way/673933552",
+"lat": 22.7235483,
+"lon": 75.900507,
+"edited": "2019-03-01"
+},
+{
+"leisure": "park",
+"name": "Manishpuri Udyaan",
+"opening_hours": "24/7",
+"id": "way/673933553",
+"lat": 22.7264573,
+"lon": 75.9007664,
+"edited": "2025-07-02"
+},
+{
+"leisure": "park",
+"name": "Gulmarg Colony Udyaan",
+"opening_hours": "24/7",
+"id": "way/673937039",
+"lat": 22.7224103,
+"lon": 75.9016161,
+"edited": "2019-03-01"
+},
+{
+"leisure": "park",
+"name": "Gulmohar Garden",
+"opening_hours": "Mo-Su 06:00-11:00,16:00-19:00",
+"id": "way/673939999",
+"lat": 22.7212772,
+"lon": 75.8998861,
+"edited": "2021-12-10"
+},
+{
+"leisure": "park",
+"name": "Sameer Chitnis Ekaant Park",
+"opening_hours": "Mo-Su 05:30-10:30,16:30-21:30",
+"id": "way/673943691",
+"lat": 22.7245942,
+"lon": 75.8984704,
+"edited": "2021-12-10"
+},
+{
+"leisure": "park",
+"name": "Lions Udyaan",
+"opening_hours": "24/7",
+"id": "way/673946133",
+"lat": 22.7248274,
+"lon": 75.9023296,
+"edited": "2019-03-01"
+},
+{
+"leisure": "park",
+"name": "Patrakar Colony Garden",
+"opening_hours": "24/7",
+"id": "way/673947736",
+"lat": 22.7224072,
+"lon": 75.8955268,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Late Shree Sharad Chandra Kemkar Udyaan",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/674105240",
+"lat": 22.7229093,
+"lon": 75.8748567,
+"edited": "2023-02-06"
+},
+{
+"leisure": "park",
+"name": "Nehru Park",
+"opening_hours": "Mo-Su 04:00-22:00",
+"id": "way/674186946",
+"lat": 22.7227394,
+"lon": 75.8709222,
+"edited": "2022-07-04"
+},
+{
+"leisure": "park",
+"name": "Residency Garden",
+"opening_hours": "Mo-Su 05:00-10:30,16:00-22:00",
+"id": "way/674284914",
+"lat": 22.7067667,
+"lon": 75.880782,
+"edited": "2021-12-10"
+},
+{
+"leisure": "park",
+"name": "Yeshwant Club",
+"opening_hours": "Mo-Su 07:00-24:00",
+"id": "way/674349198",
+"lat": 22.7239133,
+"lon": 75.8769894,
+"edited": "2023-02-03"
+},
+{
+"leisure": "park",
+"name": "Dravid Nagar Colony Park",
+"opening_hours": "24/7",
+"id": "way/674646308",
+"lat": 22.702906,
+"lon": 75.8376112,
+"edited": "2019-03-05"
+},
+{
+"leisure": "park",
+"name": "Sankat Mochan Hanuman Mandir Udhyan",
+"opening_hours": "24/7",
+"id": "way/674646309",
+"lat": 22.7030186,
+"lon": 75.8346125,
+"edited": "2019-03-05"
+},
+{
+"leisure": "park",
+"name": "Shiv Mandir Udhyan",
+"opening_hours": "Mo-Su 6:00-22:30",
+"id": "way/674646310",
+"lat": 22.7004799,
+"lon": 75.8309439,
+"edited": "2019-03-05"
+},
+{
+"leisure": "park",
+"name": "Shreenath Garden",
+"opening_hours": "24/7",
+"id": "way/674646311",
+"lat": 22.6965696,
+"lon": 75.8293694,
+"edited": "2019-03-05"
+},
+{
+"leisure": "park",
+"name": "Sales Tax Colony Government Garden",
+"opening_hours": "Mo-Su 6:00-22:00",
+"id": "way/674646320",
+"lat": 22.6993776,
+"lon": 75.8287807,
+"edited": "2019-03-05"
+},
+{
+"leisure": "park",
+"name": "Palsikar Gol Bagicha",
+"opening_hours": "Mo-Su 05:00-10:00,17:00-22:00",
+"id": "way/674669936",
+"lat": 22.7053718,
+"lon": 75.8579457,
+"edited": "2021-12-10"
+},
+{
+"leisure": "park",
+"name": "Vasudev Nagar Garden",
+"opening_hours": "Mo-Su 07:00-21:00",
+"id": "way/674678141",
+"lat": 22.7067318,
+"lon": 75.8540362,
+"edited": "2019-03-05"
+},
+{
+"leisure": "park",
+"name": "Shahid Bhagat Singh Udhyan",
+"opening_hours": "24/7",
+"id": "way/674680115",
+"lat": 22.7166094,
+"lon": 75.8432968,
+"edited": "2022-07-04"
+},
+{
+"leisure": "park",
+"name": "Mahesh Nagar Park",
+"opening_hours": "24/7",
+"id": "way/674680116",
+"lat": 22.717023,
+"lon": 75.8399802,
+"edited": "2019-03-05"
+},
+{
+"leisure": "park",
+"name": "Mahesh Nagar Udhyan",
+"opening_hours": "24/7",
+"id": "way/674680117",
+"lat": 22.7163401,
+"lon": 75.8393204,
+"edited": "2019-03-05"
+},
+{
+"leisure": "park",
+"name": "Butukeshwar Dutt Udhyan",
+"opening_hours": "24/7",
+"id": "way/674680118",
+"lat": 22.7141198,
+"lon": 75.8441031,
+"edited": "2019-03-05"
+},
+{
+"leisure": "park",
+"name": "D.R.P. Ground",
+"opening_hours": "24/7",
+"id": "way/674682057",
+"lat": 22.729821,
+"lon": 75.862598,
+"edited": "2019-03-05"
+},
+{
+"leisure": "park",
+"name": "Narayan Bagh",
+"opening_hours": "24/7",
+"id": "way/674683577",
+"lat": 22.7297988,
+"lon": 75.8562204,
+"edited": "2019-03-05"
+},
+{
+"leisure": "park",
+"name": "IDA PARK",
+"opening_hours": "24/7",
+"id": "way/674683745",
+"lat": 22.7107187,
+"lon": 75.8656114,
+"edited": "2019-03-05"
+},
+{
+"leisure": "park",
+"name": "Chhatribagh Garden Trikon",
+"opening_hours": "24/7",
+"id": "way/674685775",
+"lat": 22.7123789,
+"lon": 75.8492195,
+"edited": "2019-03-05"
+},
+{
+"leisure": "park",
+"name": "Sadhna Nagar Udyaan",
+"opening_hours": "24/7",
+"id": "way/674691643",
+"lat": 22.7255919,
+"lon": 75.8276743,
+"edited": "2019-03-05"
+},
+{
+"leisure": "park",
+"name": "Sukhdev Nagar Garden",
+"opening_hours": "24/7",
+"id": "way/674691648",
+"lat": 22.7279855,
+"lon": 75.8240869,
+"edited": "2019-03-05"
+},
+{
+"leisure": "park",
+"name": "Harsidhi Park",
+"opening_hours": "24/7",
+"id": "way/674698110",
+"lat": 22.7119725,
+"lon": 75.8572952,
+"edited": "2019-03-05"
+},
+{
+"leisure": "park",
+"name": "Ahilyapaltan Udyaan",
+"opening_hours": "24/7",
+"id": "way/674710859",
+"lat": 22.7245002,
+"lon": 75.8517364,
+"edited": "2019-03-05"
+},
+{
+"leisure": "park",
+"name": "Chiman Bagh Ground",
+"opening_hours": "24/7",
+"id": "way/674712829",
+"lat": 22.7260025,
+"lon": 75.8616418,
+"edited": "2019-03-05"
+},
+{
+"leisure": "park",
+"name": "Swargiya Veghraj Smriti Udyaan",
+"opening_hours": "24/7",
+"id": "way/674713040",
+"lat": 22.7156547,
+"lon": 75.8560293,
+"edited": "2019-03-05"
+},
+{
+"leisure": "park",
+"name": "Shree Lal Bahadur Shastri Football Club",
+"opening_hours": "24/7",
+"id": "way/674713647",
+"lat": 22.7271664,
+"lon": 75.8607439,
+"edited": "2022-06-25"
+},
+{
+"leisure": "park",
+"name": "Public Park Shree Krishna Nagar",
+"opening_hours": "24/7",
+"id": "way/674725160",
+"lat": 22.7270014,
+"lon": 75.8182339,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Vyankatesh Nagar Udyaan",
+"opening_hours": "24/7",
+"id": "way/674728570",
+"lat": 22.7261052,
+"lon": 75.8223736,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Vyankatesh Mahadev Mandir Udyaan",
+"opening_hours": "24/7",
+"id": "way/674732824",
+"lat": 22.7282723,
+"lon": 75.8231641,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Raj Mohalla Garden",
+"opening_hours": "24/7",
+"id": "way/674733895",
+"lat": 22.7147232,
+"lon": 75.8379807,
+"edited": "2019-07-14"
+},
+{
+"leisure": "park",
+"name": "Bhakt Mahaprasad Nagar Garden",
+"opening_hours": "24/7",
+"id": "way/674735037",
+"lat": 22.7123542,
+"lon": 75.8445038,
+"edited": "2019-03-05"
+},
+{
+"leisure": "park",
+"name": "Scheme No. 71 Park",
+"opening_hours": "24/7",
+"id": "way/674738309",
+"lat": 22.7043041,
+"lon": 75.8287297,
+"edited": "2019-03-05"
+},
+{
+"leisure": "park",
+"name": "Maharana Pratap Chouk Garden",
+"opening_hours": "24/7",
+"id": "way/674746898",
+"lat": 22.7046657,
+"lon": 75.8428619,
+"edited": "2019-07-01"
+},
+{
+"leisure": "park",
+"name": "Local Triangle Playground",
+"opening_hours": "24/7",
+"id": "way/674864100",
+"lat": 22.7264868,
+"lon": 75.8645815,
+"edited": "2019-03-06"
+},
+{
+"leisure": "park",
+"name": "Bhagwat Garden",
+"opening_hours": "24/7",
+"id": "way/674873527",
+"lat": 22.7217089,
+"lon": 75.8219317,
+"edited": "2019-03-06"
+},
+{
+"leisure": "park",
+"name": "Guru Bageecha",
+"opening_hours": "24/7",
+"id": "way/674934635",
+"lat": 22.7269871,
+"lon": 75.8482187,
+"edited": "2019-03-06"
+},
+{
+"leisure": "park",
+"name": "Siddheshwar Hanuman Mandir Udyaan",
+"opening_hours": "24/7",
+"id": "way/674937692",
+"lat": 22.727208,
+"lon": 75.8514822,
+"edited": "2019-03-06"
+},
+{
+"leisure": "park",
+"name": "Rajabhau Mahakal Udyaan",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/674939972",
+"lat": 22.7236819,
+"lon": 75.8560949,
+"edited": "2019-03-06"
+},
+{
+"leisure": "park",
+"name": "Anjani Nagar Udyaan",
+"opening_hours": "24/7",
+"id": "way/674943963",
+"lat": 22.7254534,
+"lon": 75.8250896,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Shikshak Nagar Udyaan",
+"opening_hours": "Mo-Su 05:00-10:30,18:00-23:00",
+"id": "way/674945337",
+"lat": 22.725274,
+"lon": 75.8264217,
+"edited": "2021-12-09"
+},
+{
+"leisure": "park",
+"name": "Daada Daadi Udyaan",
+"opening_hours": "24/7",
+"id": "way/674958770",
+"lat": 22.727336,
+"lon": 75.8310337,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Ganesh Mandir Udhyan",
+"opening_hours": "Mo-Su 6:00-22:30",
+"id": "way/674960692",
+"lat": 22.6984229,
+"lon": 75.836026,
+"edited": "2019-10-28"
+},
+{
+"leisure": "park",
+"name": "Shri Mahalaxmi Mandir Udhyan",
+"opening_hours": "Mo-Su 6:00-22:30",
+"id": "way/674960693",
+"lat": 22.6970571,
+"lon": 75.8382599,
+"edited": "2019-10-30"
+},
+{
+"leisure": "park",
+"name": "Vijay Udhyan",
+"opening_hours": "24/7",
+"id": "way/674960694",
+"lat": 22.6955285,
+"lon": 75.8375883,
+"edited": "2025-05-14"
+},
+{
+"leisure": "park",
+"name": "Shiv Malhari Martand Mandir Udhyan",
+"opening_hours": "Mo-Su 6:00-22:30",
+"id": "way/674960695",
+"lat": 22.7018501,
+"lon": 75.8401791,
+"edited": "2019-10-30"
+},
+{
+"leisure": "park",
+"name": "Usha Nagar Park",
+"opening_hours": "24/7",
+"id": "way/674960696",
+"lat": 22.7028033,
+"lon": 75.8413113,
+"edited": "2019-10-30"
+},
+{
+"leisure": "park",
+"name": "Guru Nanak Colony Park",
+"opening_hours": "24/7",
+"id": "way/674973272",
+"lat": 22.7019693,
+"lon": 75.8493485,
+"edited": "2019-03-06"
+},
+{
+"leisure": "park",
+"name": "Triveni Colony Udhyaan",
+"opening_hours": "24/7",
+"id": "way/674973277",
+"lat": 22.7008687,
+"lon": 75.8491728,
+"edited": "2019-03-06"
+},
+{
+"leisure": "park",
+"name": "Public Park",
+"opening_hours": "24/7",
+"id": "way/674973281",
+"lat": 22.7009818,
+"lon": 75.8515892,
+"edited": "2019-10-30"
+},
+{
+"leisure": "park",
+"name": "Vijay Nagar Udhyaan",
+"opening_hours": "24/7",
+"id": "way/674973286",
+"lat": 22.6948406,
+"lon": 75.85399,
+"edited": "2019-03-06"
+},
+{
+"leisure": "park",
+"name": "Brook Bond Park",
+"opening_hours": "24/7",
+"id": "way/674973290",
+"lat": 22.6943878,
+"lon": 75.8517102,
+"edited": "2019-03-06"
+},
+{
+"leisure": "park",
+"name": "Nandanvan Public Park",
+"opening_hours": "Mo-Su 05:00-10:00,18:00-23:00",
+"id": "way/674973295",
+"lat": 22.6935086,
+"lon": 75.8517947,
+"edited": "2021-12-09"
+},
+{
+"leisure": "park",
+"name": "Ashoka Colony Public Park",
+"opening_hours": "24/7",
+"id": "way/674973300",
+"lat": 22.6924966,
+"lon": 75.8520059,
+"edited": "2019-03-06"
+},
+{
+"leisure": "park",
+"name": "New Saify Nagar Public Park",
+"opening_hours": "24/7",
+"id": "way/674973304",
+"lat": 22.6931567,
+"lon": 75.8534463,
+"edited": "2019-03-06"
+},
+{
+"leisure": "park",
+"name": "Vishnupuri Apna Garden",
+"opening_hours": "Mo-Su 06:00-12:00,17:00-22:30",
+"id": "way/674973308",
+"lat": 22.6923004,
+"lon": 75.8620722,
+"edited": "2021-12-21"
+},
+{
+"leisure": "park",
+"name": "Vishnupuri Colony Park",
+"opening_hours": "Mo-Su 06:00-10:00,17:00-21:00",
+"id": "way/674973313",
+"lat": 22.6924784,
+"lon": 75.8635126,
+"edited": "2025-05-29"
+},
+{
+"leisure": "park",
+"name": "Shree Gangamata Bagicha",
+"opening_hours": "24/7",
+"id": "way/674986619",
+"lat": 22.7181932,
+"lon": 75.8360937,
+"edited": "2019-03-06"
+},
+{
+"leisure": "park",
+"name": "Shree Gopalkrishna Shukla Garden",
+"opening_hours": "24/7",
+"id": "way/674986620",
+"lat": 22.7211689,
+"lon": 75.8345877,
+"edited": "2019-03-06"
+},
+{
+"leisure": "park",
+"name": "Bijasan Colony Garden",
+"opening_hours": "24/7",
+"id": "way/674986621",
+"lat": 22.7221438,
+"lon": 75.831829,
+"edited": "2019-03-06"
+},
+{
+"leisure": "park",
+"name": "Tirupati Nagar Garden No. 1",
+"opening_hours": "24/7",
+"id": "way/674986622",
+"lat": 22.7226131,
+"lon": 75.8297664,
+"edited": "2019-03-06"
+},
+{
+"leisure": "park",
+"name": "Tirupati Nagar Garden No. 2",
+"opening_hours": "24/7",
+"id": "way/674986623",
+"lat": 22.7220082,
+"lon": 75.8288786,
+"edited": "2019-03-06"
+},
+{
+"leisure": "park",
+"name": "Khatiwala Tank Garden",
+"opening_hours": "24/7",
+"id": "way/674988401",
+"lat": 22.6976862,
+"lon": 75.8611214,
+"edited": "2019-10-30"
+},
+{
+"leisure": "park",
+"name": "Khanuja Garden",
+"opening_hours": "24/7",
+"id": "way/674990285",
+"lat": 22.6991264,
+"lon": 75.8619905,
+"edited": "2019-10-30"
+},
+{
+"leisure": "park",
+"name": "Dashmesh Garden",
+"opening_hours": "24/7",
+"id": "way/674992313",
+"lat": 22.70047,
+"lon": 75.86088,
+"edited": "2019-10-30"
+},
+{
+"leisure": "park",
+"name": "Harumal Rijwani Garden",
+"opening_hours": "24/7",
+"id": "way/674992441",
+"lat": 22.6995148,
+"lon": 75.8568567,
+"edited": "2019-03-06"
+},
+{
+"leisure": "park",
+"name": "Dwarkadhish Colony Udyaan no.2",
+"opening_hours": "24/7",
+"id": "way/674993777",
+"lat": 22.7263253,
+"lon": 75.831837,
+"edited": "2019-03-06"
+},
+{
+"leisure": "park",
+"name": "Nana Nani Ka Bagicha",
+"opening_hours": "24/7",
+"id": "way/674993778",
+"lat": 22.7266748,
+"lon": 75.8309325,
+"edited": "2019-03-06"
+},
+{
+"leisure": "park",
+"name": "Mahaveer Bagh Garden",
+"opening_hours": "24/7",
+"id": "way/674993779",
+"lat": 22.7225302,
+"lon": 75.8379149,
+"edited": "2019-03-06"
+},
+{
+"leisure": "park",
+"name": "Public Park",
+"opening_hours": "24/7",
+"id": "way/674993780",
+"lat": 22.7239491,
+"lon": 75.8381308,
+"edited": "2019-03-06"
+},
+{
+"leisure": "park",
+"name": "Public Park",
+"opening_hours": "24/7",
+"id": "way/674993781",
+"lat": 22.7273629,
+"lon": 75.8301164,
+"edited": "2019-07-15"
+},
+{
+"leisure": "park",
+"name": "Saifee Nagar Udhyaan",
+"opening_hours": "24/7",
+"id": "way/674993834",
+"lat": 22.6963778,
+"lon": 75.8581884,
+"edited": "2019-03-06"
+},
+{
+"leisure": "park",
+"name": "Navdurga Mata Mandir",
+"opening_hours": "24/7",
+"id": "way/674996054",
+"lat": 22.7024792,
+"lon": 75.8602121,
+"edited": "2019-10-30"
+},
+{
+"leisure": "park",
+"name": "Maharana Pratap Udyaan",
+"opening_hours": "24/7",
+"id": "way/675000847",
+"lat": 22.7211596,
+"lon": 75.8237154,
+"edited": "2022-07-09"
+},
+{
+"leisure": "park",
+"name": "APTC Bal Udyaan",
+"opening_hours": "24/7",
+"id": "way/675001773",
+"lat": 22.7264367,
+"lon": 75.8353829,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Matlani Garden",
+"opening_hours": "Mo-Su 06:00-23:00",
+"id": "way/675002013",
+"lat": 22.6995099,
+"lon": 75.8653915,
+"edited": "2019-10-30"
+},
+{
+"leisure": "park",
+"name": "Public Park",
+"opening_hours": "24/7",
+"id": "way/675006072",
+"lat": 22.7283318,
+"lon": 75.8360682,
+"edited": "2019-03-06"
+},
+{
+"leisure": "park",
+"name": "Shree Rameshwar Mahadev Mandir Udyaan",
+"opening_hours": "24/7",
+"id": "way/675006073",
+"lat": 22.7289614,
+"lon": 75.8344965,
+"edited": "2019-03-06"
+},
+{
+"leisure": "park",
+"name": "Pilpeshwar Mahadev Mandir Udyaan",
+"opening_hours": "24/7",
+"id": "way/675006075",
+"lat": 22.7290541,
+"lon": 75.8315018,
+"edited": "2019-03-06"
+},
+{
+"leisure": "park",
+"name": "Sindhi Colony Garden",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/675008370",
+"lat": 22.7017252,
+"lon": 75.8666057,
+"edited": "2019-10-30"
+},
+{
+"leisure": "park",
+"name": "Godbole Udhyan",
+"opening_hours": "24/7",
+"id": "way/675017692",
+"lat": 22.6902849,
+"lon": 75.8368354,
+"edited": "2019-07-04"
+},
+{
+"leisure": "park",
+"name": "Shabri Udhyan",
+"opening_hours": "Mo-Su 10:00-18:00",
+"id": "way/675017693",
+"lat": 22.6948418,
+"lon": 75.8334933,
+"edited": "2019-03-06"
+},
+{
+"leisure": "park",
+"name": "Anandeshwari Mata Mandir Udhyan",
+"opening_hours": "24/7",
+"id": "way/675017694",
+"lat": 22.6938761,
+"lon": 75.8307125,
+"edited": "2019-03-06"
+},
+{
+"leisure": "park",
+"name": "Vishwakarma Nagar Udhyan",
+"opening_hours": "24/7",
+"id": "way/675017696",
+"lat": 22.6933267,
+"lon": 75.835167,
+"edited": "2019-03-06"
+},
+{
+"leisure": "park",
+"name": "Bank Colony Public Park",
+"opening_hours": "24/7",
+"id": "way/675017697",
+"lat": 22.693852,
+"lon": 75.836252,
+"edited": "2019-03-06"
+},
+{
+"leisure": "park",
+"name": "Sai Mandir Udhyan",
+"opening_hours": "24/7",
+"id": "way/675017698",
+"lat": 22.6937611,
+"lon": 75.8372611,
+"edited": "2019-03-06"
+},
+{
+"leisure": "park",
+"name": "Kadabin Udyaan",
+"opening_hours": "24/7",
+"id": "way/675021722",
+"lat": 22.7197581,
+"lon": 75.8429226,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Nilkanth Colony Udyaan",
+"opening_hours": "24/7",
+"id": "way/675028359",
+"lat": 22.7233801,
+"lon": 75.8476661,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Madhuban Colony Goverment Park",
+"opening_hours": "Mo-Su 6:00-20:30",
+"id": "way/675245057",
+"lat": 22.6975551,
+"lon": 75.8430843,
+"edited": "2019-10-30"
+},
+{
+"leisure": "park",
+"name": "Ramanlal Sethia Udyan",
+"opening_hours": "Mo-Su 6:00-20:30",
+"id": "way/675245058",
+"lat": 22.6967335,
+"lon": 75.8420643,
+"edited": "2019-10-30"
+},
+{
+"leisure": "park",
+"name": "Revenue Nagar Garden Shive Mandir",
+"opening_hours": "24/7",
+"id": "way/675245060",
+"lat": 22.6998415,
+"lon": 75.8420737,
+"edited": "2024-07-05"
+},
+{
+"leisure": "park",
+"name": "Sachchidanand Nagar Colony Chota Garden",
+"opening_hours": "24/7",
+"id": "way/675245061",
+"lat": 22.7008597,
+"lon": 75.8441323,
+"edited": "2019-10-30"
+},
+{
+"leisure": "park",
+"name": "Sachchidanand Nagar Colony Bada Garden",
+"opening_hours": "24/7",
+"id": "way/675245062",
+"lat": 22.7008387,
+"lon": 75.8427376,
+"edited": "2019-10-30"
+},
+{
+"leisure": "park",
+"name": "Shri Ram Nagar Rahwasi Sangh Udhyan",
+"opening_hours": "24/7",
+"id": "way/675245063",
+"lat": 22.702757,
+"lon": 75.8433793,
+"edited": "2019-10-30"
+},
+{
+"leisure": "park",
+"name": "Nidhi Vihar Colony Garden",
+"opening_hours": "24/7",
+"id": "way/675245065",
+"lat": 22.7023456,
+"lon": 75.8434362,
+"edited": "2019-10-30"
+},
+{
+"leisure": "park",
+"name": "Nidhi Vihar Colony Park",
+"opening_hours": "24/7",
+"id": "way/675245070",
+"lat": 22.7023382,
+"lon": 75.8446566,
+"edited": "2019-03-07"
+},
+{
+"leisure": "park",
+"name": "Indralok Colony Makan Number 101 k Samne Udhyan",
+"opening_hours": "24/7",
+"id": "way/675258885",
+"lat": 22.6946086,
+"lon": 75.8434312,
+"edited": "2019-03-07"
+},
+{
+"leisure": "park",
+"name": "Indralok Colony Udhyan",
+"opening_hours": "24/7",
+"id": "way/675258886",
+"lat": 22.6942535,
+"lon": 75.8423787,
+"edited": "2019-03-07"
+},
+{
+"leisure": "park",
+"name": "Moon Palace Udhyan",
+"opening_hours": "24/7",
+"id": "way/675258887",
+"lat": 22.6943735,
+"lon": 75.8412161,
+"edited": "2019-03-07"
+},
+{
+"leisure": "park",
+"name": "Moon Palace Colony Public Park",
+"opening_hours": "24/7",
+"id": "way/675258888",
+"lat": 22.6957178,
+"lon": 75.8411095,
+"edited": "2019-10-30"
+},
+{
+"leisure": "park",
+"name": "Silver Palace Colony Park",
+"opening_hours": "24/7",
+"id": "way/675510296",
+"lat": 22.6927236,
+"lon": 75.8412309,
+"edited": "2019-03-08"
+},
+{
+"leisure": "park",
+"name": "Shree Mahant Tulsidas Kalyandas Park",
+"opening_hours": "24/7",
+"id": "way/675510297",
+"lat": 22.6920044,
+"lon": 75.8388292,
+"edited": "2019-03-08"
+},
+{
+"leisure": "park",
+"name": "Kranti Kriplani Park",
+"opening_hours": "24/7",
+"id": "way/675510298",
+"lat": 22.691401,
+"lon": 75.8395001,
+"edited": "2019-03-08"
+},
+{
+"leisure": "park",
+"name": "Uttkarsh Park",
+"opening_hours": "24/7",
+"id": "way/675510299",
+"lat": 22.695041,
+"lon": 75.8455707,
+"edited": "2019-10-30"
+},
+{
+"leisure": "park",
+"name": "Triangle Garden",
+"opening_hours": "Mo-Su 6:00-19:00",
+"id": "way/675510300",
+"lat": 22.6950816,
+"lon": 75.8468534,
+"edited": "2019-10-30"
+},
+{
+"leisure": "park",
+"name": "Tatya Nana Bagichi",
+"opening_hours": "24/7",
+"id": "way/675510301",
+"lat": 22.6933126,
+"lon": 75.8475743,
+"edited": "2019-07-05"
+},
+{
+"leisure": "park",
+"name": "Jain Colony Udhyan",
+"opening_hours": "24/7",
+"id": "way/675510302",
+"lat": 22.6918414,
+"lon": 75.8473523,
+"edited": "2019-03-08"
+},
+{
+"leisure": "park",
+"name": "Siddharth Nagar Udhyan",
+"opening_hours": "24/7",
+"id": "way/675510303",
+"lat": 22.6903133,
+"lon": 75.8448049,
+"edited": "2019-03-08"
+},
+{
+"leisure": "park",
+"name": "Sarasvati Garden",
+"opening_hours": "24/7",
+"id": "way/677221004",
+"lat": 22.745851,
+"lon": 75.8608317,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Baneshwar Kund Ground",
+"opening_hours": "24/7",
+"id": "way/677221007",
+"lat": 22.7446365,
+"lon": 75.8489764,
+"edited": "2019-10-22"
+},
+{
+"leisure": "park",
+"name": "Shiv Mandir Garden",
+"opening_hours": "24/7",
+"id": "way/677254809",
+"lat": 22.7381776,
+"lon": 75.8195659,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Shri Manokamneshwar Sai Mandir Udyaan",
+"opening_hours": "24/7",
+"id": "way/677255631",
+"lat": 22.7375172,
+"lon": 75.8220912,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "High Link City Park",
+"opening_hours": "24/7",
+"id": "way/677256434",
+"lat": 22.7371089,
+"lon": 75.8107629,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Public Park",
+"opening_hours": "24/7",
+"id": "way/677260060",
+"lat": 22.7427765,
+"lon": 75.8404364,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Shiv Mandir Garden",
+"opening_hours": "24/7",
+"id": "way/677260264",
+"lat": 22.7424213,
+"lon": 75.8373182,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Somani Nagar Public Garden",
+"opening_hours": "24/7",
+"id": "way/677262122",
+"lat": 22.7299274,
+"lon": 75.8233714,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Prince Nagar Udyaan",
+"opening_hours": "24/7",
+"id": "way/677262160",
+"lat": 22.7507635,
+"lon": 75.8413776,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Venkatesh Nagar Extension Garden",
+"opening_hours": "24/7",
+"id": "way/677263333",
+"lat": 22.7306473,
+"lon": 75.8232862,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Preet Mehta Garden",
+"opening_hours": "24/7",
+"id": "way/677263906",
+"lat": 22.7306016,
+"lon": 75.8240359,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Maharana Pratap Udhyaan",
+"opening_hours": "24/7",
+"id": "way/677263999",
+"lat": 22.7452574,
+"lon": 75.8466733,
+"edited": "2022-07-09"
+},
+{
+"leisure": "park",
+"name": "Maharana Pratap Nagar Ward No.19 Udhyaan",
+"opening_hours": "24/7",
+"id": "way/677264571",
+"lat": 22.744784,
+"lon": 75.8457996,
+"edited": "2019-10-22"
+},
+{
+"leisure": "park",
+"name": "Panchvati Garden",
+"opening_hours": "24/7",
+"id": "way/677274417",
+"lat": 22.7429138,
+"lon": 75.8394143,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Pushp Vatika",
+"opening_hours": "Mo-Su 06:00-20:00",
+"id": "way/677277221",
+"lat": 22.7615439,
+"lon": 75.8662269,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Hinglaj Garden",
+"opening_hours": "Mo-Su 07:00-21:00",
+"id": "way/677277777",
+"lat": 22.7603728,
+"lon": 75.8644628,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Abhinandan Park",
+"opening_hours": "24/7",
+"id": "way/677279957",
+"lat": 22.7619341,
+"lon": 75.8650736,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Shiv Mandir Garden",
+"opening_hours": "24/7",
+"id": "way/677280279",
+"lat": 22.7616843,
+"lon": 75.8643843,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Sarvajanik Udyaan",
+"opening_hours": "24/7",
+"id": "way/677283333",
+"lat": 22.7574958,
+"lon": 75.8628478,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Shyam Vatika",
+"opening_hours": "Mo-Su 07:00-23:00",
+"id": "way/677284582",
+"lat": 22.7579202,
+"lon": 75.8675445,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Bhole Baba Garden",
+"opening_hours": "24/7",
+"id": "way/677306833",
+"lat": 22.7353965,
+"lon": 75.8235094,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Vyankatesh Nagar Public Park",
+"opening_hours": "24/7",
+"id": "way/677306834",
+"lat": 22.7359228,
+"lon": 75.8255781,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Ramashankar Ambikapuri Extension Garden",
+"opening_hours": "24/7",
+"id": "way/677306835",
+"lat": 22.732342,
+"lon": 75.8213576,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Shakti's Garden",
+"opening_hours": "Mo-Su 6:00-22:30",
+"id": "way/677306836",
+"lat": 22.7293074,
+"lon": 75.8237764,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Paramhans Nagar Public Ground",
+"opening_hours": "24/7",
+"id": "way/677306837",
+"lat": 22.7317198,
+"lon": 75.8178145,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Manushree Nagar Garden",
+"opening_hours": "Mo-Su 6:00-22:30",
+"id": "way/677306838",
+"lat": 22.7349871,
+"lon": 75.8171654,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Hi-Link City Park 2",
+"opening_hours": "24/7",
+"id": "way/677306839",
+"lat": 22.7365511,
+"lon": 75.8094621,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Amarkantak Mahadev Mandir Udhyan",
+"opening_hours": "24/7",
+"id": "way/677306840",
+"lat": 22.7313952,
+"lon": 75.8099317,
+"edited": "2019-03-16"
+},
+{
+"leisure": "park",
+"name": "Maneshwari Kund",
+"opening_hours": "24/7",
+"id": "way/677423258",
+"lat": 22.7452672,
+"lon": 75.8490506,
+"edited": "2019-03-17"
+},
+{
+"leisure": "park",
+"name": "Shankar Bagh Udyaan",
+"opening_hours": "24/7",
+"id": "way/677470431",
+"lat": 22.7328689,
+"lon": 75.850913,
+"edited": "2019-03-17"
+},
+{
+"leisure": "park",
+"name": "Vrindavan Colony Udyaan",
+"opening_hours": "24/7",
+"id": "way/677470441",
+"lat": 22.7401813,
+"lon": 75.8491373,
+"edited": "2019-10-25"
+},
+{
+"leisure": "park",
+"name": "Penjohn Colony Udyaan",
+"opening_hours": "24/7",
+"id": "way/677470451",
+"lat": 22.7400404,
+"lon": 75.8465892,
+"edited": "2019-10-25"
+},
+{
+"leisure": "park",
+"name": "Kamla Nehru Garden 2",
+"opening_hours": "24/7",
+"id": "way/677470462",
+"lat": 22.7389377,
+"lon": 75.8466858,
+"edited": "2022-09-05"
+},
+{
+"leisure": "park",
+"name": "Hemu Colony Udyaan",
+"opening_hours": "24/7",
+"id": "way/677470474",
+"lat": 22.7389098,
+"lon": 75.8457992,
+"edited": "2019-10-25"
+},
+{
+"leisure": "park",
+"name": "Kamla Nehru Garden No. 1",
+"opening_hours": "24/7",
+"id": "way/677470482",
+"lat": 22.737938,
+"lon": 75.8465131,
+"edited": "2022-09-05"
+},
+{
+"leisure": "park",
+"name": "Public Park",
+"opening_hours": "24/7",
+"id": "way/677470491",
+"lat": 22.7379037,
+"lon": 75.8383327,
+"edited": "2019-03-17"
+},
+{
+"leisure": "park",
+"name": "Public Park",
+"opening_hours": "24/7",
+"id": "way/677470502",
+"lat": 22.7378635,
+"lon": 75.8371479,
+"edited": "2019-03-17"
+},
+{
+"leisure": "park",
+"name": "Public Park",
+"opening_hours": "24/7",
+"id": "way/677470509",
+"lat": 22.7388926,
+"lon": 75.8369172,
+"edited": "2019-03-17"
+},
+{
+"leisure": "park",
+"name": "Public Park",
+"opening_hours": "24/7",
+"id": "way/677470522",
+"lat": 22.7389816,
+"lon": 75.8382127,
+"edited": "2019-03-17"
+},
+{
+"leisure": "park",
+"name": "Jyotiba Phule Garden",
+"opening_hours": "24/7",
+"id": "way/677470534",
+"lat": 22.7403124,
+"lon": 75.8360615,
+"edited": "2022-09-05"
+},
+{
+"leisure": "park",
+"name": "Shivaji Vatika",
+"opening_hours": "24/7",
+"id": "way/677470548",
+"lat": 22.7396359,
+"lon": 75.8351831,
+"edited": "2019-03-17"
+},
+{
+"leisure": "park",
+"name": "Public Park",
+"opening_hours": "24/7",
+"id": "way/677470560",
+"lat": 22.7303554,
+"lon": 75.8310948,
+"edited": "2019-03-17"
+},
+{
+"leisure": "park",
+"name": "Public Park Vasundhara Colony",
+"opening_hours": "24/7",
+"id": "way/677730510",
+"lat": 22.7361733,
+"lon": 75.8350269,
+"edited": "2019-03-24"
+},
+{
+"leisure": "park",
+"name": "Saraswati Garden",
+"opening_hours": "24/7",
+"id": "way/677730511",
+"lat": 22.7373279,
+"lon": 75.8328885,
+"edited": "2019-03-24"
+},
+{
+"leisure": "park",
+"name": "Public Park Vasundhra Nagar",
+"opening_hours": "24/7",
+"id": "way/677732907",
+"lat": 22.7365128,
+"lon": 75.8366194,
+"edited": "2019-03-24"
+},
+{
+"leisure": "park",
+"name": "Sangameshwar Shiv Sai Dham Udyaan",
+"opening_hours": "Mo-Su 5:00-22:00",
+"id": "way/677740408",
+"lat": 22.7359735,
+"lon": 75.8381697,
+"edited": "2019-03-24"
+},
+{
+"leisure": "park",
+"name": "Rose Garden",
+"opening_hours": "24/7",
+"id": "way/677743491",
+"lat": 22.7392166,
+"lon": 75.8336341,
+"edited": "2019-03-18"
+},
+{
+"leisure": "park",
+"name": "Tricone Vatika",
+"opening_hours": "24/7",
+"id": "way/677854030",
+"lat": 22.7398511,
+"lon": 75.8340565,
+"edited": "2019-03-24"
+},
+{
+"leisure": "park",
+"name": "Public Park Sangam Nagar",
+"opening_hours": "24/7",
+"id": "way/678096075",
+"lat": 22.7415122,
+"lon": 75.8354527,
+"edited": "2019-03-24"
+},
+{
+"leisure": "park",
+"name": "Mata Ji Mandir Udyaan",
+"opening_hours": "24/7",
+"id": "way/678099499",
+"lat": 22.7410114,
+"lon": 75.8393075,
+"edited": "2019-03-24"
+},
+{
+"leisure": "park",
+"name": "Prime Launchpad Garden",
+"opening_hours": "24/7",
+"id": "way/678152139",
+"lat": 22.7613646,
+"lon": 75.9141326,
+"edited": "2019-03-20"
+},
+{
+"leisure": "park",
+"name": "Rameshwar Dham Colony Park",
+"opening_hours": "24/7",
+"id": "way/678152874",
+"lat": 22.760562,
+"lon": 75.9197987,
+"edited": "2019-03-20"
+},
+{
+"leisure": "park",
+"name": "Goyal Avenue Park 2",
+"opening_hours": "24/7",
+"id": "way/678153727",
+"lat": 22.7654504,
+"lon": 75.9292985,
+"edited": "2019-03-20"
+},
+{
+"leisure": "park",
+"name": "Samarth Park Mandir Udyaan",
+"opening_hours": "Mo-Su 05:00-10:00",
+"id": "way/678154438",
+"lat": 22.7619854,
+"lon": 75.9241466,
+"edited": "2019-03-20"
+},
+{
+"leisure": "park",
+"name": "Sai Vatika",
+"opening_hours": "24/7",
+"id": "way/678162424",
+"lat": 22.7493573,
+"lon": 75.913238,
+"edited": "2019-03-20"
+},
+{
+"leisure": "park",
+"name": "Saraswati Park",
+"opening_hours": "24/7",
+"id": "way/678162745",
+"lat": 22.7537874,
+"lon": 75.9193481,
+"edited": "2019-03-20"
+},
+{
+"leisure": "park",
+"name": "Hare Krishna Vihar Colony Udhyaan",
+"opening_hours": "24/7",
+"id": "way/678163472",
+"lat": 22.7542362,
+"lon": 75.9311834,
+"edited": "2019-03-20"
+},
+{
+"leisure": "park",
+"name": "Hazi Colony Park",
+"opening_hours": "24/7",
+"id": "way/678177223",
+"lat": 22.7398388,
+"lon": 75.9146946,
+"edited": "2019-03-20"
+},
+{
+"leisure": "park",
+"name": "Hazi Colony 1 Park",
+"opening_hours": "24/7",
+"id": "way/678177412",
+"lat": 22.7388851,
+"lon": 75.9136723,
+"edited": "2019-03-20"
+},
+{
+"leisure": "park",
+"name": "Vijay Vatika",
+"opening_hours": "24/7",
+"id": "way/678177556",
+"lat": 22.7706924,
+"lon": 75.8947697,
+"edited": "2019-03-20"
+},
+{
+"leisure": "park",
+"name": "Public Park",
+"opening_hours": "24/7",
+"id": "way/678177557",
+"lat": 22.7709521,
+"lon": 75.890084,
+"edited": "2019-03-20"
+},
+{
+"leisure": "park",
+"name": "Vishwakarma Udyaan",
+"opening_hours": "24/7",
+"id": "way/678177558",
+"lat": 22.7740299,
+"lon": 75.8893061,
+"edited": "2019-03-20"
+},
+{
+"leisure": "park",
+"name": "Public Park",
+"opening_hours": "24/7",
+"id": "way/678177559",
+"lat": 22.7750562,
+"lon": 75.8863879,
+"edited": "2019-03-20"
+},
+{
+"leisure": "park",
+"name": "Public Park",
+"opening_hours": "24/7",
+"id": "way/678177560",
+"lat": 22.7677506,
+"lon": 75.8828151,
+"edited": "2019-03-20"
+},
+{
+"leisure": "park",
+"name": "Khizarabad Garden",
+"opening_hours": "24/7",
+"id": "way/678182773",
+"lat": 22.7323759,
+"lon": 75.9146865,
+"edited": "2019-03-20"
+},
+{
+"leisure": "park",
+"name": "Aman Garden And Park",
+"opening_hours": "24/7",
+"id": "way/678183076",
+"lat": 22.7324953,
+"lon": 75.9176395,
+"edited": "2019-03-20"
+},
+{
+"leisure": "park",
+"name": "Amrit Palace Garden",
+"opening_hours": "24/7",
+"id": "way/678189381",
+"lat": 22.7630026,
+"lon": 75.9276804,
+"edited": "2019-03-20"
+},
+{
+"leisure": "park",
+"name": "Goyal Avenue Park",
+"opening_hours": "24/7",
+"id": "way/678190532",
+"lat": 22.7650573,
+"lon": 75.9285092,
+"edited": "2019-03-20"
+},
+{
+"leisure": "park",
+"name": "Jogging Park",
+"opening_hours": "24/7",
+"id": "way/678201225",
+"lat": 22.7632987,
+"lon": 75.9141139,
+"edited": "2019-03-20"
+},
+{
+"leisure": "park",
+"name": "Paawan Dham Tanki Wala Udhyaan",
+"opening_hours": "24/7",
+"id": "way/678206171",
+"lat": 22.7536414,
+"lon": 75.9238034,
+"edited": "2019-03-20"
+},
+{
+"leisure": "park",
+"name": "Nano Nagar Garden",
+"opening_hours": "24/7",
+"id": "way/678218762",
+"lat": 22.7668616,
+"lon": 75.9028263,
+"edited": "2019-07-11"
+},
+{
+"leisure": "park",
+"name": "Gulab Bagh Public Garden",
+"opening_hours": "24/7",
+"id": "way/678219225",
+"lat": 22.7697483,
+"lon": 75.9049849,
+"edited": "2019-03-20"
+},
+{
+"leisure": "park",
+"name": "Kanchan Vihar Public Park",
+"opening_hours": "24/7",
+"id": "way/678254335",
+"lat": 22.7721405,
+"lon": 75.8964487,
+"edited": "2019-03-20"
+},
+{
+"leisure": "park",
+"name": "Maharana Pratap Udhyan",
+"opening_hours": "24/7",
+"id": "way/678254336",
+"lat": 22.7690737,
+"lon": 75.899477,
+"edited": "2022-11-07"
+},
+{
+"leisure": "park",
+"name": "Jogging Park",
+"opening_hours": "24/7",
+"id": "way/678254337",
+"lat": 22.7677716,
+"lon": 75.8988279,
+"edited": "2019-03-20"
+},
+{
+"leisure": "park",
+"name": "Navgrah Vatika Udhyan",
+"opening_hours": "24/7",
+"id": "way/678254338",
+"lat": 22.7663742,
+"lon": 75.8982687,
+"edited": "2019-03-20"
+},
+{
+"leisure": "park",
+"name": "Narayan Baag Golbagicha Udyaan",
+"opening_hours": "24/7",
+"id": "way/678309258",
+"lat": 22.7298223,
+"lon": 75.8563551,
+"edited": "2019-03-24"
+},
+{
+"leisure": "park",
+"name": "Public Park Pologround",
+"opening_hours": "24/7",
+"id": "way/678312161",
+"lat": 22.734791,
+"lon": 75.8561271,
+"edited": "2019-03-24"
+},
+{
+"leisure": "park",
+"name": "Public Park",
+"opening_hours": "24/7",
+"id": "way/678318938",
+"lat": 22.7716409,
+"lon": 75.8832309,
+"edited": "2019-03-24"
+},
+{
+"leisure": "park",
+"name": "Kashi Vishwanath Udyaan",
+"opening_hours": "24/7",
+"id": "way/678324149",
+"lat": 22.7721219,
+"lon": 75.8861319,
+"edited": "2019-03-24"
+},
+{
+"leisure": "park",
+"name": "Ekta Udyaan",
+"opening_hours": "24/7",
+"id": "way/678324592",
+"lat": 22.7706128,
+"lon": 75.8860524,
+"edited": "2019-03-24"
+},
+{
+"leisure": "park",
+"name": "Block-B Udyaan",
+"opening_hours": "24/7",
+"id": "way/678328636",
+"lat": 22.77126,
+"lon": 75.8889212,
+"edited": "2019-03-24"
+},
+{
+"leisure": "park",
+"name": "Public Park",
+"opening_hours": "24/7",
+"id": "way/678328637",
+"lat": 22.7732571,
+"lon": 75.8872796,
+"edited": "2019-03-24"
+},
+{
+"leisure": "park",
+"name": "Kaushal Udyaan",
+"opening_hours": "24/7",
+"id": "way/678329338",
+"lat": 22.7722048,
+"lon": 75.8893383,
+"edited": "2019-03-24"
+},
+{
+"leisure": "park",
+"name": "Parshuram Vatika Udyaan",
+"opening_hours": "24/7",
+"id": "way/678329878",
+"lat": 22.7715593,
+"lon": 75.8921278,
+"edited": "2019-03-24"
+},
+{
+"leisure": "park",
+"name": "Nehru Park",
+"opening_hours": "24/7",
+"id": "way/679212068",
+"lat": 22.7413322,
+"lon": 75.7941903,
+"edited": "2023-02-18"
+},
+{
+"leisure": "park",
+"name": "Paradise Home Colony Garden",
+"opening_hours": "24/7",
+"id": "way/679276089",
+"lat": 22.7670445,
+"lon": 75.914091,
+"edited": "2019-03-25"
+},
+{
+"leisure": "park",
+"name": "Palhar Nagar Public Garden",
+"opening_hours": "24/7",
+"id": "way/679277550",
+"lat": 22.7290529,
+"lon": 75.8314803,
+"edited": "2019-03-25"
+},
+{
+"leisure": "park",
+"name": "Shree Sukhdeshwar Mahadev Mandir Park",
+"opening_hours": "24/7",
+"id": "way/679277758",
+"lat": 22.7291759,
+"lon": 75.8257779,
+"edited": "2019-03-25"
+},
+{
+"leisure": "park",
+"name": "Ratan Bagh Udyaan",
+"opening_hours": "24/7",
+"id": "way/679279247",
+"lat": 22.728233,
+"lon": 75.8211568,
+"edited": "2019-03-25"
+},
+{
+"leisure": "park",
+"name": "Kanya Kunj Nagar Guruji Udyaan",
+"opening_hours": "24/7",
+"id": "way/679280404",
+"lat": 22.7288448,
+"lon": 75.8195304,
+"edited": "2019-03-25"
+},
+{
+"leisure": "park",
+"name": "Shiv Garden",
+"opening_hours": "24/7",
+"id": "way/679281578",
+"lat": 22.7276762,
+"lon": 75.8196102,
+"edited": "2019-03-25"
+},
+{
+"leisure": "park",
+"name": "APJ Abdul Kalam Garden",
+"opening_hours": "24/7",
+"id": "way/679547139",
+"lat": 22.7942435,
+"lon": 75.8977094,
+"edited": "2022-06-24"
+},
+{
+"leisure": "park",
+"name": "Palhar Nagar Garden",
+"opening_hours": "24/7",
+"id": "way/679552937",
+"lat": 22.7283311,
+"lon": 75.8360649,
+"edited": "2019-03-26"
+},
+{
+"leisure": "park",
+"name": "Pipleshwar Mahadev Garden",
+"opening_hours": "24/7",
+"id": "way/679552939",
+"lat": 22.7274144,
+"lon": 75.8226043,
+"edited": "2019-03-26"
+},
+{
+"leisure": "park",
+"name": "Sukhdev Nagar Public Park",
+"opening_hours": "24/7",
+"id": "way/679552940",
+"lat": 22.7284913,
+"lon": 75.8225271,
+"edited": "2019-03-26"
+},
+{
+"leisure": "park",
+"name": "Rani Bagh B Garden",
+"opening_hours": "24/7",
+"id": "way/680563723",
+"lat": 22.6731607,
+"lon": 75.8786496,
+"edited": "2019-03-30"
+},
+{
+"leisure": "park",
+"name": "Sant Nagar Udyaan 2",
+"opening_hours": "24/7",
+"id": "way/680564111",
+"lat": 22.6717587,
+"lon": 75.8778007,
+"edited": "2019-03-30"
+},
+{
+"leisure": "park",
+"name": "Krishnodaya Nagar Garden",
+"opening_hours": "24/7",
+"id": "way/680567784",
+"lat": 22.6743002,
+"lon": 75.8772555,
+"edited": "2024-03-20"
+},
+{
+"leisure": "park",
+"name": "Sant Nagar Colony Udyaan",
+"opening_hours": "24/7",
+"id": "way/680569207",
+"lat": 22.6744784,
+"lon": 75.8743756,
+"edited": "2022-02-14"
+},
+{
+"leisure": "park",
+"name": "New Majestry Garden 3",
+"opening_hours": "24/7",
+"id": "way/680652883",
+"lat": 22.8193741,
+"lon": 75.9353945,
+"edited": "2019-03-31"
+},
+{
+"leisure": "park",
+"name": "New Majesty Garden 2",
+"opening_hours": "24/7",
+"id": "way/680652955",
+"lat": 22.8190551,
+"lon": 75.9350377,
+"edited": "2019-03-31"
+},
+{
+"leisure": "park",
+"name": "Prakash Nagar Garden",
+"opening_hours": "24/7",
+"id": "way/680654161",
+"lat": 22.6961682,
+"lon": 75.8805527,
+"edited": "2019-03-31"
+},
+{
+"leisure": "park",
+"name": "IDA Park",
+"opening_hours": "24/7",
+"id": "way/680656723",
+"lat": 22.6899149,
+"lon": 75.8805821,
+"edited": "2019-03-31"
+},
+{
+"leisure": "park",
+"name": "Shree Jagdish Ji Verma Udyaan",
+"opening_hours": "24/7",
+"id": "way/680657291",
+"lat": 22.6880324,
+"lon": 75.8681186,
+"edited": "2019-03-31"
+},
+{
+"leisure": "park",
+"name": "Ganesh Mandir Public Park",
+"opening_hours": "24/7",
+"id": "way/680657680",
+"lat": 22.6871062,
+"lon": 75.8685484,
+"edited": "2019-03-31"
+},
+{
+"leisure": "park",
+"name": "Indrapuri Community Park",
+"opening_hours": "24/7",
+"id": "way/680658826",
+"lat": 22.6906326,
+"lon": 75.8668426,
+"edited": "2019-03-31"
+},
+{
+"leisure": "park",
+"name": "Somti Nagar Udyaan",
+"opening_hours": "24/7",
+"id": "way/680675034",
+"lat": 22.6929129,
+"lon": 75.8889668,
+"edited": "2019-03-31"
+},
+{
+"leisure": "park",
+"name": "New Majestry Garden 1",
+"opening_hours": "24/7",
+"id": "way/680687285",
+"lat": 22.8187474,
+"lon": 75.9347111,
+"edited": "2019-03-31"
+},
+{
+"leisure": "park",
+"name": "Maa Kankeshwari Devi Udhyan",
+"opening_hours": "24/7",
+"id": "way/680961020",
+"lat": 22.7775694,
+"lon": 75.8405528,
+"edited": "2019-04-01"
+},
+{
+"leisure": "park",
+"name": "Ambey Dham Mandir Park",
+"opening_hours": "Mo-Su 6:00-22:30",
+"id": "way/681222655",
+"lat": 22.6875838,
+"lon": 75.8664067,
+"edited": "2019-04-02"
+},
+{
+"leisure": "park",
+"name": "Shivam Puri Public Park",
+"opening_hours": "24/7",
+"id": "way/681222658",
+"lat": 22.6840351,
+"lon": 75.8656637,
+"edited": "2019-04-02"
+},
+{
+"leisure": "park",
+"name": "Braham Puri Ganesh Mandir",
+"opening_hours": "Mo-Su 6:00-22:30",
+"id": "way/681222664",
+"lat": 22.6857712,
+"lon": 75.8650642,
+"edited": "2019-04-02"
+},
+{
+"leisure": "park",
+"name": "Shiv Mandir Udhyan",
+"opening_hours": "24/7",
+"id": "way/681222667",
+"lat": 22.6866867,
+"lon": 75.8666575,
+"edited": "2019-04-02"
+},
+{
+"leisure": "park",
+"name": "Indrapuri Colony Park",
+"opening_hours": "24/7",
+"id": "way/681222668",
+"lat": 22.6893377,
+"lon": 75.8676814,
+"edited": "2019-04-02"
+},
+{
+"leisure": "park",
+"name": "Aditya Nagar Garden",
+"opening_hours": "24/7",
+"id": "way/681222669",
+"lat": 22.68784,
+"lon": 75.8605581,
+"edited": "2019-04-02"
+},
+{
+"leisure": "park",
+"name": "Deen Dayal Upadhyay Garden",
+"opening_hours": "Mo-Su 6:00-22:30",
+"id": "way/681222670",
+"lat": 22.6882024,
+"lon": 75.8620052,
+"edited": "2022-11-07"
+},
+{
+"leisure": "park",
+"name": "Garden Sirpur Talab",
+"opening_hours": "Mo-Su 6:00-22:00",
+"id": "way/681236060",
+"lat": 22.7048695,
+"lon": 75.8175248,
+"edited": "2019-04-02"
+},
+{
+"leisure": "park",
+"name": "24/7 Turf",
+"opening_hours": "24/7",
+"id": "way/699085471",
+"lat": 22.7650666,
+"lon": 75.9180558,
+"edited": "2025-09-08"
+},
+{
+"leisure": "park",
+"name": "Babool Ka Ped",
+"name:en": "TC-A Ka Adda",
+"opening_hours": "24/7",
+"wikidata": "Q17056633",
+"wikipedia": "en:Institute of Engineering and Technology, DAVV",
+"id": "way/764345481",
+"lat": 22.6809101,
+"lon": 75.8804482,
+"edited": "2020-01-18"
+},
+{
+"leisure": "park",
+"name": "Vishnupuri Park",
+"opening_hours": "Mo-Su 08:00-17:00",
+"id": "way/1172654811",
+"lat": 22.6905352,
+"lon": 75.8637651,
+"edited": "2023-05-14"
+},
+{
+"access": "yes",
+"charge": "10",
+"fee": "yes",
+"leisure": "garden",
+"name": "Meghdoot garden",
+"id": "way/1356602112",
+"lat": 22.7506111,
+"lon": 75.891691,
+"edited": "2026-01-07"
+}
+]
+}

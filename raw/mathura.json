@@ -1,0 +1,36 @@
+{
+"place": "Mathura",
+"on": "2026-12-29",
+"pages": [
+"Mathura",
+"Vrindavan",
+"Govardhan"
+],
+"voyage": [
+{
+"name": "Government Museum",
+"lat": "27.49566",
+"long": "77.67924",
+"hours": "Tue-Sat 10:30AM–4:30PM, closed on public holidays",
+"price": "Adults ₹5, children ₹2, foreigners ₹25, camera fee ₹20",
+"url": "https://mathuratourism.in/government-museum-mathura",
+"lastedit": "2021-01-14",
+"wikidata": "Q6787359",
+"phone": "+91 8889 904541",
+"content": "Biggest and richest in Asia for Mathura and Gandhar sculpture. It has one of the finest collection of archaeological interest. Rare items from the Gupta and Kushan period (400 BC-1200 AD) are on display. Major attraction for tourists.",
+"kind": "see",
+"page": "Mathura",
+"page_edit": "2026-10-30"
+},
+{
+"name": "Ramleela",
+"hours": "Sep-Oct",
+"content": "A play act based on the story of Ram. In this act the main play is Ram Barat. In Ram Barat you can see fun sword fighting and other fighting styles in the Akhadas.",
+"kind": "do",
+"page": "Mathura",
+"page_edit": "2026-10-30"
+}
+],
+"wikidata": [],
+"osm": []
+}

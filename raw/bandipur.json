@@ -1,0 +1,23 @@
+{
+"place": "Bandipur",
+"on": "2026-12-29",
+"pages": [
+"Bandipur National Park",
+"Mudumalai National Park",
+"Gundlupet"
+],
+"voyage": [],
+"wikidata": [],
+"osm": [
+{
+"fee": "yes",
+"name": "Bandipur Safari Point",
+"tourism": "zoo",
+"website": "https://bandipurtigerreserve.org/",
+"id": "node/12540697794",
+"lat": 11.7157459,
+"lon": 76.6428474,
+"edited": "2025-01-29"
+}
+]
+}

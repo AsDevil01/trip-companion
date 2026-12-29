@@ -1,0 +1,224 @@
+{
+"place": "Amritsar",
+"on": "2026-12-29",
+"pages": [
+"Amritsar",
+"Attari-Wagah border"
+],
+"voyage": [
+{
+"name": "Jallianwala Bagh",
+"hours": "Daily 6AM-6PM (summer), 7AM-5PM (winter)",
+"price": "Free",
+"wikidata": "Q10904104",
+"content": "The site of the 1919 Amritsar massacre, turned into a park memorial. On April 13 of that year, British Indian Army soldiers opened fire on an unarmed gathering of men, women and children. The firing lasted about 10 minutes and 1650 rounds were fired, killing 1579 people. A memorial was built on the site and inaugurated by the then-President of India, Rajendra Prasad, on 13 April 1961. The bullet h",
+"kind": "see",
+"page": "Amritsar",
+"page_edit": "2026-12-25"
+},
+{
+"name": "Gobindgarh Fort",
+"alt": "Gobindgarh Fort, Bhangian Da Quila",
+"lat": "31.6269",
+"long": "74.86",
+"hours": "Daily 10AM–10PM",
+"price": "₹100-800",
+"url": "http://www.fortgobindgarh.com/",
+"lastedit": "2018-12-30",
+"wikidata": "Q19891598",
+"phone": "+91 183 521 7666",
+"content": "A large 1760 fort that is being turned into a tourist spot with several museums and performances. The fort was built of bricks and lime by Gujjar Singh Bhangi and armed with 25 cannons. In the 19th century it was conquered and enhanced by Maharaja Ranjit Singh, then captured by the British and also used by the Indian army. After restoration it was opened in 2017 to the wide public in a form of som",
+"kind": "see",
+"page": "Amritsar",
+"page_edit": "2026-12-25"
+},
+{
+"name": "Ram Bagh",
+"alt": "Company Bagh",
+"hours": "Tue-Sun 10AM-5PM",
+"price": "₹10",
+"wikidata": "Q109649317",
+"content": "This is a beautiful garden. A tribute to Guru Ram Das, the founder of the city. Famed as the summer palace of the Maharaja Ranjit Singh (Ranjit Singh Panorama?), it has now been converted into a museum which exhibits weapons from Mughal times to portraits of ruling houses of Punjab and the replica of \"Kohinoor\" diamond.",
+"kind": "see",
+"page": "Amritsar",
+"page_edit": "2026-12-25"
+},
+{
+"name": "Baba Atal Rai Tower",
+"hours": "Daily 7–10AM, 3–6PM",
+"price": "Free",
+"wikidata": "Q924374",
+"content": "This is a great viewpoint over the city and the nearby Golden Temple. It is standing in another Gurdwara, namely the one of Baba Atal Rai Sahib Ji. Try the cimmunity kitchen of this Gurdwara if you are keen.",
+"kind": "see",
+"page": "Amritsar",
+"page_edit": "2026-12-25"
+},
+{
+"name": "Golden Temple Complex",
+"alt": "Gurudwara Harmandir Sahib",
+"hours": "The complex is open 24/7, and is worth visiting twice: once during the day, once at night, when it's beautifully lit up. It is especially a delight at sunset when after a rainy day the sun shines through the clouds and swathes the place into a golden glow.",
+"price": "Free (donations for free meals and accommodation are welcome)",
+"url": "http://www.sgpc.net",
+"wikidata": "Q180422",
+"content": "This is the main attraction in the city, and the most important religious place to the Sikhs. It's a stunning complex, and always full of thousands of pilgrims from all over India, excited to be at a place that they usually only see on television. The excitement to be here is infectious, and many people will be more than happy to tell you all about their religion and customs, and show you around t",
+"kind": "see",
+"page": "Amritsar",
+"page_edit": "2026-12-25"
+},
+{
+"name": "Central Sikh Museum",
+"price": "Free",
+"wikidata": "Q59601028",
+"content": "Devoted to large gallery of paintings, mostly showing the gruesome ways countless Sikhs have been martyred, and various items from the gurus.",
+"kind": "see",
+"page": "Amritsar",
+"page_edit": "2026-12-25"
+},
+{
+"name": "Faridkot Fort",
+"alt": "Quilla Mubarrak, Punjabi: ਫ਼ਰੀਦਕੋਟ",
+"lat": "30.67253",
+"long": "74.753814",
+"hours": "The fort is closed under renovation",
+"url": "http://www.faridkot.nic.in/",
+"content": "Faridkot Fort more than 700 years old. The main attraction of Faridkot Fort lies in its extraordinary interiors. Among other prime captivating features, Faridkot Fort boasts of its Sheesh Mahals which are embellished with incredibly beautifully mirror works and wall paintings. Also, there can see motifs on the interior ceilings and walls of Faridkot Fort which show the rich Rajasthani traditions o",
+"kind": "see",
+"page": "Amritsar",
+"page_edit": "2026-12-25"
+},
+{
+"name": "Harike Bird Sanctuary",
+"alt": "Hari-ke-Pattan",
+"lat": "31.160",
+"long": "74.973",
+"hours": "Daily 9AM-5PM",
+"content": "The second largest bird sanctuary in India. Also a National Wetland & Wildlife Sanctuary. Hari-ke-Pattan is one of India's leading in-land sweet water fish market and home of varied wild life.",
+"kind": "see",
+"page": "Amritsar",
+"page_edit": "2026-12-25"
+},
+{
+"name": "Ram Tirth",
+"alt": "Ram Tirath Temple",
+"lat": "31.6857",
+"long": "74.7265",
+"hours": "5AM-9PM?",
+"content": "Consecrated by the appearance of Devi Sita, Ram Tirth was the birth place of the sons of King Rama. Making a special place in the holy scripts of ancient religions, the place was once the ashrama of saint Balmiki. The saint is believed to have scripted many of his sacred manuscripts at this place. A hut of Rishi Balmiki is still found at Ram Tirth where he once lived. After giving birth to Luv and",
+"kind": "see",
+"page": "Amritsar",
+"page_edit": "2026-12-25"
+}
+],
+"wikidata": [
+{
+"id": "Q92080197",
+"name": "Guru Ram Das Langar",
+"coord": "Point(74.8777 31.61949)",
+"site": "https://www.sikhiwiki.org/index.php/Golden_Kitchen",
+"aliases": "",
+"open": [
+"all days of the week"
+],
+"closed": [],
+"fees": [],
+"from": [],
+"to": []
+}
+],
+"osm": [
+{
+"amenity": "place_of_worship",
+"name": "Gurdwara Baba Atal Rai Sahib Ji",
+"opening_hours": "Mo-Su 07:00-10:00, 15:00-18:00",
+"religion": "sikh",
+"id": "node/332084940",
+"lat": 31.6173279,
+"lon": 74.8771427,
+"edited": "2023-08-02"
+},
+{
+"fee": "no",
+"name": "ਕੇਂਦਰੀ ਸਿੱਖ ਅਜਾਇਬ ਘਰ",
+"name:en": "Central Sikh Museum",
+"opening_hours": "Tu-Su",
+"tourism": "museum",
+"wikidata": "Q59601028",
+"id": "node/1195357167",
+"lat": 31.6206274,
+"lon": 74.8771665,
+"edited": "2023-12-17"
+},
+{
+"amenity": "place_of_worship",
+"name": "Baba Buda Sahib",
+"opening_hours": "24/7",
+"religion": "sikh",
+"id": "node/2120325965",
+"lat": 31.7268981,
+"lon": 75.0397007,
+"edited": "2013-01-20"
+},
+{
+"name": "Partition Museum",
+"opening_hours": "Tu-Su 10:00-18:00",
+"tourism": "museum",
+"website": "https://www.partitionmuseum.org/",
+"id": "node/5419504322",
+"lat": 31.6257024,
+"lon": 74.87905,
+"edited": "2026-05-01"
+},
+{
+"charge": "From 700 Rs.",
+"name": "Bindra Paradise",
+"tourism": "hotel",
+"id": "node/11080324569",
+"lat": 31.6282576,
+"lon": 74.8755019,
+"edited": "2023-08-01"
+},
+{
+"name": "S. Sulakhan singh Bal Niwas (bal kalan)",
+"opening_hours": "24/7",
+"tourism": "gallery",
+"id": "node/11794862702",
+"lat": 31.7284209,
+"lon": 74.8992846,
+"edited": "2024-04-06"
+},
+{
+"amenity": "marketplace",
+"name": "Mangal Bazar",
+"opening_hours": "Su 08:00-17:00",
+"id": "way/1482923631",
+"lat": 31.5324266,
+"lon": 74.543204,
+"edited": "2026-02-25"
+},
+{
+"access": "yes",
+"charge": "20 PKR, 10 PKR",
+"fee": "yes",
+"leisure": "garden",
+"name": "Rose Garden 🌹",
+"id": "way/1531211308",
+"lat": 31.5716569,
+"lon": 74.4896773,
+"edited": "2026-06-22"
+},
+{
+"charge": "20 PKR, 10 PKR",
+"fee": "yes",
+"name": "جلو پارک",
+"official_name": "Jallo Forest and Wildlife Park",
+"tourism": "zoo",
+"website": "https://fw.punjab.gov.pk/jallo_forest_wildlife_park",
+"wikidata": "Q6126895",
+"wikipedia": "en:Jallo Park",
+"id": "relation/21013655",
+"lat": 31.5711547,
+"lon": 74.4740689,
+"edited": "2026-06-22"
+}
+]
+}

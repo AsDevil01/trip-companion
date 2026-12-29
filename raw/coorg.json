@@ -1,0 +1,200 @@
+{
+"place": "Coorg",
+"on": "2026-12-29",
+"pages": [
+"Bylakuppe",
+"Kodagu",
+"Madikeri",
+"Nagarhole National Park",
+"Virajpet",
+"Kushalnagar"
+],
+"voyage": [
+{
+"name": "Abbey Falls",
+"lat": "12.45826",
+"long": "75.71955",
+"price": "₹10, parking ₹50",
+"lastedit": "2024-11-20",
+"wikidata": "Q673060",
+"content": "Beautiful falls 7-9 km from Madikeri (depends where you are). Abbey means \"falls\" in Kannda. The falls are inside a coffee plantation. Abbey Falls is a breathtaking waterfall where the Kaveri river cascades down a rockface. A hanging bridge has now been built across the gorge here offering a good view of the falls. You can take a rickshaw to the falls and back with half an hour stop. Negotiate the",
+"kind": "see",
+"page": "Madikeri",
+"page_edit": "2026-11-10"
+},
+{
+"name": "General Thimmayya Museum",
+"hours": "10AM-1:30PM and 3-6PM",
+"price": "₹15",
+"lastedit": "2021-02-06",
+"content": "One of the best war museums in India inaugurated by the President himself. Huge cement shoe and other attractions. Very good place for seeing a traditional Kodagu House with stunning interiors. Regular TV show.",
+"kind": "see",
+"page": "Madikeri",
+"page_edit": "2026-11-10"
+},
+{
+"name": "Dubare Elephant Camp",
+"lat": "12.3716",
+"long": "75.9051",
+"price": "Adult ₹100, camera fee ₹400, boat ride ₹50",
+"url": "https://www.dubareelephantcamp.com/",
+"lastedit": "2024-05-18",
+"content": "This is an island with facilities for capturing and training elephants. Boat service is available. The Dubare Elephant Camp is a must-experience for the elephant lover in you. Karnataka’s history with elephants, goes a long way back. The state’s Forest Department has about 150 elephants in various camps. The largest land animal is captured here with the help of tamed elephants and local tribals, t",
+"kind": "see",
+"page": "Kushalnagar",
+"page_edit": "2026-09-01"
+}
+],
+"wikidata": [],
+"osm": [
+{
+"amenity": "place_of_worship",
+"name": "Tala Kaveri",
+"opening_hours": "Mo-Su 06:00-18:00",
+"religion": "hindu",
+"id": "node/601681738",
+"lat": 12.385276,
+"lon": 75.4908639,
+"edited": "2021-12-31"
+},
+{
+"amenity": "marketplace",
+"name": "RMC Market",
+"opening_hours": "Mo-Sa 09:00-18:00",
+"id": "node/4877044263",
+"lat": 12.4579361,
+"lon": 75.965966,
+"edited": "2020-04-17"
+},
+{
+"name": "Palakkayam ThattuTourisme Center",
+"opening_hours": "Mo-Su 05:00-21:00",
+"tourism": "attraction",
+"id": "node/6315521525",
+"lat": 12.1402706,
+"lon": 75.5169605,
+"edited": "2025-12-28"
+},
+{
+"amenity": "place_of_worship",
+"name": "Little Flower Forane Church",
+"opening_hours": "24/7",
+"id": "node/6354132986",
+"lat": 12.2003442,
+"lon": 75.4086675,
+"edited": "2025-06-04"
+},
+{
+"access": "private",
+"leisure": "park",
+"name": "Acheyada Arun's Home",
+"opening_hours": "Mo-Su 09:00-21:00",
+"id": "node/13676965664",
+"lat": 12.3159933,
+"lon": 75.7031473,
+"edited": "2026-03-25"
+},
+{
+"leisure": "park",
+"loc_name": "Turtle Pond",
+"name": "Turtle Pond",
+"opening_hours": "24/7",
+"id": "node/13676965668",
+"lat": 12.3170292,
+"lon": 75.7025429,
+"edited": "2026-03-25"
+},
+{
+"fee": "no",
+"name": "Madikeri Museum",
+"note": "museum in an old church",
+"opening_hours": "Tu-Su 10:00-17:30",
+"tourism": "museum",
+"id": "way/100575735",
+"lat": 12.4203606,
+"lon": 75.7392494,
+"edited": "2018-09-11"
+},
+{
+"amenity": "marketplace",
+"name": "RMC Market",
+"opening_hours": "Mo-Sa 09:00-18:00",
+"id": "way/495988993",
+"lat": 12.4580081,
+"lon": 75.965756,
+"edited": "2021-01-21"
+},
+{
+"amenity": "place_of_worship",
+"name": "puravayal church",
+"opening_hours": "Mo-Su",
+"religion": "christian",
+"wikidata": "Q24946989",
+"wikipedia": "en:St. George's Church, Puravayal",
+"id": "way/803424506",
+"lat": 12.0628745,
+"lon": 75.6650066,
+"edited": "2023-12-19"
+},
+{
+"amenity": "place_of_worship",
+"name": "Sree Vayathur kaliyar siva temple",
+"opening_hours": "Mo-Su 13:00-16:45",
+"religion": "hindu",
+"id": "way/803424509",
+"lat": 12.0546299,
+"lon": 75.6558733,
+"edited": "2020-05-13"
+},
+{
+"amenity": "place_of_worship",
+"name": "ulikkal church",
+"opening_hours": "24/7",
+"religion": "christian",
+"id": "way/804111886",
+"lat": 12.0419096,
+"lon": 75.6622349,
+"edited": "2020-05-15"
+},
+{
+"amenity": "place_of_worship",
+"name": "ulikkal masjid",
+"opening_hours": "24/7",
+"religion": "muslim",
+"id": "way/804311873",
+"lat": 12.0394267,
+"lon": 75.663513,
+"edited": "2020-05-15"
+},
+{
+"amenity": "place_of_worship",
+"name": "St Joseph Latin Church",
+"opening_hours": "24/7",
+"religion": "christian",
+"id": "way/804311874",
+"lat": 12.039316,
+"lon": 75.6655808,
+"edited": "2026-10-31"
+},
+{
+"amenity": "place_of_worship",
+"name": "nellikkampoil church",
+"opening_hours": "24/7",
+"religion": "christian",
+"id": "way/804324824",
+"lat": 12.0249964,
+"lon": 75.6660138,
+"edited": "2021-02-08"
+},
+{
+"access": "yes",
+"leisure": "park",
+"name": "Lower Benhill Park",
+"opening_hours": "24/7",
+"id": "way/1254164439",
+"lat": 12.0203354,
+"lon": 75.6997433,
+"edited": "2024-02-23"
+}
+]
+}

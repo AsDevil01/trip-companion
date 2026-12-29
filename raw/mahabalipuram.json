@@ -1,0 +1,189 @@
+{
+"place": "Mahabalipuram",
+"on": "2026-12-29",
+"pages": [
+"Kanchipuram",
+"Mamallapuram"
+],
+"voyage": [
+{
+"name": "Hotel Tamilnadu",
+"hours": "(was it 7?) 'till 11PM",
+"price": "135 per beer, but they round off a little after 3 or so",
+"content": "Nice little spot with no hassle, old school bartender dude who's apparently been there 20 years. Relatively spacious. Must smoke outside but there's space and it's only a doorway away. As close to heaven as a visiting alcoholic is going to get.",
+"kind": "listing",
+"page": "Kanchipuram",
+"page_edit": "2026-10-27"
+},
+{
+"name": "Sculpture Museum",
+"alt": "Meganath Sculptures",
+"lat": "12.61585",
+"long": "80.19365",
+"price": "₹2 entrance fee",
+"content": "This museum has hundreds of sculptures in stone, wood etc. It is well worth a visit.",
+"kind": "see",
+"page": "Mamallapuram",
+"page_edit": "2026-10-30"
+},
+{
+"name": "Maritime Museum",
+"lat": "12.616152",
+"long": "80.192322",
+"hours": "9:30AM-5:30PM",
+"lastedit": "2021-09-04",
+"content": "The museum came up in 2017 and houses several models of ships and boats including that of Titanic. The museum also has a submarine simulator. giving a real feel of the submarine. There is a silk route gallery a map shows the different land and sea route of the silk trade in the ancient world. There are several ancient boats on display. The complex also houses the Light House museum and a common ti",
+"kind": "see",
+"page": "Mamallapuram",
+"page_edit": "2026-10-30"
+},
+{
+"name": "Light House and museum",
+"lat": "12.615428",
+"long": "80.19182",
+"hours": "10AM-5:30PM",
+"lastedit": "2021-09-04",
+"content": "The lighthouse dates back to 1887 and is open to the public. A spiral stair leads to the top offering a birds-eye view of land and sea including the ruined temples and caves. The complex also houses a lighthouse museum. The operation of the lighthouse is explained with several models. On display is a series of old lighthouse lamps. Prior to the construction of the lighthouse the nearby Olakkanesva",
+"kind": "see",
+"page": "Mamallapuram",
+"page_edit": "2026-10-30"
+}
+],
+"wikidata": [],
+"osm": [
+{
+"fee": "yes",
+"name": "Vandalur Zoo",
+"tourism": "zoo",
+"wikidata": "Q647587",
+"id": "node/1709866479",
+"lat": 12.8800708,
+"lon": 80.0823454,
+"edited": "2026-08-09"
+},
+{
+"amenity": "theatre",
+"description": "Established in 2006 by three brothers, AGS is a successful and ever filled multiplex chain in India. Equipped with the latest technologies like Dolby Digital Surround Sound & Atmos and 4K resolution picture quality and with a capacity to hold 3800 people",
+"name": "AGS Cinemas, Vivira Mall",
+"opening_hours": "Mo-Su 10:00-23:00",
+"website": "https://viviramall.com/ags/",
+"id": "node/2676979364",
+"lat": 12.8504483,
+"lon": 80.2261648,
+"edited": "2022-03-20"
+},
+{
+"name": "India Seashell Museum",
+"opening_hours": "Mo-Su 08:00-08:00",
+"tourism": "museum",
+"id": "node/4121381964",
+"lat": 12.6094296,
+"lon": 80.1876686,
+"edited": "2019-02-28"
+},
+{
+"name": "dhakshan chitra",
+"opening_hours": "Mo-Su 08:00-18:00",
+"tourism": "gallery",
+"id": "node/4910251721",
+"lat": 12.822513,
+"lon": 80.2435254,
+"edited": "2017-06-12"
+},
+{
+"amenity": "place_of_worship",
+"name": "Sri Lakshmi Kuberar Temple",
+"opening_hours": "Mo-Su 06:00-13:00, 16:00-20:00",
+"religion": "hindu",
+"website": "srilakshmikuberar.com",
+"id": "node/8099414241",
+"lat": 12.865767,
+"lon": 80.1364639,
+"edited": "2020-11-10"
+},
+{
+"charge": "INR",
+"fee": "yes",
+"name": "Arignar Anna Zoo Park",
+"opening_hours": "We-Mo 09:00-17:00",
+"tourism": "zoo",
+"wikidata": "Q647587",
+"wikipedia": "en:Arignar Anna Zoological Park",
+"id": "way/28206920",
+"lat": 12.8827316,
+"lon": 80.0919655,
+"edited": "2026-08-10"
+},
+{
+"name": "MGM Dizzee World",
+"opening_hours": "Mo-Fr 10:30-18:30, Sa-Su,PH 10:30-19:30",
+"tourism": "theme_park",
+"website": "https://www.mgmdizzeeworld.com/",
+"wikidata": "Q6715732",
+"wikipedia": "en:MGM Dizzee World",
+"id": "way/35459480",
+"lat": 12.8256189,
+"lon": 80.2440124,
+"edited": "2026-07-20"
+},
+{
+"fee": "no",
+"name": "Otter",
+"tourism": "zoo",
+"id": "way/84077220",
+"lat": 12.8824316,
+"lon": 80.0888542,
+"edited": "2026-08-09"
+},
+{
+"description": "The Madras Crocodile Bank Trust and Centre for Herpetology is one of the largest reptile zoos in the world.",
+"name": "Crocodile Bank",
+"opening_hours": "Tu-Su 08:30-17:30",
+"tourism": "zoo",
+"website": "http://www.madrascrocodilebank.org",
+"wikidata": "Q3043083",
+"wikipedia": "en:Madras Crocodile Bank Trust",
+"id": "way/224684383",
+"lat": 12.742909,
+"lon": 80.2398845,
+"edited": "2023-09-12"
+},
+{
+"leisure": "park",
+"name": "Urban Tree Play Area",
+"opening_hours": "Mo-Su 08:00-22:00",
+"id": "way/722677367",
+"lat": 12.8703036,
+"lon": 80.0849725,
+"edited": "2019-09-07"
+},
+{
+"leisure": "park",
+"name": "Kalaignar Centenary Climate Park",
+"opening_hours": "Mo-Sa 05:30-9:00, 17:30-21:00",
+"id": "way/1346318719",
+"lat": 12.8707105,
+"lon": 80.0799966,
+"edited": "2026-11-02"
+},
+{
+"access": "yes",
+"leisure": "park",
+"name": "chinna sengudram park",
+"opening_hours": "sunrise-sunset",
+"id": "way/1500713478",
+"lat": 12.7656399,
+"lon": 80.0208329,
+"edited": "2026-04-18"
+},
+{
+"leisure": "park",
+"name": "Fountain Park",
+"opening_hours": "Mo-Su 06:00-20:00",
+"id": "way/1574798400",
+"lat": 12.8742215,
+"lon": 80.0807789,
+"edited": "2026-11-02"
+}
+]
+}

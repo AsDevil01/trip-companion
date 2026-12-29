@@ -1,0 +1,3769 @@
+{
+"place": "Mumbai",
+"on": "2026-12-29",
+"pages": [
+"Mumbai/Elephanta",
+"Mumbai",
+"Mumbai/Eastern Suburbs",
+"Mumbai/North Central",
+"Mumbai/North",
+"Mumbai/South",
+"Mumbai/South Central",
+"Mumbai/Western Suburbs",
+"Navi Mumbai",
+"Thane",
+"Mumbai/Fort",
+"Sanjay Gandhi National Park"
+],
+"voyage": [
+{
+"name": "Australia",
+"lat": "19.060985",
+"long": "72.867906",
+"hours": "Mon-Fri 8:30AM–4:45PM",
+"url": "http://mumbai.consulate.gov.au/mbai/home.html",
+"lastedit": "2026-03-14",
+"phone": "+91 22 6669 2000, +91 22 6757 4900",
+"kind": "listing",
+"page": "Mumbai",
+"page_edit": "2026-12-19"
+},
+{
+"name": "Argentina",
+"lat": "18.927027",
+"long": "72.821619",
+"hours": "Mon-Fri 9AM-5PM",
+"url": "http://cgmum.cancilleria.gov.ar",
+"lastedit": "2026-03-14",
+"phone": "+91 22 2287 1381",
+"kind": "listing",
+"page": "Mumbai",
+"page_edit": "2026-12-19"
+},
+{
+"name": "France",
+"lat": "19.061225",
+"long": "72.860043",
+"hours": "Mon-Thu 9AM-5PM, Fri 9AM-4:30PM",
+"url": "https://in.ambafrance.org/-Consulat-de-Bombay-",
+"lastedit": "2026-03-14",
+"phone": "+91 22 6669 4000",
+"kind": "listing",
+"page": "Mumbai",
+"page_edit": "2026-12-19"
+},
+{
+"name": "Germany Consulate General",
+"alt": "Bundesrepublik Deutschland - Generalkonsulat",
+"lat": "18.92530",
+"long": "72.82116",
+"hours": "Mon-Fri 9AM-midnight",
+"url": "http://www.india.diplo.de/Vertretung/indien/en/05__Mumbai/Mumbai.html",
+"phone": "+91 22 2283 2422",
+"kind": "listing",
+"page": "Mumbai",
+"page_edit": "2026-12-19"
+},
+{
+"name": "Japan",
+"lat": "18.975352",
+"long": "72.811211",
+"hours": "Mon-Fri 9AM–1PM, 2–5:30PM",
+"url": "https://www.mumbai.in.emb-japan.go.jp",
+"lastedit": "2026-03-14",
+"wikidata": "Q134286004",
+"phone": "+91 22 2351 7101",
+"kind": "listing",
+"page": "Mumbai",
+"page_edit": "2026-12-19"
+},
+{
+"name": "Singapore",
+"lat": "18.924595",
+"long": "72.822870",
+"hours": "Mon-Fri 9AM-5PM",
+"url": "http://www.mfa.gov.sg/mumbai/",
+"lastedit": "2026-03-14",
+"phone": "+91 22 2204 3205, +91 22 2204 3209",
+"kind": "listing",
+"page": "Mumbai",
+"page_edit": "2026-12-19"
+},
+{
+"name": "South Korea",
+"lat": "18.998067",
+"long": "72.818535",
+"hours": "Mon-Fri 9AM-5PM",
+"url": "http://ind-mumbai.mofa.go.kr/english/as/ind-mumbai/main/index.jsp",
+"lastedit": "2026-03-14",
+"phone": "+91 22 6147 7000",
+"kind": "listing",
+"page": "Mumbai",
+"page_edit": "2026-12-19"
+},
+{
+"name": "Turkey",
+"lat": "18.924170",
+"long": "72.822594",
+"hours": "Mon-Fri 9AM-1PM, 2PM-5PM",
+"url": "https://mumbai-bk.mfa.gov.tr",
+"lastedit": "2026-03-14",
+"wikidata": "Q107584083",
+"phone": "+91 22 2204 0365, +91 22 2204 0366",
+"kind": "listing",
+"page": "Mumbai",
+"page_edit": "2026-12-19"
+},
+{
+"name": "United Arab Emirates",
+"lat": "18.921921",
+"long": "72.828394",
+"hours": "Mon-Thu 9AM-4PM, Fri 9AM-noon",
+"url": "https://www.mofaic.gov.ae/en/missions/uae-missions-abroad/uae-missions-abroad-details?countryId=b3e3dad0-b35f-4872-8981-d8fdd0ec6e6d",
+"lastedit": "2026-03-14",
+"wikidata": "Q81895504",
+"phone": "+91 22 6634 5566",
+"kind": "listing",
+"page": "Mumbai",
+"page_edit": "2026-12-19"
+},
+{
+"name": "Hakone Games Park",
+"lat": "19.12368",
+"long": "72.913",
+"hours": "11AM–10:30PM",
+"price": "₹10-20 (per ride, most rides)",
+"url": "http://www.hakonefun.com/",
+"lastedit": "2023-07-01",
+"phone": "+91 22 2571 7205",
+"content": "Hakone is a combination of Special Sports, Entertainment and Leisure at Powai. It is one of the most desirable attractions in Mumbai. The variety of attractions spanning rides and aqua pad boats for children as well as go-karting, paintball, and dashing cars for adults are as popular as the mini train ride for infants.",
+"kind": "do",
+"page": "Mumbai/Eastern Suburbs",
+"page_edit": "2026-12-10"
+},
+{
+"name": "Phoenix Marketcity",
+"lat": "19.0863",
+"long": "72.8885",
+"hours": "11Am to 11pm",
+"url": "http://www.phoenixmarketcity.com/mumbai",
+"lastedit": "2017-05-27",
+"wikidata": "Q22952144",
+"phone": "+91 2261801022",
+"content": "One of the biggest malls in Asia.",
+"kind": "buy",
+"page": "Mumbai/Eastern Suburbs",
+"page_edit": "2026-12-10"
+},
+{
+"name": "Lokmanya Tilak Bridge",
+"lat": "19.02025",
+"long": "72.84405",
+"hours": "24 hours daily",
+"price": "Free",
+"lastedit": "2023-06-08",
+"content": "One of the oldest bridges in Mumbai, built-in 1923. This bridge is made entirely of granite and hard English-made metal. The bridge is an important connection between east and west Dadar. Approximately 10,000 cars use the bridge each day.",
+"kind": "see",
+"page": "Mumbai/North Central",
+"page_edit": "2026-10-31"
+},
+{
+"name": "Iyengar Yogashraya",
+"hours": "Mon Tue Thu Sat 6:30PM-8PM",
+"price": "₹111/day",
+"url": "http://www.bksiyengar.com",
+"lastedit": "2022-12-31",
+"phone": "+91 24948416",
+"content": "The institute run by the renowned B K S Iyengar.",
+"kind": "listing",
+"page": "Mumbai/North Central",
+"page_edit": "2026-10-31"
+},
+{
+"name": "Dadar (W) Flower Market",
+"lat": "19.02052",
+"long": "72.84310",
+"hours": "early morning",
+"content": "Visit early morning to see colourful and wholesale flower market in action",
+"kind": "buy",
+"page": "Mumbai/North Central",
+"page_edit": "2026-10-31"
+},
+{
+"name": "Madh Fort",
+"alt": "Versova Fort",
+"lat": "19.132283",
+"long": "72.794786",
+"hours": "It is under control of the Indian Air Force as it is located close to an Indian Naval base and permission is needed for accessing it.",
+"lastedit": "2026-03-01",
+"wikidata": "Q1883317",
+"content": "This is a small fort. It was built by the Portuguese and lost it in February 1739 during the war against Maratha empire. It is secluded and difficult to reach. The fort was built by the Portuguese as a watchtower in the 17th century. It offers a strategic view of the coastline and guards the Marve Creek. Its external façade is intact but internally it is dilapidated. Madh Island fort is surrounded",
+"kind": "see",
+"page": "Mumbai/North",
+"page_edit": "2026-10-31"
+},
+{
+"name": "Essel World",
+"lat": "19.2308",
+"long": "72.8059",
+"price": "Essel World ₹800, Water Kingdom ₹900, combined ticket ₹1200. discounted tickets also",
+"url": "http://www.esselworld.com/",
+"phone": "+91 22 2845 2222, +91 22 6528 0305",
+"content": "It is an amusement park. There are 34 major rides not to include the coin operated games & a mini club. There are over 30,000 specimens in their botanical gardens and 79 rides and slides & Essel World attracts almost 1.8 million visitors each year.",
+"kind": "do",
+"page": "Mumbai/North",
+"page_edit": "2026-10-31"
+},
+{
+"name": "Manori Beach",
+"lat": "19.21",
+"long": "72.79",
+"price": "₹2.50 per person for the ferry, additional charges for vehicles",
+"lastedit": "2023-06-28",
+"wikidata": "Q6751432",
+"content": "This is a small beautiful island with nice beaches, but dangerous for swimming. The beach on the northern side is cleaner. This is a nice place to spend the weekend though. Apart from beachside shacks, there are two resorts in Manori designed like Spanish villas. It has a couple of hotels (see under Sleep) Make sure to try the seafood here. Also be sure to book in advance, as the rooms get filled ",
+"kind": "do",
+"page": "Mumbai/North",
+"page_edit": "2026-10-31"
+},
+{
+"name": "Oberoi Mall",
+"lat": "19.1738",
+"long": "72.8604",
+"hours": "Mall hours: daily 11AM-9:30PM, food court 11AM-11:30PM",
+"url": "http://www.oberoimall.com/",
+"phone": "+91 22 4099 0824",
+"content": "It offers the upmarket shopper over 500 brands under one roof.",
+"kind": "buy",
+"page": "Mumbai/North",
+"page_edit": "2026-10-31"
+},
+{
+"name": "Gateway of India",
+"alt": "भारतीय प्रवेशद्वार Bhāratiya Praveśdvār",
+"lat": "18.921836",
+"long": "72.834705",
+"hours": "24 hours daily",
+"price": "Free",
+"lastedit": "2023-06-07",
+"wikidata": "Q864862",
+"content": "The landmark gateway was built in 1911 to commemorate the visit of King George V and Queen Mary to India. Built in the Indo-Saracenic style, the foundation stone for the Gateway of India was laid on 31 March 1911. The final design of George Wittet was sanctioned in 1914 and the construction of the monument was completed in 1924. This arch is the most recognisable symbol of the city. The structure ",
+"kind": "see",
+"page": "Mumbai/South",
+"page_edit": "2026-10-31"
+},
+{
+"name": "Hanging Gardens",
+"alt": "Ferozeshah Mehta Gardens",
+"lat": "18.956724",
+"long": "72.804937",
+"hours": "5AM–9PM",
+"price": "Free",
+"lastedit": "2023-06-07",
+"wikidata": "Q5647995",
+"content": "This terraced garden is visited on top of Malabar Hills. The park was laid out in 1881 by Ulhas Ghapokar over Bombay's main reservoir, probably to protect it from the contamination originating from the Parsi Tower of Silence. The park was renovated in 1921. The park is beautifully laid out with flower beds and hedges along with walkways. The park also provides a great sunset over the Arabian Sea.",
+"kind": "see",
+"page": "Mumbai/South",
+"page_edit": "2026-10-31"
+},
+{
+"name": "Afghan Church",
+"alt": "अफगान चर्च Aphgān Carc; St. John's Church",
+"lat": "18.903648",
+"long": "72.815076",
+"hours": "Daily dawn-dusk; the verger who lives next to the church will open the door if it is locked",
+"price": "Free",
+"lastedit": "2023-06-07",
+"wikidata": "Q3918419",
+"phone": "+91",
+"content": "This is an Anglican Church in Colaba, built by the British to commemorate the dead of the disastrous defeat in the First Afghan War of 1838. This church is believed to have hosted members of the White Brotherhood who believe that Lord Jesus visits them from the Cave of Light in the Dauladhar Mountains even today. The imposing edifice was constructed using locally available buff-coloured basalt and",
+"kind": "see",
+"page": "Mumbai/South",
+"page_edit": "2026-10-31"
+},
+{
+"name": "Harbour Cruise",
+"price": "US$300/hour (including drinks and meals)",
+"lastedit": "2026-03-13",
+"content": "If money is no object, rent Taj's private yacht (which has two sun decks and three bedrooms) for a cruise around the Mumbai Harbour.",
+"kind": "do",
+"page": "Mumbai/South",
+"page_edit": "2026-10-31"
+},
+{
+"name": "Colaba Woods",
+"lat": "18.912944",
+"long": "72.819167",
+"hours": "7AM–10AM and 4:30PM–8:00PM",
+"lastedit": "2023-06-08",
+"wikidata": "Q24906266",
+"content": "The garden has several facilities like a joggers' track, an amphitheatre, a readers' corner for street children, basketball courts, children's play areas and areas for relaxation. Photography and collection of plants and flowers are not allowed in the garden.",
+"kind": "do",
+"page": "Mumbai/South",
+"page_edit": "2026-10-31"
+},
+{
+"name": "Alliance Française du Bombay",
+"lat": "22.55251",
+"long": "88.35322",
+"hours": "9:30AM-5:30PM, Sat 10AM-4PM (closed Sun)",
+"url": "http://bombay.afindia.org/",
+"lastedit": "2026-03-09",
+"phone": "+91 89284 92437",
+"content": "The French language school in Mumbai, promoting the study of French and encouraging international cultural exchange and relations.",
+"kind": "listing",
+"page": "Mumbai/South",
+"page_edit": "2026-10-31"
+},
+{
+"name": "Art & Design Book Store",
+"lat": "18.92201",
+"long": "72.83247",
+"hours": "Mon-Sat 10AM-8PM, Sun 1-8PM",
+"lastedit": "2017-04-14",
+"phone": "+91 22822211",
+"content": "Moderate choice of books from international publishers on various art topics. Some magazines.",
+"kind": "buy",
+"page": "Mumbai/South",
+"page_edit": "2026-10-31"
+},
+{
+"name": "Oxford Bookstore",
+"lat": "18.92986",
+"long": "72.82713",
+"hours": "10AM-8PM",
+"url": "http://www.oxfordbookstore.com/",
+"phone": "+91 56339309",
+"kind": "buy",
+"page": "Mumbai/South",
+"page_edit": "2026-10-31"
+},
+{
+"name": "Bungalow eight",
+"lat": "18.939546",
+"long": "72.825244",
+"hours": "Daily 10:30AM to 7:30PM",
+"url": "http://bungaloweight.com",
+"lastedit": "2017-04-24",
+"phone": "+91 22 22819880",
+"content": "Very nice fashion shop, creative women's clothing from young Indian designers (Abraham & Thakore, for example); Bungalow Eight is a (very elegant) brand but also sells clothes from other designers. Furniture is also sold here. Prices are quite high.",
+"kind": "buy",
+"page": "Mumbai/South",
+"page_edit": "2026-10-31"
+},
+{
+"name": "Veermata Jijabai Bhosale Udyan",
+"alt": "वीरमाता जिजाबाई भोसले उद्यान Vīrmātā Jijābāī Bhosale Udyān",
+"lat": "18.978115",
+"long": "72.836746",
+"hours": "9AM–6PM (closed Wed); saplings are available from the Garden's Nursery. Thu–Tue 8AM–11AM and 3–5PM except on Sun and public holidays",
+"url": "http://www.mcgm.gov.in/irj/portal/anonymous/qlrecpark",
+"lastedit": "2023-06-07",
+"wikidata": "Q647766",
+"phone": "+91 22 2372-5799",
+"content": "The zoo was established during British times and named \"Victoria Gardens\". After India's independence, the zoo is renamed after Shivaji's mother Jijabai, and is popularly known as Rani Baug (queen's garden). The place is not really worth visiting as it has been called more of a prison for animals than a zoo in the modern sense.",
+"kind": "see",
+"page": "Mumbai/South Central",
+"page_edit": "2026-10-31"
+},
+{
+"name": "Mani Bhavan Gandhi Sangrahalaya",
+"alt": "Gandhi Memorial",
+"lat": "18.95993",
+"long": "72.81137",
+"hours": "Museum daily 9:30AM-6PM, closed on 2nd and 4th Saturdays and public holidays. Library: Mon-Fri 9:30AM-6PM",
+"url": "http://www.gandhi-manibhavan.org/",
+"lastedit": "2023-06-07",
+"wikidata": "Q3634413",
+"phone": "+91 22-2380 5864",
+"content": "The house where Mahatma Gandhi often stayed when he visited the city between 1917-1934. The two-storeyed structure standing on Laburnum Road is the city's pride. Gandhi's Museum & Library: once you enter the place, there is a library with a statue of the Mahatma where people offer their tributes. Then a staircase dotted with Gandhi's pictures depicting his life leads visitors to the first floor wh",
+"kind": "see",
+"page": "Mumbai/South Central",
+"page_edit": "2026-10-31"
+},
+{
+"name": "Mumba Devi Temple",
+"alt": "Marathi: मुंबा देवी मंदिर Mumbā Devī Mandir, Gujarati: મુંબાદેવી મંદિર Mumbādevī Mandir",
+"lat": "18.95",
+"long": "72.83",
+"hours": "Tue is the main day of worship",
+"lastedit": "2023-06-07",
+"wikidata": "Q3520892",
+"phone": "+91 22 2242 4974",
+"content": "The temple dedicated to the city's patron goddess Mumbadevi, the local incarnation of the Devi (Mother Goddess). The city itself is named after the goddess. The first shrine dedicated to Mumbadevi is believed to have been built by a Koli fisherman in the 1st century BCE, on the site now occupied by CSMT. The temple is about six centuries old, believed to be the handiwork of Mumbaraka, a sadistic g",
+"kind": "see",
+"page": "Mumbai/South Central",
+"page_edit": "2026-10-31"
+},
+{
+"name": "Haji Ali Dargah",
+"alt": "Marathi: हाजी आली दर्गा Hājī Alī Dargā, Urdu: حاجی علی درگاہ Hājī Alī Dargāh",
+"lat": "18.9825",
+"long": "72.8088",
+"hours": "Mon-Sat 9:30AM-5:30PM",
+"url": "http://www.hajialidargah.in/",
+"lastedit": "2026-03-01",
+"wikidata": "Q542756",
+"phone": "+91 22 23529082",
+"content": "The Haji Ali Dargah was constructed in 1431 in memory of a wealthy Muslim merchant, Sayyed Peer Haji Ali Shah Bukhari, who gave up all his worldly possessions before making a pilgrimage to Mecca. The Dargah Sharif is built on a tiny islet 500 m from the coast, in the middle of Worli Bay, in the vicinity of Worli. The edifice is a brilliant specimen of the Indo-Islamic style of architecture. The is",
+"kind": "see",
+"page": "Mumbai/South Central",
+"page_edit": "2026-10-31"
+},
+{
+"name": "Nehru Planetarium",
+"lat": "18.99078",
+"long": "72.81893",
+"hours": "Tue-Fri 11AM-5PM",
+"price": "Adult ₹35, children ₹20",
+"url": "http://www.nehru-centre.org/planetarium/",
+"lastedit": "2022-12-31",
+"wikidata": "Q6987903",
+"phone": "+91 22 2492 0510",
+"content": "This is next door to the Nehru Science Centre and has some interesting shows. Over the years, it has grown into a centre for the scientific study of astronomy and space science. The planetarium is equipped with a Digistar 3 planetarium projector which was installed in 2003.",
+"kind": "do",
+"page": "Mumbai/South Central",
+"page_edit": "2026-10-31"
+},
+{
+"name": "Heera Panna Shopping Centre",
+"lat": "18.9773773",
+"long": "72.8105606",
+"hours": "10AM–11PM",
+"phone": "+91 22 2351 6318",
+"content": "It's a popular shopping destination for locals and shops usually deal in imported goods and electronics.",
+"kind": "buy",
+"page": "Mumbai/South Central",
+"page_edit": "2026-10-31"
+},
+{
+"name": "Mangaldas Market",
+"lat": "18.94816",
+"long": "72.83241",
+"hours": "closed on Sundays?",
+"content": "for silk and cloth",
+"kind": "buy",
+"page": "Mumbai/South Central",
+"page_edit": "2026-10-31"
+},
+{
+"name": "Bandra-Worli Sea Link",
+"alt": "BWSL, Rajiv Gandhi Sea Link",
+"lat": "19.03648",
+"long": "72.81725",
+"price": "Toll price: ₹85",
+"lastedit": "2025-02-07",
+"wikidata": "Q314572",
+"content": "One of the longest sea bridges in India, connecting Bandra to Worli. It has reduced the travel time between Bandra and Worli during peak hours from 20 to 30 minutes to 10 minutes. Two-wheeler motor vehicles, three-wheeler motor vehicles and pedestrians are prohibited to access the bridge. You should also avoid cycling on the bridge since police officers often treat motorless bikes as motor vehicle",
+"kind": "see",
+"page": "Mumbai/Western Suburbs",
+"page_edit": "2026-10-31"
+},
+{
+"name": "Jogger's Park",
+"alt": "Sir Oliver Andrade Park",
+"lat": "19.059",
+"long": "72.821",
+"hours": "5AM–9PM",
+"price": "Free",
+"lastedit": "2022-12-27",
+"wikidata": "Q6214744",
+"content": "A  long seaside jogging track. It features a mud strip for running and two paved tracks for walking or jogging.",
+"kind": "do",
+"page": "Mumbai/Western Suburbs",
+"page_edit": "2026-10-31"
+},
+{
+"name": "Free Yoga with Nikhamji",
+"alt": "by Nikam Guruji Followers",
+"hours": "every Sun 7AM",
+"kind": "listing",
+"page": "Mumbai/Western Suburbs",
+"page_edit": "2026-10-31"
+},
+{
+"name": "Jio World Drive",
+"lat": "19.053500",
+"long": "72.850600",
+"hours": "11AM-11PM",
+"url": "https://jioworlddrive.com",
+"lastedit": "2026-03-02",
+"wikidata": "Q120143454",
+"phone": "+91 22 3505 1111",
+"content": "A large shopping mall run by Mukesh Ambani's conglomerate Reliance Industries. The mall has fashion shops, restaurants, cafés, a drive-in theatre and also India's first Apple Store.",
+"kind": "buy",
+"page": "Mumbai/Western Suburbs",
+"page_edit": "2026-10-31"
+},
+{
+"name": "Durga mata temple",
+"alt": "santoshi & durga mata rajstani temple",
+"hours": "6AM to 11PM",
+"price": "Free entrance",
+"lastedit": "2015-08-04",
+"phone": "+91 9867776789",
+"content": "It has been rebuilt using Bansipahadpur marble. Architectural work design by Sompura. Carving work was done by famous Rajasthani temple workers. On the foundations, pure black stone is used, and for garbhagrah and kalas, pure sandstone. The temple's entrance is made by one of the famous garud design praveshdwar. The total height is 55 feet.",
+"kind": "listing",
+"page": "Navi Mumbai",
+"page_edit": "2026-11-22"
+},
+{
+"name": "Mini seashore, Juhu Chowpatty",
+"price": "No entry free for gardens",
+"content": "Boating, toy train and lot of fun, bhel puri, pani puri, gola etc.",
+"kind": "see",
+"page": "Navi Mumbai",
+"page_edit": "2026-11-22"
+},
+{
+"name": "Seven Wonders",
+"price": "₹35",
+"content": "Park for all ages, it has the Seven Wonder statues. It is a huge park with joy rides. Water pool and fountains to view. Fruit shape huts to seat and take photos. Cool hang out with kids.",
+"kind": "see",
+"page": "Navi Mumbai",
+"page_edit": "2026-11-22"
+},
+{
+"name": "Pandavkada Falls",
+"lat": "19.056681",
+"long": "73.063031",
+"price": "₹50 per person",
+"lastedit": "2023-06-01",
+"wikidata": "Q7130533",
+"content": "Monsoon tourist attraction for people from far and wide. Authorities are strict in not allowing people to visit this place in monsoon on account of accidental deaths in the waterfall.",
+"kind": "see",
+"page": "Navi Mumbai",
+"page_edit": "2026-11-22"
+},
+{
+"name": "Central Park",
+"lat": "19.057342",
+"long": "73.067408",
+"price": "Free",
+"lastedit": "2023-06-01",
+"wikidata": "Q5061588",
+"content": "The project of Central Park is to make a public park with Navi Mumbai's ethos reflected into the future. It is under construction but is open to public. The large amphitheatre has hosted many public shows. An ISKCON temple is attached to this park. To the west of this park is Pandav Kada waterfall and CIDCO developed golf course.",
+"kind": "do",
+"page": "Navi Mumbai",
+"page_edit": "2026-11-22"
+},
+{
+"name": "Kalwa Naka",
+"lat": "19.196053",
+"long": "72.987243",
+"hours": "24 hours daily",
+"lastedit": "2022-12-29",
+"content": "A historical landmark and historically a meetup place, still used as a meetup spot today.",
+"kind": "see",
+"page": "Thane",
+"page_edit": "2026-11-05"
+},
+{
+"name": "Suraj Water Park",
+"lat": "19.2553",
+"long": "72.9705",
+"hours": "10AM–6PM",
+"price": "Adult ₹800; child according to height: from 3'5\" to 4'5\" ₹650, below 3'5\" free",
+"url": "http://surajwaterpark.com/",
+"lastedit": "2023-07-01",
+"wikidata": "Q19898521",
+"content": "An excellent water recreation paradise which appeals to people belonging to all age groups. Spread over 11 acres. Suraj Water Park is definitely an ultimate and out-of-the-world source of entertainment.",
+"kind": "do",
+"page": "Thane",
+"page_edit": "2026-11-05"
+},
+{
+"name": "Tikuji-Ni-Wadi",
+"lat": "19.237",
+"long": "72.9695",
+"hours": "Daily 11AM-7PM; water park open 10AM-6PM",
+"price": "₹250 for entry and most rides, including in the water park (₹275 on weekends.)",
+"url": "http://www.tikuji-ni-wadi.com",
+"lastedit": "2023-07-01",
+"wikidata": "Q7801984",
+"phone": "+91 22 2494 1100, +91 22 2494 1101, +91 22 2494 1102",
+"content": "A popular destination for picnicking families, known for its watersports, go-karting and other rides you'd find at amusement parks. The go-karting track isn't very good though. Additionally, there is a Shiva temple and marriage halls as a part of the resort. The lunch is fabulous, though fully vegetarian. You will also need to buy lunch for ₹180 as you can't carry any edible stuff in from outside.",
+"kind": "do",
+"page": "Thane",
+"page_edit": "2026-11-05"
+},
+{
+"name": "Big Shopping Center",
+"lat": "19.2681157",
+"long": "72.9632199",
+"hours": "10AM to 10PM",
+"lastedit": "2019-10-25",
+"content": "Shopping mall",
+"kind": "buy",
+"page": "Thane",
+"page_edit": "2026-11-05"
+},
+{
+"name": "Eternity Mall",
+"lat": "19.1874352",
+"long": "72.9608896",
+"hours": "1030AM-9PM",
+"lastedit": "2019-10-25",
+"kind": "buy",
+"page": "Thane",
+"page_edit": "2026-11-05"
+},
+{
+"name": "Korum Mall",
+"lat": "19.2027888",
+"long": "72.963174",
+"hours": "10AM-10PM",
+"url": "http://korum.in",
+"lastedit": "2019-10-25",
+"phone": "+91 22 4114 4444",
+"content": "Spacious mall featuring more than 130 national and international retailers, a food court, and a game arcade.",
+"kind": "buy",
+"page": "Thane",
+"page_edit": "2026-11-05"
+},
+{
+"name": "R-Mall Thane",
+"alt": "R City Mall",
+"lat": "19.2301561",
+"long": "72.9766432",
+"hours": "10AM to 11PM",
+"phone": "+91 22 2589 9482",
+"content": "R-Mall Thane has brands like Croma, Central, and Pop Tates.",
+"kind": "buy",
+"page": "Thane",
+"page_edit": "2026-11-05"
+},
+{
+"name": "Viviana Mall",
+"lat": "19.2075752",
+"long": "72.9661257",
+"hours": "11AM-10PM",
+"url": "http://vivianamalls.com/",
+"lastedit": "2019-10-25",
+"content": "Shopping mall with brand-name retailers and a food court, plus an arcade, multiplex and kids' play area.",
+"kind": "buy",
+"page": "Thane",
+"page_edit": "2026-11-05"
+},
+{
+"name": "General Post Office",
+"lat": "18.938772",
+"long": "72.837011",
+"hours": "14 hours daily",
+"lastedit": "2026-03-13",
+"wikidata": "Q5532120",
+"content": "General Post Office (GPO) is the central post office for the city of Mumbai. The building was designed by John Begg and was completed in 1913. It is modelled on the lines of Gol Gumbaz in Vijayapura, Karnataka. The building is complete with domes and turrets and follows the Indo-Saracenic style of architecture.",
+"kind": "see",
+"page": "Mumbai/Fort",
+"page_edit": "2026-10-11"
+},
+{
+"name": "Bombay Natural History Society",
+"alt": "BNHS, Hornbill House",
+"lat": "18.92632",
+"long": "72.83328",
+"price": "₹650 for foreigners (refer to tickets for CSMVS)",
+"url": "http://www.bnhs.org",
+"lastedit": "2026-03-13",
+"wikidata": "Q2909651",
+"phone": "+91 22 2282 1811",
+"content": "This is a massive source of information for those interested in flora and fauna. Houses collections of beetles and butterflies. There is another floor which has embalmed reptiles, birds, and animal pelts. It's the natural history section of CSMVS. The Bombay Natural History Society aided the Museum Trust in creating the natural history section. The museum's natural history section illustrates Indi",
+"kind": "see",
+"page": "Mumbai/Fort",
+"page_edit": "2026-10-11"
+},
+{
+"name": "Chhatrapati Shivaji Maharaj Vastu Sangrahalaya",
+"alt": "CSMVS; छत्रपती शिवाजी महाराज वस्तुसंग्रहालय Chatrapatī Śivājī Mahārāj Vastusaṅgrahālay; formerly Prince of Wales Museum of Western India",
+"lat": "18.926667",
+"long": "72.832222",
+"hours": "Tue-Sun 10:15AM-5:45PM",
+"price": "₹40 for Indians, ₹650 for foreigners Audio guide worth ₹150 complimentary with the price for foreigners",
+"url": "http://www.csmvs.in",
+"lastedit": "2023-06-07",
+"wikidata": "Q1071500",
+"phone": "+91 22 2284-4484, +91 22-2284-4519",
+"content": "Housed in a wonderful example of Indo-Saracenic architecture, the museum was established in 1904. The building, built of basalt and kurla stone, is a three-storied rectangular structure, capped by a dome set upon a base, which adds an additional storey in the centre of the building. The building accommodates a central entrance porch, above which rises a dome, \"tiled in white and blue flecks, suppo",
+"kind": "see",
+"page": "Mumbai/Fort",
+"page_edit": "2026-10-11"
+},
+{
+"name": "Jehangir Art Gallery",
+"lat": "18.927456",
+"long": "72.831703",
+"hours": "Free",
+"price": "Daily 11AM-7PM",
+"url": "http://www.jehangirartgallery.com/",
+"wikidata": "Q6176452",
+"phone": "+91 22 22843989",
+"content": "The building has been designed by Durga Bajpai and is one of the early concrete structures in the city. The gallery has been turned inwards due to a combined function of an auditorium and an art gallery.",
+"kind": "see",
+"page": "Mumbai/Fort",
+"page_edit": "2026-10-11"
+},
+{
+"name": "National Gallery of Modern Art",
+"lat": "18.9258",
+"long": "72.8313",
+"hours": "Tue-Sun 11AM-6PM",
+"price": "₹20 for Indians",
+"url": "http://ngmaindia.gov.in/ngma_mumbai.asp#",
+"lastedit": "2022-12-28",
+"wikidata": "Q15261119",
+"content": "The gallery came up in 1996 but the building housing it dates back to 1911. The building housed an auditorium known as the Sir Cowasji Jehangir Public Hall (popularly known as Sir C J Hall). The interior is centred around a central stairway with semi-circular galleries at different levels. The gallery was an initiative of art connoisseur Kekoo Gandhy and sculptor Piloo Pochkhanawala. The gallery e",
+"kind": "see",
+"page": "Mumbai/Fort",
+"page_edit": "2026-10-11"
+},
+{
+"name": "RBI Monetary Museum",
+"alt": "मुद्रा संग्रहालय Mudrā Saṅgrahālay; मैद्रिक संग्रहालय Maudrik Saṅgrahālay",
+"lat": "18.934107",
+"long": "72.836547",
+"hours": "10AM–5PM (closed Mon)",
+"price": "₹10",
+"url": "https://rbi.org.in/Scripts/ic_museum.aspx",
+"lastedit": "2023-06-08",
+"wikidata": "Q61499023",
+"content": "One of the museums in India that covers the evolution of money in the country, from the earliest barter system and the use of cowries to paper money, coins, stock markets and modern-day electronic transactions.",
+"kind": "see",
+"page": "Mumbai/Fort",
+"page_edit": "2026-10-11"
+},
+{
+"name": "Kenesseth Eliyahoo Synagogue",
+"alt": "בית הכנסת אליהו",
+"lat": "18.928139",
+"long": "72.832556",
+"hours": "Mon–Thu 10AM–4PM",
+"price": "₹300 entry, ₹500 entry + photo, ₹1000 entry + video",
+"lastedit": "2023-06-07",
+"wikidata": "Q6421993",
+"phone": "+91 22 831502 22 839617",
+"content": "Synagogue built in 1884 by Jacob Elias Sassoon and his brother Albert Sassoon in memory of their father Eliyahoo David Sassoon, who was the son of David Sassoon. It was designed by the British architectural firm Gostling & Morris. The exteriors are a combination of blue and white and it is known as Mumbai's Blue Synagogue. The synagogue is a combination of Neo-Classical and Gothic-Victorian archit",
+"kind": "see",
+"page": "Mumbai/Fort",
+"page_edit": "2026-10-11"
+},
+{
+"name": "St Thomas Cathedral",
+"lat": "18.9317",
+"long": "72.8336",
+"hours": "Daily 7AM-6PM",
+"price": "Free entry",
+"url": "http://stthomascathedralmumbai.com",
+"lastedit": "2023-06-13",
+"wikidata": "Q7591927",
+"phone": "+91 22 2202 4482",
+"content": "Completed in 1718, it is the first Anglican church in Mumbai, to improve the \"moral standards\" of the growing British settlement. One of the gates in the Fort which the East India Company had built to protect their settlement was the entrance to the St. Thomas Church. It was called Churchgate. That is why the whole area towards the West of the Church is called “Churchgate” even today. The church w",
+"kind": "see",
+"page": "Mumbai/Fort",
+"page_edit": "2026-10-11"
+},
+{
+"name": "Church of St Andrew and St Columba",
+"alt": "Scots' Kirk",
+"lat": "18.926946",
+"long": "72.831093",
+"hours": "open S for service",
+"lastedit": "2026-03-18",
+"wikidata": "Q97193605",
+"content": "A church with two buildings dedicated to St Andrew and St Columba respectively. It is the city's first Scottish church, built in 1819 after the arrival of the city's first Presbyterian minister, James Clow, who was appointed chaplain for the East India Company in 1815. The Greek Revival architecture of St Andrew is said to have been inspired by St Martin-in-the-Fields, London.",
+"kind": "see",
+"page": "Mumbai/Fort",
+"page_edit": "2026-10-11"
+},
+{
+"name": "Max Mueller Bhavan Mumbai",
+"alt": "Goethe-Institut",
+"lat": "18.927441",
+"long": "72.832120",
+"hours": "9AM-6PM (closed Sat, Sun)",
+"url": "http://www.goethe.de/ins/in/en/mum.html",
+"lastedit": "2026-03-09",
+"phone": "+91 91674 03569",
+"content": "The German language school in Mumbai, promoting the study of German and encouraging international cultural exchange and relations.",
+"kind": "listing",
+"page": "Mumbai/Fort",
+"page_edit": "2026-10-11"
+},
+{
+"name": "Strand Book Stall",
+"lat": "18.934184",
+"long": "72.834774",
+"hours": "Daily? 10AM-8PM",
+"url": "http://www.strandbookstall.com/",
+"lastedit": "2017-04-14",
+"phone": "+91 22661994",
+"content": "Many books of all types, reliable bookseller. Warning: not to be confused with the (poor) Modern Book Stall, on Sir Pheroze Shah Mehta Road just nearby, with has very few books, mainly second-hand.",
+"kind": "buy",
+"page": "Mumbai/Fort",
+"page_edit": "2026-10-11"
+}
+],
+"wikidata": [
+{
+"id": "Q61375675",
+"name": "National Museum of Indian Cinema",
+"coord": "Point(72.8087666 18.9703243)",
+"site": "https://nmicindia.com",
+"aliases": "",
+"open": [],
+"closed": [
+"Monday"
+],
+"fees": [],
+"from": [],
+"to": []
+},
+{
+"id": "Q141624129",
+"name": "BEST Museum",
+"coord": "Point(72.8772185 19.0445681)",
+"site": null,
+"aliases": "B.E.S.& T. Undertaking's BEST Museum|Brihanmumbai Electric Supply and Transport Museum|B.E.S.T. Undertaking Museum|BEST Transport Museum|B.E.S.T. Museum",
+"open": [
+"Tuesday to Saturday",
+"Monday",
+"Sunday"
+],
+"closed": [],
+"fees": [
+"0 Indian rupee"
+],
+"from": [],
+"to": []
+}
+],
+"osm": [
+{
+"name": "Go Bonkers",
+"opening_hours": "Tu-Su 10:00-20:00",
+"tourism": "theme_park",
+"id": "node/4048579847",
+"lat": 18.9142991,
+"lon": 72.8261446,
+"edited": "2021-07-06"
+},
+{
+"name": "Mitkat Advisory Services Pvt Ltd",
+"opening_hours": "Mo-Sa 09:30-18:00",
+"tourism": "information",
+"website": "https://mitkatadvisory.com/",
+"id": "node/4129555589",
+"lat": 19.105039,
+"lon": 72.8708912,
+"edited": "2024-06-25"
+},
+{
+"name": "Nariman Point",
+"name:en": "Nariman Point",
+"opening_hours": "24/7",
+"tourism": "attraction",
+"wikidata": "Q3632268",
+"wikipedia": "en:Nariman Point",
+"id": "node/4583583497",
+"lat": 18.9253433,
+"lon": 72.8180282,
+"edited": "2023-09-10"
+},
+{
+"name": "Mannat Lands End (Shah Rukh Khan's Bungalow)",
+"opening_hours": "Mo-Sa 09:00-18:00",
+"tourism": "attraction",
+"website": "https://www.redchillies.com/",
+"id": "node/4815555824",
+"lat": 19.0468349,
+"lon": 72.8201139,
+"edited": "2019-03-24"
+},
+{
+"leisure": "amusement_arcade",
+"name": "Smaaash Utopia City",
+"name:en": "Smaaash!",
+"opening_hours": "Mo-Fr 13:00-00:00; Sa, Su 12:00-00:00",
+"website": "https://smaaash-entertainment.in/",
+"id": "node/4854493422",
+"lat": 19.0045184,
+"lon": 72.8260877,
+"edited": "2025-08-20"
+},
+{
+"name": "BEST Museum",
+"opening_hours": "Mo-Su 10:00-21:00",
+"tourism": "museum",
+"id": "node/5056120381",
+"lat": 19.0466884,
+"lon": 72.8777111,
+"edited": "2025-01-30"
+},
+{
+"access": "yes",
+"fee": "no",
+"leisure": "garden",
+"name": "Butterfly Garden बटरफ्लाय गार्डन",
+"id": "node/5076462729",
+"lat": 19.2369412,
+"lon": 72.9651144,
+"edited": "2025-08-28"
+},
+{
+"amenity": "place_of_worship",
+"check_date": "2026-03-12",
+"name": "चाबड हाऊस",
+"name:en": "Chabad House Mumbai",
+"opening_hours": "Su-Fr 07:30-20:30",
+"religion": "jewish",
+"id": "node/6280152487",
+"lat": 18.9164991,
+"lon": 72.8276449,
+"edited": "2026-03-12"
+},
+{
+"leisure": "park",
+"name": "Sagar Park",
+"opening_hours": "24/7",
+"id": "node/6468635524",
+"lat": 19.1705734,
+"lon": 73.2407336,
+"edited": "2019-05-12"
+},
+{
+"leisure": "park",
+"name": "Manas Serological Institute Blood Bank",
+"opening_hours": "24/7",
+"id": "node/6881057802",
+"lat": 19.1352022,
+"lon": 72.8481451,
+"edited": "2025-01-27"
+},
+{
+"amenity": "arts_centre",
+"description": "art , design , printmaking studio",
+"name": "KUCHBHI STUDIO",
+"opening_hours": "Mo-Su 10:00-18:00",
+"website": "https://www.instagram.com/KUCHBHISTUDIO",
+"id": "node/7252610930",
+"lat": 19.1982091,
+"lon": 72.9738017,
+"edited": "2020-02-29"
+},
+{
+"leisure": "park",
+"name": "BMC Park",
+"opening_hours": "24/7",
+"id": "node/7667165182",
+"lat": 19.2180094,
+"lon": 72.8432484,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "Odeon Garden",
+"opening_hours": "Mo-Su 06:30-11:30,16:00-23:00",
+"id": "node/8036002541",
+"lat": 19.0807327,
+"lon": 72.9107148,
+"edited": "2021-12-08"
+},
+{
+"leisure": "park",
+"name": "Kalina University Campus Park",
+"opening_hours": "Mo-Sa 08:00-18:00",
+"id": "node/8202732141",
+"lat": 19.080562,
+"lon": 72.8614154,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "hutatma Chowk",
+"opening_hours": "Mo-Su 09:00-19:00",
+"website": "www.vvmcpark.com",
+"id": "node/8394760699",
+"lat": 19.3530696,
+"lon": 72.813377,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "pradhnya ground",
+"opening_hours": "24/7",
+"id": "node/8451880901",
+"lat": 19.189328,
+"lon": 72.8570365,
+"edited": "2021-02-24"
+},
+{
+"leisure": "park",
+"name": "Ruby Isle Garden",
+"opening_hours": "Mo-Su 09:00-21:00",
+"id": "node/9027183278",
+"lat": 19.1526461,
+"lon": 72.8862794,
+"edited": "2021-08-22"
+},
+{
+"leisure": "park",
+"name": "Green Park",
+"opening_hours": "Mo-Su 09:00-21:00",
+"id": "node/9263972962",
+"lat": 19.1884202,
+"lon": 72.9715103,
+"edited": "2023-12-13"
+},
+{
+"description": "park",
+"leisure": "park",
+"name": "nana nani park",
+"opening_hours": "Mo-Fr 09:00-17:00",
+"id": "node/9308326095",
+"lat": 19.2112802,
+"lon": 73.09096,
+"edited": "2023-08-20"
+},
+{
+"description": "Enduring gallery exhibiting contemporary works in various media by Indian & international artists.",
+"name": "Chemould Prescott Road",
+"opening_hours": "Mo-Sa 10:00-18:00",
+"tourism": "gallery",
+"website": "https://www.gallerychemould.com/",
+"id": "node/9447540847",
+"lat": 18.9353781,
+"lon": 72.8321868,
+"edited": "2022-02-24"
+},
+{
+"leisure": "park",
+"name": "B.R. Ambedkar park",
+"opening_hours": "Mo-Su 09:00-21:00",
+"id": "node/9510034192",
+"lat": 19.1651808,
+"lon": 72.847179,
+"edited": "2023-08-20"
+},
+{
+"description": "Garden",
+"leisure": "park",
+"name": "Sunder Nagar Garden",
+"opening_hours": "2hrs",
+"id": "node/9543574917",
+"lat": 19.0773625,
+"lon": 72.8661478,
+"edited": "2022-02-27"
+},
+{
+"description": "this park  only  for  child and their  parents. Student  are  not  alloewd  in this  park.",
+"leisure": "park",
+"name": "western park",
+"opening_hours": "10:00-22:00",
+"id": "node/10282425056",
+"lat": 19.2602005,
+"lon": 72.8598513,
+"edited": "2022-12-23"
+},
+{
+"leisure": "park",
+"name": "hiranandani nana nani park",
+"opening_hours": "Mo-Sa 08:00-18:00",
+"id": "node/10666159793",
+"lat": 19.2766339,
+"lon": 72.9834546,
+"edited": "2023-02-16"
+},
+{
+"leisure": "park",
+"name": "Bramhand Phase 5",
+"opening_hours": "24/7",
+"id": "node/11039995019",
+"lat": 19.24472,
+"lon": 72.9836332,
+"edited": "2023-07-11"
+},
+{
+"leisure": "park",
+"name": "Central Park",
+"opening_hours": "Mo-Su 09:00-23:00",
+"id": "node/11095249383",
+"lat": 19.1150976,
+"lon": 73.004484,
+"edited": "2026-12-22"
+},
+{
+"access": "yes",
+"description": "sid",
+"leisure": "park",
+"name": "bialbazzar",
+"opening_hours": "Mo-Fr 09:00-18:00",
+"id": "node/11217402650",
+"lat": 19.0924542,
+"lon": 72.8831198,
+"edited": "2023-09-25"
+},
+{
+"leisure": "park",
+"name": "Central Lawn",
+"opening_hours": "Mo-Su 09:00-21:00",
+"id": "node/11394085300",
+"lat": 18.9696231,
+"lon": 72.8071474,
+"edited": "2023-12-04"
+},
+{
+"leisure": "park",
+"name": "jijamata udyan",
+"opening_hours": "Mo-Su 10:00-21:00",
+"id": "node/11422181454",
+"lat": 19.0704347,
+"lon": 72.9960453,
+"edited": "2023-12-16"
+},
+{
+"access": "yes",
+"leisure": "park",
+"name": "Shivaji Park",
+"name:en": "Shivaji Park",
+"opening_hours": "Mo-Sa 08:00-18:00",
+"id": "node/11430420743",
+"lat": 19.0267688,
+"lon": 72.8366692,
+"edited": "2025-08-07"
+},
+{
+"access": "yes",
+"leisure": "park",
+"name": "svp garden",
+"opening_hours": "Mo-Su 09:00-21:00",
+"id": "node/11430476639",
+"lat": 19.1340372,
+"lon": 72.8261182,
+"edited": "2023-12-19"
+},
+{
+"leisure": "park",
+"name": "sai garden",
+"opening_hours": "Mo-Su 09:00-21:00",
+"id": "node/11545738331",
+"lat": 19.2185608,
+"lon": 72.8459706,
+"edited": "2025-01-07"
+},
+{
+"leisure": "park",
+"name": "green garedne",
+"opening_hours": "Mo-Su 08:00-22:00",
+"id": "node/11593546305",
+"lat": 19.2836267,
+"lon": 72.860991,
+"edited": "2024-02-07"
+},
+{
+"amenity": "place_of_worship",
+"name": "हनुमान मंदिर",
+"name:en": "Hanuman temple",
+"opening_hours": "24/7",
+"id": "node/11609764069",
+"lat": 19.1721547,
+"lon": 73.0089838,
+"edited": "2024-02-11"
+},
+{
+"access": "private",
+"charge": "none",
+"fee": "no",
+"leisure": "garden",
+"name": "olympia gardern",
+"opening_hours": "Mo-Fr 09:00-17:00",
+"id": "node/11617862179",
+"lat": 19.1191483,
+"lon": 72.9132017,
+"edited": "2024-02-13"
+},
+{
+"description": "Below 12yo - 50 INR\nAbove 12yo - 94 INR",
+"leisure": "park",
+"name": "SGNP: Nagla Block",
+"opening_hours": "Mo-Su 05:00-19:00",
+"id": "node/12118365999",
+"lat": 19.2983918,
+"lon": 72.9074352,
+"edited": "2024-08-18"
+},
+{
+"access": "yes",
+"description": "park",
+"leisure": "park",
+"name": "rotary park",
+"opening_hours": "24/7",
+"id": "node/12185920276",
+"lat": 19.2246909,
+"lon": 73.103121,
+"edited": "2024-09-19"
+},
+{
+"leisure": "park",
+"loc_name": "ROTARY PARK",
+"name": "ROTARY PARK",
+"opening_hours": "Mo-Fr 10:00-20:00,Sat-su 12:00-15:00",
+"id": "node/12185920278",
+"lat": 19.2131075,
+"lon": 73.1037473,
+"edited": "2024-09-19"
+},
+{
+"leisure": "park",
+"name": "Children's Garden",
+"opening_hours": "Mo-Su 09:00-18:00",
+"id": "node/12238341882",
+"lat": 19.2569892,
+"lon": 72.9845963,
+"edited": "2024-10-09"
+},
+{
+"description": "Indian School of Calisthenics (ISC) in Goregaon, Mumbai – your gateway to innovative Calisthenics and Fitness training.",
+"leisure": "park",
+"name": "Indian School of Calisthenics Park",
+"opening_hours": "06:00 am- 10:00 am, 05:00 pm -10:00 pm (Monday to Saturday)",
+"website": "https://indianschoolofcalisthenics.com/",
+"id": "node/12394169110",
+"lat": 19.1451735,
+"lon": 72.8624328,
+"edited": "2024-12-03"
+},
+{
+"alt_name": "CHILDRENS PARK",
+"leisure": "park",
+"name": "NETAJI SUBHASH CHANDRA BOSE PARK",
+"opening_hours": "Mo-Sa 08:00-12:00,16:00-22:00 PH OFF",
+"id": "node/12395567502",
+"lat": 19.2228081,
+"lon": 73.1003631,
+"edited": "2024-12-04"
+},
+{
+"access": "yes",
+"leisure": "park",
+"name": "butterfly garden",
+"opening_hours": "Mo-Su 09:00-21:00",
+"id": "node/12400166321",
+"lat": 19.2252401,
+"lon": 72.8398763,
+"edited": "2024-12-06"
+},
+{
+"access": "yes",
+"leisure": "park",
+"loc_name": "JK SPORTS TURF",
+"name": "JK SPORTS PARK",
+"opening_hours": "Mo-Su 07:00-21:00",
+"id": "node/12415396507",
+"lat": 19.2213972,
+"lon": 73.1044822,
+"edited": "2024-12-12"
+},
+{
+"leisure": "park",
+"name": "NSm park",
+"opening_hours": "Mo-Sa 08:00-18:00",
+"id": "node/12415461271",
+"lat": 19.0748427,
+"lon": 72.8429839,
+"edited": "2024-12-12"
+},
+{
+"leisure": "park",
+"name": "Reserved Park next to Fortuna",
+"note": "Restricted Access",
+"opening_hours": "Mo-Fr 08:00-18:00",
+"id": "node/12548067914",
+"lat": 19.2564988,
+"lon": 72.9840406,
+"edited": "2025-02-01"
+},
+{
+"leisure": "park",
+"name": "village park",
+"opening_hours": "Mo-Su 09:00-21:00",
+"id": "node/12553306857",
+"lat": 19.24673,
+"lon": 72.9335928,
+"edited": "2025-02-03"
+},
+{
+"access": "permissive",
+"alt_name": "swaib",
+"leisure": "park",
+"name": "YMCA Ground",
+"opening_hours": "Mo-Su 09:00-21:00",
+"id": "node/12555158943",
+"lat": 18.9721466,
+"lon": 72.8246266,
+"edited": "2025-02-04"
+},
+{
+"leisure": "park",
+"name": "Vijay Park",
+"opening_hours": "Mo-Sa 08:00-18:00",
+"id": "node/12556903122",
+"lat": 19.2029182,
+"lon": 72.8390079,
+"edited": "2025-02-04"
+},
+{
+"leisure": "park",
+"name": "sasuri aden park",
+"note": "do not liter the place , use dust bin",
+"official_name": "sasuri",
+"opening_hours": "Mo-Fr 09:00-17:00",
+"id": "node/12558331702",
+"lat": 19.0607059,
+"lon": 72.8723615,
+"edited": "2025-02-05"
+},
+{
+"leisure": "park",
+"name": "kalingana park",
+"opening_hours": "Mo-Su 09:00-21:00",
+"id": "node/12564732270",
+"lat": 18.9697183,
+"lon": 72.8205251,
+"edited": "2025-02-07"
+},
+{
+"amenity": "place_of_worship",
+"name": "murga  giran",
+"opening_hours": "24/7",
+"religion": "muslim",
+"id": "node/12564732273",
+"lat": 18.963711,
+"lon": 72.8212023,
+"edited": "2025-02-07"
+},
+{
+"fee": "no",
+"leisure": "garden",
+"name": "Nakshatra Garden",
+"id": "node/12866540575",
+"lat": 19.0723159,
+"lon": 72.8980205,
+"edited": "2026-05-13"
+},
+{
+"leisure": "park",
+"name": "Meenatai Thackrey Garden",
+"opening_hours": "Mo-Su 05:00-13:00, 16:00-21:00",
+"id": "node/13041186602",
+"lat": 19.242538,
+"lon": 72.8631178,
+"edited": "2025-08-01"
+},
+{
+"leisure": "park",
+"name": "park",
+"opening_hours": "Mo-Su 09:00-21:00",
+"id": "node/13088720351",
+"lat": 19.1099537,
+"lon": 72.8618616,
+"edited": "2025-08-22"
+},
+{
+"access": "yes",
+"leisure": "park",
+"name": "Rajaram Garden",
+"opening_hours": "Mo-Su 06:00-10:00AM Mo-Su 06:00-10:00PM",
+"id": "node/13352965912",
+"lat": 19.1361088,
+"lon": 72.8545331,
+"edited": "2025-12-04"
+},
+{
+"leisure": "park",
+"name": "Fish Park",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "node/13426728737",
+"lat": 19.2487165,
+"lon": 72.8462259,
+"edited": "2026-01-02"
+},
+{
+"fee": "yes",
+"name": "Paradox Museum",
+"name:en": "Paradox Museum",
+"opening_hours": "Mo-Fr 11:00-20:00; Sa-Su 11:00-20:30",
+"tourism": "museum",
+"website": "https://paradoxmuseum.com/mumbai/",
+"id": "node/13464039888",
+"lat": 18.9362861,
+"lon": 72.8317871,
+"edited": "2026-01-20"
+},
+{
+"access": "yes",
+"leisure": "garden",
+"name": "nm",
+"opening_hours": "24/7",
+"id": "node/13520508080",
+"lat": 19.1134018,
+"lon": 72.9015718,
+"edited": "2026-02-02"
+},
+{
+"fee": "no",
+"name": "Larezna Art Gallery",
+"opening_hours": "Mo-Su 12:00-22:00",
+"tourism": "gallery",
+"id": "node/13589489135",
+"lat": 19.143921,
+"lon": 72.8240079,
+"edited": "2026-02-22"
+},
+{
+"amenity": "place_of_worship",
+"check_date": "2026-03-04",
+"check_date:opening_hours": "2026-03-04",
+"name": "Trimandir, Mumbai",
+"opening_hours": "Mo-Su 07:00-21:00",
+"website": "https://www.trimandir.org/",
+"id": "node/13625315001",
+"lat": 19.2371943,
+"lon": 72.8730934,
+"edited": "2026-03-12"
+},
+{
+"name": "Variety traders",
+"opening_hours": "11:00-07:00",
+"tourism": "gallery",
+"id": "node/13739719801",
+"lat": 19.2878188,
+"lon": 73.0739705,
+"edited": "2026-04-18"
+},
+{
+"leisure": "park",
+"name": "Srishti Walk Track",
+"opening_hours": "24/7",
+"id": "node/13971018329",
+"lat": 19.1562239,
+"lon": 72.9407424,
+"edited": "2026-06-27"
+},
+{
+"amenity": "marketplace",
+"name": "laxmi market",
+"opening_hours": "Mo-Su 08:00-21:00",
+"id": "node/14144232978",
+"lat": 19.2100564,
+"lon": 72.961459,
+"edited": "2026-09-03"
+},
+{
+"leisure": "park",
+"name": "Bharat Ratna Atal Bihari Vajpayee Udhyan",
+"opening_hours": "Mo-Su 05:30-10:30;16:30-10:00",
+"id": "node/14200768001",
+"lat": 19.205233,
+"lon": 73.1808496,
+"edited": "2026-09-20"
+},
+{
+"access": "yes",
+"fee": "no",
+"leisure": "garden",
+"name": "Railway Public Garden",
+"opening_hours": "Mo-Fr 09:00-18:00",
+"id": "node/14277366041",
+"lat": 19.2206385,
+"lon": 73.0906102,
+"edited": "2026-10-12"
+},
+{
+"access": "private",
+"leisure": "park",
+"name": "Mithibai sports ground",
+"opening_hours": "Mo-Sat 6:00-20:00",
+"id": "node/14462651766",
+"lat": 19.0888409,
+"lon": 72.8301903,
+"edited": "2026-12-08"
+},
+{
+"amenity": "place_of_worship",
+"name": "Wadiaji Atash Behram",
+"opening_hours": "Mo-Su 06:00-21:00",
+"id": "node/14487674902",
+"lat": 18.9459008,
+"lon": 72.8272037,
+"edited": "2026-12-13"
+},
+{
+"leisure": "park",
+"name": "Diamond Garden",
+"official_name": "Late D.B. Narayan Gajanan Acharya Udyan",
+"opening_hours": "Mo-Su 06:00-13:00, 16:00-21:30",
+"id": "way/22906436",
+"lat": 19.0531666,
+"lon": 72.9004923,
+"edited": "2025-09-12"
+},
+{
+"leisure": "park",
+"name": "Pherozeshah Mehta Gardens (Hanging Gardens)",
+"opening_hours": "Mo-Su 05:00-21:00",
+"wikidata": "Q5647995",
+"wikipedia": "en:Hanging Gardens of Mumbai",
+"id": "way/38883141",
+"lat": 18.9566065,
+"lon": 72.8048197,
+"edited": "2026-08-17"
+},
+{
+"leisure": "park",
+"name": "Kamala Nehru Park",
+"opening_hours": "05:00-21:00",
+"wikidata": "Q6355601",
+"wikipedia": "en:Kamala Nehru Park, Mumbai",
+"id": "way/39181022",
+"lat": 18.95502,
+"lon": 72.8048767,
+"edited": "2022-07-01"
+},
+{
+"leisure": "park",
+"name": "Baby Garden",
+"opening_hours": "Mo-Fr 08:00-17:00",
+"id": "way/40729880",
+"lat": 18.9732738,
+"lon": 72.8240105,
+"edited": "2025-01-06"
+},
+{
+"historic": "public",
+"leisure": "park",
+"name": "Horniman Circle Garden",
+"old_name": "Elphinstone Circle",
+"opening_hours": "sunrise-sunset",
+"wikidata": "Q5904402",
+"wikipedia": "en:Horniman Circle Gardens",
+"id": "way/40743182",
+"lat": 18.9319765,
+"lon": 72.8350219,
+"edited": "2025-01-27"
+},
+{
+"amenity": "place_of_worship",
+"name": "Haji Ali",
+"opening_hours": "Mo-Su 08:00-22:00",
+"religion": "muslim",
+"id": "way/48741850",
+"lat": 18.9828138,
+"lon": 72.8089875,
+"edited": "2024-02-19"
+},
+{
+"access": "yes",
+"leisure": "park",
+"name": "Mumbai Port Trust Garden",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/49176399",
+"lat": 18.9106238,
+"lon": 72.8239881,
+"edited": "2025-01-30"
+},
+{
+"name": "Essel World and Water Kingdom",
+"opening_hours": "Mo-Su 10:00-18:30",
+"tourism": "theme_park",
+"website": "https://www.waterkingdom.in/",
+"id": "way/49422950",
+"lat": 19.2327497,
+"lon": 72.8055268,
+"edited": "2026-05-28"
+},
+{
+"amenity": "library",
+"check_date": "2023-10-17",
+"historic": "yes",
+"name": "Asiatic Society Town Hall;Asiatic Society Municipal Library",
+"opening_hours": "Mo-Su 09:00-21:00",
+"wikidata": "Q71209843",
+"wikipedia": "en:Asiatic Society of Mumbai Town Hall",
+"id": "way/50880513",
+"lat": 18.9318316,
+"lon": 72.8361416,
+"edited": "2025-04-30"
+},
+{
+"alt_name": "Rani Baug",
+"fee": "yes",
+"name": "Veermata Jijabai Bhosale Zoo & Botanical Garden",
+"old_name": "Victoria Gardens",
+"opening_hours": "Th-Tu 09:30-18:00",
+"tourism": "zoo",
+"wikidata": "Q647766",
+"id": "way/112796885",
+"lat": 18.9781478,
+"lon": 72.8367841,
+"edited": "2026-12-04"
+},
+{
+"leisure": "park",
+"name": "poonam park",
+"opening_hours": "03:00-07:00",
+"id": "way/113561022",
+"lat": 18.9889924,
+"lon": 72.8442663,
+"edited": "2026-09-03"
+},
+{
+"leisure": "park",
+"name": "Veer Savarkar Udyan",
+"opening_hours": "Mo-Su 05:30-22:00",
+"id": "way/120521742",
+"lat": 19.2272569,
+"lon": 72.8501249,
+"edited": "2025-05-26"
+},
+{
+"leisure": "park",
+"name": "Poisar Gymkhana",
+"opening_hours": "sunrise-sunset",
+"id": "way/120779437",
+"lat": 19.2111916,
+"lon": 72.8455539,
+"edited": "2024-03-27"
+},
+{
+"leisure": "park",
+"name": "Lions Juhu Garden",
+"opening_hours": "Mo-Su 08:00-12:00,17:00-20:00",
+"id": "way/196092409",
+"lat": 19.0841005,
+"lon": 72.8340111,
+"edited": "2022-06-25"
+},
+{
+"fee": "yes",
+"leisure": "park",
+"name": "Nana Nani Park",
+"id": "way/196848187",
+"lat": 19.1276784,
+"lon": 72.8183949,
+"edited": "2025-10-18"
+},
+{
+"fee": "yes",
+"leisure": "park",
+"name": "Chacha Nehru Park",
+"id": "way/204884637",
+"lat": 19.1321248,
+"lon": 72.8227463,
+"edited": "2022-07-22"
+},
+{
+"check_date": "2026-03-12",
+"fee": "yes",
+"name": "Chhatrapati Shivaji Maharaj Vastu Sangrahalaya",
+"old_name": "Prince of Wales Museum of Western India",
+"opening_hours": "Tu-Su 10:15-18:00",
+"tourism": "museum",
+"website": "https://csmvs.in/",
+"wikidata": "Q1071500",
+"wikipedia": "en:Chhatrapati Shivaji Maharaj Vastu Sangrahalaya",
+"id": "way/206808196",
+"lat": 18.9268827,
+"lon": 72.8326589,
+"edited": "2026-08-25"
+},
+{
+"leisure": "park",
+"name": "Rajiv Gandhi Park",
+"opening_hours": "Mo-Su 06:00-11:00",
+"id": "way/220421977",
+"lat": 19.0870848,
+"lon": 73.0055647,
+"edited": "2026-04-15"
+},
+{
+"leisure": "park",
+"name": "Sheila Raheja Park",
+"opening_hours": "05:30-10:30, 17:00-21:00",
+"id": "way/230810029",
+"lat": 19.1273435,
+"lon": 72.8197631,
+"edited": "2025-10-18"
+},
+{
+"leisure": "park",
+"name": "Central Garden",
+"opening_hours": "Mo-Sa 06:00-10:00,16:00-19:45; PH off",
+"id": "way/237027560",
+"lat": 19.0507286,
+"lon": 72.8213099,
+"edited": "2025-07-03"
+},
+{
+"leisure": "park",
+"name": "Lokhandwala Garden",
+"opening_hours": "05:00-12:00, 16:00-21:30",
+"id": "way/249860511",
+"lat": 19.1451474,
+"lon": 72.8269259,
+"edited": "2026-11-27"
+},
+{
+"leisure": "park",
+"name": "Rohan's Park",
+"opening_hours": "Mo-Fr 08:00-17:00",
+"id": "way/286286751",
+"lat": 19.2635643,
+"lon": 72.9704169,
+"edited": "2026-01-16"
+},
+{
+"leisure": "park",
+"name": "Indira Gandhi garden",
+"opening_hours": "24/7",
+"id": "way/286295016",
+"lat": 19.2245913,
+"lon": 73.1616343,
+"edited": "2022-07-16"
+},
+{
+"leisure": "park",
+"name": "SK Patil Garden",
+"opening_hours": "sunrise-sunset",
+"id": "way/288439040",
+"lat": 18.9493348,
+"lon": 72.8221211,
+"edited": "2026-03-30"
+},
+{
+"leisure": "park",
+"name": "Ground",
+"opening_hours": "Mo-Fr 08:00-17:00",
+"id": "way/291324686",
+"lat": 19.0621637,
+"lon": 72.8448561,
+"edited": "2025-11-04"
+},
+{
+"access": "yes",
+"leisure": "park",
+"name": "Ambedkar Park",
+"opening_hours": "Mo-Fr 08:00-17:00",
+"id": "way/291330548",
+"lat": 19.060522,
+"lon": 72.8493568,
+"edited": "2026-11-09"
+},
+{
+"leisure": "park",
+"name": "Kalidas Garden",
+"opening_hours": "Mo-Su 08:00-22:00",
+"id": "way/320398230",
+"lat": 19.1727401,
+"lon": 72.9488859,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "CIDCO Park",
+"opening_hours": "24/7",
+"id": "way/342013187",
+"lat": 19.0498115,
+"lon": 73.0732925,
+"edited": "2019-04-30"
+},
+{
+"alt_name": "Naya Nagar Mosque",
+"amenity": "place_of_worship",
+"name": "Jama Masjid Al Shams",
+"opening_hours": "Mo-Su 05:30-23:00",
+"religion": "muslim",
+"id": "way/352790715",
+"lat": 19.2842615,
+"lon": 72.8571652,
+"edited": "2025-01-13"
+},
+{
+"leisure": "park",
+"name": "kids only",
+"opening_hours": "Mo-Fr 08:00-17:00",
+"id": "way/352964063",
+"lat": 19.170741,
+"lon": 72.8516412,
+"edited": "2020-12-11"
+},
+{
+"leisure": "park",
+"name": "ramraj park",
+"opening_hours": "Mo-Fr 08:00-17:00",
+"id": "way/352984094",
+"lat": 19.1420369,
+"lon": 72.8479131,
+"edited": "2025-01-27"
+},
+{
+"access": "yes",
+"leisure": "park",
+"name": "A.S.L park",
+"opening_hours": "Mo-Fr 08:00-17:00",
+"id": "way/353409673",
+"lat": 19.2578492,
+"lon": 72.8544682,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "public park",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/356207240",
+"lat": 18.9613657,
+"lon": 72.8367569,
+"edited": "2025-11-21"
+},
+{
+"name": "The Bombay Art Society",
+"opening_hours": "Mo-Su 11:00-19:00",
+"tourism": "gallery",
+"website": "https://bombayartsociety.org/",
+"id": "way/356425974",
+"lat": 19.0516645,
+"lon": 72.8327767,
+"edited": "2026-04-07"
+},
+{
+"description": "Only for senior (60+) citizens",
+"leisure": "park",
+"name": "Nana Nani Park",
+"opening_hours": "Mo-Su 06:00-10:00,17:00-21:00",
+"id": "way/362705555",
+"lat": 18.9556527,
+"lon": 72.8096908,
+"edited": "2025-06-24"
+},
+{
+"leisure": "park",
+"name": "Almeida Park",
+"opening_hours": "Mo-Su 10:00-21:00",
+"id": "way/362762257",
+"lat": 19.0575629,
+"lon": 72.8314705,
+"edited": "2025-03-31"
+},
+{
+"leisure": "park",
+"name": "Swami Vivekanand Garden",
+"name:en": "Swami Vivekanand Garden",
+"opening_hours": "Mo-Su 08:00-22:00",
+"id": "way/363253490",
+"lat": 19.0459983,
+"lon": 72.838936,
+"edited": "2026-11-29"
+},
+{
+"leisure": "park",
+"name": "Yashwant Rao Chavan Park",
+"opening_hours": "Mo-Su 07:00-21:00",
+"id": "way/363282646",
+"lat": 19.1468573,
+"lon": 72.9877556,
+"edited": "2022-09-16"
+},
+{
+"leisure": "park",
+"name": "Sai garden",
+"opening_hours": "Mo-Sun 7:00am-9:00pm",
+"id": "way/363282649",
+"lat": 19.1455628,
+"lon": 72.9935584,
+"edited": "2026-12-15"
+},
+{
+"leisure": "park",
+"name": "नवी मुंबई महानगरपालिका अधिकृत पार्क, ऐरोली सेक्टर २०",
+"name:en": "NMMC Park Airoli Sector 20",
+"opening_hours": "Mo-Su 06:00-14:00",
+"id": "way/363282661",
+"lat": 19.1622469,
+"lon": 72.9902248,
+"edited": "2023-06-04"
+},
+{
+"access": "yes",
+"description": "building 18 playground,  seawoods  estates NRI complex, sector 54,seawoods west,,navi mumbai, maharashtra,India.",
+"leisure": "park",
+"name": "Building 18 playground",
+"opening_hours": "Mo-Su 06:00-23:00",
+"id": "way/363309597",
+"lat": 19.0031753,
+"lon": 73.0166919,
+"edited": "2026-02-05"
+},
+{
+"leisure": "park",
+"name": "Parsik Hill Park",
+"opening_hours": "Mo-Su 10:00-16:00",
+"id": "way/363690234",
+"lat": 19.0223299,
+"lon": 73.0327276,
+"edited": "2024-07-08"
+},
+{
+"leisure": "park",
+"name": "R R Patil Garden",
+"opening_hours": "Mo-Su 06:00-12:00,15:00-21:00",
+"id": "way/363858216",
+"lat": 19.1739517,
+"lon": 72.9707471,
+"edited": "2021-08-10"
+},
+{
+"alt_name": "Major Kaustubh Rane Park",
+"leisure": "park",
+"name": "Joggers Park",
+"opening_hours": "Mo-Su 05:00-10:00",
+"id": "way/363871469",
+"lat": 19.274596,
+"lon": 72.8579194,
+"edited": "2026-02-14"
+},
+{
+"leisure": "park",
+"name": "Shrikant Thakrey BMC Park",
+"opening_hours": "Mo-Su 07:00-12:00, 16:00-20:00",
+"id": "way/363871513",
+"lat": 19.2164483,
+"lon": 72.8711655,
+"edited": "2021-04-06"
+},
+{
+"leisure": "park",
+"name": "Balaji Recreational Park",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/363893693",
+"lat": 19.2219167,
+"lon": 72.8344001,
+"edited": "2020-06-10"
+},
+{
+"amenity": "place_of_worship",
+"name": "Ram Ram",
+"name:en": "Dhirubhai Brahambhatt Garden",
+"opening_hours": "Mo-Su 06:00-20:00",
+"religion": "hindu",
+"id": "way/363904558",
+"lat": 19.1625758,
+"lon": 72.8482928,
+"edited": "2020-12-11"
+},
+{
+"leisure": "park",
+"name": "Cidco Park",
+"opening_hours": "24/7",
+"id": "way/372596266",
+"lat": 19.0460915,
+"lon": 73.0758393,
+"edited": "2019-04-30"
+},
+{
+"leisure": "park",
+"name": "Sardar Pratap Singh Manoranjan Maidan",
+"name:en": "Sardar Pratap Singh Garden",
+"opening_hours": "Mo-Su 06:00-23:00",
+"id": "way/391919542",
+"lat": 19.180726,
+"lon": 72.9388347,
+"edited": "2023-12-11"
+},
+{
+"leisure": "park",
+"name": "Dr. Keshav Baliram Hedgewar Garden",
+"opening_hours": "06:00-22:00",
+"id": "way/416521085",
+"lat": 19.0730464,
+"lon": 72.9049638,
+"edited": "2024-09-15"
+},
+{
+"amenity": "marketplace",
+"name": "Jai Kisan Mandai",
+"opening_hours": "08:00-21:00",
+"id": "way/416559780",
+"lat": 19.0627645,
+"lon": 72.8980066,
+"edited": "2021-12-08"
+},
+{
+"historic": "castle",
+"name": "सायन किल्ला",
+"name:en": "Sion Fort",
+"opening_hours": "Mo-Su 04:00-20:00",
+"tourism": "attraction",
+"website": "https://www.maharashtratourism.gov.in/",
+"wikidata": "Q7525357",
+"wikipedia": "en:Sion Hillock Fort",
+"id": "way/431512593",
+"lat": 19.046611,
+"lon": 72.8676018,
+"edited": "2026-09-08"
+},
+{
+"leisure": "park",
+"name": "Joggers Park",
+"opening_hours": "05:00-11:00,17:00-22:30",
+"id": "way/439776910",
+"lat": 19.2946524,
+"lon": 72.8476596,
+"edited": "2019-08-17"
+},
+{
+"leisure": "park",
+"name": "Gopinath Munde Garden",
+"opening_hours": "Mo-Su 07:00-23:00",
+"id": "way/461279334",
+"lat": 19.0080356,
+"lon": 73.1140585,
+"edited": "2026-10-31"
+},
+{
+"leisure": "park",
+"name": "Munisurat Garden Pillar",
+"opening_hours": "Mo-Su 07:00-22:00",
+"id": "way/465342902",
+"lat": 19.0849391,
+"lon": 72.9040416,
+"edited": "2023-09-15"
+},
+{
+"leisure": "park",
+"name": "rajawadi fish  garden",
+"opening_hours": "Mo-Su 10:00-22:00",
+"id": "way/465343064",
+"lat": 19.0807462,
+"lon": 72.9018368,
+"edited": "2025-01-27"
+},
+{
+"leisure": "park",
+"name": "Sector-20 Park",
+"opening_hours": "24/7",
+"id": "way/469462399",
+"lat": 19.04766,
+"lon": 73.0703763,
+"edited": "2019-04-30"
+},
+{
+"leisure": "park",
+"name": "Samreen park",
+"opening_hours": "sunrise-sunset",
+"id": "way/469499572",
+"lat": 19.0069634,
+"lon": 73.0165449,
+"edited": "2025-01-26"
+},
+{
+"leisure": "park",
+"name": "NL Garden",
+"opening_hours": "mo-sun 5am-10pm",
+"id": "way/469640100",
+"lat": 19.262116,
+"lon": 72.8653453,
+"edited": "2026-10-13"
+},
+{
+"leisure": "park",
+"name": "nehru park",
+"opening_hours": "Mo-Su 08:00-20:00",
+"id": "way/471070898",
+"lat": 19.2111836,
+"lon": 73.1802594,
+"edited": "2025-01-28"
+},
+{
+"leisure": "park",
+"name": "SHIVAJI GARDEN",
+"opening_hours": "Mo-Su 08:00-20:00",
+"id": "way/471070901",
+"lat": 19.2089729,
+"lon": 73.1821523,
+"edited": "2024-12-04"
+},
+{
+"access": "yes",
+"leisure": "park",
+"name": "BWSL Promenade",
+"name:en": "BWSL Promenade",
+"opening_hours": "Mo-Su 06:00-10:00, 16:30-21:30",
+"id": "way/487790870",
+"lat": 19.0471015,
+"lon": 72.8319564,
+"edited": "2025-08-22"
+},
+{
+"leisure": "park",
+"name": "MM Chhotani Garden",
+"opening_hours": "Mo-Su 08:00-22:00",
+"id": "way/492698234",
+"lat": 19.0397694,
+"lon": 72.8439383,
+"edited": "2025-05-16"
+},
+{
+"leisure": "park",
+"name": "Sheila Raheja Garden",
+"opening_hours": "Mo-Su 06:00AM-21:00PM",
+"id": "way/514261518",
+"lat": 19.1795567,
+"lon": 72.8763077,
+"edited": "2025-12-04"
+},
+{
+"leisure": "park",
+"name": "Meenatai Thakrey Udhyan",
+"opening_hours": "mon -sun 8:00 am to 8:00 pm",
+"id": "way/544195124",
+"lat": 19.2161881,
+"lon": 73.0823974,
+"edited": "2026-10-21"
+},
+{
+"description": "Nana Nani Park",
+"leisure": "park",
+"name": "Nana Nani Park",
+"opening_hours": "sunrise-sunset",
+"id": "way/544705627",
+"lat": 19.1697327,
+"lon": 73.2410499,
+"edited": "2019-11-05"
+},
+{
+"leisure": "park",
+"name": "Malla Park",
+"name:en": "Malla Park",
+"official_name": "Padma Vibhushan Pandit Shivkumar Sharma Garden & Ground",
+"opening_hours": "Mo-Sa 05:00-13:00,15:00-22:00; Su 15:00-22:00; PH 15:00-22:00",
+"id": "way/544746557",
+"lat": 19.0636823,
+"lon": 72.8259825,
+"edited": "2025-08-22"
+},
+{
+"alt_name": "APJ Abdul Kalam Park",
+"leisure": "park",
+"name": "APJ Abdul Kalam Entertainment Park",
+"opening_hours": "Mo-Su 08:00-21:00",
+"id": "way/554184352",
+"lat": 19.1744379,
+"lon": 72.9747225,
+"edited": "2024-11-01"
+},
+{
+"leisure": "park",
+"name": "Jijau Udyan",
+"opening_hours": "Mo-Su 07:00-10:00,16:00-19:30",
+"id": "way/554184353",
+"lat": 19.1834516,
+"lon": 72.967038,
+"edited": "2021-11-22"
+},
+{
+"leisure": "park",
+"name": "Hemant Karkare Park",
+"opening_hours": "Mo-Su 06:00-23:00",
+"id": "way/562942560",
+"lat": 19.1363017,
+"lon": 72.8663727,
+"edited": "2025-09-18"
+},
+{
+"leisure": "park",
+"name": "Dr. Babasaheb Ambedkar Park",
+"opening_hours": "MON-SUN {MORNING 6-10} {EVENING 5-9}",
+"id": "way/575018135",
+"lat": 19.0483046,
+"lon": 73.0164598,
+"edited": "2025-12-07"
+},
+{
+"leisure": "park",
+"name": "H B Shivdasani Udyan",
+"opening_hours": "Mo-Su 06:00-23:00",
+"id": "way/611811724",
+"lat": 19.0410822,
+"lon": 72.8602178,
+"edited": "2019-10-11"
+},
+{
+"leisure": "water_park",
+"name": "Suraj Water Park",
+"name:en": "Suraj Water Park",
+"opening_hours": "Mo-Su 10:00-18:00",
+"website": "http://surajwaterpark.com",
+"id": "way/626407341",
+"lat": 19.2546751,
+"lon": 72.9705048,
+"edited": "2022-01-25"
+},
+{
+"alt_name": "Vallabhbhai Park",
+"leisure": "park",
+"name": "Vallabhai park",
+"opening_hours": "6:00-11:00, 16:00-21:00",
+"id": "way/627262082",
+"lat": 19.1111933,
+"lon": 72.8439259,
+"edited": "2023-05-08"
+},
+{
+"leisure": "park",
+"name": "Carnival Open Ground",
+"opening_hours": "Mo-Sa 07:00-21:00",
+"id": "way/632613319",
+"lat": 19.404987,
+"lon": 72.8365232,
+"edited": "2020-03-27"
+},
+{
+"leisure": "park",
+"name": "Village Park",
+"opening_hours": "24/7",
+"id": "way/640014015",
+"lat": 19.0810543,
+"lon": 72.88277,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "Ekta Ground",
+"opening_hours": "Mo-Su 6:00-20:00",
+"id": "way/662725595",
+"lat": 19.2187324,
+"lon": 72.8457069,
+"edited": "2021-03-01"
+},
+{
+"leisure": "park",
+"name": "Kids Park",
+"opening_hours": "Mo-Fr 08:00-17:00",
+"id": "way/667150164",
+"lat": 19.1659835,
+"lon": 72.9355495,
+"edited": "2025-01-22"
+},
+{
+"leisure": "park",
+"name": "Nana nani park",
+"opening_hours": "Mon-Sat 8:00 am - 7:00 pm",
+"id": "way/678372518",
+"lat": 19.1993796,
+"lon": 72.8566957,
+"edited": "2026-12-08"
+},
+{
+"leisure": "park",
+"name": "Shreyas Garden Park",
+"opening_hours": "Mo-Su 08:00-22:00",
+"id": "way/682058290",
+"lat": 19.0947118,
+"lon": 72.9131611,
+"edited": "2022-12-21"
+},
+{
+"leisure": "park",
+"name": "Bahinabai Garden",
+"opening_hours": "Mo-Su 06:00-20:00",
+"id": "way/682717213",
+"lat": 19.2052717,
+"lon": 73.0869723,
+"edited": "2025-11-16"
+},
+{
+"description": "A place where people go to walk on a walking track, kids play football, couples sit to talk by the lake and strays dogs are petted by humans. Great park and lake!",
+"leisure": "park",
+"name": "Kharghar Park",
+"opening_hours": "24/7",
+"id": "way/686895593",
+"lat": 19.0466939,
+"lon": 73.0792674,
+"edited": "2026-03-19"
+},
+{
+"check_date": "2025-05-22",
+"leisure": "garden",
+"name": "Dattaji Salvi Botanical Garden",
+"opening_hours": "06:30-09:30",
+"id": "way/687720400",
+"lat": 19.1806895,
+"lon": 72.9671293,
+"edited": "2025-05-22"
+},
+{
+"leisure": "park",
+"name": "Sagar Park",
+"opening_hours": "24/7",
+"id": "way/689528496",
+"lat": 19.1705925,
+"lon": 73.2407376,
+"edited": "2026-05-22"
+},
+{
+"leisure": "park",
+"name": "Hirabai Barku Mhatre bal udyan",
+"opening_hours": "24/7",
+"id": "way/690183553",
+"lat": 19.1792757,
+"lon": 73.2293032,
+"edited": "2019-11-10"
+},
+{
+"leisure": "park",
+"name": "Chandar Sheth Tukaram Mahtre garden",
+"opening_hours": "24/7",
+"id": "way/690184751",
+"lat": 19.1820351,
+"lon": 73.2304965,
+"edited": "2019-11-20"
+},
+{
+"leisure": "park",
+"name": "Solitaire Towers Garden",
+"opening_hours": "24/7",
+"id": "way/690846326",
+"lat": 19.2336142,
+"lon": 72.9755899,
+"edited": "2026-05-08"
+},
+{
+"leisure": "park",
+"name": "Bhagwan Gautam Buddha Udyan",
+"opening_hours": "06:00-12:00, 15:00-21:00",
+"id": "way/714721856",
+"lat": 19.008494,
+"lon": 72.815075,
+"edited": "2022-07-05"
+},
+{
+"leisure": "park",
+"name": "Sangeetkar Shrinivas Khale udyan",
+"opening_hours": "Mon-Sun 05:15-21:15",
+"id": "way/715266950",
+"lat": 19.2213876,
+"lon": 72.9580016,
+"edited": "2025-12-05"
+},
+{
+"leisure": "park",
+"name": "Fulpakhru Park",
+"opening_hours": "24/7",
+"id": "way/728261586",
+"lat": 19.2220831,
+"lon": 72.8665918,
+"edited": "2019-09-26"
+},
+{
+"leisure": "park",
+"name": "Civic Park",
+"opening_hours": "Mo-Su 06:00-23:00",
+"id": "way/728836889",
+"lat": 19.2230836,
+"lon": 72.8488973,
+"edited": "2021-03-01"
+},
+{
+"leisure": "park",
+"name": "BMC Sadguru Shree Wamanrao Pai Manoranjan Udyan Kastur Park",
+"opening_hours": "Mo-Su 08:00-22:00",
+"id": "way/728836890",
+"lat": 19.2249299,
+"lon": 72.8458758,
+"edited": "2025-02-05"
+},
+{
+"leisure": "park",
+"name": "Varthak Outside Ground",
+"opening_hours": "24/7",
+"id": "way/734746368",
+"lat": 19.3838455,
+"lon": 72.8289029,
+"edited": "2019-10-15"
+},
+{
+"leisure": "park",
+"name": "Nandavan Park",
+"opening_hours": "Mo-Sa 08:00-20:00",
+"id": "way/739157304",
+"lat": 19.1689525,
+"lon": 73.2419795,
+"edited": "2026-05-22"
+},
+{
+"leisure": "park",
+"name": "common park",
+"opening_hours": "24/7",
+"id": "way/742087647",
+"lat": 19.1640856,
+"lon": 73.2406688,
+"edited": "2019-11-05"
+},
+{
+"description": "The park is open to people of all ages and is frequented by people particularly in the mornings when it is cool",
+"leisure": "park",
+"name": "Mother Teresa Brihanmumbai Mahanagarpalika Udyan",
+"opening_hours": "Mo-Su 06:00-12:00,15:00-21:00",
+"id": "way/746574059",
+"lat": 19.0821001,
+"lon": 72.8850282,
+"edited": "2025-03-05"
+},
+{
+"leisure": "park",
+"name": "Mahanagarpalika Udyan",
+"opening_hours": "sunrise-sunset",
+"id": "way/746582668",
+"lat": 19.0778488,
+"lon": 72.8847325,
+"edited": "2019-11-18"
+},
+{
+"description": "Small park for Elderly and Women",
+"leisure": "park",
+"name": "Aaji Ajoba Udyan",
+"opening_hours": "24/7",
+"id": "way/746955455",
+"lat": 19.2206086,
+"lon": 73.1006874,
+"edited": "2019-11-19"
+},
+{
+"leisure": "park",
+"name": "Mahtre Ground",
+"opening_hours": "Mo-Su 06:00-20:00",
+"id": "way/749004219",
+"lat": 19.1829953,
+"lon": 73.2300902,
+"edited": "2025-09-18"
+},
+{
+"leisure": "park",
+"name": "Rotary Park",
+"opening_hours": "24/7",
+"id": "way/749128727",
+"lat": 19.2130929,
+"lon": 73.1041028,
+"edited": "2019-12-28"
+},
+{
+"leisure": "park",
+"name": "Saro Plaza Garden area",
+"opening_hours": "24/7",
+"id": "way/749129038",
+"lat": 19.2210465,
+"lon": 73.1004753,
+"edited": "2019-11-24"
+},
+{
+"leisure": "park",
+"name": "Sardar Vallabhai Patel Garden",
+"opening_hours": "sunrise-sunset",
+"id": "way/755806909",
+"lat": 19.1993511,
+"lon": 72.8453911,
+"edited": "2022-09-05"
+},
+{
+"leisure": "park",
+"name": "Amrutvan Udyaan",
+"opening_hours": "Mo-Su 05:00-10:00, 16:00-21:00",
+"id": "way/757846292",
+"lat": 19.2878055,
+"lon": 72.8744527,
+"edited": "2026-12-03"
+},
+{
+"leisure": "park",
+"name": "Baba Shaheb Bhimrao Ambedkar Park",
+"opening_hours": "Mo-Su 09:00-22:00",
+"id": "way/762783930",
+"lat": 19.1852487,
+"lon": 72.8592574,
+"edited": "2022-07-01"
+},
+{
+"leisure": "park",
+"name": "BMC garden",
+"opening_hours": "Mo-Sa 08:00-21:00",
+"id": "way/762784899",
+"lat": 19.2038664,
+"lon": 72.8448115,
+"edited": "2025-02-04"
+},
+{
+"leisure": "park",
+"name": "BMC Dadoji Kondev Playground",
+"opening_hours": "5:30-19:45",
+"id": "way/786325963",
+"lat": 19.2124602,
+"lon": 72.8719532,
+"edited": "2020-03-31"
+},
+{
+"leisure": "park",
+"name": "TBAF joggers park",
+"opening_hours": "06:00-11:00,17:00-21:00",
+"id": "way/786327606",
+"lat": 19.2097737,
+"lon": 72.8723403,
+"edited": "2020-04-26"
+},
+{
+"leisure": "park",
+"name": "Atal Bihari Vajpayee Park",
+"opening_hours": "Mo-closed, Tu-Fr 16:00-20:00, Sa-Su 10:00-13:00, 16:00-20:00",
+"id": "way/809038377",
+"lat": 19.2235364,
+"lon": 72.8428632,
+"edited": "2022-06-25"
+},
+{
+"access": "yes",
+"fee": "no",
+"leisure": "park",
+"name": "BMC Garden",
+"id": "way/810414417",
+"lat": 19.2062322,
+"lon": 72.8790701,
+"edited": "2020-06-10"
+},
+{
+"access": "yes",
+"fee": "no",
+"leisure": "park",
+"name": "BMC Garden",
+"id": "way/810414418",
+"lat": 19.2070969,
+"lon": 72.8800786,
+"edited": "2020-06-10"
+},
+{
+"leisure": "park",
+"name": "Shri Harishchandra Sharma Playground",
+"opening_hours": "24/7",
+"id": "way/814291128",
+"lat": 19.1230317,
+"lon": 72.9172522,
+"edited": "2020-06-09"
+},
+{
+"leisure": "park",
+"name": "Cinema Ground",
+"opening_hours": "24/7",
+"id": "way/814291129",
+"lat": 19.1248444,
+"lon": 72.9177216,
+"edited": "2020-06-09"
+},
+{
+"leisure": "park",
+"name": "Sharma Garden",
+"opening_hours": "Mo-Su 07:00-22:00",
+"id": "way/814291130",
+"lat": 19.1244611,
+"lon": 72.9186299,
+"edited": "2024-12-05"
+},
+{
+"leisure": "park",
+"name": "Gorai Udyan",
+"opening_hours": "sunrise-sunset",
+"id": "way/817154079",
+"lat": 19.2262701,
+"lon": 72.8311753,
+"edited": "2025-01-09"
+},
+{
+"leisure": "park",
+"name": "Shree Duttguru Sangharsh Park",
+"opening_hours": "sunrise-sunset",
+"id": "way/821248092",
+"lat": 19.2165643,
+"lon": 72.8183172,
+"edited": "2024-02-08"
+},
+{
+"leisure": "park",
+"name": "मुंबई महापालिका गार्डन",
+"opening_hours": "sunrise-sunset",
+"id": "way/822770827",
+"lat": 19.136958,
+"lon": 72.8640131,
+"edited": "2020-07-04"
+},
+{
+"description": "Small park made by BMC",
+"leisure": "park",
+"name": "Vijay Salaskar park",
+"opening_hours": "24/7",
+"id": "way/822770828",
+"lat": 19.1375115,
+"lon": 72.8657142,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "Shree Swami Samarth Udyan",
+"opening_hours": "24/7",
+"id": "way/822774096",
+"lat": 19.1311083,
+"lon": 72.8642134,
+"edited": "2024-07-24"
+},
+{
+"leisure": "park",
+"name": "MMRDA GROUND",
+"opening_hours": "24/7",
+"id": "way/823584108",
+"lat": 19.1377551,
+"lon": 72.8718325,
+"edited": "2024-07-31"
+},
+{
+"leisure": "park",
+"name": "Ganesh maidan",
+"opening_hours": "24/7",
+"id": "way/826421856",
+"lat": 19.1331956,
+"lon": 72.8631456,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "MHADA Play Ground",
+"opening_hours": "24/7",
+"id": "way/826422663",
+"lat": 19.1330284,
+"lon": 72.867606,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "Ganesh Maidan",
+"opening_hours": "24/7",
+"id": "way/826425461",
+"lat": 19.1342598,
+"lon": 72.8614336,
+"edited": "2020-07-15"
+},
+{
+"leisure": "park",
+"name": "Dyna Play Ground",
+"opening_hours": "24/7",
+"id": "way/826472411",
+"lat": 19.1363064,
+"lon": 72.8606535,
+"edited": "2023-08-20"
+},
+{
+"description": "Dinkar Garden situated near V N Desai Hospital is an old park in the Neighborhood where there are slides for children to play , an open gym for exercise and walking path for adults to walk.",
+"leisure": "park",
+"name": "Dinkar Park",
+"opening_hours": "Mo-Su 07:00-23:00",
+"id": "way/837015661",
+"lat": 19.0789734,
+"lon": 72.8440679,
+"edited": "2025-01-08"
+},
+{
+"leisure": "park",
+"name": "Sarvoday Playground",
+"opening_hours": "Mo-Su 08:00-22:00",
+"id": "way/839610736",
+"lat": 19.2943512,
+"lon": 72.8588254,
+"edited": "2020-08-22"
+},
+{
+"leisure": "park",
+"name": "Maxus Playground",
+"opening_hours": "Mo-Su 08:00-22:00",
+"id": "way/839612594",
+"lat": 19.2953433,
+"lon": 72.8486324,
+"edited": "2026-02-27"
+},
+{
+"leisure": "park",
+"name": "Saraswat Park",
+"opening_hours": "Mo-Sa 08:00-20:00",
+"id": "way/847389384",
+"lat": 19.0809888,
+"lon": 72.8333405,
+"edited": "2020-09-15"
+},
+{
+"leisure": "park",
+"name": "Rajiv gandhi park",
+"opening_hours": "Mo-Fr 08:00-17:00",
+"id": "way/852330965",
+"lat": 19.1622054,
+"lon": 72.8362586,
+"edited": "2025-02-05"
+},
+{
+"leisure": "park",
+"name": "J J garden",
+"opening_hours": "Mo-Sa 08:00-20:00",
+"id": "way/858949791",
+"lat": 19.0737809,
+"lon": 72.8249867,
+"edited": "2020-10-14"
+},
+{
+"alt_name": "Oshiwara Garden",
+"leisure": "park",
+"name": "Bharat Ratan Maulana Abul Kalam Azad Udyan",
+"opening_hours": "Mo-Su 09:00-21:00",
+"id": "way/876030083",
+"lat": 19.1470421,
+"lon": 72.8455301,
+"edited": "2024-11-22"
+},
+{
+"leisure": "park",
+"name": "Adarsh garden",
+"opening_hours": "sunrise-sunset",
+"id": "way/888547414",
+"lat": 19.1960451,
+"lon": 72.8436753,
+"edited": "2020-12-26"
+},
+{
+"description": "playground, ground for senior citizens",
+"leisure": "park",
+"name": "Fr. Salvador Rodrigues Ground",
+"opening_hours": "Mo-Sa 08:00-20:00",
+"id": "way/904636029",
+"lat": 19.1946177,
+"lon": 72.8405706,
+"edited": "2023-08-20"
+},
+{
+"fee": "no",
+"leisure": "park",
+"name": "Dispensary Ground",
+"id": "way/905716256",
+"lat": 19.0400887,
+"lon": 72.9332119,
+"edited": "2024-03-11"
+},
+{
+"fee": "no",
+"leisure": "garden",
+"name": "Western Sector Circle",
+"id": "way/905716267",
+"lat": 19.040152,
+"lon": 72.9136762,
+"edited": "2021-02-10"
+},
+{
+"leisure": "park",
+"name": "pradhnya ground",
+"opening_hours": "24/7",
+"id": "way/910330085",
+"lat": 19.1892465,
+"lon": 72.8570275,
+"edited": "2021-02-24"
+},
+{
+"leisure": "park",
+"name": "Bhurabhai Arogya Bhuvan Ground",
+"opening_hours": "24/7",
+"id": "way/911450883",
+"lat": 19.201181,
+"lon": 72.8447672,
+"edited": "2026-01-07"
+},
+{
+"leisure": "park",
+"name": "aarogyam dhanasampada",
+"opening_hours": "Mo-Su 6:00-10:00",
+"id": "way/911451399",
+"lat": 19.1888153,
+"lon": 72.8396779,
+"edited": "2023-08-20"
+},
+{
+"alt_name": "Thane Grand Central Park",
+"fee": "yes",
+"leisure": "park",
+"loc_name": "Kalpataru Grand Central Park",
+"name": "NaMo Grand Central Park",
+"opening_hours": "Tu-Su 06:00-11:00,13:00-21:00",
+"website": "https://www.namograndcentralpark.com/",
+"id": "way/915321021",
+"lat": 19.2283919,
+"lon": 72.9903164,
+"edited": "2024-02-11"
+},
+{
+"leisure": "park",
+"name": "TMC Community Park",
+"opening_hours": "Mo-Su 06:00-10:00, 16:00-20:00",
+"id": "way/918556683",
+"lat": 19.220694,
+"lon": 72.9653746,
+"edited": "2022-01-13"
+},
+{
+"access": "yes",
+"leisure": "park",
+"name": "Ram murti park",
+"opening_hours": "Mo-Sa 08:00-20:00",
+"id": "way/929667122",
+"lat": 19.2622513,
+"lon": 72.9764677,
+"edited": "2026-01-14"
+},
+{
+"leisure": "park",
+"name": "Dr. Babasaheb Ambedkar Udyan",
+"opening_hours": "sunrise-sunset",
+"id": "way/936253868",
+"lat": 19.1628435,
+"lon": 72.9972032,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "Aaditya's Park",
+"opening_hours": "Mo-Su 08:00-22:00",
+"id": "way/944682457",
+"lat": 19.2736472,
+"lon": 72.9635622,
+"edited": "2026-01-16"
+},
+{
+"leisure": "park",
+"name": "Goverment Park For Public",
+"opening_hours": "sunrise-sunset",
+"id": "way/965339362",
+"lat": 19.1428991,
+"lon": 72.8085007,
+"edited": "2023-08-20"
+},
+{
+"amenity": "place_of_worship",
+"name": "Prabhadevi Mandir",
+"opening_hours": "Mo-Su 06:00-12:00,15:00-21:00",
+"religion": "hindu",
+"id": "way/975880708",
+"lat": 19.0144723,
+"lon": 72.82753,
+"edited": "2021-12-08"
+},
+{
+"access": "yes",
+"leisure": "park",
+"name": "Sukoon Park",
+"opening_hours": "Mo-Fr 05:00-13:00,15:00-22:00; Sa-Su 05:00-22:00; PH 05:00-22:00",
+"id": "way/1003386614",
+"lat": 19.0498224,
+"lon": 72.8225939,
+"edited": "2025-07-18"
+},
+{
+"leisure": "park",
+"name": "MCGM Playground",
+"opening_hours": "Mo-Sa 05:00-19:00",
+"id": "way/1014519732",
+"lat": 19.1059967,
+"lon": 72.862534,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "aarey bhaskar",
+"opening_hours": "Mo-Sa 07:00-21:00",
+"id": "way/1015502248",
+"lat": 19.1706744,
+"lon": 72.8729842,
+"edited": "2025-09-18"
+},
+{
+"leisure": "park",
+"name": "Lakshmi Park",
+"opening_hours": "sunrise-sunset",
+"id": "way/1018435440",
+"lat": 18.9779548,
+"lon": 72.8181783,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "TMC Traffic Park",
+"opening_hours": "06:00-09:00,17:00-20:00",
+"id": "way/1029625916",
+"lat": 19.2681398,
+"lon": 72.9718716,
+"edited": "2022-02-09"
+},
+{
+"leisure": "park",
+"name": "vishnu hanuman park",
+"opening_hours": "24/7",
+"id": "way/1031528351",
+"lat": 19.1668073,
+"lon": 72.8319912,
+"edited": "2022-02-15"
+},
+{
+"leisure": "park",
+"name": "Nancy Park",
+"opening_hours": "Mo-Sa 07:00-20:00",
+"id": "way/1117097218",
+"lat": 19.2388221,
+"lon": 72.8672981,
+"edited": "2022-11-25"
+},
+{
+"access": "yes",
+"leisure": "park",
+"name": "DN Nagar Ground",
+"opening_hours": "24/7",
+"id": "way/1118317440",
+"lat": 19.1219732,
+"lon": 72.8307979,
+"edited": "2022-11-30"
+},
+{
+"alt_name": "Zaver Road Jain Mandir",
+"amenity": "place_of_worship",
+"name": "Jain Derasar",
+"opening_hours": "Mo-Su 6:30-22:00",
+"religion": "jain",
+"id": "way/1120053685",
+"lat": 19.172903,
+"lon": 72.9530999,
+"edited": "2022-12-07"
+},
+{
+"leisure": "park",
+"name": "MSEB COLONY PARK",
+"opening_hours": "sunrise-sunset",
+"id": "way/1120053822",
+"lat": 19.2131702,
+"lon": 72.8794923,
+"edited": "2022-12-07"
+},
+{
+"description": "Restricted Entry",
+"leisure": "park",
+"name": "Gokul Heaven Park",
+"opening_hours": "Mo-Su 09:00-22:00",
+"id": "way/1120054075",
+"lat": 19.2098723,
+"lon": 72.866721,
+"edited": "2022-12-07"
+},
+{
+"leisure": "park",
+"name": "BMC Park",
+"opening_hours": "Mo-Fr 08:00-17:00",
+"id": "way/1120055179",
+"lat": 19.1941904,
+"lon": 72.8238476,
+"edited": "2022-12-07"
+},
+{
+"leisure": "park",
+"name": "PRAFULLA BAGH",
+"opening_hours": "Mo-Su 09:00-22:00",
+"id": "way/1123267237",
+"lat": 19.0839619,
+"lon": 72.8415868,
+"edited": "2025-01-28"
+},
+{
+"leisure": "park",
+"name": "Netaji Subhashchandra Bose Garden",
+"opening_hours": "24/7",
+"id": "way/1131874547",
+"lat": 19.2228027,
+"lon": 73.1003168,
+"edited": "2024-12-04"
+},
+{
+"leisure": "park",
+"name": "JP Sports Turf",
+"opening_hours": "sunrise-sunset",
+"id": "way/1131903686",
+"lat": 19.2213844,
+"lon": 73.1044911,
+"edited": "2024-06-11"
+},
+{
+"leisure": "nature_reserve",
+"name": "Green Valley Park",
+"opening_hours": "sunrise-sunset",
+"id": "way/1134074266",
+"lat": 19.036369,
+"lon": 73.0356556,
+"edited": "2025-06-06"
+},
+{
+"leisure": "park",
+"name": "Nana Nani park",
+"opening_hours": "Mo-Su 08:00-21:00",
+"id": "way/1136400340",
+"lat": 19.287786,
+"lon": 72.8620545,
+"edited": "2023-01-30"
+},
+{
+"leisure": "park",
+"name": "bmc park",
+"opening_hours": "Mo-Fr 08:00-17:00",
+"id": "way/1138040081",
+"lat": 19.2499784,
+"lon": 72.8495428,
+"edited": "2023-08-20"
+},
+{
+"access": "yes",
+"leisure": "park",
+"name": "viceroy garden",
+"opening_hours": "sunrise-sunset",
+"id": "way/1138233179",
+"lat": 19.2107976,
+"lon": 72.8724075,
+"edited": "2023-02-06"
+},
+{
+"access": "yes",
+"description": "open park for young kids and eldert people",
+"leisure": "park",
+"name": "ekta garden",
+"opening_hours": "Mo-Sa 08:00-20:00",
+"id": "way/1139119985",
+"lat": 19.2271922,
+"lon": 72.8203353,
+"edited": "2023-02-08"
+},
+{
+"access": "yes",
+"fee": "no",
+"leisure": "garden",
+"name": "Parsik Hill Residents Association Garden",
+"id": "way/1144508714",
+"lat": 19.0258623,
+"lon": 73.0325987,
+"edited": "2026-01-29"
+},
+{
+"access": "permissive",
+"leisure": "park",
+"name": "Netaji Subhashchandra Bose Kirdangan",
+"opening_hours": "Mo-Su 09:00-21:00",
+"id": "way/1144636822",
+"lat": 19.2107794,
+"lon": 72.8466471,
+"edited": "2026-01-04"
+},
+{
+"leisure": "park",
+"name": "KELKAR GROUND",
+"opening_hours": "24/7",
+"id": "way/1144650235",
+"lat": 19.1997114,
+"lon": 72.838193,
+"edited": "2023-02-13"
+},
+{
+"leisure": "park",
+"name": "Sector 9 - Residents Park",
+"opening_hours": "24/7",
+"id": "way/1151111404",
+"lat": 19.0315661,
+"lon": 73.0336471,
+"edited": "2025-06-06"
+},
+{
+"access": "yes",
+"leisure": "park",
+"name": "Savitribai Phule BMC Garden",
+"natural": "wood",
+"opening_hours": "Mo-Su 06:00-19:00",
+"id": "way/1153421623",
+"lat": 19.1558883,
+"lon": 72.8566812,
+"edited": "2024-11-16"
+},
+{
+"fee": "yes",
+"name": "Butterfly Park",
+"tourism": "zoo",
+"id": "way/1160064880",
+"lat": 19.0305665,
+"lon": 73.0364893,
+"edited": "2025-06-06"
+},
+{
+"leisure": "park",
+"name": "Shivaji Nagar Park",
+"opening_hours": "sunrise-sunset",
+"id": "way/1184836474",
+"lat": 19.421996,
+"lon": 72.8173301,
+"edited": "2026-06-04"
+},
+{
+"leisure": "park",
+"name": "Walkers Park",
+"opening_hours": "24/7",
+"id": "way/1184840491",
+"lat": 19.0282743,
+"lon": 73.0241687,
+"edited": "2023-08-03"
+},
+{
+"leisure": "park",
+"name": "Sujata Pravik park",
+"opening_hours": "24/7",
+"id": "way/1185449209",
+"lat": 19.0213376,
+"lon": 73.0281812,
+"edited": "2023-06-28"
+},
+{
+"access": "yes",
+"fee": "no",
+"leisure": "garden",
+"name": "Kukreja Garden",
+"id": "way/1215013621",
+"lat": 19.1499216,
+"lon": 72.9394089,
+"edited": "2023-10-12"
+},
+{
+"access": "yes",
+"leisure": "garden",
+"name": "H.P.K garden",
+"natural": "tree_row",
+"opening_hours": "sunrise-sunset",
+"id": "way/1215018773",
+"lat": 19.0673331,
+"lon": 72.8757505,
+"edited": "2026-01-22"
+},
+{
+"leisure": "park",
+"name": "hospital ground",
+"opening_hours": "Mo-Su 07:00-22:00",
+"id": "way/1218414079",
+"lat": 19.1810131,
+"lon": 72.9609517,
+"edited": "2023-10-26"
+},
+{
+"leisure": "park",
+"name": "hospital ground",
+"opening_hours": "Mo-Su 07:00-22:00",
+"id": "way/1218414084",
+"lat": 19.1810175,
+"lon": 72.9609561,
+"edited": "2023-10-26"
+},
+{
+"leisure": "park",
+"name": "mental hosp. ground",
+"opening_hours": "sunrise-sunset",
+"id": "way/1218414085",
+"lat": 19.1812112,
+"lon": 72.9609457,
+"edited": "2023-10-26"
+},
+{
+"leisure": "park",
+"name": "rajdai park",
+"opening_hours": "Mo-Fr 08:00-17:00",
+"id": "way/1222722317",
+"lat": 19.2829243,
+"lon": 72.8644661,
+"edited": "2025-01-18"
+},
+{
+"amenity": "place_of_worship",
+"name": "Shree Mukteshwar",
+"name:en": "Shree Mukteshwar",
+"opening_hours": "Mo-Fr, Su 07:00-13:00, 16:00-20:00; Sa 07:00-13:30, 16:00-22:30",
+"religion": "hindu",
+"id": "way/1227534718",
+"lat": 19.1126691,
+"lon": 72.8259981,
+"edited": "2025-02-02"
+},
+{
+"description": "Playing Ground",
+"leisure": "park",
+"name": "Mahindra Nagar Ground",
+"opening_hours": "sunrise-sunset",
+"id": "way/1232325612",
+"lat": 19.1781964,
+"lon": 72.8525396,
+"edited": "2026-02-03"
+},
+{
+"leisure": "park",
+"name": "RAJAWADI GARDEN",
+"opening_hours": "sunrise-sunset",
+"id": "way/1232327567",
+"lat": 19.0768605,
+"lon": 72.9021891,
+"edited": "2023-12-19"
+},
+{
+"leisure": "park",
+"name": "Homi Bhabha Park",
+"opening_hours": "24/7",
+"id": "way/1239406336",
+"lat": 19.0368629,
+"lon": 72.9251592,
+"edited": "2024-11-16"
+},
+{
+"leisure": "park",
+"name": "desi park",
+"opening_hours": "Mo-Sa 07:00-20:00",
+"id": "way/1247073289",
+"lat": 19.284037,
+"lon": 72.8609431,
+"edited": "2024-02-07"
+},
+{
+"leisure": "park",
+"name": "SHINDEWADI  GROUND",
+"opening_hours": "24/7",
+"id": "way/1247541998",
+"lat": 19.0115757,
+"lon": 72.8424967,
+"edited": "2024-02-08"
+},
+{
+"access": "yes",
+"check_date": "2024-03-09",
+"description": "Public Park for Hemant Residential Building. Open for all, 24/7 access.",
+"leisure": "park",
+"name": "Hemant Park",
+"opening_hours": "24/7",
+"id": "way/1259152409",
+"lat": 19.0412464,
+"lon": 72.9324118,
+"edited": "2024-03-08"
+},
+{
+"access": "yes",
+"check_date": "2024-03-09",
+"leisure": "park",
+"name": "Dispensary Garden",
+"opening_hours": "24/7",
+"id": "way/1259161738",
+"lat": 19.0400533,
+"lon": 72.9333942,
+"edited": "2024-03-08"
+},
+{
+"leisure": "park",
+"name": "Varsha Ground",
+"opening_hours": "24/7",
+"id": "way/1259164685",
+"lat": 19.0410046,
+"lon": 72.9342167,
+"edited": "2024-03-08"
+},
+{
+"leisure": "park",
+"name": "A.E.C.S. 5 Playground",
+"opening_hours": "24/7",
+"id": "way/1259166593",
+"lat": 19.0389706,
+"lon": 72.9332341,
+"edited": "2024-03-08"
+},
+{
+"access": "yes",
+"leisure": "park",
+"name": "Sharavati Ground",
+"opening_hours": "24/7",
+"id": "way/1259175044",
+"lat": 19.0391455,
+"lon": 72.9317193,
+"edited": "2024-03-08"
+},
+{
+"leisure": "park",
+"name": "Parijat Ground",
+"opening_hours": "24/7",
+"id": "way/1259180435",
+"lat": 19.0388704,
+"lon": 72.9339387,
+"edited": "2024-03-08"
+},
+{
+"leisure": "park",
+"name": "Rajnigandha Ground",
+"opening_hours": "24/7",
+"id": "way/1259195683",
+"lat": 19.0387293,
+"lon": 72.9347952,
+"edited": "2024-03-08"
+},
+{
+"leisure": "park",
+"name": "Kamal Ground",
+"opening_hours": "24/7",
+"id": "way/1259197170",
+"lat": 19.0379574,
+"lon": 72.9346701,
+"edited": "2024-03-08"
+},
+{
+"leisure": "park",
+"name": "Rainforest Walk Park",
+"opening_hours": "24/7",
+"id": "way/1289190716",
+"lat": 19.0234991,
+"lon": 73.0430134,
+"edited": "2024-06-03"
+},
+{
+"access": "private",
+"leisure": "park",
+"name": "St.Charles Playground",
+"opening_hours": "Mo-Sa 08:00-20:00",
+"id": "way/1341468166",
+"lat": 19.080294,
+"lon": 72.852754,
+"edited": "2024-12-10"
+},
+{
+"leisure": "park",
+"name": "Anand Nagar Garden",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/1341470187",
+"lat": 19.0811033,
+"lon": 72.8486489,
+"edited": "2024-12-10"
+},
+{
+"leisure": "park",
+"name": "Aaji Ajoba Udyan",
+"opening_hours": "Mo-Fr 08:00-17:00",
+"id": "way/1341471445",
+"lat": 19.2421079,
+"lon": 72.867309,
+"edited": "2024-12-10"
+},
+{
+"leisure": "park",
+"name": "Racecourse Ground",
+"natural": "leashed",
+"opening_hours": "Mo-Su 08:00-22:00",
+"id": "way/1341472135",
+"lat": 18.9838743,
+"lon": 72.8197402,
+"edited": "2025-01-31"
+},
+{
+"leisure": "park",
+"name": "Common Ground",
+"opening_hours": "Mo-Fr 09:00-17:00",
+"id": "way/1341473109",
+"lat": 19.1397457,
+"lon": 72.8363633,
+"edited": "2024-12-10"
+},
+{
+"leisure": "park",
+"name": "global park",
+"opening_hours": "Mo-Sa 07:00-20:00",
+"id": "way/1349066763",
+"lat": 19.0311668,
+"lon": 72.8889885,
+"edited": "2025-01-06"
+},
+{
+"leisure": "park",
+"name": "Dnyaneshwar Udhyodhan Park",
+"opening_hours": "Mo-Sa 08:00-20:00",
+"id": "way/1354879489",
+"lat": 19.0283765,
+"lon": 72.8441931,
+"edited": "2025-01-28"
+},
+{
+"leisure": "park",
+"name": "Dyaneshwar Udhyodhan Park",
+"opening_hours": "Mo-Su 07:00-22:00",
+"id": "way/1354880129",
+"lat": 19.0294872,
+"lon": 72.8457284,
+"edited": "2025-01-28"
+},
+{
+"leisure": "park",
+"name": "konark park",
+"opening_hours": "Mo-Su 09:00-21:00",
+"id": "way/1355385834",
+"lat": 19.3950264,
+"lon": 72.8432534,
+"edited": "2025-01-30"
+},
+{
+"amenity": "place_of_worship",
+"check_date:opening_hours": "2026-08-01",
+"name": "Gokuldham Mandir",
+"opening_hours": "Mo-Su 06:00-21:30",
+"religion": "hindu",
+"id": "way/1355409376",
+"lat": 19.1746296,
+"lon": 72.8677305,
+"edited": "2026-08-01"
+},
+{
+"leisure": "park",
+"name": "Mahatma Gandhi Udyan",
+"opening_hours": "Mo-Sa 08:00-20:00",
+"id": "way/1355446083",
+"lat": 19.0470848,
+"lon": 72.8675731,
+"edited": "2025-01-30"
+},
+{
+"amenity": "marketplace",
+"name": "Thursday Market",
+"opening_hours": "Th 15:00-22:00",
+"id": "way/1360914602",
+"lat": 19.1797612,
+"lon": 73.2398202,
+"edited": "2025-02-18"
+},
+{
+"access": "yes",
+"fee": "no",
+"leisure": "park",
+"name": "Madhukar Kulkarni Garden",
+"name:en": "Madhukar Kulkarni Garden",
+"opening_hours": "Mo-Fr 05:00-13:00,15:00-22:00; Sa-Su 05:00-22:00; PH 05:00-22:00",
+"id": "way/1370700238",
+"lat": 19.0519907,
+"lon": 72.8242508,
+"edited": "2025-07-18"
+},
+{
+"access": "yes",
+"leisure": "park",
+"name": "Nilgiri Park",
+"name:en": "Nilgiri Park",
+"opening_hours": "Mo-Sa 05:00-13:00,15:00-22:00; Su 05:00-22:00; PH 05:00-22:00",
+"id": "way/1388813516",
+"lat": 19.0622876,
+"lon": 72.8354083,
+"edited": "2025-05-22"
+},
+{
+"access": "yes",
+"fee": "no",
+"leisure": "park",
+"name": "Minatai Balasaheb Thackeray Garden",
+"id": "way/1393743750",
+"lat": 19.2805859,
+"lon": 72.8588464,
+"edited": "2026-01-02"
+},
+{
+"access": "customers",
+"fee": "no",
+"leisure": "garden",
+"name": "Silver Oak By Bay Hotels",
+"website": "https://silveroakuran.com/",
+"id": "way/1409173646",
+"lat": 18.8735122,
+"lon": 72.925331,
+"edited": "2025-06-29"
+},
+{
+"access": "yes",
+"fee": "no",
+"leisure": "garden",
+"name": "Mount Mary Chowk",
+"id": "way/1415665102",
+"lat": 19.04603,
+"lon": 72.8222162,
+"edited": "2026-10-22"
+},
+{
+"fee": "no",
+"leisure": "garden",
+"name": "Biodiversity Garden",
+"id": "way/1419133755",
+"lat": 19.0731612,
+"lon": 72.8976292,
+"edited": "2026-05-13"
+},
+{
+"fee": "no",
+"leisure": "garden",
+"name": "Indian Flag Garden",
+"id": "way/1420125664",
+"lat": 19.0742569,
+"lon": 72.8992294,
+"edited": "2025-08-05"
+},
+{
+"amenity": "place_of_worship",
+"name": "St. Mary's Orthodox Cathedral.",
+"name:en": "St. Mary's Orthodox Cathedral.",
+"opening_hours": "Mo-Sa 09:00-19:00; Su 07:00-19:00",
+"religion": "christian",
+"website": "https://stmarysorthodoxcathedral.com/",
+"id": "way/1421475335",
+"lat": 19.0133406,
+"lon": 72.8465334,
+"edited": "2026-08-18"
+},
+{
+"access": "yes",
+"description": "Food and Drinks are strictly prohibited. There is a children's play area, an adult's exercise area, and numerous covered bench swings and gazebos.",
+"leisure": "park",
+"name": "BMC Park",
+"opening_hours": "Mo-Su 06:00-21:00",
+"id": "way/1428261585",
+"lat": 19.1402889,
+"lon": 72.8138935,
+"edited": "2025-09-09"
+},
+{
+"leisure": "park",
+"name": "Nana Nani Park",
+"opening_hours": "05:00-23:00",
+"id": "way/1428296205",
+"lat": 19.1945238,
+"lon": 73.1844633,
+"edited": "2025-09-09"
+},
+{
+"leisure": "park",
+"name": "Kalyan Dombivli Mahanagarpalika Ashokji Singhal Park",
+"opening_hours": "Mo-Su 05:00-09:00 18:00-21:00",
+"id": "way/1428975522",
+"lat": 19.2314804,
+"lon": 73.116398,
+"edited": "2026-01-18"
+},
+{
+"leisure": "park",
+"name": "sng park",
+"opening_hours": "Mo-Su 10:00-22:00",
+"id": "way/1430847494",
+"lat": 19.0503358,
+"lon": 72.8915841,
+"edited": "2025-09-18"
+},
+{
+"alt_name": "pm park",
+"description": "its apark with kid area, gym area and a walking and a sitting area",
+"leisure": "park",
+"name": "pushpavatika park",
+"opening_hours": "sunrise-sunset",
+"id": "way/1447316456",
+"lat": 19.0839619,
+"lon": 72.8415868,
+"edited": "2025-11-04"
+},
+{
+"leisure": "park",
+"name": "Nirvana Park",
+"opening_hours": "Mo-Su 10:00-21:00",
+"id": "way/1457229808",
+"lat": 19.1224504,
+"lon": 72.9120678,
+"edited": "2025-12-09"
+},
+{
+"access": "permissive",
+"leisure": "park",
+"name": "Anuban",
+"opening_hours": "Mo-Su 08:00-20:00",
+"id": "way/1462324807",
+"lat": 19.0390798,
+"lon": 72.9373481,
+"edited": "2025-12-28"
+},
+{
+"leisure": "park",
+"name": "bmc garden",
+"opening_hours": "sunrise-sunset",
+"id": "way/1464362915",
+"lat": 19.1957286,
+"lon": 72.847716,
+"edited": "2026-01-05"
+},
+{
+"access": "yes",
+"description": "everyone allowed",
+"leisure": "park",
+"name": "apeksha park",
+"opening_hours": "Mo-Su 08:00-22:00",
+"id": "way/1469712699",
+"lat": 19.3814116,
+"lon": 72.8218765,
+"edited": "2026-01-23"
+},
+{
+"access": "yes",
+"leisure": "park",
+"name": "Film City Ground",
+"opening_hours": "Mo-Su 06:00-18:00",
+"id": "way/1471908159",
+"lat": 19.1651304,
+"lon": 72.8829741,
+"edited": "2026-01-28"
+},
+{
+"leisure": "park",
+"name": "Aai Patladevi Udyan",
+"opening_hours": "Mo-Su 06:00-19:00",
+"id": "way/1481316976",
+"lat": 19.1818842,
+"lon": 72.8376836,
+"edited": "2026-02-21"
+},
+{
+"access": "yes",
+"leisure": "park",
+"name": "hoppers ground",
+"opening_hours": "mo-sun 6:00-19:00",
+"id": "way/1554734895",
+"lat": 19.0218603,
+"lon": 72.8531476,
+"edited": "2026-09-03"
+},
+{
+"leisure": "park",
+"name": "Happy ground",
+"opening_hours": "mo-fr 09:00-20:00",
+"id": "way/1554736471",
+"lat": 19.2099171,
+"lon": 72.9643609,
+"edited": "2026-09-03"
+},
+{
+"leisure": "park",
+"name": "emerald park",
+"opening_hours": "mo-su 7:00-22:00",
+"id": "way/1554738133",
+"lat": 19.0755673,
+"lon": 72.8940972,
+"edited": "2026-09-03"
+},
+{
+"leisure": "park",
+"name": "poonaam park",
+"opening_hours": "03:00-07:00",
+"id": "way/1554739072",
+"lat": 18.9889452,
+"lon": 72.844243,
+"edited": "2026-09-03"
+},
+{
+"leisure": "park",
+"name": "Park View Garden",
+"opening_hours": "Mo-Su 06:00-22:00",
+"id": "way/1558181722",
+"lat": 19.0785321,
+"lon": 72.9087569,
+"edited": "2026-09-11"
+},
+{
+"leisure": "park",
+"name": "dada dadi park",
+"opening_hours": "monday to sunday time 04 am to 02 pm",
+"id": "way/1568443132",
+"lat": 19.1781298,
+"lon": 72.8172541,
+"edited": "2026-10-15"
+},
+{
+"access": "yes",
+"leisure": "park",
+"name": "garden",
+"opening_hours": "mon-sun05:00-07:00",
+"id": "way/1573509683",
+"lat": 19.1866248,
+"lon": 72.81707,
+"edited": "2026-10-30"
+},
+{
+"leisure": "park",
+"name": "Marve Ground",
+"opening_hours": "Mon-Sat 9am-6pm",
+"id": "way/1574450951",
+"lat": 19.1968742,
+"lon": 72.7993077,
+"edited": "2026-11-02"
+},
+{
+"access": "yes",
+"fee": "yes",
+"historic": "ruins",
+"name": "Kanheri Caves",
+"natural": "cave_entrance",
+"wikidata": "Q1356198",
+"wikipedia": "en:Kanheri Caves",
+"id": "relation/9343281",
+"lat": 19.2084482,
+"lon": 72.9061824,
+"edited": "2019-02-20"
+},
+{
+"leisure": "park",
+"name": "Central Park",
+"opening_hours": "Mo-Sa 6:00-9:00",
+"wikidata": "Q5061588",
+"id": "relation/14983098",
+"lat": 19.0581181,
+"lon": 73.0677881,
+"edited": "2023-04-24"
+},
+{
+"access": "yes",
+"leisure": "park",
+"name": "Guru Nanak Sports Ground",
+"opening_hours": "Mo-Su 09:00-22:00",
+"id": "relation/19691449",
+"lat": 19.1606181,
+"lon": 72.8386857,
+"edited": "2025-10-08"
+},
+{
+"amenity": "place_of_worship",
+"name": "Guru Nanak Sabha",
+"opening_hours": "24/7",
+"religion": "sikh",
+"id": "relation/19691450",
+"lat": 19.1608141,
+"lon": 72.8392984,
+"edited": "2025-10-08"
+},
+{
+"leisure": "park",
+"name": "building park",
+"opening_hours": "24/7",
+"id": "relation/21372079",
+"lat": 19.1840823,
+"lon": 72.8497533,
+"edited": "2026-09-09"
+}
+]
+}

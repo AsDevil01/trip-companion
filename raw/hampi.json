@@ -1,0 +1,190 @@
+{
+"place": "Hampi",
+"on": "2026-12-29",
+"pages": [
+"Hampi",
+"Hospet"
+],
+"voyage": [
+{
+"name": "Vithala Temple",
+"lat": "15.342237",
+"long": "76.475262",
+"price": "₹600 for foreigners (incl. Lotus Mahal and the Archeologic Museum)",
+"lastedit": "2023-01-07",
+"content": "#23. Dedicated to Vithoba, an avatar (incarnation) of the gods Vishnu and Krishna. The famous Stone Chariot is here as well as the Musical Pillars.",
+"kind": "see",
+"page": "Hampi",
+"page_edit": "2026-11-30"
+},
+{
+"name": "Zanana Enclosure",
+"lat": "15.320494",
+"long": "76.470974",
+"price": "₹600 for foreigners (incl. Vithala temple and the Archeologic Museum)",
+"lastedit": "2023-01-07",
+"content": "#46. Also houses the Lotus Mahal and the Elephant Stables.",
+"kind": "see",
+"page": "Hampi",
+"page_edit": "2026-11-30"
+},
+{
+"name": "Elephant Stables",
+"lat": "15.321187",
+"long": "76.472786",
+"price": "included in the entrance fee of Zanana enclosure",
+"lastedit": "2018-03-27",
+"content": "#55. Part of the Zanana Enclosures",
+"kind": "see",
+"page": "Hampi",
+"page_edit": "2026-11-30"
+},
+{
+"name": "Golden Boulders Climbing & Adventure Shop",
+"lat": "15.3486127",
+"long": "76.4662556",
+"hours": "Daily 8AM-10PM",
+"url": "https://www.goldenboulders.com/",
+"lastedit": "2023-01-09",
+"content": "Main meeting point for climbers and boulderers. You can rent and buy equipment, meet fellow climbers over a cup of coffee, or book a climbing activity with Jerry, the owner (₹1000, usually in the morning). As he is also developing new sectors and opening lines on an almost daily basis (also, he is bolting routes from time to time), it's a good idea to start your bouldering trip with one of his act",
+"kind": "do",
+"page": "Hampi",
+"page_edit": "2026-11-30"
+}
+],
+"wikidata": [],
+"osm": [
+{
+"fee": "yes",
+"name": "Archaelogical Museum",
+"opening_hours": "Sa-Th 09:00-17:00",
+"tourism": "museum",
+"id": "node/707020711",
+"lat": 15.3073753,
+"lon": 76.4772089,
+"edited": "2026-01-08"
+},
+{
+"name": "Photo Museum",
+"opening_hours": "Tu-Su",
+"tourism": "museum",
+"id": "node/977478684",
+"lat": 15.3340708,
+"lon": 76.4663566,
+"edited": "2016-12-12"
+},
+{
+"fee": "no",
+"name": "Open Air Sculpture Museum",
+"tourism": "museum",
+"id": "node/1148814958",
+"lat": 15.3196025,
+"lon": 76.4697289,
+"edited": "2022-08-02"
+},
+{
+"name": "Temple Elephant Bathing",
+"opening_hours": "08:00-08:30",
+"tourism": "attraction",
+"id": "node/1148814960",
+"lat": 15.3369688,
+"lon": 76.4579636,
+"edited": "2025-12-17"
+},
+{
+"amenity": "place_of_worship",
+"name": "Channabasava Temple",
+"opening_hours": "24/7",
+"religion": "hindu",
+"id": "node/1673367215",
+"lat": 15.3107418,
+"lon": 76.4033427,
+"edited": "2020-08-07"
+},
+{
+"amenity": "place_of_worship",
+"name": "Nijalingamma temple",
+"opening_hours": "24/7",
+"religion": "hindu",
+"id": "node/1673367224",
+"lat": 15.3109924,
+"lon": 76.4034325,
+"edited": "2016-07-04"
+},
+{
+"amenity": "place_of_worship",
+"name": "Huligamma Temple",
+"opening_hours": "24/7",
+"religion": "hindu",
+"id": "node/1673367227",
+"lat": 15.2976167,
+"lon": 76.4026155,
+"edited": "2018-12-09"
+},
+{
+"amenity": "place_of_worship",
+"name": "Basavanna Temple",
+"opening_hours": "24/7",
+"religion": "hindu",
+"id": "node/1746471809",
+"lat": 15.3016238,
+"lon": 76.4035801,
+"edited": "2015-10-15"
+},
+{
+"amenity": "place_of_worship",
+"name": "Channabasaveshwara Temple",
+"opening_hours": "24/7",
+"religion": "hindu",
+"id": "node/1746471810",
+"lat": 15.2981962,
+"lon": 76.4033878,
+"edited": "2016-01-10"
+},
+{
+"amenity": "place_of_worship",
+"name": "Sacred Neem",
+"opening_hours": "24/7",
+"religion": "hindu",
+"id": "node/1746471811",
+"lat": 15.3056937,
+"lon": 76.4031953,
+"edited": "2012-05-09"
+},
+{
+"fee": "no",
+"name": "Sculpture museum",
+"opening_hours": "Sa-Th 10:00-17:00",
+"tourism": "museum",
+"id": "node/4191584495",
+"lat": 15.321674,
+"lon": 76.4722527,
+"edited": "2022-08-02"
+},
+{
+"amenity": "place_of_worship",
+"name": "Temple Complex",
+"name:en": "Temple Complex",
+"opening_hours": "Mo-Su 06:00-13:00, 14:00-20:30",
+"religion": "hindu",
+"id": "way/84012652",
+"lat": 15.3350176,
+"lon": 76.4591495,
+"edited": "2026-09-01"
+},
+{
+"alt_name": "Vijaya Vittala Temple",
+"amenity": "place_of_worship",
+"fee": "yes",
+"name": "Vijaya Vitthala Temple",
+"name:en": "Vijaya Vitthala Temple",
+"religion": "hindu",
+"tourism": "museum",
+"wikidata": "Q97440907",
+"id": "way/140192978",
+"lat": 15.3422665,
+"lon": 76.4754691,
+"edited": "2026-10-25"
+}
+]
+}

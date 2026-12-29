@@ -1,0 +1,48 @@
+{
+"place": "Rameswaram",
+"on": "2026-12-29",
+"pages": [
+"Rameswaram",
+"Dhanushkodi"
+],
+"voyage": [
+{
+"name": "Dr A. P. J. Abdul Kalam Memorial",
+"lat": "9.288132",
+"long": "79.27091",
+"hours": "📷 No photography allowed inside main halls",
+"price": "Free",
+"lastedit": "2026-06-20",
+"wikidata": "Q111939570",
+"content": "A very beautiful and grand building. It was inaugurated on the second death anniversary of Dr Kalam. A symbol of national integration, the memorial is an amalgamation of Mughal and Indian architectures. A must-visit.",
+"kind": "see",
+"page": "Rameswaram",
+"page_edit": "2026-06-23"
+}
+],
+"wikidata": [],
+"osm": [
+{
+"access": "yes",
+"historic": "monument",
+"name": "அரிச்சல் முனை",
+"name:en": "Arichal Munai",
+"opening_hours": "Mo-Su 08:00-17:00",
+"id": "node/9577070883",
+"lat": 9.1503827,
+"lon": 79.4491322,
+"edited": "2025-05-01"
+},
+{
+"amenity": "place_of_worship",
+"check_date": "2024-04-10",
+"name": "Vivekananda Memorial Hall",
+"opening_hours": "Mo-Su 07:00-16:30",
+"religion": "hindu",
+"id": "way/362700362",
+"lat": 9.25818,
+"lon": 79.2213091,
+"edited": "2025-08-03"
+}
+]
+}

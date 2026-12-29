@@ -1,0 +1,1031 @@
+{
+"place": "Varkala",
+"on": "2026-12-29",
+"pages": [
+"Kollam",
+"Kovalam",
+"Thiruvananthapuram",
+"Varkala"
+],
+"voyage": [
+{
+"name": "St Thomas Fort",
+"alt": "Thangassery Fort",
+"lat": "8.881609",
+"long": "76.568466",
+"price": "Free",
+"lastedit": "2026-03-15",
+"wikidata": "Q7595554",
+"content": "Some limited standing ruins of an old colonial fort. You can see two different sides of the building, the first from the harbour side (where it is visible at some distance), and the second from the opposite side. The site is slightly overgrown so beware of snakes if you venture close. An auto-rickshaw from the Main Road bus stop cost ₹50.",
+"kind": "see",
+"page": "Kollam",
+"page_edit": "2026-10-28"
+},
+{
+"name": "Thangassery Lighthouse",
+"lat": "8.878330",
+"long": "76.566700",
+"hours": "3-5PM",
+"price": "Small fee",
+"lastedit": "2026-03-15",
+"wikidata": "Q18387881",
+"content": "A modern lighthouse in a historic Christian quarter that is possible to climb in the afternoons. Best to combine with the Thangassery Fort, as the two sites are in easy and shaded walking distance.",
+"kind": "see",
+"page": "Kollam",
+"page_edit": "2026-10-28"
+},
+{
+"name": "Munroe Island Canoe Tours",
+"price": "₹300 pp",
+"url": "https://sites.google.com/site/munroeislandbackwaters/",
+"phone": "+91 904 817 6186",
+"content": "Vijeesh runs canoe tours which are an excellent way to explore Munroe Island. You get to go places that the house boats can't and will literally be going through the village and get to see life there. He has great English and an excellent personality. Also runs a home stay on the island. Rickshaw ~₹400 from Kollam or local train, contact him via email/phone for train details.",
+"kind": "do",
+"page": "Kollam",
+"page_edit": "2026-10-28"
+},
+{
+"name": "Joy Allukas",
+"hours": "10:30AM to 7:30PM",
+"content": "For clothes, gold, footwear etc.",
+"kind": "buy",
+"page": "Kollam",
+"page_edit": "2026-10-28"
+},
+{
+"name": "Kairali Handicraft",
+"hours": "10AM to 5PM",
+"content": "Handicraft from Kerala.",
+"kind": "buy",
+"page": "Kollam",
+"page_edit": "2026-10-28"
+},
+{
+"name": "RP Mall",
+"alt": "K Mall",
+"hours": "10AM to 11PM",
+"content": "Carnival multiplex, Devi and Jajji's beauty salon, Reliance footprint & Trends for clothes, Fab India, Blackberry, Food Court, Game Zone",
+"kind": "buy",
+"page": "Kollam",
+"page_edit": "2026-10-28"
+},
+{
+"name": "Thiruvananthapuram Zoo",
+"lat": "8.51173",
+"long": "76.955",
+"hours": "10AM–5PM (closed Mon)",
+"url": "http://www.keralamuseumandzoo.org",
+"wikidata": "Q7785508",
+"content": "This is the first zoo India opened in 1843, as a concept of Palace for wildlife. Situated in the Museum compound, this area has a rich botanical garden. There are a wide variety of animals, plants and birds. It has a separate reptile park and butterfly garden.",
+"kind": "see",
+"page": "Thiruvananthapuram",
+"page_edit": "2026-11-05"
+},
+{
+"name": "HH Uthradam Thirunal Marthanda Varma Chithralayam",
+"alt": "Royal art gallery",
+"lat": "8.481190",
+"long": "76.945829",
+"hours": "9:00-12:30 and 14:00-16:45",
+"price": "Adults ₹30, foreigners ₹75",
+"lastedit": "2023-02-04",
+"content": "Has an exhibition of portrais and pictures of memorable scenes from the life of the last Maharaja of Travancore.",
+"kind": "see",
+"page": "Thiruvananthapuram",
+"page_edit": "2026-11-05"
+},
+{
+"name": "Keralam Museum",
+"lat": "8.508180",
+"long": "76.953810",
+"price": "Entry is ₹200 for foreigners, extra for a camera",
+"url": "http://www.museumkeralam.org",
+"lastedit": "2026-11-01",
+"wikidata": "Q48727497",
+"content": "Housed in a beautiful colonial building, this newly developed museum (circa 2008 vintage) presents a periodised history of Kerala. It's the first 'interactive' museum in the country, featuring touchscreen terminals. Like so many museums and historical texts in India, there are no maps inside to provide visual aid to the topics. Regardless, the museum is very pleasant, clean, modern and well presen",
+"kind": "see",
+"page": "Thiruvananthapuram",
+"page_edit": "2026-11-05"
+},
+{
+"name": "Kuthiramalika Palace",
+"alt": "Puthen Maliga Palace",
+"lat": "8.48252",
+"long": "76.9455",
+"hours": "9:00-12:30 and 14:00-16:45",
+"price": "Adults ₹50, foreigners ₹150",
+"lastedit": "2023-02-04",
+"wikidata": "Q3525397",
+"content": "A unique palace designed by Maharaja Swathi Thirunal (a famous musical genius Maharaja of Travancore), this palace is famous for its horse shaped windows and decor. Has a good collection of many antique items from the Travancore era kings. Thrones, paintings and many belongings are kept in a very good condition, housed in an erstwhile royal building. This palace is the location of the Swathi Thiru",
+"kind": "see",
+"page": "Thiruvananthapuram",
+"page_edit": "2026-11-05"
+},
+{
+"name": "Napier Museum",
+"alt": "Art Gallery",
+"lat": "8.508924",
+"long": "76.955163",
+"hours": "Tue Thu-Sun 10AM-5PM, Wed noon-5PM",
+"price": "₹5 for tickets",
+"content": "Named after former Madras governor, Lord Napier (Francis Napier, 10th Lord Napier and 1st Baron Ettrick), this museum is a beautiful building in the museum (read: park) compound. This masterpiece was designed by Madras Government architect Robert Chisholm in Indo-Saracenic style. The museum displays rare archaeological and historical artifacts including bronze idols, ceramics, an impressive carved",
+"kind": "see",
+"page": "Thiruvananthapuram",
+"page_edit": "2026-11-05"
+},
+{
+"name": "Sree Chithra Art Gallery",
+"lat": "8.51099",
+"long": "76.95540",
+"hours": "closed Mon",
+"wikidata": "Q7585629",
+"content": "An art gallery in the Museum compound and displays a rare collection of mainly Indian paintings. The main attractions are paintings by Kerala painter Raja Ravi Varma and other famous painters Raja raja Varma and Nicholas Roerich. Also featured are miniature paintings from around the world, Kerala mural paintings, and Tanjore miniature paintings.",
+"kind": "see",
+"page": "Thiruvananthapuram",
+"page_edit": "2026-11-05"
+},
+{
+"name": "Lulu Mall",
+"hours": "9 am–11 pm",
+"lastedit": "2023-09-25",
+"content": "LuLu Mall Thiruvananthapuram is a division of the much-famed LuLu Group, headquartered in Abu Dhabi UAE.With a built-up space of 185800 sq. m., the mall is spread across ground plus two storeys. The mall has over 300 national and international brands and 12 Anchor Stores including the LuLu Hypermarket spread across 18500 sq. m.",
+"kind": "buy",
+"page": "Thiruvananthapuram",
+"page_edit": "2026-11-05"
+}
+],
+"wikidata": [],
+"osm": [
+{
+"leisure": "park",
+"name": "Water tank",
+"opening_hours": "24/7",
+"id": "node/6802779847",
+"lat": 8.8609885,
+"lon": 76.6668043,
+"edited": "2019-09-17"
+},
+{
+"amenity": "marketplace",
+"name": "fish market",
+"opening_hours": "Mo-Sa 16:00-21:00",
+"id": "node/7035502031",
+"lat": 8.8849549,
+"lon": 76.5920841,
+"edited": "2019-12-05"
+},
+{
+"amenity": "marketplace",
+"name": "Kurishinmood Market",
+"opening_hours": "Mo-Su 16:00-20:00",
+"id": "node/7756116104",
+"lat": 8.8799794,
+"lon": 76.7592251,
+"edited": "2020-07-27"
+},
+{
+"name": "Magic Planet, Thiruvananthapuram",
+"opening_hours": "Tu-Su 10:00-17:00",
+"tourism": "theme_park",
+"website": "https://magicplanet.in/",
+"id": "node/7833586035",
+"lat": 8.5844266,
+"lon": 76.8794976,
+"edited": "2024-07-10"
+},
+{
+"amenity": "marketplace",
+"name": "Kadakkavoor Market",
+"opening_hours": "Mo-Su 6:00-16:00",
+"id": "node/8263211312",
+"lat": 8.6728733,
+"lon": 76.7659832,
+"edited": "2020-12-27"
+},
+{
+"amenity": "marketplace",
+"name": "18th Mile Market",
+"opening_hours": "Mo-Sa 09:00-11:00",
+"id": "node/8591635028",
+"lat": 8.6687116,
+"lon": 76.8360011,
+"edited": "2025-03-13"
+},
+{
+"fee": "no",
+"name": "Choice Aqua & Pet Center",
+"tourism": "aquarium",
+"id": "node/8726174665",
+"lat": 8.9024226,
+"lon": 76.6197777,
+"edited": "2026-06-18"
+},
+{
+"leisure": "park",
+"name": "pulimootilkadavu childrens park",
+"opening_hours": "Mo-Su 09:00-21:00",
+"id": "node/9081900715",
+"lat": 8.6576145,
+"lon": 76.778749,
+"edited": "2023-05-23"
+},
+{
+"leisure": "park",
+"name": "Baskest Ball Court",
+"opening_hours": "Mo-Sa 08:00-4:30",
+"id": "node/9372051551",
+"lat": 8.7151484,
+"lon": 76.7475275,
+"edited": "2021-12-28"
+},
+{
+"name": "Polachira",
+"opening_hours": "24/7",
+"tourism": "viewpoint",
+"id": "node/13138137762",
+"lat": 8.8354433,
+"lon": 76.7088864,
+"edited": "2025-09-18"
+},
+{
+"amenity": "marketplace",
+"name": "Punnamoodu Fish Market",
+"opening_hours": "Mo-Su 10:00-13:00",
+"id": "node/13192004775",
+"lat": 8.7475588,
+"lon": 76.7159877,
+"edited": "2025-10-04"
+},
+{
+"leisure": "park",
+"name": "St.Andrews Park",
+"opening_hours": "24/7",
+"id": "node/13386786379",
+"lat": 8.56183,
+"lon": 76.8443328,
+"edited": "2025-12-18"
+},
+{
+"leisure": "park",
+"name": "Kottiyam ground",
+"opening_hours": "sunrise-sunset",
+"id": "way/725251592",
+"lat": 8.8645961,
+"lon": 76.6725981,
+"edited": "2021-01-03"
+},
+{
+"amenity": "marketplace",
+"name": "Venkulam Fish Market",
+"opening_hours": "Mo-Su,PH 10:00-12:30",
+"id": "way/797616617",
+"lat": 8.7631124,
+"lon": 76.7018133,
+"edited": "2025-09-27"
+},
+{
+"amenity": "place_of_worship",
+"name": "idayavanam sree bhuvaneswari devikshethram",
+"opening_hours": "Mo-Su",
+"religion": "hindu",
+"id": "way/802841291",
+"lat": 8.6827724,
+"lon": 76.8120077,
+"edited": "2020-05-12"
+},
+{
+"amenity": "place_of_worship",
+"name": "kadambattu mahavishnukshethram",
+"opening_hours": "Mo-Sa 09:00-18:30",
+"religion": "hindu",
+"id": "way/803186539",
+"lat": 8.6847603,
+"lon": 76.812284,
+"edited": "2020-08-02"
+},
+{
+"amenity": "marketplace",
+"name": "Adichanalloor Public Market",
+"opening_hours": "Mo-Su,PH 07:30-08:00",
+"id": "way/821529499",
+"lat": 8.8818294,
+"lon": 76.711928,
+"edited": "2025-09-30"
+},
+{
+"amenity": "marketplace",
+"name": "Karicode Modern Market",
+"opening_hours": "sunrise-sunset",
+"id": "way/828859415",
+"lat": 8.9181608,
+"lon": 76.6355354,
+"edited": "2026-01-29"
+},
+{
+"amenity": "place_of_worship",
+"name": "Nelliparambu Sreekrishnaswami Temple",
+"opening_hours": "Mo-Su 17:30-19:30",
+"religion": "hindu",
+"id": "way/831218074",
+"lat": 8.8974096,
+"lon": 76.7724327,
+"edited": "2022-08-18"
+},
+{
+"alt_name": "Thangasseri Lighthouse;Tangasseri Lighthouse;Tangasseri Point Lighthouse;Thangassery Lighthouse",
+"name": "Thangasseri Point Lighthouse",
+"name:en": "Thangasseri Point Lighthouse",
+"opening_hours": "Tu-Su 10:00-13:00,14:00-18:00",
+"website": "https://www.dgll.nic.in/DGLL-light-house-location/about-kochi/thangasseripoint-lighthouse",
+"wikidata": "Q18387881",
+"wikipedia": "en:Tangasseri Lighthouse",
+"id": "way/1214063910",
+"lat": 8.880634,
+"lon": 76.5659873,
+"edited": "2026-09-14"
+},
+{
+"access": "yes",
+"leisure": "park",
+"name": "കളിപൊയ്ക",
+"name:en": "Kalipoika",
+"opening_hours": "Mo-Su 10:00-20:00",
+"id": "way/1429263425",
+"lat": 8.8098812,
+"lon": 76.7016644,
+"edited": "2025-09-12"
+},
+{
+"access": "yes",
+"leisure": "park",
+"name": "We Park",
+"opening_hours": "24/7",
+"id": "way/1436701117",
+"lat": 8.8811088,
+"lon": 76.5986404,
+"edited": "2026-07-31"
+},
+{
+"access": "yes",
+"leisure": "park",
+"name": "Ansil & Manoj Memorial Park",
+"opening_hours": "sunrise-sunset",
+"id": "relation/19597076",
+"lat": 8.7669728,
+"lon": 76.6842476,
+"edited": "2025-09-13"
+},
+{
+"charge": "350 Rupees",
+"fee": "yes",
+"leisure": "sports_centre",
+"name": "Veera Kerala Gymkhana",
+"name:en": "Veera Kerala Gymkhana",
+"opening_hours": "Mon-Sat 6:00am - 9:00 am",
+"id": "node/3509280754",
+"lat": 8.494467,
+"lon": 76.9401983,
+"edited": "2024-06-18"
+},
+{
+"fee": "yes",
+"name": "Museum of History and Heritage",
+"opening_hours": "Tu-Su 10:00-17:30",
+"tourism": "museum",
+"id": "node/3965376178",
+"lat": 8.5081757,
+"lon": 76.953793,
+"edited": "2021-09-03"
+},
+{
+"fee": "yes",
+"name": "Sree Chithra Art Gallery",
+"opening_hours": "Mo-Su 10:00-16:45",
+"tourism": "museum",
+"website": "https://www.museumandzoo.kerala.gov.in/",
+"wikidata": "Q7585629",
+"wikipedia": "en:Sree Chitra Art Gallery",
+"id": "node/4678591093",
+"lat": 8.5110537,
+"lon": 76.9551261,
+"edited": "2022-05-15"
+},
+{
+"amenity": "marketplace",
+"name": "Pippinmoodu",
+"opening_hours": "09:00-21:00",
+"id": "node/4685539054",
+"lat": 8.5188623,
+"lon": 76.9722678,
+"edited": "2019-08-15"
+},
+{
+"fee": "yes",
+"name": "Science & Technology Museum",
+"tourism": "museum",
+"id": "node/4688824843",
+"lat": 8.5099454,
+"lon": 76.9468645,
+"edited": "2021-12-11"
+},
+{
+"amenity": "place_of_worship",
+"check_date": "2026-02-02",
+"name": "Thampanoor Juma Masjid & Musafirkhana",
+"opening_hours": "24/7",
+"religion": "muslim",
+"id": "node/6918482515",
+"lat": 8.4889321,
+"lon": 76.952396,
+"edited": "2026-02-04"
+},
+{
+"amenity": "place_of_worship",
+"description": "Masjid is maintained by Mannoorkonam Muslim Jamath",
+"name": "Muhiyudheen Masjid Mannoorkonam",
+"opening_hours": "Mo-Su 04:00-21:00",
+"religion": "muslim",
+"id": "node/7055233453",
+"lat": 8.6392578,
+"lon": 77.0437974,
+"edited": "2020-02-06"
+},
+{
+"amenity": "place_of_worship",
+"description": "Azhicode Juma masjid under Azhicode Muslim Jamath",
+"name": "Azhicode Juma Masjid",
+"opening_hours": "Mo-Su 04:30-21:00",
+"religion": "muslim",
+"id": "node/7068854687",
+"lat": 8.5728661,
+"lon": 76.9980863,
+"edited": "2020-02-06"
+},
+{
+"amenity": "place_of_worship",
+"description": "Masjid maintained by Azhicode Jamath",
+"name": "Azhicode Town Juma Masjid",
+"opening_hours": "Mo-Su 04:00-21:30",
+"id": "node/7069894170",
+"lat": 8.5753223,
+"lon": 76.9972476,
+"edited": "2019-12-19"
+},
+{
+"amenity": "place_of_worship",
+"name": "Masjidu Rahma & Madrasathu Rahma",
+"opening_hours": "Mo-Su 04:30-22:00",
+"religion": "muslim",
+"id": "node/7080201295",
+"lat": 8.5230215,
+"lon": 76.9313839,
+"edited": "2022-08-18"
+},
+{
+"charge": "100 INR",
+"fee": "yes",
+"fee:conditional": "no @ age < 5",
+"name": "Sunil's Wax Museum",
+"opening_hours": "09:00-20:00",
+"tourism": "museum",
+"website": "https://celebritywaxmuseum.com/",
+"id": "node/7130179780",
+"lat": 8.4806144,
+"lon": 76.9450562,
+"edited": "2023-08-02"
+},
+{
+"amenity": "place_of_worship",
+"description": "Managed by Pulluvila Muslim Jamath. Kerala State Waqf Board Register No: 9138/RA",
+"name": "Pulluvila Jumua Masjid",
+"opening_hours": "24/7",
+"religion": "muslim",
+"id": "node/7235097110",
+"lat": 8.3445179,
+"lon": 77.039403,
+"edited": "2020-04-11"
+},
+{
+"amenity": "place_of_worship",
+"description": "Managed by Balaramapuram Valiyapalli Muslim Jama-ath",
+"name": "Mosque",
+"opening_hours": "Mo-Su 04:00-22:00",
+"id": "node/7235230009",
+"lat": 8.4217933,
+"lon": 77.0437018,
+"edited": "2026-10-05"
+},
+{
+"amenity": "place_of_worship",
+"name": "Chithirampazhanji temple",
+"opening_hours": "06:00-10:30; PH closed",
+"religion": "hindu",
+"id": "node/7469431534",
+"lat": 8.4035434,
+"lon": 77.0705856,
+"edited": "2021-12-06"
+},
+{
+"amenity": "place_of_worship",
+"name": "Kadichal temple",
+"opening_hours": "Mo-Fr 06:00-10:00; Sa 06:00-10:00; PH closed",
+"religion": "hindu",
+"id": "node/7469431559",
+"lat": 8.4074907,
+"lon": 77.0729434,
+"edited": "2020-05-01"
+},
+{
+"leisure": "park",
+"name": "Soorya Gardens Children's Park",
+"opening_hours": "24/7",
+"id": "node/7469552623",
+"lat": 8.5174555,
+"lon": 76.9734594,
+"edited": "2020-09-14"
+},
+{
+"amenity": "place_of_worship",
+"name": "Maruthur Sree Madan Deva Temple .",
+"opening_hours": "Mo-Su 06:00-10:15,17:00-20:45; PH closed",
+"religion": "hindu",
+"id": "node/7475305857",
+"lat": 8.4084253,
+"lon": 77.0791133,
+"edited": "2021-12-06"
+},
+{
+"amenity": "monastery",
+"name": "Aalayil Asramam",
+"opening_hours": "Mo-Su 06:00-24:00; Mo-Su 06:00-24:00; Sa 09:00-17:00; PH closed",
+"id": "node/7475305873",
+"lat": 8.4064675,
+"lon": 77.0790633,
+"edited": "2021-12-06"
+},
+{
+"leisure": "park",
+"name": "prasanth nagar allottees club and park",
+"name:en": "prasanth nagar allottees club and park",
+"opening_hours": "Mo-Su 09:00-21:00",
+"id": "node/7477843497",
+"lat": 8.5305162,
+"lon": 76.9190298,
+"edited": "2023-11-10"
+},
+{
+"leisure": "park",
+"name": "VEttamukku Park",
+"name:en": "VEttamukku Park",
+"opening_hours": "24/7",
+"id": "node/8456081604",
+"lat": 8.5084128,
+"lon": 76.9875681,
+"edited": "2023-11-09"
+},
+{
+"fee": "no",
+"name": "Soil Museum",
+"opening_hours": "Mo-Sa 09:00-15:00",
+"tourism": "museum",
+"id": "node/8568907876",
+"lat": 8.4313334,
+"lon": 76.9873754,
+"edited": "2021-07-31"
+},
+{
+"leisure": "park",
+"name": "Auto Stand",
+"opening_hours": "24/7",
+"id": "node/8577257942",
+"lat": 8.5376814,
+"lon": 76.9671979,
+"edited": "2021-03-31"
+},
+{
+"description": "FWJ7+H4 Thiruvananthapuram, Kerala",
+"leisure": "park",
+"name": "Chacha Nehru Traffic Park Shanghumugam",
+"name:en": "Chacha Nehru Traffic Park Shanghumugam",
+"opening_hours": "09:00-18:00",
+"id": "node/8893808040",
+"lat": 8.4813886,
+"lon": 76.9128535,
+"edited": "2023-11-10"
+},
+{
+"leisure": "park",
+"name": "Tsunami Beach Park",
+"name:en": "Tsunami Beach Park",
+"opening_hours": "24/7",
+"id": "node/8893808043",
+"lat": 8.4807977,
+"lon": 76.9124128,
+"edited": "2023-11-10"
+},
+{
+"description": "Rooms for Rent (Daily/Monthly)",
+"leisure": "park",
+"name": "Vidhara Rooms",
+"name:en": "Vidhara Rooms",
+"opening_hours": "24/7",
+"id": "node/8948649411",
+"lat": 8.5138549,
+"lon": 76.9272235,
+"edited": "2023-11-10"
+},
+{
+"amenity": "place_of_worship",
+"description": "Church",
+"name": "St Thomas Marthoma Church",
+"opening_hours": "Su 07:00-12:00",
+"id": "node/12656929563",
+"lat": 8.5233328,
+"lon": 77.0689615,
+"edited": "2026-06-27"
+},
+{
+"description": "Aazhimala Siva Temple in Thiruvananthapuram is a sacred place of worship with rich architectural heritage.",
+"fee": "no",
+"name": "Aazhimala Siva Temple",
+"opening_hours": "5:00 AM - 9:00 PM",
+"tourism": "attraction",
+"id": "node/13621217103",
+"lat": 8.35,
+"lon": 77.0333,
+"edited": "2026-03-05"
+},
+{
+"amenity": "arts_centre",
+"name": "Gokulam Music & Dance Cultural Society of Kerala",
+"opening_hours": "Mo-Su 09:00-21:00",
+"id": "node/13966945301",
+"lat": 8.4685533,
+"lon": 76.9802696,
+"edited": "2026-06-26"
+},
+{
+"fee": "yes",
+"name": "Napier Museum",
+"name:en": "Napier Museum",
+"opening_hours": "Tu, Th-Su 10:00-17:00; We 13:00-17:00",
+"tourism": "museum",
+"wikidata": "Q3530048",
+"id": "way/28188229",
+"lat": 8.5089324,
+"lon": 76.9551475,
+"edited": "2024-01-10"
+},
+{
+"amenity": "place_of_worship",
+"name": "Palayam Juma Masjid",
+"opening_hours": "Mo-Su 04:30-22:30",
+"religion": "muslim",
+"wikidata": "Q3595886",
+"id": "way/120292035",
+"lat": 8.5035726,
+"lon": 76.9505568,
+"edited": "2024-06-07"
+},
+{
+"fee": "yes",
+"name": "Thiruvananthapuram Zoo",
+"opening_hours": "Tu-Su 09:30-17:00",
+"tourism": "zoo",
+"website": "https://www.museumandzoo.kerala.gov.in/",
+"wikidata": "Q7785508",
+"wikipedia": "en:Thiruvananthapuram Zoo",
+"id": "way/315280240",
+"lat": 8.5112769,
+"lon": 76.9550908,
+"edited": "2025-07-22"
+},
+{
+"amenity": "planetarium",
+"name": "Stardome/Planetarium",
+"opening_hours": "Mo-Sa 08:00-20:00",
+"id": "way/365566178",
+"lat": 8.5447,
+"lon": 76.904547,
+"edited": "2026-07-07"
+},
+{
+"fee": "yes",
+"name": "Science & Technology Museum",
+"opening_hours": "Tu-Su 10:00-17:00",
+"tourism": "museum",
+"website": "https://kstmuseum.com/",
+"id": "way/382859789",
+"lat": 8.5100449,
+"lon": 76.9460702,
+"edited": "2026-05-07"
+},
+{
+"name": "Natural History Museum",
+"opening_hours": "Tu, Th-Su 10:00-16:45; We 13:00-16:45",
+"tourism": "museum",
+"id": "way/391325244",
+"lat": 8.5101561,
+"lon": 76.9566736,
+"edited": "2017-02-09"
+},
+{
+"amenity": "place_of_worship",
+"name": "Sree Narayana Dharma Prakasini Prardhana Mandiram",
+"opening_hours": "Mo-Fr 06:00-18:30; Sa 06:00-18:45; PH closed",
+"id": "way/619853991",
+"lat": 8.3837041,
+"lon": 77.0512959,
+"edited": "2020-05-03"
+},
+{
+"name": "State Soil Museum &Soil Information Centre",
+"opening_hours": "Mo-Sa 10:00-17:00",
+"tourism": "museum",
+"id": "way/716328460",
+"lat": 8.5375737,
+"lon": 76.9374939,
+"edited": "2022-08-18"
+},
+{
+"leisure": "park",
+"name": "Nanniyode Stadium",
+"opening_hours": "sunrise-sunset",
+"id": "way/749398515",
+"lat": 8.6995754,
+"lon": 77.0258609,
+"edited": "2021-04-15"
+},
+{
+"amenity": "place_of_worship",
+"name": "Kottiyal Sree Mahadeva Temple",
+"opening_hours": "Mo-Fr 06:00-10:00,17:00-19:30; Mo-Su 09:00-17:00; PH open",
+"religion": "hindu",
+"id": "way/752904377",
+"lat": 8.399652,
+"lon": 77.0707357,
+"edited": "2020-04-30"
+},
+{
+"amenity": "place_of_worship",
+"name": "Temple",
+"opening_hours": "Mo-Su 05:00-09:00,17:00-19:30",
+"religion": "hindu",
+"id": "way/763021294",
+"lat": 8.5142945,
+"lon": 76.9275521,
+"edited": "2021-05-16"
+},
+{
+"amenity": "marketplace",
+"name": "pravachambalam market",
+"opening_hours": "sunrise-sunset",
+"id": "way/787170881",
+"lat": 8.4482726,
+"lon": 77.0113133,
+"edited": "2021-06-21"
+},
+{
+"amenity": "arts_centre",
+"name": "thara printers",
+"opening_hours": "Mo-Su 08:00-22:00",
+"id": "way/788932198",
+"lat": 8.4491385,
+"lon": 77.0101417,
+"edited": "2020-10-09"
+},
+{
+"check_date": "2026-12-06",
+"check_date:opening_hours": "2026-12-06",
+"name": "Kerala Biodiversity Museum",
+"opening_hours": "Mo-Sa 11:00-16:30",
+"tourism": "museum",
+"wikidata": "Q96761159",
+"id": "way/797010210",
+"lat": 8.4786587,
+"lon": 76.9299511,
+"edited": "2026-12-06"
+},
+{
+"fee": "yes",
+"name": "H.H Uthradam Thirunal Marthanda Varma Chithralayam",
+"tourism": "museum",
+"id": "way/798605966",
+"lat": 8.4811361,
+"lon": 76.9458389,
+"edited": "2025-07-28"
+},
+{
+"amenity": "place_of_worship",
+"name": "allah",
+"opening_hours": "07:45",
+"religion": "muslim",
+"id": "way/800641898",
+"lat": 8.479521,
+"lon": 76.9739391,
+"edited": "2023-07-30"
+},
+{
+"amenity": "place_of_worship",
+"name": "shiva temple",
+"opening_hours": "24/7",
+"religion": "hindu",
+"id": "way/803771583",
+"lat": 8.6523251,
+"lon": 76.9414963,
+"edited": "2020-05-14"
+},
+{
+"amenity": "place_of_worship",
+"name": "Keezhthalakuzhi Kaavil Sree Bhagavathi Temple",
+"opening_hours": "Fr 16:00-20:00",
+"religion": "hindu",
+"id": "way/806046251",
+"lat": 8.3926799,
+"lon": 77.0811774,
+"edited": "2020-05-19"
+},
+{
+"amenity": "place_of_worship",
+"check_date": "2026-12-07",
+"check_date:opening_hours": "2026-12-07",
+"name": "Madre De Deus Church",
+"opening_hours": "Mo-Su 05:00-21:00",
+"religion": "christian",
+"wikidata": "Q16137711",
+"id": "way/806129342",
+"lat": 8.4942188,
+"lon": 76.9001842,
+"edited": "2026-12-07"
+},
+{
+"amenity": "place_of_worship",
+"check_date": "2026-12-09",
+"check_date:opening_hours": "2026-12-09",
+"name": "Seventh-Day Adventist Church, Venjarakunnu",
+"opening_hours": "Sa 21:30-24:00",
+"religion": "christian",
+"id": "way/845653511",
+"lat": 8.5631846,
+"lon": 76.9584152,
+"edited": "2026-12-09"
+},
+{
+"leisure": "park",
+"name": "Captain Lakshmi Childrens Park",
+"opening_hours": "Mo-Su 05:30-22:00",
+"id": "way/857081238",
+"lat": 8.5090747,
+"lon": 76.9575609,
+"edited": "2026-12-07"
+},
+{
+"description": "parks ,sitting",
+"leisure": "park",
+"name": "Manacaud Park",
+"opening_hours": "24/7",
+"id": "way/894456939",
+"lat": 8.4761327,
+"lon": 76.9476414,
+"edited": "2023-08-20"
+},
+{
+"amenity": "place_of_worship",
+"name": "Beemapally Dargah",
+"opening_hours": "Mo-Su 04:00-21:30,13:30-18:30,06:15-24:00; PH open",
+"religion": "muslim",
+"id": "way/906642944",
+"lat": 8.4561444,
+"lon": 76.9344531,
+"edited": "2024-03-15"
+},
+{
+"name": "Golden Aquarium And Orchids",
+"opening_hours": "Mo-Sa 08:00-20:00",
+"tourism": "aquarium",
+"id": "way/923045744",
+"lat": 8.3864057,
+"lon": 77.1145551,
+"edited": "2021-03-28"
+},
+{
+"amenity": "place_of_worship",
+"name": "International Society For Krishna Consciousness",
+"opening_hours": "sunrise-sunset",
+"religion": "hindu",
+"id": "way/924425452",
+"lat": 8.550584,
+"lon": 76.9593004,
+"edited": "2021-03-31"
+},
+{
+"amenity": "place_of_worship",
+"contact:website": "https://maps.app.goo.gl/a3SbGyXH9zot6VGP8",
+"name": "Sree Bhadrakali Temple Puliyarakonam",
+"opening_hours": "Su,Tu,Fr 05:30-10:00,17:00-20:30",
+"religion": "hindu",
+"website": "http://puliyarakonamtemple.blogspot.com/",
+"id": "way/946198411",
+"lat": 8.5396008,
+"lon": 77.0222565,
+"edited": "2026-08-23"
+},
+{
+"amenity": "marketplace",
+"name": "Kamukincode fish market",
+"opening_hours": "Mo-Sa 09:00-12:00",
+"id": "way/955433334",
+"lat": 8.3941942,
+"lon": 77.0624161,
+"edited": "2021-06-17"
+},
+{
+"amenity": "marketplace",
+"name": "Used Book Market",
+"opening_hours": "Mo-Sa 08:00-19:00",
+"id": "way/958210808",
+"lat": 8.5067986,
+"lon": 76.9525293,
+"edited": "2025-07-28"
+},
+{
+"amenity": "place_of_worship",
+"check_date": "2026-12-02",
+"check_date:opening_hours": "2026-12-02",
+"name": "St. John Paul II Malankara Catholic church",
+"opening_hours": "Mo-Fr 09:00-19:00",
+"religion": "christian",
+"id": "way/1016070950",
+"lat": 8.5592882,
+"lon": 76.9431371,
+"edited": "2026-12-04"
+},
+{
+"amenity": "place_of_worship",
+"name": "Ezhukannyavoor Devi Temple",
+"opening_hours": "Mo-Su 04:00-10:00",
+"religion": "hindu",
+"id": "way/1208714129",
+"lat": 8.5465973,
+"lon": 76.9454478,
+"edited": "2023-09-18"
+},
+{
+"amenity": "place_of_worship",
+"name": "Madhav Swami Ashram",
+"opening_hours": "Mo-Su 06:00-22:00",
+"religion": "hindu",
+"id": "way/1210538896",
+"lat": 8.5075849,
+"lon": 76.988398,
+"edited": "2023-09-24"
+},
+{
+"amenity": "place_of_worship",
+"name": "Peroorkada Juma Masjid",
+"opening_hours": "Mo-Su 04:30-22:00",
+"religion": "muslim",
+"id": "way/1210567845",
+"lat": 8.5344949,
+"lon": 76.9648489,
+"edited": "2023-09-24"
+},
+{
+"alt_name": "Elephant Rehabitation Centre Kottoor",
+"amenity": "animal_shelter",
+"check_date:opening_hours": "2024-09-19",
+"name": "Kottur Elephant Sanctuary and Rehabilitation Centre",
+"opening_hours": "closed \"until works complete in about two months\"",
+"tourism": "attraction",
+"wikidata": "Q105806882",
+"wikipedia": "en:Kottur Elephant Sanctuary and Rehabilitation Centre",
+"id": "way/1356596886",
+"lat": 8.5566783,
+"lon": 77.1557011,
+"edited": "2025-07-21"
+},
+{
+"amenity": "place_of_worship",
+"name": "Sri Padmanabhaswamy Temple",
+"name:en": "Sri Padmanabhaswamy Temple",
+"opening_hours": "Mo-Su 03:30-04:45,06:30-07:00,09:00-10:00,16:30-18:15,18:45-19:20",
+"religion": "hindu",
+"website": "https://spst.in",
+"wikidata": "Q1473969",
+"wikipedia": "en:Padmanabhaswamy Temple",
+"id": "relation/1650471",
+"lat": 8.4827546,
+"lon": 76.943883,
+"edited": "2026-12-01"
+},
+{
+"fee": "yes",
+"name": "Sri Swathi Thirunal Museum",
+"tourism": "museum",
+"id": "relation/19399689",
+"lat": 8.4811421,
+"lon": 76.9452898,
+"edited": "2025-07-28"
+}
+]
+}

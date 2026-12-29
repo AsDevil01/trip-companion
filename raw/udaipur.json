@@ -1,0 +1,330 @@
+{
+"place": "Udaipur",
+"on": "2026-12-29",
+"pages": [
+"Chittorgarh",
+"Kumbhalgarh",
+"Nathdwara",
+"Ranakpur",
+"Udaipur"
+],
+"voyage": [
+{
+"name": "Meera Temple",
+"alt": "Mirabai Temple",
+"lat": "24.890580",
+"long": "74.645200",
+"price": "Entry Free",
+"wikidata": "Q110662437",
+"content": "Built by Maharana Kumbha in 1449, this lord Vishnu Temple has beautiful idols in its sanctum, mendap and pillars. In the same premises, there is a small temple of Lord Krishna.",
+"kind": "see",
+"page": "Chittorgarh",
+"page_edit": "2026-10-20"
+},
+{
+"name": "Padmini's Palace",
+"alt": "Queen's Palace",
+"lat": "24.878848",
+"long": "74.646262",
+"price": "Entry Free",
+"content": "This palace, a white building, a three storied structure (a 19th century reconstruction of the original), is located in the southern part of the fort. Chhatris (pavilions) crown the palace roofs and a water moat surrounds the palace. This style of palace became the forerunner of other palaces built in the state with the concept of Jal Mahal (palace surrounded by water). It is at this Palace where ",
+"kind": "see",
+"page": "Chittorgarh",
+"page_edit": "2026-10-20"
+},
+{
+"name": "Rana Kumbha's Palace",
+"lat": "24.895736",
+"long": "74.643514",
+"price": "[Admission Fee: ₹2 for Indians, ₹50 for foreign tourists. Camera: ₹50 extra]",
+"wikidata": "Q99537362",
+"content": "At the entrance gate near the Vijaya Stamba, Rana Kumbha's palace (in ruins), the oldest monument, is located. The palace included elephant and horse stables and a temple to Lord Shiva. Maharana Udai Singh, the founder of Udaipur, was born here; the popular folk lore linked to his birth is that his maid Panna Dhay saved him by substituting her son in his place as a decoy, which resulted in her son",
+"kind": "see",
+"page": "Chittorgarh",
+"page_edit": "2026-10-20"
+},
+{
+"name": "Vijay Stambh",
+"alt": "Victory Tower",
+"lat": "24.887861",
+"long": "74.645139",
+"price": "Free Entry for Indians. For foreign tourist charged ₹50",
+"lastedit": "2026-10-20",
+"wikidata": "Q2724452",
+"content": "Often called the symbol of Chittor and a particularly bold expression of triumph, was erected by Rana Khumba between 1458 and 1468 to commemorate his victory over Mahmud Shah I Khalji, the Sultan of Malwa, in 1440. Built over a period of ten years, it raises 37.2 m (122 ft) over a 4.4 m² (47 ft²) base in nine stories accessed through a narrow circular staircase of 157 steps (the interior is also c",
+"kind": "see",
+"page": "Chittorgarh",
+"page_edit": "2026-10-20"
+},
+{
+"name": "Fateh Prakash Palace",
+"alt": "Open daily except Friday (10AM to 4.30PM)",
+"lat": "24.897680",
+"long": "74.645080",
+"price": "Admission Fee: ₹2/- Photograph prohibited",
+"content": "Built by Maharana Fateh Singh, this huge palace is of modern style. This place has been named Fateh Prakesh after Maharana Fateh Singh. There is a big Ganesh idol, a fountain, and different frescoes which are to be seen to be believed. This palace, now a museum, has a rich collection of sculptures from temples and buildings in the Fort.",
+"kind": "see",
+"page": "Chittorgarh",
+"page_edit": "2026-10-20"
+},
+{
+"name": "Udaipur City Palace",
+"lat": "24.576701",
+"long": "73.683494",
+"hours": "9:30AM-5:30PM",
+"price": "Museum ₹400; grounds ₹30",
+"lastedit": "2019-05-28",
+"wikidata": "Q2723521",
+"phone": "+91 294 241 9021",
+"content": "A complex of small and big palaces, museums and gardens encompassing a rich blend of Rajasthani, Mughal, Medieval, European and Chinese architecture established in 1559 by Maharana Udai Mirza Singh. One of the most beautiful palatial structures in Rajasthan. It was built by Maharana Uday Singh II, and rises 30 m above Lake Pichola and extends up to 244 m. The palace complex has been built entirely",
+"kind": "see",
+"page": "Udaipur",
+"page_edit": "2026-12-22"
+},
+{
+"name": "Ahar Cenotaphs",
+"lat": "24.587778",
+"long": "73.719444",
+"hours": "Tue-Sun 9:45AM-5:15PM",
+"wikidata": "Q4694973",
+"content": "The Ahar Cenotaphs are a group of royal cenotaphs in Ahar, about 2 km east of Udaipur. The site contains more than 250 cenotaphs of the maharajas of Mewar that were built over approximately 350 years. There are 19 chhatris that commemorate the 19 maharajas who were cremated here.",
+"kind": "see",
+"page": "Udaipur",
+"page_edit": "2026-12-22"
+},
+{
+"name": "Dharohar Dance Show @ Bagore-ki-Haveli",
+"price": "Admission: ₹100; camera fee: ₹100",
+"url": "https://www.facebook.com/DharoharUdaipur",
+"phone": "+91 94141-55904",
+"content": "A 60-minute Rajastani dance and marionette puppet show. Includes live music with local instruments, local folk dancing, and a lady balancing up to 9 stacked pots on her head. A must-see!",
+"kind": "do",
+"page": "Udaipur",
+"page_edit": "2026-12-22"
+},
+{
+"name": "Puppet Show @ Bharatiya Lok Kala Mandal",
+"price": "₹50",
+"content": "Daily 60-minute puppet show at 6PM. Great for children.",
+"kind": "do",
+"page": "Udaipur",
+"page_edit": "2026-12-22"
+},
+{
+"name": "Shilpgram",
+"price": "₹50",
+"url": "http://www.shilpgram.in/",
+"lastedit": "2020-01-21",
+"content": "Shilpgram is a rural arts and crafts complex. The fair is organised every year from 21st December to 31st December and hosts plays and dance performances every evening for those 10 days.",
+"kind": "do",
+"page": "Udaipur",
+"page_edit": "2026-12-22"
+},
+{
+"name": "Art of Bicycle Trips",
+"price": "₹2,000",
+"url": "https://artofbicycletrips.com/destinations/udaipur/",
+"content": "Organized bicycle tours in and around Udaipur. The tours combine cycling with Indian art, culture and heritage.",
+"kind": "do",
+"page": "Udaipur",
+"page_edit": "2026-12-22"
+},
+{
+"name": "Udaipur Ropeway",
+"hours": "9AM-9PM",
+"price": "Adult ₹78; child ₹39",
+"phone": "+91 294 650 8755",
+"content": "Spend the evening overlooking the city lights from a high altitude. There is a restaurant on top of the hill with a nice view.",
+"kind": "do",
+"page": "Udaipur",
+"page_edit": "2026-12-22"
+},
+{
+"name": "Animal Aid Unlimited",
+"price": "Free, donations encouraged",
+"phone": "+91 99505 31639",
+"content": "350 ownerless animals are given love and nursed back to health by volunteers. Run by an American family who will welcome you any time between 9AM and 5PM. Did you ever scratch a donkey under his chin? Have you ever bottle fed a baby goat? Ever helped a dog who lost her leg learn to walk again? Here's your chance.",
+"kind": "do",
+"page": "Udaipur",
+"page_edit": "2026-12-22"
+},
+{
+"name": "Gothwal Art",
+"price": "₹100+",
+"phone": "+91 9680280701",
+"content": "This simple little art store is run by a lovely artist couple and is your best option for Udaipur-style miniature artwork. The owners are honest people and there is no hassle/pressure, unlike in most other stores. They will also custom frame paintings at a minimal cost, making for classy gifts and souvenirs.",
+"kind": "buy",
+"page": "Udaipur",
+"page_edit": "2026-12-22"
+},
+{
+"name": "Indune Lifestyle",
+"price": "Fair trade",
+"url": "http://www.indune.in/",
+"phone": "+91 294 2412022",
+"content": "Sells a wide range of handcrafted gifts, accessories, home décor, artifacts and furniture.",
+"kind": "buy",
+"page": "Udaipur",
+"page_edit": "2026-12-22"
+},
+{
+"name": "Lord & Tailor",
+"price": "Pashmina scarfs: ₹4,000",
+"content": "Has a large selection of pashmina wool and cashmere wood scarfs and shawls. Prices are higher than you will find elsewhere, but the quality is really good. You can bargain for a better price that what is quoted.",
+"kind": "buy",
+"page": "Udaipur",
+"page_edit": "2026-12-22"
+},
+{
+"name": "Sadhna: A Women's Handicraft Enterprise",
+"hours": "Mon-Sat 10AM-6PM",
+"url": "https://www.facebook.com/Sadhnahandicrafts",
+"phone": "+91 2942454655",
+"content": "Browse for hand-stitched garments, homewares, and linens. A purchase here means contributing to the income over 1,000 rural and tribal women who are involved in this enterprise. The aesthetic is very western, so you can feel comfortable wearing the items at home.",
+"kind": "buy",
+"page": "Udaipur",
+"page_edit": "2026-12-22"
+},
+{
+"name": "LakeCity Mall",
+"hours": "10AM-10PM",
+"url": "https://www.facebook.com/thelakecitymall",
+"phone": "+91 96674 66660",
+"content": "Mix of national and local retailers: Woodland, United Colors of Benetton, Metro, Nike, Levis, Puma, Wrangler, Just I, Mufti, Lotto, Lee & Cat. Others: KFC, Pizza Hut, Moti Mahal Restaurant, INOX Cinemas, Viking Game Zone, and 7D Masti.",
+"kind": "buy",
+"page": "Udaipur",
+"page_edit": "2026-12-22"
+}
+],
+"wikidata": [],
+"osm": [
+{
+"fee": "yes",
+"name": "City Palace",
+"opening_hours": "Mo-Su 09:30-21:00",
+"tourism": "museum",
+"id": "node/936651777",
+"lat": 24.5764662,
+"lon": 73.6835836,
+"edited": "2023-08-04"
+},
+{
+"fee": "yes",
+"name": "Vintage and Classic Car Collection",
+"opening_hours": "Mo-Su 09:00-21:00",
+"tourism": "museum",
+"wikidata": "Q24952067",
+"wikipedia": "en:Vintage and Classic Car Museum",
+"id": "node/3898009271",
+"lat": 24.576052,
+"lon": 73.6945317,
+"edited": "2025-01-11"
+},
+{
+"amenity": "marketplace",
+"name": "Spice market",
+"opening_hours": "Mo-Su,PH 10:00-21:00",
+"id": "node/4404102222",
+"lat": 24.5827787,
+"lon": 73.6925782,
+"edited": "2025-02-26"
+},
+{
+"leisure": "park",
+"name": "Maharana cabs",
+"opening_hours": "Mo-Su 09:00-21:00",
+"id": "node/8266042994",
+"lat": 24.5971439,
+"lon": 73.7363398,
+"edited": "2021-04-27"
+},
+{
+"description": "The world’s largest creation of lord Ganesha by Ram Kogata & Lalita Kogata. Over 15k+ statues and paintings. GUINNESS BOOK, LIMCA, ASIA, INDIA, UNIQUE WORLD record book holder.",
+"name": "World of Ganesha",
+"opening_hours": "Mo-Su 10:00-21:00",
+"tourism": "attraction",
+"website": "www.instagram.com/worldofganesha",
+"id": "node/13260172316",
+"lat": 24.920166,
+"lon": 73.8166428,
+"edited": "2025-11-04"
+},
+{
+"amenity": "place_of_worship",
+"name": "Jagdish Mandir",
+"opening_hours": "week 08-36 05:00-14:30,16:00-22:30 unknown \"Listed as summer timings; not sure which months this covers.\"; week 37-07 05:30-14:30,16:00-22:00 unknown \"Listed as winter timings; not sure which months this covers.\"",
+"religion": "hindu",
+"wikidata": "Q6122350",
+"wikipedia": "en:Jagdish Temple, Udaipur",
+"id": "way/111321620",
+"lat": 24.579616,
+"lon": 73.683703,
+"edited": "2024-09-18"
+},
+{
+"charge": "100 INR",
+"fee": "yes",
+"leisure": "park",
+"name": "Rajiv Gandhi Garden",
+"name:en": "Rajiv Gandhi Garden",
+"tourism": "attraction",
+"wikidata": "Q24895427",
+"wikipedia": "en:Rajiv Gandhi Garden",
+"id": "way/519234909",
+"lat": 24.59709,
+"lon": 73.6609788,
+"edited": "2025-12-03"
+},
+{
+"charge": "150 INR",
+"fee": "yes",
+"leisure": "park",
+"name": "Jungle Safari Park",
+"id": "way/529853241",
+"lat": 24.5623573,
+"lon": 73.668024,
+"edited": "2026-01-28"
+},
+{
+"name": "SajjanGarh Biological Park",
+"opening_hours": "Mo-Su 09:00-17:00",
+"tourism": "zoo",
+"website": "http://www.sajjangarhbiologicalpark.com/",
+"wikidata": "Q22080053",
+"wikipedia": "en:Sajjangarh Biological Park",
+"id": "way/544021562",
+"lat": 24.593921,
+"lon": 73.6475513,
+"edited": "2023-05-10"
+},
+{
+"name": "Pratap Gaurav Kendra Rashtriya Tirth",
+"opening_hours": "Mo-Su 09:30-18:00",
+"tourism": "museum",
+"website": "https://pratapgauravkendra.org/",
+"id": "way/1481315955",
+"lat": 24.6252811,
+"lon": 73.6715656,
+"edited": "2026-02-21"
+},
+{
+"leisure": "park",
+"name": "Luv Kush Park",
+"opening_hours": "24/7",
+"id": "way/1544859946",
+"lat": 24.6181095,
+"lon": 73.7246614,
+"edited": "2026-07-26"
+},
+{
+"access": "yes",
+"leisure": "park",
+"name": "Madhuvan Park",
+"opening_hours": "24/7",
+"id": "node/14051019877",
+"lat": 24.8665218,
+"lon": 74.6155161,
+"edited": "2026-07-26"
+}
+]
+}

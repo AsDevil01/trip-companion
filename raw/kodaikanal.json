@@ -1,0 +1,91 @@
+{
+"place": "Kodaikanal",
+"on": "2026-12-29",
+"pages": [
+"Kodaikanal"
+],
+"voyage": [
+{
+"name": "Shembaganur Museum of Natural History",
+"lat": "10.23099",
+"long": "77.50087",
+"hours": "09:00 - 18:00 daily",
+"price": "Adult ₹30 (adult), child ₹10",
+"lastedit": "2025-11-27",
+"content": "Jesuit padres established a college in the Palni Hills in 1895. Since then they have collected and preserved regional archaeological artefacts and specimens from the local flora and fauna. In the 1950s, these collections were presented as a museum. In these old days the museum was an odd assortment of dusty exhibits and formaldehyde jars. Some of this old charm is preserved (pun intended), but the",
+"kind": "see",
+"page": "Kodaikanal",
+"page_edit": "2026-12-22"
+},
+{
+"name": "The Potters Shed",
+"hours": "9AM-7:30PM",
+"url": "http://www.ruralpreventures.com",
+"phone": "+91 4542 240244",
+"content": "The Potters Shed produces a wide variety of handmade stoneware pottery ~ both crockery and artefacts. All products are microwavable, dish-washer safe and oven-proof. The factory is in a village 7 km outside Kodai.",
+"kind": "buy",
+"page": "Kodaikanal",
+"page_edit": "2026-12-22"
+}
+],
+"wikidata": [],
+"osm": [
+{
+"name": "Tamil Nadu Tourist Office",
+"opening_hours": "Mo-Fr 10:00-17:00",
+"tourism": "information",
+"id": "node/1167052481",
+"lat": 10.2365534,
+"lon": 77.4912711,
+"edited": "2022-02-16"
+},
+{
+"fee": "yes",
+"name": "Pillar Rocks View",
+"tourism": "viewpoint",
+"id": "node/2152354375",
+"lat": 10.2099282,
+"lon": 77.4651549,
+"edited": "2017-03-09"
+},
+{
+"name": "Moir's Point View",
+"opening_hours": "Mo-Su 08:00-16:00",
+"tourism": "viewpoint",
+"id": "node/4405908711",
+"lat": 10.2105212,
+"lon": 77.4483072,
+"edited": "2018-09-11"
+},
+{
+"amenity": "marketplace",
+"name": "Veggie market",
+"opening_hours": "Su 09:00-18:00",
+"id": "node/12099945665",
+"lat": 10.2364358,
+"lon": 77.4912308,
+"edited": "2024-08-09"
+},
+{
+"fee": "INR30",
+"name": "Shenbaganur Museum of Natural History",
+"opening_hours": "Mo-Su 09:00-18:00",
+"tourism": "museum",
+"id": "way/1357955070",
+"lat": 10.2310524,
+"lon": 77.500975,
+"edited": "2025-02-10"
+},
+{
+"access": "permit",
+"charge": "20 INR",
+"fee": "yes",
+"name": "Top Station watch tower",
+"tourism": "viewpoint",
+"id": "way/1482438458",
+"lat": 10.1190771,
+"lon": 77.2450039,
+"edited": "2026-02-24"
+}
+]
+}

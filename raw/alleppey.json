@@ -1,0 +1,377 @@
+{
+"place": "Alleppey",
+"on": "2026-12-29",
+"pages": [
+"Alappuzha",
+"Kottayam",
+"Kumarakom"
+],
+"voyage": [
+{
+"name": "Public Water Transport to Kottayam",
+"price": "₹29",
+"lastedit": "2022-10-08",
+"kind": "see",
+"page": "Alappuzha",
+"page_edit": "2026-12-03"
+},
+{
+"name": "Alleppey Beach",
+"lat": "9.494155",
+"long": "76.317177",
+"price": "Free",
+"content": "A fairly large, flat and clean beach. An old pier, which was at one point used for trade and had three railway lines, still stands. Stroll along the beach promenade, have a drink and some food in the \"Indian Coffee House\" and an ice cream or peanuts from one of the stalls. Locals enjoy playing frisbee and volleyball. Camel and pony rides are available. However, swimming is not recommended unless y",
+"kind": "do",
+"page": "Alappuzha",
+"page_edit": "2026-12-03"
+},
+{
+"name": "Public Water Transport Kottayam to Alappuzha",
+"price": "₹.29",
+"lastedit": "2022-10-08",
+"content": "Kottayam to Alappuzha. 6.35 am , 11.30 am, 1.00 pm and 3.30 and 5.15 pm.",
+"kind": "see",
+"page": "Kottayam",
+"page_edit": "2026-08-17"
+}
+],
+"wikidata": [],
+"osm": [
+{
+"amenity": "place_of_worship",
+"name": "St. George Syrian Simhasana Church",
+"opening_hours": "Mo-Su 09:00-18:00",
+"religion": "christian",
+"id": "node/2841328391",
+"lat": 9.5029573,
+"lon": 76.3438533,
+"edited": "2021-09-24"
+},
+{
+"amenity": "place_of_worship",
+"name": "Town AG Church Chengannur",
+"name:en": "Town AG Church Chengannur",
+"opening_hours": "24/7",
+"religion": "christian",
+"id": "node/4612317989",
+"lat": 9.3172238,
+"lon": 76.6095855,
+"edited": "2020-09-29"
+},
+{
+"amenity": "marketplace",
+"name": "rajesh metals",
+"opening_hours": "Mo-Sa 08:00-18:00",
+"id": "node/7191216156",
+"lat": 9.6150421,
+"lon": 76.5721936,
+"edited": "2021-02-21"
+},
+{
+"leisure": "park",
+"name": "Angaadi Theeram View Point",
+"opening_hours": "Mo-Su 15:00-21:30",
+"id": "node/7218904473",
+"lat": 9.5511033,
+"lon": 76.5668929,
+"edited": "2020-05-16"
+},
+{
+"access": "yes",
+"fee": "no",
+"name": "Kanjirathanam Cave",
+"natural": "cave_entrance",
+"id": "node/7339645215",
+"lat": 9.7456433,
+"lon": 76.5303302,
+"edited": "2020-03-28"
+},
+{
+"amenity": "place_of_worship",
+"name": "Koipuram Nellical Devi Temple",
+"opening_hours": "Mo-Su 06:00-09:15,16:45-19:15; PH open",
+"religion": "hindu",
+"id": "node/7389230334",
+"lat": 9.3335831,
+"lon": 76.6501393,
+"edited": "2022-05-14"
+},
+{
+"amenity": "place_of_worship",
+"name": "Nellickal kavu devi temple",
+"opening_hours": "24/7",
+"religion": "hindu",
+"id": "node/7389230335",
+"lat": 9.3339963,
+"lon": 76.6524668,
+"edited": "2020-04-10"
+},
+{
+"amenity": "place_of_worship",
+"name": "Paruvattita devi Temple",
+"opening_hours": "24/7",
+"religion": "hindu",
+"id": "node/7389230338",
+"lat": 9.3319298,
+"lon": 76.6552274,
+"edited": "2020-05-06"
+},
+{
+"name": "aquactic world",
+"opening_hours": "Mo-Fr 08:00-18:00",
+"tourism": "aquarium",
+"id": "node/7465941665",
+"lat": 9.4417634,
+"lon": 76.5763107,
+"edited": "2020-04-30"
+},
+{
+"amenity": "place_of_worship",
+"name": "kaduvankulangara devi temple",
+"opening_hours": "Mo-Su 06:00-10:00",
+"religion": "hindu",
+"id": "node/8564003788",
+"lat": 9.3065196,
+"lon": 76.432252,
+"edited": "2021-03-26"
+},
+{
+"name": "National Fish Seed Farm",
+"opening_hours": "Mo-Sa 09:00-17:00",
+"tourism": "aquarium",
+"id": "node/8874624917",
+"lat": 9.3986527,
+"lon": 76.608021,
+"edited": "2022-08-26"
+},
+{
+"access": "customers",
+"fee": "no",
+"leisure": "garden",
+"name": "Chengannur Botanical Garden",
+"id": "node/8904661994",
+"lat": 9.30224,
+"lon": 76.6273885,
+"edited": "2021-07-08"
+},
+{
+"access": "yes",
+"leisure": "park",
+"name": "Meentharayar Turism",
+"opening_hours": "Mo-Su 09:00-21:00",
+"id": "node/11090836674",
+"lat": 9.6059396,
+"lon": 76.5608335,
+"edited": "2023-08-05"
+},
+{
+"leisure": "park",
+"name": "Meentharayar Turism View Point",
+"opening_hours": "24/7",
+"id": "node/11090850543",
+"lat": 9.6074066,
+"lon": 76.5636336,
+"edited": "2023-08-05"
+},
+{
+"charge": "1500.00 INR",
+"fee": "yes",
+"name": "Alleppey Backwaters",
+"opening_hours": "8:00 AM - 6:00 PM",
+"tourism": "attraction",
+"id": "node/13591852404",
+"lat": 9.4981,
+"lon": 76.3388,
+"edited": "2026-03-03"
+},
+{
+"charge": "100.00 INR",
+"description": "Alappuzha Boat Club in Alappuzha is a popular boating attraction.",
+"fee": "yes",
+"name": "Alappuzha Boat Club",
+"opening_hours": "8:00 AM - 6:00 PM",
+"tourism": "attraction",
+"id": "node/13591854301",
+"lat": 9.5,
+"lon": 76.35,
+"edited": "2026-02-23"
+},
+{
+"description": "Ambalapuzha Sree Krishna Temple in Alappuzha is a sacred place of worship with rich architectural heritage.",
+"fee": "no",
+"name": "Ambalapuzha Sree Krishna Temple",
+"opening_hours": "5:00 AM - 9:00 PM",
+"tourism": "attraction",
+"id": "node/13591855001",
+"lat": 9.3833,
+"lon": 76.3667,
+"edited": "2026-02-23"
+},
+{
+"description": "The Kumarakom boat accident occurred on 27 July 2002 morning, when a passenger boat sank, that was travelling from Muhamma in Alappuzha to Kumarakom in Kottayam, Kerala, India. The accident happened n",
+"fee": "no",
+"name": "2002 Kumarakom boat disaster",
+"tourism": "attraction",
+"id": "node/13621213002",
+"lat": 9.590026,
+"lon": 76.52179,
+"edited": "2026-03-05"
+},
+{
+"charge": "100.00 INR",
+"description": "Alappuzha Boat Club in Alappuzha is a popular boating attraction.",
+"fee": "yes",
+"name": "Alappuzha Boat Club",
+"opening_hours": "8:00 AM - 6:00 PM",
+"tourism": "attraction",
+"id": "node/13621219501",
+"lat": 9.5,
+"lon": 76.35,
+"edited": "2026-03-05"
+},
+{
+"description": "Alappuzha district, is one of the 14 districts in the Indian state of Kerala. It was formed as Alleppey district on 17 August 1957, the name of the district being changed to Alappuzha in 1990. Alappuz",
+"fee": "no",
+"name": "Alappuzha district",
+"tourism": "attraction",
+"id": "node/13621219701",
+"lat": 9.49,
+"lon": 76.49,
+"edited": "2026-03-05"
+},
+{
+"charge": "1500.00 INR",
+"fee": "yes",
+"name": "Alleppey Backwaters",
+"opening_hours": "8:00 AM - 6:00 PM",
+"tourism": "attraction",
+"id": "node/13621220001",
+"lat": 9.4981,
+"lon": 76.3388,
+"edited": "2026-03-14"
+},
+{
+"amenity": "place_of_worship",
+"name": "IPC Faith Centre",
+"opening_hours": "24/7",
+"id": "node/13971450701",
+"lat": 9.3156736,
+"lon": 76.6208064,
+"edited": "2026-06-28"
+},
+{
+"leisure": "park",
+"name": "Vijay Beach Park, Alappuzha",
+"opening_hours": "Mo-Su 14:00-20:00",
+"id": "way/133848437",
+"lat": 9.4970557,
+"lon": 76.3171474,
+"edited": "2023-08-20"
+},
+{
+"name": "Alleppey Lighthouse & Museum, Alappuzha",
+"opening_hours": "Tu-Su 9:00-11:45, 14:00-17:30",
+"tourism": "museum",
+"id": "way/252115107",
+"lat": 9.4939132,
+"lon": 76.3209587,
+"edited": "2021-12-28"
+},
+{
+"leisure": "park",
+"name": "Parampuzha Ground",
+"opening_hours": "24/7",
+"id": "way/437583552",
+"lat": 9.6082437,
+"lon": 76.5547876,
+"edited": "2016-08-17"
+},
+{
+"amenity": "place_of_worship",
+"name": "Our Lady of Mount Carmel Cathedral",
+"opening_hours": "Mo-Su 08:00-18:00",
+"religion": "christian",
+"wikidata": "Q117751427",
+"id": "way/649481260",
+"lat": 9.4964188,
+"lon": 76.3293024,
+"edited": "2025-04-22"
+},
+{
+"amenity": "marketplace",
+"name": "Pampady Market",
+"opening_hours": "Mo-Su 08:00-20:00",
+"id": "way/771646024",
+"lat": 9.5695118,
+"lon": 76.6372292,
+"edited": "2020-02-11"
+},
+{
+"amenity": "place_of_worship",
+"name": "Nellickal kavu devi temple",
+"opening_hours": "Mo-Fr 09:00-12:00,13:30-18:30; Sa 09:00-17:00; PH closed",
+"religion": "hindu",
+"id": "way/790458625",
+"lat": 9.3341024,
+"lon": 76.6525829,
+"edited": "2020-05-11"
+},
+{
+"amenity": "place_of_worship",
+"name": "Orthodox church",
+"opening_hours": "Mo-Fr 09:00-18:30; Sa 09:00-17:00; PH closed",
+"religion": "christian",
+"id": "way/790471915",
+"lat": 9.3321889,
+"lon": 76.6511227,
+"edited": "2020-04-10"
+},
+{
+"amenity": "place_of_worship",
+"name": "Pambiri Temple",
+"opening_hours": "04:00-19:00",
+"religion": "hindu",
+"id": "way/922085934",
+"lat": 9.4787983,
+"lon": 76.3393019,
+"edited": "2024-03-24"
+},
+{
+"amenity": "marketplace",
+"name": "Mannancherry",
+"opening_hours": "Mo-Su 10:00+",
+"id": "way/1096658047",
+"lat": 9.5718015,
+"lon": 76.3474635,
+"edited": "2026-11-29"
+},
+{
+"access": "yes",
+"leisure": "park",
+"name": "Meentharayar Turism",
+"opening_hours": "sunrise-sunset",
+"id": "way/1194901445",
+"lat": 9.6059072,
+"lon": 76.560851,
+"edited": "2023-08-05"
+},
+{
+"fee": "no",
+"leisure": "garden",
+"name": "Nakshathra Udyanam",
+"id": "way/1237821750",
+"lat": 9.7006677,
+"lon": 76.3140919,
+"edited": "2024-01-07"
+},
+{
+"leisure": "nature_reserve",
+"name": "ATTUVANCHIKKADU RESERVE FOREST",
+"opening_hours": "24/7",
+"id": "way/1257832128",
+"lat": 9.6673949,
+"lon": 76.5970834,
+"edited": "2024-03-05"
+}
+]
+}

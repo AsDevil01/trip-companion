@@ -1,0 +1,128 @@
+{
+"place": "Varanasi",
+"on": "2026-12-29",
+"pages": [
+"Sarnath",
+"Varanasi",
+"Ramnagar"
+],
+"voyage": [
+{
+"name": "Sarnath Archaeological Museum",
+"lat": "25.3796",
+"long": "83.0231",
+"hours": "9AM-5PM, closed on Fridays",
+"url": "http://www.sarnathmuseumasi.org/index.html",
+"lastedit": "2023-12-19",
+"wikidata": "Q1567294",
+"content": "A small, but impressive collection of artifacts excavated from the site. The sculptures are particularly of interest, including the Lion Capital of Ashoka, the national emblem of India. The museum building dates back to 1910 and has a red sandstone finish, which blends with the surrounding excavated ruins. The museum has 7 galleries out of which two are verandah galleries.",
+"kind": "see",
+"page": "Sarnath",
+"page_edit": "2026-10-17"
+},
+{
+"name": "Rajghat",
+"lat": "25.325978",
+"long": "83.035508",
+"hours": "9AM - 5PM",
+"price": "₹ 200 (same ticket for Lal Khan Tomb and Rajghat)",
+"lastedit": "October 2024",
+"content": "This archaeological site was the result of a chance discovery in the 1940s when the Kashi Railway Station was extended. After a couple of excavations, a structure was unearthed dating back to the 2nd century BCE. The archaeological evidence suggested that the place was continuously inhabited since the 8th century BCE. Today it consists of several scattered brick structures rising only to a height ",
+"kind": "see",
+"page": "Varanasi",
+"page_edit": "2026-12-16"
+},
+{
+"name": "Lal Khan Tomb",
+"lat": "25.326081",
+"long": "83.034692",
+"hours": "9 Am - 5 PM",
+"price": "₹ 200 (same ticket for Lal Khan Tomb and Rajghat)",
+"lastedit": "October 2024",
+"wikidata": "Q66662448",
+"content": "Lal Khan was the minister and commander of Balwant Singh (reign: 1740 – 70) the King of Varanasi (then Banaras). His last wish was to be buried in such a place so that he could keep an eye on the gateway of the royal palace. The king kept his last wish by building him a magnificent tomb on the northern edge of Varanasi. The tomb stands at the centre of a Mughal garden, marked with four chhatris on",
+"kind": "see",
+"page": "Varanasi",
+"page_edit": "2026-12-16"
+},
+{
+"name": "Pragati Hindi",
+"price": "₹500/hour",
+"url": "http://www.pragatihindi.com",
+"content": "Fun Hindi language lessons. Raju's teaching style makes Hindi very simple to understand.",
+"kind": "listing",
+"page": "Varanasi",
+"page_edit": "2026-12-16"
+},
+{
+"name": "Shri Khatu Ji wholesale Bazar",
+"alt": "Khatu ji",
+"lat": "lat=25.32316",
+"hours": "10AM TO 9PM",
+"url": "http://www.khatujiwholesale.com",
+"lastedit": "2022-12-26",
+"phone": "+91 8299247566",
+"content": "Banarasi Silk Sarees At Wholesale Rates.",
+"kind": "buy",
+"page": "Varanasi",
+"page_edit": "2026-12-16"
+},
+{
+"name": "Loan Arts & Crafts",
+"hours": "12",
+"phone": "+91 9336062161",
+"content": "Silk carpets, hand-made, hand-knotted oriental Persian carpets, silk products, silk pashminas, hand-embroidered and hand-stitched cashmere wool, papier mache and lots of handicrafts.",
+"kind": "buy",
+"page": "Varanasi",
+"page_edit": "2026-12-16"
+},
+{
+"name": "Pratha",
+"hours": "noon to 8PM",
+"phone": "+91 9451089499",
+"content": "A small shop by the corner, showcasing Hand Block printed cotton kurties, suits and accessories. This store does not offer commissions to guides.",
+"kind": "buy",
+"page": "Varanasi",
+"page_edit": "2026-12-16"
+},
+{
+"name": "The Bed Silk and Pasmina",
+"hours": "9AM - 8PM",
+"lastedit": "2017-07-16",
+"phone": "+91 99182 80738",
+"content": "A small shop with a good selection of hand and machine-woven silk items and pashmina shawls.",
+"kind": "buy",
+"page": "Varanasi",
+"page_edit": "2026-12-16"
+},
+{
+"name": "Ramnagar Fort",
+"alt": "Ramnagar Palace",
+"lat": "25.26977",
+"long": "83.02439",
+"price": "₹200",
+"wikidata": "Q4492020",
+"content": "The fort of the King of Kashi, built in 1750 in the Mughal style, is now a museum with a collection of ancient weapons and other artefacts. It was built by Raja Balwant Singh of Banaras of red sandstone and has a unique blend of Mughal and Rajput architecture. It has grand courtyards, intricate carvings and beautiful gardens. Inside the palace, there is a costume museum, famous for showcasing the ",
+"kind": "see",
+"page": "Ramnagar",
+"page_edit": "2026-10-07"
+}
+],
+"wikidata": [
+{
+"id": "Q1567294",
+"name": "Sarnath Museum",
+"coord": "Point(83.0231 25.3796)",
+"site": "http://www.sarnathmuseumasi.org/index.html",
+"aliases": "Archeological Museum, Saranath",
+"open": [
+"Saturday to Thursday"
+],
+"closed": [],
+"fees": [],
+"from": [],
+"to": []
+}
+],
+"osm": []
+}

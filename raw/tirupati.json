@@ -1,0 +1,41 @@
+{
+"place": "Tirupati",
+"on": "2026-12-29",
+"pages": [
+"Srikalahasti",
+"Tirupati"
+],
+"voyage": [],
+"wikidata": [],
+"osm": [
+{
+"amenity": "place_of_worship",
+"name": "Masjid E Firdous Ahle Hadees",
+"opening_hours": "24/7",
+"religion": "muslim",
+"id": "node/6372305888",
+"lat": 13.6325111,
+"lon": 79.4246957,
+"edited": "2022-01-26"
+},
+{
+"name": "Sree Vaari Mettu (Foot Path) Tirumala",
+"opening_hours": "Mo-Su 06:00-18:00",
+"tourism": "attraction",
+"id": "node/6683533087",
+"lat": 13.6619568,
+"lon": 79.3371873,
+"edited": "2019-08-05"
+},
+{
+"description": "Its very good place to do jogging,Exercise",
+"leisure": "park",
+"name": "Pushkarini park",
+"opening_hours": "sunrise-sunset",
+"id": "way/680559413",
+"lat": 13.6342631,
+"lon": 79.4144674,
+"edited": "2019-03-30"
+}
+]
+}

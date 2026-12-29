@@ -1,0 +1,76 @@
+{
+"place": "Chikmagalur",
+"on": "2026-12-29",
+"pages": [
+"Belur",
+"Chikmagalur",
+"Halebidu",
+"Kudremukh National Park",
+"Sringeri"
+],
+"voyage": [
+{
+"name": "Hoysaleswara Temple",
+"hours": "open from 9AM to 5PM",
+"content": "Unlike the other Hoysala structures, generally dedicated to Lord Vishnu, this Temple is dedicated to Lord Shiva. The Temple was built by the Minister to Hoysala Dynasty, a devotee of Lord Shiva, The temple has 2 Sanctums for Lord Shiva (Hoysaleshwara and Kedareshwara), one built for the King and the other built for the Queen. 2 huge sculptures of Nandi, the vehicle of Lord Shiva are present in fro",
+"kind": "see",
+"page": "Halebidu",
+"page_edit": "2026-09-10"
+},
+{
+"name": "Museum",
+"hours": "9-5, closed Fridays",
+"price": "₹5 only (for everyone)",
+"content": "Mostly a collection of sculptures, with some wood carvings, maps and photos as well.",
+"kind": "see",
+"page": "Halebidu",
+"page_edit": "2026-09-10"
+}
+],
+"wikidata": [],
+"osm": [
+{
+"amenity": "place_of_worship",
+"name": "Sri Ranganatha Swamy Temple",
+"opening_hours": "24/7",
+"religion": "hindu",
+"id": "node/3051593854",
+"lat": 13.2215777,
+"lon": 76.2175864,
+"edited": "2016-07-03"
+},
+{
+"amenity": "marketplace",
+"name": "APMC",
+"opening_hours": "We-Mo 09:00-05:00",
+"id": "node/3731802289",
+"lat": 13.3326615,
+"lon": 75.7899592,
+"edited": "2017-09-21"
+},
+{
+"fee": "no",
+"historic": "archaeological_site",
+"name": "Hoysaleswara Temple",
+"name:en": "Hoysaleswara Temple",
+"religion": "hindu",
+"tourism": "attraction",
+"wikidata": "Q3517561",
+"wikipedia": "en:Hoysaleswara Temple",
+"id": "way/224877429",
+"lat": 13.2125828,
+"lon": 75.9942492,
+"edited": "2026-10-03"
+},
+{
+"amenity": "marketplace",
+"description": "Weekly Market for farm products",
+"name": "City Market",
+"opening_hours": "We 06:00-18:00",
+"id": "way/1579458121",
+"lat": 13.3258627,
+"lon": 75.776311,
+"edited": "2026-11-14"
+}
+]
+}

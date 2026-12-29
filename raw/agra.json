@@ -1,0 +1,91 @@
+{
+"place": "Agra",
+"on": "2026-12-29",
+"pages": [
+"Agra",
+"Fatehpur Sikri"
+],
+"voyage": [],
+"wikidata": [],
+"osm": [
+{
+"charge": "150 INR for foreigners",
+"fee": "yes",
+"name": "Taj Nature Walk",
+"opening_hours": "Mo-Su 06:00-19:00",
+"tourism": "zoo",
+"id": "node/4306071195",
+"lat": 27.1702958,
+"lon": 78.0485763,
+"edited": "2025-12-12"
+},
+{
+"name": "ताज महल संग्रहालय",
+"name:en": "Taj Mahal Museum",
+"opening_hours": "Mo-Su 00:00-00:00",
+"tourism": "museum",
+"id": "node/4430094389",
+"lat": 27.1731379,
+"lon": 78.0406323,
+"edited": "2024-05-27"
+},
+{
+"historic": "monument",
+"name": "एतमाद-उद-दौला का मक़बरा",
+"name:en": "I'timād-ud-Daulah's Tomb",
+"opening_hours": "Fr-Th 08:00-24:00",
+"tourism": "attraction",
+"wikidata": "Q1318766",
+"wikipedia": "en:Tomb of I'timād-ud-Daulah",
+"id": "way/378105192",
+"lat": 27.1928678,
+"lon": 78.0309945,
+"edited": "2022-01-14"
+},
+{
+"leisure": "park",
+"name": "Ram Leela Park",
+"opening_hours": "sunrise-sunset",
+"id": "way/692512692",
+"lat": 27.186053,
+"lon": 77.9865734,
+"edited": "2026-07-20"
+},
+{
+"leisure": "park",
+"name": "Transformer Park",
+"opening_hours": "24/7",
+"id": "way/875086895",
+"lat": 27.1472938,
+"lon": 78.0422694,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "Park With Side Walks",
+"opening_hours": "24/7",
+"id": "way/875087942",
+"lat": 27.1464967,
+"lon": 78.0430837,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "Rahul Vihar Park",
+"opening_hours": "sunrise-sunset",
+"id": "way/875091160",
+"lat": 27.1459273,
+"lon": 78.0423296,
+"edited": "2020-11-20"
+},
+{
+"leisure": "park",
+"name": "Sai Baba Park",
+"opening_hours": "sunrise-sunset",
+"id": "way/875092373",
+"lat": 27.1484681,
+"lon": 78.0419768,
+"edited": "2026-05-29"
+}
+]
+}

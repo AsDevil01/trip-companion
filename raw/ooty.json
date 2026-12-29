@@ -1,0 +1,181 @@
+{
+"place": "Ooty",
+"on": "2026-12-29",
+"pages": [
+"Coonoor",
+"Kotagiri",
+"Mudumalai National Park",
+"Ooty"
+],
+"voyage": [
+{
+"name": "Doddabetta Peak",
+"lat": "11.40073",
+"long": "76.73582",
+"hours": "(Timings: 8am - 5pm)",
+"price": "Tickets: ₹6 (children below 5 years are free). Still camera: ₹10; Video camera: ₹50",
+"content": "The peak of Dodabetta (literally meaning the big mountain) stands at an altitude of 2,623 m. It is the highest peak in Nilgiri and the second highest peak of South India. About 8 km from Ooty the peak provides panoramic view of the surrounding area. On a clear day the views can extend to the plains of Coimbatore and the flat highlands of Mysore. There are boards highlighting the area viewed. The p",
+"kind": "see",
+"page": "Ooty",
+"page_edit": "2026-11-01"
+},
+{
+"name": "Ooty Botanical Gardens",
+"lat": "11.41888",
+"long": "76.71139",
+"hours": "(Timing: 7:00 am - 6:30 pm all days)",
+"price": "Tickets: Adult: ₹100, Children (5 - 10 yrs): ₹50, Still camera: ₹50, Video camera: ₹100",
+"content": "If you are on a sightseeing tour to Ooty, you might want to visit the Government Botanical gardens, which were laid out in 1847. The picturesque gardens that are maintained by the Horticulture department of the state, cover an area of about 22 ha. The gardens have well over 650 species of plants and trees, including a fossil of a tree, which is believed to be more than 20 million years old. The ga",
+"kind": "see",
+"page": "Ooty",
+"page_edit": "2026-11-01"
+},
+{
+"name": "Ooty Rose gardens",
+"lat": "11.40538",
+"long": "76.70807",
+"hours": "(Timing: 7:00 am - 6:30 pm all days)",
+"price": "Tickets: Adult: ₹75, Children: ₹40, Still camera: ₹50 and Video camera: ₹100",
+"content": "It is an amazing and very large area garden. There are 27,000 rose plant of 400 varieties. It is the largest collection of roses in India. It is a beautifully landscaped garden spread across several terraces. A paved pathways meanders through the garden. Decorative fountains are also part of the garden. The garden offers a great view of the town of Ooty. A shop sells rose seeds. The roses blooms f",
+"kind": "see",
+"page": "Ooty",
+"page_edit": "2026-11-01"
+},
+{
+"name": "Government Museum",
+"alt": "Stone House or Connemara Cottage or Kal Bungalow",
+"lat": "11.412142",
+"long": "76.712728",
+"hours": "(Timings: 10:30 am - 6:30 pm. Closed on Fri, second Sat and national holidays)",
+"price": "Tickets: Adult: ₹10, Children: ₹5, Foriegner: ₹100, Foreign children: ₹75, still camera: ₹100 and video camera: ₹200",
+"lastedit": "2022-08-16",
+"wikidata": "Q7618957",
+"content": "The museum is housed in the bungalow of John Sullivan, the then collector of Coimbatore. Built in 1823 it happens to be the first stone house of Ooty. The museum came up in 1989 to conserve and promote the cultural legacy of the Nilgiri district. The museum houses several galleries consisting of the flora & fauna and the tribals of Nilgiri. There are galleries covering diverse topics like archaeol",
+"kind": "see",
+"page": "Ooty",
+"page_edit": "2026-11-01"
+},
+{
+"name": "Boat House",
+"lat": "11.406723",
+"long": "76.688384",
+"price": "Tickets: ₹20 entry free. Rides and other activities have different tickets",
+"lastedit": "2025-04-15",
+"content": "Paddle and speed boat rides in the lake. There are various rides like pirate ship, flying saucer, toy train, etc. There are other activities like haunted houses. Number of eateries serving a wide range of food. A place to hang out with family and kids.",
+"kind": "do",
+"page": "Ooty",
+"page_edit": "2026-11-01"
+},
+{
+"name": "Horse back riding",
+"price": "US$4/hour",
+"content": "It's popular here. In one hour you can go around the lake or longer rides you can visit countryside around Ooty. Some knowledge of horses would be good as the guides are local men who don't speak too much English, teaching is minimal. On top of the price you have to pay for guide.",
+"kind": "do",
+"page": "Ooty",
+"page_edit": "2026-11-01"
+}
+],
+"wikidata": [],
+"osm": [
+{
+"name": "Deer Park",
+"opening_hours": "Defunct",
+"tourism": "attraction",
+"id": "node/393869472",
+"lat": 11.4031401,
+"lon": 76.6898215,
+"edited": "2013-07-07"
+},
+{
+"amenity": "place_of_worship",
+"name": "Madhampalayam Vinayagar Temple",
+"opening_hours": "Mo-Su 06:30-20:00",
+"religion": "hindu",
+"id": "node/1470920876",
+"lat": 11.2030327,
+"lon": 76.9649569,
+"edited": "2018-12-26"
+},
+{
+"amenity": "marketplace",
+"name": "மேட்டுப்பாளையம் உழவர் சந்தை",
+"name:en": "Mettupalayam Uzhavar santhai",
+"opening_hours": "Mo-Su,PH 05:00-10:00",
+"id": "node/2320542332",
+"lat": 11.3010351,
+"lon": 76.937417,
+"edited": "2019-11-28"
+},
+{
+"amenity": "place_of_worship",
+"name": "Ayyappa Temple",
+"opening_hours": "sunrise-sunset",
+"religion": "hindu",
+"id": "node/3268843751",
+"lat": 11.2414964,
+"lon": 76.9592537,
+"edited": "2016-10-30"
+},
+{
+"amenity": "marketplace",
+"check_date:opening_hours": "2022-12-08",
+"name": "karamadai transport mundy market",
+"opening_hours": "Su-Fr 10:00-21:00",
+"id": "node/5273646496",
+"lat": 11.252799,
+"lon": 76.9559317,
+"edited": "2022-12-08"
+},
+{
+"fee": "yes",
+"name": "Bandipur Safari Point",
+"tourism": "zoo",
+"website": "https://bandipurtigerreserve.org/",
+"id": "node/12540697794",
+"lat": 11.7157459,
+"lon": 76.6428474,
+"edited": "2025-01-29"
+},
+{
+"alt_name": "Mettupalayam vegetable market",
+"amenity": "marketplace",
+"description": "This is the new market for english vegetables in mettupalayam. vegetable items like carrot,beans,beetroot,cabbage are available for sale on everyday excluding saturday which is holiday. this market is the largest wholesale market for nilgiri/ooty",
+"name": "New Gandhi Maidhanam",
+"opening_hours": "su-fr 06:00-18:00",
+"id": "way/320321748",
+"lat": 11.2854945,
+"lon": 76.9683759,
+"edited": "2024-07-02"
+},
+{
+"amenity": "marketplace",
+"check_date:opening_hours": "2022-12-08",
+"name": "Karamadai Friday Market",
+"opening_hours": "Fr 06:00-19:00",
+"id": "way/320374292",
+"lat": 11.2406365,
+"lon": 76.9591049,
+"edited": "2022-12-08"
+},
+{
+"amenity": "marketplace",
+"check_date:opening_hours": "2022-12-08",
+"name": "Karamadai Market",
+"opening_hours": "06:00-20:00",
+"id": "way/320374536",
+"lat": 11.2407774,
+"lon": 76.9594288,
+"edited": "2022-12-08"
+},
+{
+"access": "permissive",
+"fee": "no",
+"leisure": "garden",
+"name": "Kundachapai Tea graden",
+"id": "way/756754742",
+"lat": 11.4194302,
+"lon": 76.751992,
+"edited": "2019-12-18"
+}
+]
+}

@@ -1,0 +1,43 @@
+{
+"place": "Khajuraho",
+"on": "2026-12-29",
+"pages": [
+"Khajuraho",
+"Panna National Park"
+],
+"voyage": [
+{
+"name": "Arhanta Yoga International",
+"hours": "9AM - 5PM",
+"url": "http://www.arhantayogaindia.com",
+"phone": "+91 8120121002",
+"content": "Hatha Yoga classes can be followed in a traditional ashram lifestyle.",
+"kind": "do",
+"page": "Khajuraho",
+"page_edit": "2026-10-28"
+},
+{
+"name": "Hotel Surya",
+"lat": "24.842321",
+"long": "79.92463",
+"price": "₹200-500",
+"url": "http://www.hotelsuryakhajuraho.com/",
+"content": "Cheap, friendly and clean room, good value for the price (₹200 to ₹500 as April 2011) at least out of peak season. Nice garden but very expensive. This hotel is a mainstay of touts (commission boys). The touts always misguide tourists. Don't trust them.",
+"kind": "listing",
+"page": "Khajuraho",
+"page_edit": "2026-10-28"
+}
+],
+"wikidata": [],
+"osm": [
+{
+"name": "aadivart folk and tribal state museum",
+"opening_hours": "tue to sun 11 to 8",
+"tourism": "museum",
+"id": "node/14382913874",
+"lat": 24.856634,
+"lon": 79.9236845,
+"edited": "2026-11-16"
+}
+]
+}

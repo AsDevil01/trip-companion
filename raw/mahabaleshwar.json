@@ -1,0 +1,79 @@
+{
+"place": "Mahabaleshwar",
+"on": "2026-12-29",
+"pages": [
+"Mahabaleshwar",
+"Panchgani",
+"Satara"
+],
+"voyage": [
+{
+"name": "Elephant's head Point",
+"alt": "Needle’s Point",
+"lat": "17.941613",
+"long": "73.631984",
+"hours": "6:00 am - 6:00 pm",
+"content": "From the viewpoint an overhanging cliff in the shape of an elephant trunk is visible. Apart from the strange rock formation there are great views of the surrounding cliffs",
+"kind": "see",
+"page": "Mahabaleshwar",
+"page_edit": "2026-12-28"
+},
+{
+"name": "Kate's Point",
+"lat": "17.94183",
+"long": "73.70813",
+"hours": "6:00 am - 6:00 pm",
+"price": "₹10",
+"content": "Named after Kate, daughter of John Malcolm, Governor of Bombay (1 November 1827 – 1 December 1830). Located at an altitude of 1473 meters, Kate Point offers a birds-eye view of the Dhoom Lake and the meandering Krishna River",
+"kind": "see",
+"page": "Mahabaleshwar",
+"page_edit": "2026-12-28"
+},
+{
+"name": "Lingmala Falls",
+"lat": "17.924465",
+"long": "73.690841",
+"hours": "8:00 am - 5:30 pm",
+"price": "₹20",
+"content": "The falls consists of two parts - the upper longer part and the shorter lower part. A half an hour trek is required to reach the view point of the falls.",
+"kind": "see",
+"page": "Mahabaleshwar",
+"page_edit": "2026-12-28"
+},
+{
+"name": "Boating",
+"price": "Rowing boat: self-rowing at ₹ 400 for half an hour, ₹ 800 for one hour for the boat that can take about 8 adults. If you need a rower to do the rowing for you, ₹200 for half an hour. Accepts only cash, no card or UPI payment.",
+"lastedit": "2024-10-31",
+"content": "Visit lake Venna for a ride on paddle or rowing boat. You may ride boat on your own or, alternatively, you can hire one. It is a beautiful and scenic lake. The paddle boats are stopped during the monsoon season (June to September), so you have to do with the rowing boat.",
+"kind": "do",
+"page": "Mahabaleshwar",
+"page_edit": "2026-12-28"
+},
+{
+"name": "Velocity Entertainmentz",
+"lat": "17.9246",
+"long": "73.7529",
+"hours": "Open Daily, 9 AM-9 PM",
+"price": "Free Entry. Go-kart: ₹350-650 and other rides: ₹150-500",
+"url": "http://www.velocityentertainmentz.com/",
+"phone": "+91 21 68241451",
+"content": "The largest amusement park in Panchgani with one of India's professional mountain go-kart track and more than 12 rides and games for all ages. There is also pure vegetarian restaurant, ATM, shops, and petrol pump within the place.",
+"kind": "do",
+"page": "Panchgani",
+"page_edit": "2026-11-01"
+}
+],
+"wikidata": [],
+"osm": [
+{
+"amenity": "place_of_worship",
+"name": "Kalkai Devi Mandir",
+"opening_hours": "Mo-Su 09:00-21:00",
+"religion": "hindu",
+"id": "node/10807089038",
+"lat": 17.7255932,
+"lon": 73.4209583,
+"edited": "2023-04-13"
+}
+]
+}

@@ -1,0 +1,306 @@
+{
+"place": "Pondicherry",
+"on": "2026-12-29",
+"pages": [
+"Auroville",
+"Pondicherry"
+],
+"voyage": [
+{
+"name": "Pondicherry Botanical Garden",
+"lat": "11.9249",
+"long": "79.8229",
+"price": "Free",
+"lastedit": "2025-09-21",
+"wikidata": "Q16313731",
+"phone": "+91 413 233 9497",
+"content": "A nice park, though a little in disarray. An aquarium, maintained by the Directorate of Fisheries, is also a must-see while in the garden.",
+"kind": "see",
+"page": "Pondicherry",
+"page_edit": "2026-11-02"
+},
+{
+"name": "Pondicherry Lighthouse",
+"lat": "11.932972",
+"long": "79.835585",
+"hours": "3–5PM",
+"lastedit": "2025-09-21",
+"wikidata": "Q18164245",
+"content": "A lighthouse was constructed in Pondicherry in the nineteenth century by the French rulers. A new lighthouse was constructed in the 20th century by the Government of India.",
+"kind": "see",
+"page": "Pondicherry",
+"page_edit": "2026-11-02"
+},
+{
+"name": "Vedapureeswarar Temple",
+"lat": "11.93987",
+"long": "79.82978",
+"hours": "6AM–12:30PM and 4:30–8:00PM",
+"lastedit": "2023-06-05",
+"wikidata": "Q24938843",
+"content": "A Shiva temple, which was once destroyed by French invaders in 1748 and was later reconstructed by Dewan Kandappa Mudaliar with public contributions.",
+"kind": "see",
+"page": "Pondicherry",
+"page_edit": "2026-11-02"
+},
+{
+"name": "Eden Beach",
+"lat": "11.8747",
+"long": "79.8157",
+"hours": "24 hours daily",
+"lastedit": "2025-09-21",
+"wikidata": "Q132675321",
+"content": "A beach known for its white sands, clear waters, and surrounding coconut groves.Activities include swimming, jet skiing, kayaking, nature trails, bird watching, etc. There are also facilities like relaxation in sit-out areas and umbrella huts.",
+"kind": "do",
+"page": "Pondicherry",
+"page_edit": "2026-11-02"
+},
+{
+"name": "General Hospital",
+"lat": "11.93163",
+"long": "79.83253",
+"hours": "24 hr",
+"lastedit": "2026-08-03",
+"content": "It can take care of all emergencies including road traffic accidents which are attended mostly free of cost.",
+"kind": "do",
+"page": "Pondicherry",
+"page_edit": "2026-11-02"
+}
+],
+"wikidata": [
+{
+"id": "Q48734612",
+"name": "Pondicherry Museum",
+"coord": "Point(79.834722222 11.934166666)",
+"site": null,
+"aliases": "Puducherry Museum",
+"open": [
+"Tuesday to Sunday"
+],
+"closed": [],
+"fees": [],
+"from": [],
+"to": []
+},
+{
+"id": "Q112151400",
+"name": "Jawahar Toy Museum",
+"coord": "Point(79.83575 11.932944444)",
+"site": null,
+"aliases": "",
+"open": [
+"Tuesday to Sunday"
+],
+"closed": [],
+"fees": [],
+"from": [],
+"to": []
+}
+],
+"osm": [
+{
+"name": "Bhimrao Ramji Ambedkar Library",
+"opening_hours": "Mo-Su,PH 00:00-24:00",
+"tourism": "museum",
+"id": "node/2153338933",
+"lat": 11.9291534,
+"lon": 79.8346838,
+"edited": "2024-09-10"
+},
+{
+"amenity": "marketplace",
+"name": "Uzhavar Santhai (Lawspet)",
+"opening_hours": "PH,Mo-Su 05:00-12:00",
+"id": "node/3596952903",
+"lat": 11.9574005,
+"lon": 79.8165977,
+"edited": "2026-10-04"
+},
+{
+"name": "Varma Aqua point",
+"opening_hours": "PH,Mo-Su 10:00-22:00",
+"tourism": "aquarium",
+"id": "node/5235062092",
+"lat": 11.9419272,
+"lon": 79.8085815,
+"edited": "2021-02-10"
+},
+{
+"amenity": "marketplace",
+"name": "Farmers' Market",
+"opening_hours": "Mo-Su 04:00-08:00",
+"id": "node/5263125619",
+"lat": 11.9297574,
+"lon": 79.8238817,
+"edited": "2017-12-04"
+},
+{
+"amenity": "marketplace",
+"name": "Fish Market",
+"opening_hours": "Mo-Su 09:00-17:00",
+"id": "node/5267670797",
+"lat": 11.9397472,
+"lon": 79.8334112,
+"edited": "2024-04-25"
+},
+{
+"name": "Botanical Garden Aquarium",
+"opening_hours": "PH,Mo-Su 10:00-18:00",
+"tourism": "aquarium",
+"id": "node/5304512014",
+"lat": 11.9297545,
+"lon": 79.8236771,
+"edited": "2021-01-14"
+},
+{
+"amenity": "place_of_worship",
+"name": "India Pentecostal Church of God",
+"opening_hours": "Su 09:00-11:00; Fr 10:00-12:30",
+"religion": "christian",
+"id": "node/5327841866",
+"lat": 11.9567493,
+"lon": 79.8356493,
+"edited": "2018-01-08"
+},
+{
+"fee": "no",
+"name": "Bharathiyar memorial and research centre",
+"opening_hours": "Mo-Fr 09:30-13:00,02:00-17:30; Mo off, Tu-Su 09:00-05:30",
+"tourism": "museum",
+"id": "node/5357405177",
+"lat": 11.939068,
+"lon": 79.8325689,
+"edited": "2025-06-22"
+},
+{
+"amenity": "place_of_worship",
+"name": "ஸ்ரீ லக்ஷ்மி நரசிம்ஹ கோயில்",
+"name:en": "Singiri Koil / Sri Lakshmi Narasimha Koyil",
+"opening_hours": "Mo-Su 07:00-12:00,Mo-Su 16:30-22:00",
+"religion": "hindu",
+"id": "node/7202915724",
+"lat": 11.8653836,
+"lon": 79.7811251,
+"edited": "2025-06-19"
+},
+{
+"check_date": "2026-10-14",
+"check_date:opening_hours": "2026-10-14",
+"name": "புதுச்சேரி பழைய கலங்கரை விளக்கம்",
+"name:en": "Old Lighthouse, Puducherry",
+"opening_hours": "Tu-Su 10:00-17:30",
+"tourism": "attraction",
+"id": "node/7350171785",
+"lat": 11.9329633,
+"lon": 79.8355967,
+"edited": "2026-10-14"
+},
+{
+"amenity": "place_of_worship",
+"name": "Sri Vakrakali Amma Temple",
+"opening_hours": "Mo-Su 06:00-21:00",
+"religion": "hindu",
+"id": "node/7686583885",
+"lat": 12.0277541,
+"lon": 79.6522797,
+"edited": "2022-05-26"
+},
+{
+"name": "Eden Beach - Blue flag Beach",
+"natural": "beach",
+"opening_hours": "Mo-Su 06:00-18:30",
+"id": "node/11233348841",
+"lat": 11.8814489,
+"lon": 79.8243838,
+"edited": "2025-07-20"
+},
+{
+"access": "yes",
+"fee": "no",
+"leisure": "garden",
+"name": "Mother's Flower Garden",
+"id": "node/12543291951",
+"lat": 12.0019585,
+"lon": 79.8116541,
+"edited": "2026-03-19"
+},
+{
+"name": "Pondy Tourister / South Indian Junction",
+"opening_hours": "Mo-Th 10:00-14:00; Fr 10:00-12:00",
+"tourism": "information",
+"id": "node/14105449601",
+"lat": 11.9589254,
+"lon": 79.8361519,
+"edited": "2026-08-19"
+},
+{
+"charge": "india rupee",
+"fee": "yes",
+"leisure": "beach_resort",
+"name": "Chan Beach resort",
+"opening_hours": "24 hours",
+"id": "node/14395371957",
+"lat": 11.8091902,
+"lon": 79.7986032,
+"edited": "2026-11-19"
+},
+{
+"amenity": "marketplace",
+"name": "Market",
+"opening_hours": "PH,Mo-Su 06:00-21:00",
+"id": "way/48892765",
+"lat": 11.9292963,
+"lon": 79.8278171,
+"edited": "2023-07-27"
+},
+{
+"amenity": "marketplace",
+"name": "Goubert Market (Grand Bazaar)",
+"opening_hours": "Mo-Su,PH 06:00-11:00",
+"id": "way/48992371",
+"lat": 11.935788,
+"lon": 79.8282906,
+"edited": "2023-07-28"
+},
+{
+"leisure": "park",
+"name": "Parc Bharathi",
+"name:en": "Bharathi Park",
+"opening_hours": "Mo-Su 6:00-21:00",
+"id": "way/90789836",
+"lat": 11.9330474,
+"lon": 79.8342111,
+"edited": "2024-03-10"
+},
+{
+"amenity": "marketplace",
+"name": "Nellithope Market",
+"opening_hours": "Mo-Su,PH 06:30-09:30+",
+"id": "way/298334816",
+"lat": 11.9317053,
+"lon": 79.8104115,
+"edited": "2017-11-16"
+},
+{
+"amenity": "marketplace",
+"name": "உழவர் சந்தை",
+"opening_hours": "Mo-Su 06:00-18:00",
+"id": "way/569646939",
+"lat": 11.898114,
+"lon": 79.8054236,
+"edited": "2021-10-04"
+},
+{
+"access": "customers",
+"charge": "900-1000 INR",
+"fee": "yes",
+"leisure": "pitch",
+"name": "Turf 10",
+"website": "https://book.playspots.in/venues/turf-10-4th-floor-ellaipillaichavady-main-road",
+"id": "way/1531573787",
+"lat": 11.9332539,
+"lon": 79.8064749,
+"edited": "2026-06-23"
+}
+]
+}

@@ -1,0 +1,228 @@
+{
+"place": "Kanyakumari",
+"on": "2026-12-29",
+"pages": [
+"Kanyakumari",
+"Nagercoil"
+],
+"voyage": [
+{
+"name": "Vivekananda Rock Memorial",
+"lat": "8.078137",
+"long": "77.555301",
+"hours": "07:30-16:00",
+"price": "Ferry: ₹75, memorial: ₹30, children under 5 are free",
+"lastedit": "2023-02-06",
+"wikidata": "Q3344887",
+"content": "The Rock has two Mandaps (halls); one belonging to Swami Vivekananda and the other belonging to a Holy Foot. The Holy Foot is a foot shaped carving found on the rock and is believed to be the footprint of Goddess Kumari who stood on this rock on one leg and performed the Tapasya (penance). The Rock memorial has a tall statue of Swami Vivekananda whose photographs are not allowed to be taken from i",
+"kind": "see",
+"page": "Kanyakumari",
+"page_edit": "2026-09-27"
+},
+{
+"name": "Thiruvalluvar Statue",
+"lat": "8.077807",
+"long": "77.554036",
+"price": "Ferry: ₹50",
+"lastedit": "2023-02-06",
+"wikidata": "Q1146547",
+"content": "Thiruvalluvar Statue is dedicated to arguably the greatest Tamil poet, philosopher and saint, Thiruvalluvar. The rock supports a huge statue of the saint carved out of many rocks that were then joined together. It was inaugurated in 2000. The statue is about 133 feet tall which corresponds to 133 chapters in the greatest epic written by the saint – Thirukkural. Tourists can climb up to the feet of",
+"kind": "see",
+"page": "Kanyakumari",
+"page_edit": "2026-09-27"
+},
+{
+"name": "Kanyakumari Bhagavathi Temple",
+"alt": "Kanyakumari Devi Temple",
+"lat": "8.079304",
+"long": "77.550977",
+"hours": "4:30-12:30, 16:00-20:30",
+"price": "Entry for foreigners: ₹20",
+"lastedit": "2023-02-06",
+"content": "Kanyakumari Devi Temple is the main reason for naming the place as Kannyakumari or the \"Land of the unmarried girl\". This temple is close to the beach. As per legend, the demon king, Banasura, had become powerful, and could be killed only by an unmarried lady. Devi Kanyakumari, a devotee of Shiva, wanted to marry the Lord. Lord Shiva promises to marry at an auspicious Brahma Muhurtham. Sage Narada",
+"kind": "see",
+"page": "Kanyakumari",
+"page_edit": "2026-09-27"
+},
+{
+"name": "Government Museum",
+"lat": "8.079919",
+"long": "77.55007",
+"price": "₹5 (for Indian citizens), ₹3 (for Indian children) and ₹100 (for foreigners)",
+"lastedit": "2021-08-30",
+"kind": "see",
+"page": "Kanyakumari",
+"page_edit": "2026-09-27"
+},
+{
+"name": "Rajagopal Sweets Stall",
+"alt": "Rajagopal Bakery",
+"lat": "8.192404",
+"long": "77.431814",
+"hours": "9AM-10PM",
+"url": "https://rajagopalsweets.business.site/",
+"lastedit": "2021-10-21",
+"phone": "+91-9790227409",
+"content": "Authentic sweets and snacks. Lala Sweets in Nagercoil.",
+"kind": "buy",
+"page": "Nagercoil",
+"page_edit": "2026-10-31"
+}
+],
+"wikidata": [],
+"osm": [
+{
+"name": "View Tower",
+"name:en": "View Tower",
+"opening_hours": "05:30-19:00",
+"tourism": "viewpoint",
+"id": "node/1207709813",
+"lat": 8.0780036,
+"lon": 77.5462271,
+"edited": "2020-11-01"
+},
+{
+"amenity": "place_of_worship",
+"name": "Jesus Leads You Ministries",
+"opening_hours": "24/7",
+"id": "node/4289988689",
+"lat": 8.1887969,
+"lon": 77.4126786,
+"edited": "2016-07-08"
+},
+{
+"amenity": "place_of_worship",
+"name": "Holy Family Church",
+"opening_hours": "Su 05:30-07:00, 07:00-08:30, 17:30-19:00; Mo, We-Sa 06:00-07:30; Tu 17:30-19:00",
+"religion": "christian",
+"id": "node/4878937192",
+"lat": 8.169746,
+"lon": 77.4215678,
+"edited": "2022-09-18"
+},
+{
+"amenity": "place_of_worship",
+"name": "Our lady of Velankanni Chapel",
+"opening_hours": "24/7",
+"religion": "christian",
+"id": "node/7491606573",
+"lat": 8.1910494,
+"lon": 77.3010725,
+"edited": "2020-06-03"
+},
+{
+"fee": "no",
+"name": "Pillai Thadam Cave",
+"natural": "cave_entrance",
+"id": "node/12008885911",
+"lat": 8.1348092,
+"lon": 77.5078814,
+"edited": "2024-06-25"
+},
+{
+"name": "Padmanabhapuram Palace",
+"opening_hours": "Tu-Su 09:00-16:30",
+"tourism": "museum",
+"wikidata": "Q3534509",
+"wikipedia": "en:Padmanabhapuram Palace",
+"id": "way/256020630",
+"lat": 8.2507084,
+"lon": 77.327085,
+"edited": "2020-06-26"
+},
+{
+"amenity": "place_of_worship",
+"name": "St. Roch's church, Arokiyapuram",
+"opening_hours": "Mo-Sa 06:00-07:30; Su 06:45-10:15",
+"religion": "christian",
+"id": "way/256085041",
+"lat": 8.1939122,
+"lon": 77.3056425,
+"edited": "2020-05-10"
+},
+{
+"amenity": "place_of_worship",
+"name": "St. Francis Xavier's church",
+"opening_hours": "Mo-Sa 06:00-07:30; Su 06:45-10:15",
+"religion": "christian",
+"id": "way/793602155",
+"lat": 8.191035,
+"lon": 77.3014146,
+"edited": "2020-05-07"
+},
+{
+"leisure": "park",
+"name": "Marshal Nesamony park",
+"opening_hours": "sunrise-sunset",
+"id": "way/793604199",
+"lat": 8.1994672,
+"lon": 77.3038429,
+"edited": "2020-06-01"
+},
+{
+"amenity": "place_of_worship",
+"name": "Radhakrishnan temple",
+"opening_hours": "sunrise-sunset",
+"religion": "hindu",
+"id": "way/793860089",
+"lat": 8.2013685,
+"lon": 77.30371,
+"edited": "2020-06-07"
+},
+{
+"leisure": "park",
+"name": "D Type Park",
+"opening_hours": "24/7",
+"id": "way/798425545",
+"lat": 8.164173,
+"lon": 77.6364885,
+"edited": "2020-04-30"
+},
+{
+"amenity": "marketplace",
+"name": "Sector Market",
+"opening_hours": "Mo-Su 08:00-21:00",
+"id": "way/798425548",
+"lat": 8.1624251,
+"lon": 77.6337615,
+"edited": "2020-04-30"
+},
+{
+"leisure": "park",
+"name": "Angel Park",
+"opening_hours": "24/7",
+"id": "way/798710044",
+"lat": 8.1612301,
+"lon": 77.6343654,
+"edited": "2020-05-01"
+},
+{
+"amenity": "marketplace",
+"name": "Monday market",
+"opening_hours": "Tu-Su 06:00-22:00; Mo 04:00-22:30; PH closed",
+"id": "way/810562310",
+"lat": 8.1996656,
+"lon": 77.3033513,
+"edited": "2020-06-01"
+},
+{
+"amenity": "place_of_worship",
+"name": "Jummah",
+"opening_hours": "24/7",
+"religion": "muslim",
+"id": "way/810562996",
+"lat": 8.1995719,
+"lon": 77.3025436,
+"edited": "2020-06-01"
+},
+{
+"name": "Mayapuri Wax Museum",
+"opening_hours": "Mo-Su 08:00-20:00",
+"tourism": "museum",
+"id": "way/916891574",
+"lat": 8.0875972,
+"lon": 77.5488832,
+"edited": "2026-01-30"
+}
+]
+}

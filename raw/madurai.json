@@ -1,0 +1,199 @@
+{
+"place": "Madurai",
+"on": "2026-12-29",
+"pages": [
+"Madurai"
+],
+"voyage": [
+{
+"name": "Madurai International Airport",
+"lat": "9.833611",
+"long": "78.089444",
+"hours": "24x7x365",
+"url": "http://www.aai.aero/allAirports/madurai_airpo_gi.jsp",
+"lastedit": "2026-11-26",
+"wikidata": "Q3465662",
+"phone": "+91-452-2690612",
+"content": "served by domestic airlines and international airlines including Air India, Air India Express & SpiceJet. Facilities include free Wi-Fi, food court/snacks, duty-free/retail shops, ATMs, lounges, childcare room, 24x7 medical aid, and parking",
+"kind": "go",
+"page": "Madurai",
+"page_edit": "2026-12-18"
+},
+{
+"name": "Gandhi Memorial Museum",
+"lat": "9.929923",
+"long": "78.138593",
+"hours": "10AM-1PM and 2PM-6PM",
+"price": "Free",
+"lastedit": "2023-05-27",
+"wikidata": "Q5520712",
+"content": "This museum houses Gandhi's bloodstained dhoti and little else by way of artifacts. Those interested in the freedom struggle, though, will be interested in the extensive library housed here. The portrayal of freedom struggle is very inspiring and Indian tourists particularly students should consider visiting this place. Tamil speakers and long-term visitors may be interested in the classes and wor",
+"kind": "see",
+"page": "Madurai",
+"page_edit": "2026-12-18"
+},
+{
+"name": "Thirumalai Nayakkar Mahal",
+"alt": "Thirumalai Nayak Palace",
+"lat": "9.91488",
+"long": "78.1243",
+"price": "₹50 for foreigners and ₹10 for Indians",
+"lastedit": "2023-05-27",
+"wikidata": "Q3536592",
+"content": "The remains of the palace of the 17th-century ruler Thirumalai Nayak who contributed extensively to the Meenakshi Temple. Only a small portion of the original structure which was four times as larger remains. There were originally two parts – Swargavilasa heavenly pavilion, meant for the King's harem and housing the darbar court, and the ranka vilasa, which was for the servants. Entrance to the ro",
+"kind": "see",
+"page": "Madurai",
+"page_edit": "2026-12-18"
+},
+{
+"name": "Meenakshi Amman Temple",
+"alt": "மீனாட்சி அம்மன் கோயில் Mīnāṭci Amman Kōyil, Meenakshi Sundareswarar Temple",
+"lat": "9.919444",
+"long": "78.119444",
+"hours": "5AM–12:30PM and 4–10PM",
+"url": "http://www.maduraimeenakshi.org",
+"lastedit": "2023-05-27",
+"wikidata": "Q1424358",
+"kind": "see",
+"page": "Madurai",
+"page_edit": "2026-12-18"
+}
+],
+"wikidata": [],
+"osm": [
+{
+"name": "Gandhi Ninaivu Arungatchiyagam",
+"name:en": "Gandhi Memorial Museum",
+"opening_hours": "24/7",
+"tourism": "museum",
+"wikidata": "Q5520712",
+"wikipedia": "en:Gandhi Memorial Museum, Madurai",
+"id": "node/518961467",
+"lat": 9.9298787,
+"lon": 78.1386083,
+"edited": "2024-03-10"
+},
+{
+"name": "Muthuramalinga Thevar Statue",
+"opening_hours": "24/7",
+"tourism": "artwork",
+"id": "node/7068120066",
+"lat": 9.9290846,
+"lon": 78.1291982,
+"edited": "2025-02-13"
+},
+{
+"leisure": "park",
+"name": "Government School Park",
+"opening_hours": "sunrise-sunset",
+"id": "node/8994659781",
+"lat": 10.0221144,
+"lon": 77.9619188,
+"edited": "2021-08-10"
+},
+{
+"amenity": "theatre",
+"description": "Movie theatre with a brightly coloured art deco exterior showing domestic and international hits.",
+"loc_name": "அண்ணாமலை திரையரங்கம்",
+"name": "Annamalai Theatre",
+"opening_hours": "Mo-Su 09:00-22:30",
+"id": "node/12135698729",
+"lat": 9.9260068,
+"lon": 78.1210441,
+"edited": "2024-08-25"
+},
+{
+"amenity": "place_of_worship",
+"description": "Small village temple with Hindu statuary & meals, plus devotees making offerings of food & hair.",
+"name": "Arulmigu Sri Pandi Muneeswaran Temple",
+"opening_hours": "Mo-Su 06:00-20:00",
+"religion": "hindu",
+"id": "node/12496025402",
+"lat": 9.9343619,
+"lon": 78.1686229,
+"edited": "2025-06-05"
+},
+{
+"amenity": "place_of_worship",
+"name": "Sri Eganathar AnanthaValli Amman Temple, Kinnimangalam",
+"opening_hours": "07:00-12:00,17:00-20:30",
+"religion": "hindu",
+"id": "node/12735836722",
+"lat": 9.9229441,
+"lon": 77.9813857,
+"edited": "2025-04-07"
+},
+{
+"amenity": "place_of_worship",
+"name": "Sri Meenakshi Amman Temple complex",
+"opening_hours": "Mo-Su 09:00-19:00",
+"religion": "hindu",
+"id": "way/28669371",
+"lat": 9.9195086,
+"lon": 78.1193421,
+"edited": "2026-08-15"
+},
+{
+"amenity": "marketplace",
+"name": "Nelpettai Market",
+"opening_hours": "Mo-Su 08:00-21:30",
+"id": "way/496461069",
+"lat": 9.9218007,
+"lon": 78.1243507,
+"edited": "2025-11-27"
+},
+{
+"amenity": "place_of_worship",
+"name": "Arulmigu Prasanna Venkatachalapathy Thirukovil",
+"name:en": "Arulmigu Prasanna Venkatachalapathy Temple",
+"opening_hours": "Mo-Su 06:00-12:00, 16:30-21:00",
+"religion": "hindu",
+"id": "way/756770231",
+"lat": 9.9340841,
+"lon": 78.1359742,
+"edited": "2025-01-01"
+},
+{
+"amenity": "place_of_worship",
+"description": "Large, historic Hindu temple in scenic surrounds with elaborate carvings & sculptures.",
+"name": "அருள்மிகு கள்ளழகர் சுந்தராச பெருமாள் கோவில்",
+"name:en": "Arulmigu Kallazhagar Sundaraja Perumal Temple",
+"opening_hours": "Mo-Su 06:00-12:00; Mo-Su 16:00-21:00",
+"religion": "hindu",
+"id": "way/1104858361",
+"lat": 10.0747763,
+"lon": 78.2136473,
+"edited": "2025-02-16"
+},
+{
+"alt_name:en": "Keeladi Museum",
+"charge": "15 INR",
+"fee": "yes",
+"fee:conditional": "no @ age < 5",
+"name": "Keezhadi Archeological Museum",
+"opening_hours": "Mo, We-Fr 10:00-18:00; Sa, Su 10:00-19:00; Tu off; PH off",
+"tourism": "museum",
+"website": "https://keeladimuseum.tn.gov.in",
+"wikidata": "Q117006024",
+"wikipedia": "ta:கீழடி அருங்காட்சியகம், கொந்தகை",
+"id": "way/1363049396",
+"lat": 9.8636102,
+"lon": 78.1849162,
+"edited": "2025-03-05"
+},
+{
+"amenity": "place_of_worship",
+"description": "Ancient, walled, Hindu place of worship with sacred\nwater tank and colourful, sculpted gate towers",
+"name": "Sri Meenakshi Amman Temple",
+"opening_hours": "Mo-Su 09:00-19:00",
+"religion": "hindu",
+"website": "http://www.maduraimeenakshi.org/",
+"wikidata": "Q1424358",
+"wikipedia": "en:Meenakshi Temple, Madurai",
+"id": "relation/21232993",
+"lat": 9.9195219,
+"lon": 78.119368,
+"edited": "2026-08-16"
+}
+]
+}

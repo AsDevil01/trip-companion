@@ -1,0 +1,58 @@
+{
+"place": "Aurangabad",
+"on": "2026-12-29",
+"pages": [
+"Aurangabad",
+"Ellora",
+"Khuldabad"
+],
+"voyage": [
+{
+"name": "Aurangabad Caves",
+"lat": "19.91858",
+"long": "75.31583",
+"hours": "24/7",
+"price": "200 INR",
+"content": "This is a fine piece of architecture, is presented in the most unembellished manner. The caves lie just outside the city and are believed to have been excavated between the 2nd and the 6th century. They house the most stunningly intricate carvings. There are nine caves in all, most of them being the viharas. The 4th and the 7th cave are worth a dekko. The 4th cave stands well supported on 12 colum",
+"kind": "see",
+"page": "Aurangabad",
+"page_edit": "2026-11-18"
+},
+{
+"name": "Bibi ka Maqbara",
+"lat": "19.901389",
+"long": "75.320833",
+"price": "₹200",
+"lastedit": "2025-06-19",
+"wikidata": "Q856259",
+"content": "A replica of the Taj Mahal, the Bibi-ka-Maqbara is the only example of the Mughal architecture of its kind in the Deccan plateau. It was built in 1679 by Aurangzeb’s son, in tribute to his mother, Begum Rabia Durani.",
+"kind": "see",
+"page": "Aurangabad",
+"page_edit": "2026-11-18"
+}
+],
+"wikidata": [],
+"osm": [
+{
+"alt_name": "Ellora Tourist Centre",
+"name": "MTDC Ellora Visitor Centre",
+"opening_hours": "We-Mo 07:00-18:00",
+"tourism": "museum",
+"website": "https://www.tripadvisor.com/317351?m=19905",
+"id": "way/245275707",
+"lat": 20.0208303,
+"lon": 75.1719859,
+"edited": "2026-08-12"
+},
+{
+"access": "unknown",
+"fee": "no",
+"leisure": "garden",
+"name": "RadhaMohan Colony Ground",
+"id": "way/1160821992",
+"lat": 19.8784826,
+"lon": 75.3323367,
+"edited": "2023-04-09"
+}
+]
+}

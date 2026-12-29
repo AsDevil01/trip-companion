@@ -1,0 +1,291 @@
+{
+"place": "Munnar",
+"on": "2026-12-29",
+"pages": [
+"Munnar"
+],
+"voyage": [
+{
+"name": "Gokulam Bike rental",
+"price": "₹500 per day (Oct 2017)",
+"url": "http://bikerentalmunnar.com/",
+"phone": "+91 9447237165",
+"content": "Valid motorcycle license required.",
+"kind": "go",
+"page": "Munnar",
+"page_edit": "2026-12-15"
+},
+{
+"name": "Kathakali and Kalarippayattu performances",
+"lat": "10.088147",
+"long": "77.061640",
+"hours": "16:00-22:00",
+"price": "~₹300 per performance",
+"url": "https://www.facebook.com/pages/Thirumeny-Cultural-Centre/431082063684537",
+"lastedit": "2023-01-30",
+"phone": "+91 8548516719 or +91 9447827696",
+"content": "In this cultural centre you can see the local art of Kathakali, which is a drama showcasing thick face make up and face gestures. Also, there are Kalarippayattu performances, which is an ancient Martial Art that was used to train soldiers already before the Common Era started.",
+"kind": "see",
+"page": "Munnar",
+"page_edit": "2026-12-15"
+},
+{
+"name": "Floriculture Centre",
+"lat": "10.0857366",
+"long": "77.0759529",
+"hours": "Daily 08:00-18:00",
+"price": "₹50 adults, ₹25 children",
+"lastedit": "2023-01-29",
+"content": "Run by the Kerala Forest Development Corporation. A well-kept garden with a large variety of flowers and some herbal/ foliage plants, all against the backdrop of the tea plantations. Nice for taking pictures with pretty flowers.",
+"kind": "see",
+"page": "Munnar",
+"page_edit": "2026-12-15"
+},
+{
+"name": "Eravikulam (Rajamalai) National Park",
+"alt": "45 min from Munnar",
+"lat": "10.19818",
+"long": "77.00879",
+"price": "Indian: , Foreigner: , Camera:",
+"url": "http://www.eravikulam.org/",
+"content": "See Nilgiri Thar (Hemitragas hylocres) - an endangered species of mountain goats, rolling grasslands and sholas, spread over 97² km in the Rajamalai hills, rare flora and fauna, Atlas moth (largest in the world), lion-tailed macaque, leopards, tigers, The Kurichi or Neelakurinji Flowers turn the hills of Rajamalai blue every 12 years. The next bloom will be in 2018. One can actually debate if goin",
+"kind": "see",
+"page": "Munnar",
+"page_edit": "2026-12-15"
+},
+{
+"name": "KDHP Tea Museum",
+"alt": "formerly Tata Tea Museum",
+"lat": "10.095544",
+"long": "77.050717",
+"hours": "Tue-Sun 09:00-17:00",
+"price": "₹125 adults, ₹40 children",
+"lastedit": "2023-01-29",
+"wikidata": "Q24807588",
+"content": "Tourists can see a collection of odd bits from the colonial era. A very enthusiastic 30-minute film is screened, and visitors are then taken around the factory to understand how tea is processed. If you are not a tea connoisseur you can skip visiting this museum.",
+"kind": "see",
+"page": "Munnar",
+"page_edit": "2026-12-15"
+},
+{
+"name": "Wild elephant spotting",
+"lat": "10.160898",
+"long": "76.912433",
+"price": "₹1000 per person",
+"lastedit": "2023-01-29",
+"content": "Take one of the many tour operators (such as Great Think Adventures) in Munnar and share a jeep with 4-6 other people to go to the Elephant Salt Ponds in Anakkulam. The drive is 1,5 hours, and your waiting time is only limited by your patience. Usually, one or more elephants come to the pool in the stream to drink - because they like the salty flavour of the minerals in the ground. But there's no ",
+"kind": "see",
+"page": "Munnar",
+"page_edit": "2026-12-15"
+},
+{
+"name": "Trekking in Mannavanchola Forest",
+"price": "Fee ₹.300 for Indians and ₹.650 for foreigners",
+"lastedit": "2020-10-20",
+"phone": "+91 4865 233 323",
+"content": "Organized by Forest Checkpost at Perumala, two kilometers from Kanthalloor town (56 km from Munnar via Marayur). This forest is 7.5 km² in area and protects many tigers, leopards, elephants and bison.",
+"kind": "do",
+"page": "Munnar",
+"page_edit": "2026-12-15"
+},
+{
+"name": "Abbas & Co. Tea Merchants",
+"price": "Budget",
+"content": "Abbas &amp Co is wholesaler but also sells to visitors. Really good price for tea, green tea, coffee, cashew - nuts, home made chocolates, spices, aloe vera gel.",
+"kind": "buy",
+"page": "Munnar",
+"page_edit": "2026-12-15"
+},
+{
+"name": "Only Organic",
+"hours": "8AM - 7PM",
+"price": "Nil",
+"lastedit": "2019-04-13",
+"phone": "+91 4865264023",
+"content": "Outlet selling certified organic products. They also offer guided tours across a tea plantation between 8:00 and 18:00 for ₹400.",
+"kind": "buy",
+"page": "Munnar",
+"page_edit": "2026-12-15"
+}
+],
+"wikidata": [],
+"osm": [
+{
+"name": "Moir's Point View",
+"opening_hours": "Mo-Su 08:00-16:00",
+"tourism": "viewpoint",
+"id": "node/4405908711",
+"lat": 10.2105212,
+"lon": 77.4483072,
+"edited": "2018-09-11"
+},
+{
+"name": "KFDC Office",
+"opening_hours": "24/7",
+"tourism": "information",
+"website": "https://munnar.kfdcecotourism.com/",
+"id": "node/6118490487",
+"lat": 10.085883,
+"lon": 77.0741025,
+"edited": "2026-01-17"
+},
+{
+"leisure": "park",
+"name": "Muncipal park",
+"opening_hours": "Mo-Su 10:00-22:00",
+"id": "node/6897376397",
+"lat": 9.8983281,
+"lon": 76.7123491,
+"edited": "2020-10-22"
+},
+{
+"amenity": "place_of_worship",
+"check_date": "2025-11-29",
+"name": "Krupalaya Chapel",
+"opening_hours": "07:30-19:30",
+"religion": "christian",
+"id": "node/9217925718",
+"lat": 9.7630644,
+"lon": 77.1193295,
+"edited": "2025-11-29"
+},
+{
+"amenity": "place_of_worship",
+"name": "St. Antonys Shrine",
+"opening_hours": "05:45-18:45; Tu 05:45-20:00",
+"id": "node/9218029118",
+"lat": 9.773625,
+"lon": 77.11065,
+"edited": "2021-11-02"
+},
+{
+"name": "Ticket Counter",
+"name:en": "Idukki Windy Walk Ticket Counter",
+"opening_hours": "Mo-Su 07:00-15:00",
+"tourism": "information",
+"id": "node/10706414205",
+"lat": 9.7177769,
+"lon": 76.9648203,
+"edited": "2023-03-03"
+},
+{
+"name": "Chathurangapara",
+"opening_hours": "24/7",
+"tourism": "attraction",
+"id": "node/10872735446",
+"lat": 9.8850817,
+"lon": 77.2214091,
+"edited": "2026-03-05"
+},
+{
+"amenity": "place_of_worship",
+"name": "Juma Masjid",
+"opening_hours": "500am",
+"religion": "muslim",
+"id": "node/12495870398",
+"lat": 9.8805738,
+"lon": 76.9699252,
+"edited": "2025-01-12"
+},
+{
+"description": "Anamudi Peak in Idukki is a popular mountain attraction.",
+"fee": "no",
+"name": "Anamudi Peak",
+"opening_hours": "8:00 AM - 6:00 PM",
+"tourism": "attraction",
+"id": "node/13591855101",
+"lat": 10.1667,
+"lon": 77.0667,
+"edited": "2026-02-23"
+},
+{
+"check_date": "2026-12-24",
+"check_date:opening_hours": "2026-12-24",
+"name": "Lockhart Tea Museum",
+"opening_hours": "Tu-Su 09:00-17:00",
+"tourism": "museum",
+"wikidata": "Q55621141",
+"wikipedia": "en:Lockhart Tea Museum",
+"id": "node/14518260901",
+"lat": 10.054277,
+"lon": 77.1090699,
+"edited": "2026-12-25"
+},
+{
+"amenity": "theatre",
+"name": "Thirumeny Cultural Centre",
+"opening_hours": "Mo-Su 17:00-19:00",
+"website": "https://www.facebook.com/pages/Thirumeny-Cultural-Centre/431082063684537",
+"id": "way/495591959",
+"lat": 10.0881471,
+"lon": 77.0616403,
+"edited": "2024-03-09"
+},
+{
+"leisure": "resort",
+"name": "The Fog Resort & Spa",
+"opening_hours": "Mo-Su 09:00-21:00",
+"tourism": "attraction",
+"id": "way/552400970",
+"lat": 10.0081913,
+"lon": 77.0486277,
+"edited": "2020-10-08"
+},
+{
+"access": "customers",
+"charge": "50 INR",
+"fee": "yes",
+"leisure": "garden",
+"name": "Floriculture Centre",
+"id": "way/705221349",
+"lat": 10.0857386,
+"lon": 77.0758678,
+"edited": "2026-01-15"
+},
+{
+"amenity": "place_of_worship",
+"name": "St Paul Franciscan Ashramam conventual",
+"opening_hours": "sunrise-sunset",
+"religion": "christian",
+"id": "way/891860205",
+"lat": 9.7738404,
+"lon": 77.110677,
+"edited": "2026-03-24"
+},
+{
+"leisure": "park",
+"name": "Pottas Fun Farm",
+"opening_hours": "Mo-Su 08:30-18:30",
+"id": "way/895413065",
+"lat": 10.0192761,
+"lon": 76.9288219,
+"edited": "2026-12-28"
+},
+{
+"access": "permit",
+"charge": "20 INR",
+"fee": "yes",
+"name": "Top Station watch tower",
+"tourism": "viewpoint",
+"id": "way/1482438458",
+"lat": 10.1190771,
+"lon": 77.2450039,
+"edited": "2026-02-24"
+},
+{
+"alt_name:en": "Munnar Tea Museum",
+"int_name": "Kannan Devan Hills Plantation Tea Museum",
+"name": "Kannan Devan Hills Plantation Tea Museum",
+"name:en": "KDHP Tea Museum",
+"opening_hours": "Tu-Su 09:00-17:00",
+"tourism": "museum",
+"website": "https://www.kdhptea.com",
+"wikidata": "Q24807588",
+"wikipedia": "en:Munnar Tea Museum",
+"id": "relation/15401924",
+"lat": 10.094291,
+"lon": 77.0504976,
+"edited": "2023-01-28"
+}
+]
+}

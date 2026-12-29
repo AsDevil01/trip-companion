@@ -1,0 +1,166 @@
+{
+"place": "Kutch",
+"on": "2026-12-29",
+"pages": [
+"Bhuj",
+"Kutch",
+"Dholavira",
+"Mandvi"
+],
+"voyage": [
+{
+"name": "Hill Garden",
+"lat": "23.239699",
+"long": "69.641933",
+"hours": "10AM-10PM",
+"price": "₹10 entry, ₹30 for most rides",
+"lastedit": "2021-04-17",
+"content": "A large amusement park with rides and garden. A large whale skeleton is also displayed here. Kids-friendly place.",
+"kind": "see",
+"page": "Bhuj",
+"page_edit": "2026-09-13"
+},
+{
+"name": "Smritivan Earthquake Memorial and Museum",
+"lat": "23.242065",
+"long": "69.69134",
+"hours": "Smritivan: 5AM-11PM; museum: 11AM-7PM. Mon closed.",
+"price": "Yes",
+"lastedit": "2023-05-22",
+"wikidata": "Q113649401",
+"content": "a memorial park dedicated to the victims of 2001 Gujarat earthquake and museum on Bhujiyo Hill. It has seven blocks with displays on seven different themes.",
+"kind": "see",
+"page": "Bhuj",
+"page_edit": "2026-09-13"
+},
+{
+"name": "Sharad Baug Palace",
+"lat": "23.251950",
+"long": "69.658966",
+"hours": "9AM-noon, 3-6PM, Fri closed",
+"price": "₹25",
+"lastedit": "2023-05-22",
+"phone": "+91 9408483496",
+"content": "A former palace of erstwhile Kutch State rulers, now a museum surrounded by nice gardens.",
+"kind": "see",
+"page": "Bhuj",
+"page_edit": "2026-09-13"
+},
+{
+"name": "Bharatiya Sanskriti Darshan Folk Art Museum",
+"lat": "23.242055",
+"long": "69.662983",
+"hours": "10:30AM-1:15PM, 3-6PM, Sun closed",
+"price": "₹10 for locals, ₹50 for foreigners",
+"lastedit": "2023-05-22",
+"content": "Kutchi culture centre with folk art, folk craft and textile museum.",
+"kind": "see",
+"page": "Bhuj",
+"page_edit": "2026-09-13"
+},
+{
+"name": "Dholavira Archaeological Museum",
+"lat": "23.885365",
+"long": "70.216585",
+"hours": "10AM-5PM",
+"price": "Free",
+"lastedit": "2021-11-02",
+"content": "Small but informative museum.",
+"kind": "see",
+"page": "Dholavira",
+"page_edit": "2026-08-25"
+},
+{
+"name": "Dholavira Archaeological Site",
+"lat": "23.886930",
+"long": "70.213560",
+"hours": "10AM-5PM",
+"price": "Free",
+"url": "https://www.gujarattourism.com/kutch-zone/kutch/dholavira.html",
+"lastedit": "2021-11-02",
+"wikidata": "Q9468",
+"kind": "see",
+"page": "Dholavira",
+"page_edit": "2026-08-25"
+},
+{
+"name": "Fossil Park",
+"lat": "23.939743",
+"long": "70.188077",
+"price": "Free",
+"lastedit": "2021-11-02",
+"content": "Billions of years old plant fossils are seen here. Take a look at flat expanse of the Great Runn of Kutch. A good place to catch sunset. In November-December, you might be able to catch a glimpse of flamingos too.",
+"kind": "see",
+"page": "Dholavira",
+"page_edit": "2026-08-25"
+},
+{
+"name": "Vijay Vilas Palace",
+"lat": "22.83408",
+"long": "69.284795",
+"hours": "9AM-1PM, 3PM-6PM",
+"price": "₹50, parking ₹10, photography ₹100",
+"lastedit": "2023-09-10",
+"wikidata": "Q7929248",
+"content": "It is a summer palace of erstwhile royal family of Kutch. Built in 1929 by Vijayrajji. Made of red sandstone in Rajpur architectural style. Great rooftop balconies giving fantastic view of the sea and surrounding greenery. It has a collections of stuffed animals, furniture and portraits of royals. Bollywood film Hum Dil De Chuke Sanam was filmed here.",
+"kind": "see",
+"page": "Mandvi",
+"page_edit": "2026-11-20"
+},
+{
+"name": "Mandvi Beach",
+"lat": "22.821649",
+"long": "69.344721",
+"price": "Free",
+"lastedit": "2023-09-10",
+"wikidata": "Q19833887",
+"content": "Scenic beach at sunset. Enjoy water sports. Bath in seawater and enjoy snacks sold by vendors. Ride horse or camel. Locker rooms and bath available.",
+"kind": "see",
+"page": "Mandvi",
+"page_edit": "2026-11-20"
+},
+{
+"name": "Sagar Ship Museum",
+"lat": "22.825167",
+"long": "69.351517",
+"hours": "9AM-1PM, 3PM-7PM",
+"lastedit": "2023-09-13",
+"phone": "+91 9925751683, +91 9898544797",
+"content": "Maritime history and miniature ships museum.",
+"kind": "see",
+"page": "Mandvi",
+"page_edit": "2026-11-20"
+}
+],
+"wikidata": [],
+"osm": [
+{
+"name": "Sharad Baug Palace and Museum",
+"opening_hours": "Mo-Th, Sa, Su 09:00-12:00, 15:00-18:00",
+"tourism": "museum",
+"website": "https://sharadbaughomestay.com/",
+"id": "node/5295913085",
+"lat": 23.2514957,
+"lon": 69.6585833,
+"edited": "2026-05-05"
+},
+{
+"leisure": "park",
+"name": "Tiger Farmhouse",
+"opening_hours": "24/7",
+"id": "node/8418842060",
+"lat": 23.377672,
+"lon": 69.6862309,
+"edited": "2023-08-20"
+},
+{
+"leisure": "park",
+"name": "PV HIRANI FARM",
+"opening_hours": "24/7",
+"id": "node/10074146710",
+"lat": 23.1070039,
+"lon": 69.5875219,
+"edited": "2022-10-04"
+}
+]
+}

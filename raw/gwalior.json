@@ -1,0 +1,86 @@
+{
+"place": "Gwalior",
+"on": "2026-12-29",
+"pages": [
+"Gwalior"
+],
+"voyage": [
+{
+"name": "Italian Garden",
+"hours": "6AM - 6PM",
+"content": "an ideal picnic spot for the whole family or a group of school children. The garden adjacent to the palace grounds is built in Italian style. Beautiful fountains, cascading waters make this is a beautiful place. The lush green gardens make the place even more beautiful. It is very closely connected to the Moti Mahal, the former Palace of Scindia dynasty which is now turned into a Government office",
+"kind": "see",
+"page": "Gwalior",
+"page_edit": "2026-10-26"
+},
+{
+"name": "Gujari Mahal Archaeological Museum",
+"lat": "26.230047",
+"long": "78.168627",
+"price": "₹10 for Indian citizens, ₹100 for foreigners, children under 15 are free",
+"url": "http://archaeology.mp.gov.in/en-us/Museums/State-Level-Museums/Gujri-Mahal-Museum-Gwalior",
+"lastedit": "2025-09-18",
+"wikidata": "Q40888544",
+"content": "The museum has a diverse range of exhibits, including sculptures made from terracotta, bronze and stone, paintings, inscriptions, weapons and other excavated material from the Sunga, Gupta and Pratihara dynasties.",
+"kind": "see",
+"page": "Gwalior",
+"page_edit": "2026-10-26"
+},
+{
+"name": "Jai Vilas Mahal",
+"lat": "26.20472",
+"long": "78.16859",
+"price": "₹140 for Indian cititzens, ₹800 for foreigners +₹100 for camera",
+"url": "http://www.jaivilasmuseum.org/",
+"lastedit": "2025-09-18",
+"wikidata": "Q6123487",
+"content": "A former residential palace turned museum of Scindias. Contains the world's largest chandelier as well as many diverse collections of antiques and gadgets.",
+"kind": "see",
+"page": "Gwalior",
+"page_edit": "2026-10-26"
+}
+],
+"wikidata": [],
+"osm": [
+{
+"leisure": "park",
+"name": "Bada Park",
+"opening_hours": "24/7",
+"id": "node/5366008763",
+"lat": 26.238368,
+"lon": 78.1511078,
+"edited": "2023-12-17"
+},
+{
+"fee": "no",
+"name": "Pichhore Museum",
+"opening_hours": "Mo-Fr 08:00-17:00",
+"tourism": "museum",
+"id": "node/14051777261",
+"lat": 25.9573856,
+"lon": 78.390372,
+"edited": "2026-07-29"
+},
+{
+"charge": "VARIABLE",
+"leisure": "sports_centre",
+"name": "GYMC Tennis court",
+"opening_hours": "6:OO-19:30",
+"id": "node/14051938449",
+"lat": 26.1987081,
+"lon": 78.1642602,
+"edited": "2026-07-26"
+},
+{
+"amenity": "place_of_worship",
+"check_date": "2024-10-13",
+"name": "Rokadia Sarkar Temple",
+"opening_hours": "06:00-23:00",
+"religion": "hindu",
+"id": "way/544352530",
+"lat": 26.2015429,
+"lon": 78.1436555,
+"edited": "2024-10-13"
+}
+]
+}
