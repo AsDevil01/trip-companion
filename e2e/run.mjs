@@ -1957,8 +1957,9 @@ if (want('asks')) {
     const t = (await r.json())[0];
     const on = (l) => ((l ?? []).find((o) => o.best) ?? l?.[0])?.mode ?? null;
     const f = t.request?.stay_filters ?? {};
-    return { place: t.destination, start: t.start_date, end: t.end_date, people: t.travellers, there: on(t.plan?.getting_there), back: on(t.plan?.getting_back), food: t.request?.food ?? 'any', cap: f.max_price ?? null, breakfast: !!f.breakfast, days: t.plan?.days?.length ?? 0 };
+    return { place: t.destination, start: t.start_date, end: t.end_date, people: t.travellers, there: on(t.plan?.getting_there), back: on(t.plan?.getting_back), food: t.request?.food ?? 'any', cap: f.max_price ?? null, breakfast: !!f.breakfast, days: t.plan?.days?.length ?? 0, rooms: ((t.plan?.stays ?? []).find((o) => o.best) ?? t.plan?.stays?.[0])?.rooms ?? null };
   };
+  const whole = async (table, col) => (await S.context.request.get(`${rest.base}/rest/v1/${table}?${col}=eq.${mine}&select=*`, { headers: rest.headers })).json();
   const say = async (words, label) => {
     const box = s.getByPlaceholder('Ask, or tell it what to change');
     if (!(await box.count())) await tapLowest(s, 'Trip AI');
@@ -2017,9 +2018,11 @@ if (want('asks')) {
       const is = await now();
       note(`asked "${words}" (${r.ms} ms): ${JSON.stringify(is)} :: ${r.said}`, 900);
       const wrong = Object.entries(wants).filter(([k, v]) => !good(is[k], v)).map(([k, v]) => `${k} is ${is[k]}, asked for ${v}`);
-      const moved = Object.keys(is).filter((k) => !(k in wants) && !may.includes(k) && is[k] !== was[k]).map((k) => `${k} went ${was[k]} → ${is[k]} unasked`);
+      const moved = Object.keys(is).filter((k) => k !== 'rooms' && !(k in wants) && !may.includes(k) && is[k] !== was[k]).map((k) => `${k} went ${was[k]} → ${is[k]} unasked`);
       check(`"${words}": all of it is in the trip`, r.what === 'done' && !wrong.length, `${r.what}. ${wrong.join('; ')} :: ${r.said}`);
       check(`"${words}": nothing else moved`, !moved.length, moved.join('; '));
+      // Two to a room, as planned: the number of rooms follows the group and doesn't creep up with every change.
+      check(`"${words}": rooms fit the group`, is.rooms === Math.ceil(is.people / 2), `${is.people} people, ${is.rooms} rooms`);
     });
   }
   if (mine) {
@@ -2051,6 +2054,50 @@ if (want('asks')) {
       const is = await now();
       await shot(s, 'asks-undo');
       check('asks: Undo puts the last change back', is.people === 4 && is.back === 'train', `${JSON.stringify(was)} → ${JSON.stringify(is)}`);
+    });
+    // Everything else people say to it: days, money, single stops, where they start from.
+    const plus = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 86_400_000).toISOString().slice(0, 10);
+    const names = (t, d) => (t.plan.days[d]?.items ?? []).map((x) => `${x.time} ${x.title}`);
+    const MORE = [
+      ['make it one day longer', (a, z) => z.trip.end_date === plus(a.trip.end_date, 1) && z.trip.start_date === a.trip.start_date && z.trip.plan.days.length === a.trip.plan.days.length + 1, (z) => `${z.trip.start_date} to ${z.trip.end_date}, ${z.trip.plan.days.length} days`],
+      ['budget is 10k each now', (a, z) => z.trip.budget_per_person === 10000, (z) => `budget ${z.trip.budget_per_person}`],
+      ['add a candlelight dinner on day 2 at 8 pm', (a, z) => z.trip.plan.days[1].items.some((x) => /candle/i.test(`${x.title} ${x.note ?? ''}`) && /^0?8:00 ?PM/i.test(x.time)), (z) => names(z.trip, 1).join(' | ')],
+      ['remove the first thing on day 3', (a, z) => z.trip.plan.days[2].items.length === a.trip.plan.days[2].items.length - 1 && !names(z.trip, 2).includes(names(a.trip, 2)[0]), (z, a) => `${names(a.trip, 2).join(' | ')} → ${names(z.trip, 2).join(' | ')}`],
+      ['I paid 2400 for dinner', (a, z) => z.money.length === a.money.length + 1 && z.money.some((e) => Number(e.amount) === 2400), (z) => JSON.stringify(z.money.map((e) => [e.title, e.amount]))],
+      ['what should we do if it rains on day 2?', (a, z) => JSON.stringify(a.trip.plan) === JSON.stringify(z.trip.plan), () => 'the plan moved'],
+    ];
+    const all = async () => ({ trip: (await whole('trips', 'id'))[0], money: await whole('expenses', 'trip_id') });
+    for (const [i, [words, ok, tell]] of MORE.entries()) {
+      await step(`ask-more-${i + 1}`, s, async () => {
+        const a = await all();
+        const r = await say(words, `ask-more-${i + 1}`);
+        const z = await all();
+        note(`asked "${words}" (${r.ms} ms) :: ${r.said}`, 900);
+        check(`"${words}": it is so`, r.what === 'done' && ok(a, z), `${r.what}. ${tell(z, a)} :: ${r.said}`);
+      });
+    }
+    // There is no control for rooms in the plan itself, so the answer has to be honest about it.
+    await step('ask-rooms', s, async () => {
+      const was = await now();
+      const r = await say('we need only 2 rooms', 'ask-rooms');
+      const is = await now();
+      note(`asked for 2 rooms: ${was.rooms} → ${is.rooms} :: ${r.said}`, 900);
+      check('asking for 2 rooms: done, or said plainly that it is not', is.rooms === 2 || !/\b(updated|changed|set|switched)\b/i.test(r.said.split('Trip AI')[1] ?? ''), `${was.rooms} → ${is.rooms} :: ${r.said}`);
+    });
+    await step('ask-start-city', s, async () => {
+      const a = (await all()).trip;
+      const r = await say('we are starting from Pune now', 'ask-start-city');
+      let z = a;
+      for (const t0 = Date.now(); Date.now() - t0 < 170000; await sleep(4000)) {
+        z = (await all()).trip;
+        if (/Pune/.test(z.start_city ?? '')) break;
+      }
+      await sleep(3000);
+      await scrollMainToBottom(s);
+      await shot(s, 'ask-start-city-done');
+      note(`from Pune: ${z.start_city} → ${z.destination}, ${z.start_date} to ${z.end_date}, ${z.travellers} people :: ${r.said}`, 700);
+      check('starting from another city plans it again from there', /Pune/.test(z.start_city ?? '') && z.plan.getting_there.some((o) => /Pune/i.test(JSON.stringify(o))), `${z.start_city} :: ${JSON.stringify(z.plan.getting_there.slice(0, 2)).slice(0, 300)}`);
+      check('and keeps the place, the people and the dates', z.destination === a.destination && z.travellers === a.travellers && z.start_date === a.start_date && z.end_date === a.end_date, `${a.destination} ${a.travellers} ${a.start_date}–${a.end_date} → ${z.destination} ${z.travellers} ${z.start_date}–${z.end_date}`);
     });
     // Leaves nothing behind: the trip is deleted through the app's own button.
     await step('asks-clean-up', s, async () => {
