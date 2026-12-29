@@ -1,1 +1,1 @@
-plan,look,travel,stay,money,you
+plan,look,chat,privacy
