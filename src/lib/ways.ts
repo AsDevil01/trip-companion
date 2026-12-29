@@ -27,12 +27,19 @@ export type Way = {
 
 const PLACE = '([A-Z][A-Za-z]+(?: [A-Z][a-z]+)?)';
 
-/** The station the train part starts or ends at, when the journey needs another ride to reach it. */
+/** ", then a 3h cab" and "and a cab" say the same as "+ 3h cab". */
+const joined = (title: string) => title.replace(/\s*(?:,\s*(?:then|plus|and)?|\bthen|\bplus|\band)\s+(?:an?\s+)?((?:about\s+)?\d+(?:\.\d+)?\s*-?h(?:ours?|rs?)?\s+)?(cab|taxi|bus)\b/gi, ' + $1$2');
+
+/** The station or airport the main ride starts or ends at, when the journey needs another ride to reach it. */
 function station(title: string): string | null {
   const [head, ...rest] = title.split('+');
   const tail = rest.join('+');
   // "Nearest station from Madikeri is Hassan" and "3h cab from Madikeri" also name the town itself; that isn't the station.
-  const clean = title.replace(/from [A-Z]\w+(?= is\b)/g, '').replace(/\b(cab|bus|taxi) from [A-Z]\w+/gi, '$1');
+  const clean = title
+    .replace(/from [A-Z]\w+(?= is\b)/g, '')
+    .replace(/\b(cab|bus|taxi) from [A-Z]\w+/gi, '$1')
+    // A cab at the end of the journey goes to the town itself.
+    .replace(/(\+.*\b(?:cab|bus|taxi)) to [A-Z]\w+/i, '$1');
   const tries: [RegExp, string][] = [
     [new RegExp(`(?:[Cc]ab|[Bb]us|[Tt]axi|KSRTC)\\s+to\\s+${PLACE}`), tail ? head : ''],
     [new RegExp(`\\bto\\s+${PLACE}`), /cab|taxi|bus/i.test(tail) ? head : ''],
@@ -49,7 +56,7 @@ const partOfDay = (mins: number | null) => (mins == null ? '' : mins < 4 * 60 ? 
 
 /** The kind of ride a guess stands for: "KSRTC Airavat Club Class AC Sleeper" is an AC sleeper bus. */
 export function kindOfRide(o: Pick<TravelOption, 'mode' | 'title' | 'depart'>): string {
-  const t = o.title ?? '';
+  const t = joined(o.title ?? '');
   const more = /\bcab\b|\btaxi\b/i.test(t) ? ', plus a cab' : /\bbus\b/i.test(t) ? ', plus a bus' : '';
   if (o.mode === 'bus') {
     const plain = /non[- ]?a\/?c|rajahamsa|sarige|ordinary/i.test(t);
@@ -66,7 +73,8 @@ export function kindOfRide(o: Pick<TravelOption, 'mode' | 'title' | 'depart'>): 
   }
   if (o.mode === 'flight') {
     const part = partOfDay(itemMinutes(o.depart));
-    return `${part ? `${part} flight` : 'Flight'}${/\+.*(cab|taxi)|(cab|taxi).*\+/i.test(t) ? ', plus a cab' : more && /\+/.test(t) ? more : ''}`;
+    const last = /\+.*(cab|taxi)|(cab|taxi).*\+/i.test(t) ? ', plus a cab' : more && /\+/.test(t) ? more : '';
+    return `${part ? `${part} flight` : 'Flight'}${last}`;
   }
   const own = /self|drive\b|own car|rent/i.test(t) && !/^(private )?(cab|taxi)/i.test(t);
   if (o.mode === 'cab' || !own) return 'Outstation cab';

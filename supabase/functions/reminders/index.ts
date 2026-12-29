@@ -4,13 +4,14 @@
 //  - {action:'run'}  the timer, every 15 minutes: sends what's due (needs the server's own run key)
 // Trip times are local times in India (the app is India-first), so "now" is worked out in IST.
 import * as webpush from 'jsr:@negrel/webpush@0.5.0';
+import { type Go, goDue } from './go.ts';
 import { addDays, type Bk, clock, minutes, type Now, nudge, type Plan, rideOf } from './rides.ts';
 import { admin, caller, cors, fail, json } from './shared.ts';
 
 type Sub = { id: string; user_id: string; endpoint: string; p256dh: string; auth: string };
 type Msg = { title: string; body: string; url: string; tag: string };
 type Trip = { id: string; title: string; destination: string | null; start_date: string | null; end_date: string | null; plan: Plan | null };
-type Prefs = { day: boolean; travel: boolean; packing: boolean; settle: boolean };
+type Prefs = { day: boolean; travel: boolean; packing: boolean; settle: boolean; go: boolean };
 
 const CONTACT = 'https://trip-companion-five.vercel.app';
 const IST = 330; // minutes ahead of UTC
@@ -141,6 +142,32 @@ async function dueFor(trip: Trip, members: string[], bookings: Bk[], now: Now): 
   return out;
 }
 
+/** Trips waiting for enough people to say yes: the nudge the day before, time's up, and "It's on!". */
+async function goReminders(): Promise<Due[]> {
+  const db = admin();
+  const now = Date.now();
+  const iso = (ms: number) => new Date(ms).toISOString();
+  const H = 3600_000;
+  const cols = 'trip_id, need, by, state, decided_at, trips(id, title, destination)';
+  const [{ data: open }, { data: on }] = await Promise.all([
+    db.from('trip_go').select(cols).eq('state', 'asking').gte('by', iso(now - 18 * H)).lte('by', iso(now + 24 * H)),
+    db.from('trip_go').select(cols).eq('state', 'on').gte('decided_at', iso(now - 3 * H)),
+  ]);
+  const out: Due[] = [];
+  for (const g of [...(open ?? []), ...(on ?? [])]) {
+    const t = (Array.isArray(g.trips) ? g.trips[0] : g.trips) as { id: string; title: string; destination: string | null } | null;
+    if (!t) continue;
+    const [{ data: m }, { data: y }, { data: a }] = await Promise.all([
+      db.from('trip_members').select('user_id, role').eq('trip_id', t.id),
+      db.from('trip_yes').select('user_id, yes').eq('trip_id', t.id),
+      db.from('trip_answers').select('user_id').eq('trip_id', t.id),
+    ]);
+    for (const d of goDue(g as unknown as Go, t, m ?? [], y ?? [], (a ?? []).map((x) => x.user_id as string), now))
+      out.push({ user: d.user, trip: t.id, kind: 'go', ref: d.ref, msg: { title: d.title, body: d.body, url: d.url, tag: `go-${t.id}` } });
+  }
+  return out;
+}
+
 async function run(): Promise<{ trips: number; due: number; sent: number }> {
   const db = admin();
   const now = istNow();
@@ -150,7 +177,7 @@ async function run(): Promise<{ trips: number; due: number; sent: number }> {
     .select('id, title, destination, start_date, end_date, plan')
     .lte('start_date', addDays(now.date, 3))
     .gte('end_date', addDays(now.date, -1));
-  let due: Due[] = [];
+  let due: Due[] = await goReminders();
   for (const t of (trips ?? []) as Trip[]) {
     const [{ data: m }, { data: b }] = await Promise.all([
       db.from('trip_members').select('user_id').eq('trip_id', t.id),
@@ -164,7 +191,7 @@ async function run(): Promise<{ trips: number; due: number; sent: number }> {
   const users = [...new Set(due.map((d) => d.user))];
   const [{ data: subs }, { data: prefs }] = await Promise.all([
     db.from('push_subscriptions').select('id, user_id, endpoint, p256dh, auth').in('user_id', users),
-    db.from('reminder_prefs').select('user_id, day, travel, packing, settle').in('user_id', users),
+    db.from('reminder_prefs').select('user_id, day, travel, packing, settle, go').in('user_id', users),
   ]);
   const pref = new Map((prefs ?? []).map((p) => [p.user_id as string, p as unknown as Prefs]));
   let sent = 0;

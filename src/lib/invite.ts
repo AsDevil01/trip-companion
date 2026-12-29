@@ -18,4 +18,6 @@ export function previewOf(place: string, theme?: string | null, hint?: string | 
   return id.replace('any:', '').replace(/ /g, '-');
 }
 
-export const inviteLink = (trip: Pick<Trip, 'destination' | 'title' | 'theme' | 'invite_token'>) => `${siteOrigin()}/to/${previewOf(trip.destination ?? trip.title, trip.theme, trip.title)}.html?j=${trip.invite_token}`;
+/** A trip without a place yet has no picture of its own: its link goes straight to the invite, with the app's own card. */
+export const inviteLink = (trip: Pick<Trip, 'destination' | 'title' | 'theme' | 'invite_token'>) =>
+  trip.destination ? `${siteOrigin()}/to/${previewOf(trip.destination, trip.theme, trip.title)}.html?j=${trip.invite_token}` : `${siteOrigin()}/join/${trip.invite_token}`;

@@ -2,6 +2,7 @@ import { track } from './analytics';
 import { newId } from './id';
 import { niceError, supabase } from './supabase';
 import { isOffline, savedTrips, saveTrips } from './offline';
+import type { FitJob } from './pending';
 import type { Booking, Expense, HotelBooking, HotelDetails, HotelSearch, Member, Message, ParsedTrip, PlanRequest, Prebook, RoomOffer, Settlement, TicketFields, Trip, TripPerson, TripPlan } from './types';
 
 const APP_VERSION = '2026.12.08';
@@ -72,6 +73,15 @@ export async function updatePlan(tripId: string, plan: TripPlan) {
 export async function updateTrip(tripId: string, patch: Partial<Pick<Trip, 'title' | 'status' | 'start_date' | 'end_date' | 'travellers'>>) {
   const { error } = await supabase.from('trips').update(patch).eq('id', tripId);
   if (error) throw new Error(niceError(error));
+}
+
+/** A trip friends are asked about before there is a place or a date. */
+export async function startTrip(t: { title: string; start_city: string; travellers: number; owner: string }): Promise<string> {
+  const id = newId();
+  const { error } = await supabase.from('trips').insert({ id, owner_id: t.owner, title: t.title, start_city: t.start_city, travellers: t.travellers, theme: 'plain', request: { start_city: t.start_city, travellers: t.travellers, who: 'friends', length: 'weekend' } });
+  if (error) throw new Error(niceError(error));
+  track('trip_started_without_plan', { travellers: t.travellers });
+  return id;
 }
 
 export async function deleteTrip(tripId: string) {
@@ -197,6 +207,12 @@ export type Replan = { destination?: string; start_city?: string };
 export async function replanTrip(tripId: string, replan: Replan, messageId?: string) {
   track('trip_replanned', { from_suggestion: !!messageId });
   return fn<{ trip_id: string; op_id?: string }>('plan-trip', { replan_trip_id: tripId, ...replan, message_id: messageId });
+}
+
+/** Plans the trip so it fits what everyone answered in private. The server reads those answers; the app never sees them. */
+export async function fitTrip(j: FitJob) {
+  track('fit_planned', { first: !!j.start_date && !!j.destination, travellers: j.travellers });
+  return fn<{ trip_id: string; op_id?: string; fits?: boolean }>('plan-trip', { replan_trip_id: j.trip_id, fit: true, destination: j.destination, start_city: j.start_city, start_date: j.start_date, end_date: j.end_date, travellers: j.travellers, wishes: j.wishes });
 }
 
 /** Moves the trip to new dates (planners only, nothing booked yet); the plan's days and travel move with it, with Undo in the chat. */

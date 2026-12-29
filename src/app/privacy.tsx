@@ -18,12 +18,13 @@ export default function Privacy() {
 
   const download = async () => {
     if (!user) return;
-    const [trips, expenses, messages] = await Promise.all([
+    const [trips, expenses, messages, answers] = await Promise.all([
       supabase.from('trips').select('*'),
       supabase.from('expenses').select('*').eq('created_by', user.id),
       supabase.from('messages').select('*').eq('user_id', user.id),
+      supabase.from('trip_answers').select('*').eq('user_id', user.id),
     ]);
-    const blob = JSON.stringify({ exported_at: new Date().toISOString(), trips: trips.data, my_expenses: expenses.data, my_messages: messages.data }, null, 2);
+    const blob = JSON.stringify({ exported_at: new Date().toISOString(), trips: trips.data, my_expenses: expenses.data, my_messages: messages.data, my_private_answers: answers.data }, null, 2);
     if (typeof document !== 'undefined') {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([blob], { type: 'application/json' }));
@@ -66,6 +67,7 @@ export default function Privacy() {
       <Back label="You" href="/you" />
       <T v="display">Privacy and data</T>
       <Notice icon="shield">We never read your Gmail or see your card details. Tickets reach us only when you add a photo yourself, and we don&apos;t keep the photo.</Notice>
+      <Notice icon="lock">Your dates, budget and what you won&apos;t do are kept where only you can read them. Trip AI uses them without your name, and the group only sees whether the trip fits everyone.</Notice>
       <Card gap={0} style={{ paddingVertical: 2 }}>
         <ListRow
           title="Help improve the app"
@@ -86,8 +88,8 @@ export default function Privacy() {
         <ListRow title="AI answers" sub="Run on Google's free AI tier, which may use what you type to improve its products" chevron={false} last />
       </Card>
       <Card gap={0} style={{ paddingVertical: 2 }}>
-        <ListRow icon="download" title="Download my data" sub="Trips, my expenses and my messages" onPress={download} />
-        <ListRow icon="trash" title="Delete my data" sub="Removes trips you own, your messages and your name" danger onPress={() => setConfirm(true)} last />
+        <ListRow icon="download" title="Download my data" sub="Trips, my expenses, messages and private answers" onPress={download} />
+        <ListRow icon="trash" title="Delete my data" sub="Removes trips you own, your messages, answers and name" danger onPress={() => setConfirm(true)} last />
       </Card>
       <T v="caption" c="textSecondary">
         Built with India&apos;s DPDP rules in mind: only what the app needs, and you can take it or delete it.

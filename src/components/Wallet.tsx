@@ -28,12 +28,12 @@ const paperOf = (dark: boolean) => (dark ? '#EFE2C6' : '#FFFFFF');
 const PRINT: Record<string, string> = { bus: '#12244A', train: '#A8391F', flight: '#1B52B0', cab: '#1B6A4A', drive: '#1B6A4A', activity: '#6A3F8E', other: '#44526A' };
 
 /** A ticket's outline: a bite out of each side where it tears, `cut` from the top. */
-const ticketPath = (w: number, h: number, cut: number, r = 11, n = 9) =>
+export const ticketPath = (w: number, h: number, cut: number, r = 11, n = 9) =>
   `M${r} 0H${w - r}A${r} ${r} 0 0 1 ${w} ${r}V${cut - n}A${n} ${n} 0 0 0 ${w} ${cut + n}V${h - r}A${r} ${r} 0 0 1 ${w - r} ${h}H${r}A${r} ${r} 0 0 1 0 ${h - r}V${cut + n}A${n} ${n} 0 0 0 0 ${cut - n}V${r}A${r} ${r} 0 0 1 ${r} 0Z`;
 /** A luggage tag: the top corners cut off, a hole between them. */
 const tagPath = (w: number, h: number, r = 11, k = 30) => `M${k + 4} 0H${w - k - 4}L${w} ${k}V${h - r}A${r} ${r} 0 0 1 ${w - r} ${h}H${r}A${r} ${r} 0 0 1 0 ${h - r}V${k}Z`;
 
-function Shape({ path, fill, line, dashed, children, style }: { path: (w: number, h: number) => string; fill?: string; line?: string; dashed?: boolean; children: ReactNode; style?: ViewStyle }) {
+export function Shape({ path, fill, line, dashed, children, style }: { path: (w: number, h: number) => string; fill?: string; line?: string; dashed?: boolean; children: ReactNode; style?: ViewStyle }) {
   const [box, setBox] = useState<[number, number] | null>(null);
   const { dark } = useTheme();
   return (
@@ -51,7 +51,7 @@ function Shape({ path, fill, line, dashed, children, style }: { path: (w: number
 }
 
 /** Where a ticket tears. */
-const Tear = ({ colour }: { colour: string }) => <View pointerEvents="none" style={{ marginHorizontal: 17, height: 0, borderTopWidth: 1.6, borderStyle: 'dashed', borderColor: colour }} />;
+export const Tear = ({ colour }: { colour: string }) => <View pointerEvents="none" style={{ marginHorizontal: 17, height: 0, borderTopWidth: 1.6, borderStyle: 'dashed', borderColor: colour }} />;
 
 /** What to press: the whole ticket opens, this only says what for. */
 function Call({ label, icon, bg, ink }: { label: string; icon?: IconName; bg: string; ink: string }) {
@@ -65,11 +65,11 @@ function Call({ label, icon, bg, ink }: { label: string; icon?: IconName; bg: st
   );
 }
 
-function Stamp({ colour }: { colour: string }) {
+export function Stamp({ colour, word = 'BOOKED', big }: { colour: string; word?: string; big?: boolean }) {
   return (
     <View {...motionTag({ check: '' })} accessible={false} style={{ borderWidth: 2.5, borderColor: colour, borderRadius: 5, paddingHorizontal: 9, paddingTop: 3, paddingBottom: 1, transform: [{ rotate: '-7deg' }], opacity: 0.9 }}>
-      <T v="display" c={colour} style={{ fontSize: 19, lineHeight: 22, letterSpacing: 0.8 }}>
-        BOOKED
+      <T v="display" c={colour} style={big ? { fontSize: 27, lineHeight: 31, letterSpacing: 0.8 } : { fontSize: 19, lineHeight: 22, letterSpacing: 0.8 }}>
+        {word}
       </T>
     </View>
   );

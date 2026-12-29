@@ -122,6 +122,23 @@
       @keyframes tc-breathe { 0%, 100% { opacity: 0.9; } 50% { opacity: 0.35; } }
       [data-breathe] { animation: tc-breathe 1.6s ease-in-out infinite; }
       @keyframes tc-shimmer { to { background-position: -200% 0; } }
+      /* The slider in the private answers. */
+      .tc-range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 46px; margin: 0; background: transparent; cursor: pointer; touch-action: pan-y; }
+      .tc-range::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #f6bc57 var(--at), rgba(255, 255, 255, 0.26) var(--at)); }
+      .tc-range::-moz-range-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #f6bc57 var(--at), rgba(255, 255, 255, 0.26) var(--at)); }
+      .tc-range[data-empty]::-webkit-slider-runnable-track { background: rgba(255, 255, 255, 0.26); }
+      .tc-range[data-empty]::-moz-range-track { background: rgba(255, 255, 255, 0.26); }
+      .tc-range::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 34px; margin-top: -13px; border-radius: 17px; border: 0; background: #f6bc57; box-shadow: 0 2px 0 rgba(3, 8, 22, 0.55), 0 4px 10px rgba(3, 8, 22, 0.4); }
+      .tc-range::-moz-range-thumb { width: 34px; height: 34px; border-radius: 17px; border: 0; background: #f6bc57; box-shadow: 0 2px 0 rgba(3, 8, 22, 0.55), 0 4px 10px rgba(3, 8, 22, 0.4); }
+      .tc-range[data-empty]::-webkit-slider-thumb { background: #fff; }
+      .tc-range[data-empty]::-moz-range-thumb { background: #fff; }
+      /* Your answers go into an envelope: the slip slides in, the flap comes down, the seal goes on. */
+      @keyframes tc-post { from { transform: translateY(-150px); } }
+      [data-post] { animation: tc-post 0.62s 0.15s var(--sheet) both; }
+      @keyframes tc-flap { from { transform: perspective(600px) rotateX(-178deg); } }
+      [data-flap] { transform-origin: 50% 0; animation: tc-flap 0.5s 0.72s var(--sheet) both; }
+      @keyframes tc-seal { from { opacity: 0; transform: scale(2.1) rotate(14deg); } }
+      [data-seal] { animation: tc-seal 0.3s 1.16s var(--sheet) both; }
       [data-pill] { transition: transform 0.42s var(--sheet), background-color 0.3s linear; }
       [data-paper] { transition: background-color 0.3s linear; }
       /* Turning to another day: it comes in from the side you went to. */
@@ -156,7 +173,7 @@
       /* Less motion when the phone or browser asks for it. */
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
-        [data-stand], [data-check], [data-breathe], [data-slip], [data-turn] { animation: none !important; }
+        [data-stand], [data-check], [data-breathe], [data-slip], [data-turn], [data-post], [data-flap], [data-seal] { animation: none !important; }
         ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
       }
     </style>

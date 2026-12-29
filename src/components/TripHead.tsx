@@ -49,8 +49,8 @@ type TabRow = { active: number; count: number; ground: string; page?: Page };
 export function TripHead({ trip, members, bookings, here, fresh, inChat, slim, onBack, row, host, path, children, style: _style, ...rest }: Props & TabListProps & { slim: boolean; row: TabRow; host: React.RefObject<unknown>; path: string }) {
   const insets = useSafeAreaInsets();
   const { room, tight } = headHeights(insets.top);
-  const place = trip.destination ?? trip.title;
-  const w = useMemo(() => whereIs(place, trip.theme, trip.title), [place, trip.theme, trip.title]);
+  const place = trip.destination ?? (trip.plan ? trip.title : 'Somewhere good');
+  const w = useMemo(() => whereIs(place, trip.theme, trip.destination ? trip.title : null), [place, trip.theme, trip.destination, trip.title]);
   const { ground, top } = useSky(w.at);
   const [folded, setFolded] = useState(false);
   useChrome(folded ? ground : top);
@@ -184,8 +184,8 @@ export function PlaceHead({ place, theme, hint, lit = 1, title, line, onBack, ba
 
 /** On a wide screen the picture stands beside the plan, full height, like the open page of a book. */
 export function TripPoster({ trip, members, bookings, here, fresh, inChat, onBack, height, width }: Props & { height: number; width: number }) {
-  const place = trip.destination ?? trip.title;
-  const w = useMemo(() => whereIs(place, trip.theme, trip.title), [place, trip.theme, trip.title]);
+  const place = trip.destination ?? (trip.plan ? trip.title : 'Somewhere good');
+  const w = useMemo(() => whereIs(place, trip.theme, trip.destination ? trip.title : null), [place, trip.theme, trip.destination, trip.title]);
   const ground = useGround(w.at);
   const done = bookings.filter((b) => b.status !== 'to_book').length;
   return (
@@ -267,7 +267,7 @@ export function SkyButton({ icon, label, word, count, onPress }: { icon: IconNam
 function WhoWhen({ trip, members, here, ring }: { trip: Trip; members: Member[]; here: string[]; ring: string }) {
   const when = compactRange(trip.start_date, trip.end_date);
   const first = here.length === 1 ? (members.find((m) => m.user_id === here[0])?.name?.split(' ')[0] ?? 'Someone') : null;
-  const who = trip.travellers > members.length ? `${trip.travellers} going, ${members.length} joined` : `${members.length} ${members.length === 1 ? 'person' : 'people'}`;
+  const who = trip.travellers > members.length ? `for ${trip.travellers}, ${members.length} joined` : `${members.length} ${members.length === 1 ? 'person' : 'people'}`;
   const live = here.length ? `${first ?? `${here.length} people`} here now` : null;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, height: 24 }}>

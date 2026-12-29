@@ -1,10 +1,12 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Linking, View } from 'react-native';
+import { View } from 'react-native';
 
+import { Gather } from '@/components/Gather';
+import { GoCard } from '@/components/Go';
+import { GroupCard } from '@/components/Group';
 import { Icon } from '@/components/Icon';
 import { Carousel, PlaceCard } from '@/components/photo';
-import { GroupCard } from '@/components/Group';
 import { RemindersCard } from '@/components/RemindersCard';
 import { PackingCard } from '@/components/PackingCard';
 import { MapCard, TripTools, useTripGeo, WeatherCard } from '@/components/TripExtras';
@@ -16,7 +18,6 @@ import { bookingStatus, bookingTitle, kindIcon } from '@/lib/bookingMeta';
 import { addDays, day, firstName, inr, isoDay, nightsBetween, placeName } from '@/lib/format';
 import { inviteLink } from '@/lib/invite';
 import { atTime, awayTimes, inBy, partOfDay, phaseOf, ticketLine } from '@/lib/journey';
-import { whatsappShare } from '@/lib/partners';
 import { perPerson } from '@/lib/picks';
 import { balances, myShare } from '@/lib/settle';
 import { nextIndex } from '@/lib/today';
@@ -59,13 +60,99 @@ export default function Overview() {
   const away = awayTimes(trip, bookings);
   const sights = Array.from(new Set((plan?.days ?? []).flatMap((d) => d.items.filter((i) => i.kind === 'sight' || i.kind === 'activity').map((i) => sightPlace(i))))).slice(0, 8);
 
-  const invite = () => {
-    track('invite_shared', { via: 'whatsapp', from: 'overview' });
-    Linking.openURL(whatsappShare(`Join my trip "${trip.title}" (${nightsBetween(trip.start_date, trip.end_date)} nights). Plan, chat and split costs here: ${link}`));
-  };
+  // Saving tastes writes a line in the chat, so the card looks again when one changes.
+  const version = `${messages.length}:${messages.filter((m) => (m.payload as { type?: string } | null)?.type === 'prefs').map((m) => m.body).join('|')}`;
+  const booked = bookings.some((b) => b.status === 'booked');
+  const group = trip.travellers > 1 || members.length > 1;
+
+  const people = (
+    <Card onPress={() => router.push(`${base}/invite`)}>
+      <Row gap={12}>
+        <Faces people={members} ring={c.card} size={30} />
+        <Col gap={1} style={{ flex: 1 }}>
+          <T v="bodyStrong">{members.length === 1 ? 'Just you so far' : `${members.length} in this trip`}</T>
+          <T v="caption" c="textSecondary">
+            {members.map((m) => `${m.user_id === me ? 'You' : firstName(m.name) || 'Guest'}${ROLE[m.role] ? ` (${ROLE[m.role]})` : ''}`).join(', ')}
+          </T>
+        </Col>
+        <Icon name="chevron-right" size={18} color={c.mute} />
+      </Row>
+    </Card>
+  );
+  const ends = (
+    <>
+      {myRole === 'owner' ? <Button label="Delete this trip" kind="ghost" icon="trash" grow={false} onPress={() => setConfirmDelete(true)} /> : null}
+      {myRole && myRole !== 'owner' ? <Button label="Leave this trip" kind="ghost" icon="x" grow={false} onPress={() => setConfirmLeave(true)} /> : null}
+      {!canEdit ? (
+        <T v="caption" c="textSecondary">
+          You can chat, add expenses and book things. Planners change the plan.
+        </T>
+      ) : null}
+
+      <Sheet visible={confirmDelete} onClose={() => setConfirmDelete(false)} title="Delete this trip?">
+        <Col gap={10}>
+          <T v="body">It goes away for everyone in it, with its chat, bookings and expenses.</T>
+          <Button
+            label="Delete trip"
+            kind="danger"
+            grow={false}
+            onPress={async () => {
+              try {
+                await deleteTrip(trip.id);
+                track('trip_deleted');
+                setConfirmDelete(false);
+                router.replace('/trips');
+              } catch (e) {
+                toast(String((e as Error).message));
+              }
+            }}
+          />
+          <Button label="Keep it" kind="secondary" grow={false} onPress={() => setConfirmDelete(false)} />
+        </Col>
+      </Sheet>
+
+      <Sheet visible={confirmLeave} onClose={() => setConfirmLeave(false)} title="Leave this trip?">
+        <Col gap={10}>
+          <T v="body">You won&apos;t see the plan, chat or expenses any more. You can join again with the invite link.</T>
+          {(() => {
+            const mine = balances(expenses, settlements).get(me) ?? 0;
+            return Math.abs(mine) > 0.004 ? <Notice icon="wallet">{`You still ${mine < 0 ? 'owe' : 'get back'} ${inr(Math.abs(mine))}. Settle up first if you can; it stays in the trip either way.`}</Notice> : null;
+          })()}
+          <Button
+            label="Leave trip"
+            kind="danger"
+            grow={false}
+            onPress={async () => {
+              try {
+                await removeMember(trip.id, me);
+                track('trip_left');
+                setConfirmLeave(false);
+                router.replace('/trips');
+              } catch (e) {
+                toast(String((e as Error).message));
+              }
+            }}
+          />
+          <Button label="Stay" kind="secondary" grow={false} onPress={() => setConfirmLeave(false)} />
+        </Col>
+      </Sheet>
+    </>
+  );
+
+  // No place yet: who's in, which dates suit them, and three trips that fit.
+  if (!plan)
+    return (
+      <Screen edges={[]}>
+        <Gather />
+        {group ? <GroupCard trip={trip} members={members} me={me} canEdit={canEdit} version={version} /> : null}
+        {people}
+        {ends}
+      </Screen>
+    );
 
   return (
     <Screen edges={[]}>
+      {!live && !over && group ? <GoCard booked={booked} /> : null}
       {ride ? (
         <HeroCard
           eyebrow={phase.k === 'leaving' ? `You leave ${partOfDay(ride.at)}` : phase.k === 'going' ? 'On the way' : 'On the way home'}
@@ -138,34 +225,10 @@ export default function Overview() {
 
       {/* On the trip the group is settled: tastes, invites and date polls belong to planning. */}
       {!over && !live ? <SectionTitle>Your group</SectionTitle> : null}
-      {!over && !live && (trip.travellers > 1 || members.length > 1) ? <GroupCard trip={trip} members={members} me={me} canEdit={canEdit} version={`${messages.length}:${messages.filter((m) => (m.payload as { type?: string } | null)?.type === "prefs").map((m) => m.body).join("|")}`} /> : null}
-      {canEdit && !live && !over && trip.travellers > 1 && !bookings.some((b) => b.status === 'booked') && !messages.some((m) => m.kind === 'poll' && (m.payload as { type?: string } | null)?.type === 'dates') ? (
-        <Card gap={8}>
-          <Row gap={10}>
-            <View style={{ width: 34, height: 34, borderRadius: 8, backgroundColor: c.tag, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="calendar" size={17} color={c.tagText} />
-            </View>
-            <Col gap={1} style={{ flex: 1 }}>
-              <T v="bodyStrong">Not sure everyone&apos;s free?</T>
-              <T v="caption" c="textSecondary">
-                Everyone ticks the weekends they can make, and you move the trip in one tap.
-              </T>
-            </Col>
-          </Row>
-          <Button
-            label="Ask which dates work"
-            kind="secondary"
-            grow={false}
-            onPress={() => {
-              track('date_poll_prompt_tapped');
-              router.push(`${base}/chat?poll=dates-${Date.now()}` as never);
-            }}
-          />
-        </Card>
-      ) : null}
+      {!over && !live && group ? <GroupCard trip={trip} members={members} me={me} canEdit={canEdit} version={version} /> : null}
       {!over ? (
         <Row gap={8}>
-          {live ? <Button label="Today" icon="route" kind="secondary" onPress={() => router.push(`${base}/travel`)} /> : <Button label="Invite friends" icon="whatsapp" kind="secondary" onPress={invite} />}
+          {live ? <Button label="Today" icon="route" kind="secondary" onPress={() => router.push(`${base}/travel`)} /> : <Button label="Invite friends" icon="user-plus" kind="secondary" onPress={() => router.push(`${base}/invite` as never)} />}
           <Button label="Group chat" icon="message" kind="secondary" onPress={() => router.push(`${base}/chat` as never)} />
         </Row>
       ) : null}
@@ -204,78 +267,13 @@ export default function Overview() {
         </>
       ) : null}
 
-      <Card onPress={() => router.push(`${base}/invite`)}>
-        <Row gap={12}>
-          <Faces people={members} ring={c.card} size={30} />
-          <Col gap={1} style={{ flex: 1 }}>
-            <T v="bodyStrong">{members.length === 1 ? 'Just you so far' : `${members.length} in this trip`}</T>
-            <T v="caption" c="textSecondary">
-              {members.map((m) => `${m.user_id === me ? 'You' : firstName(m.name) || 'Guest'}${ROLE[m.role] ? ` (${ROLE[m.role]})` : ''}`).join(', ')}
-            </T>
-          </Col>
-          <Icon name="chevron-right" size={18} color={c.mute} />
-        </Row>
-      </Card>
+      {people}
 
       <T v="caption" c="textSecondary">
         Trip AI made this plan from what usually runs, how long things take and what they cost. The cost each gets exact as you book.
       </T>
 
-      {myRole === 'owner' ? <Button label="Delete this trip" kind="ghost" icon="trash" grow={false} onPress={() => setConfirmDelete(true)} /> : null}
-      {myRole && myRole !== 'owner' ? <Button label="Leave this trip" kind="ghost" icon="x" grow={false} onPress={() => setConfirmLeave(true)} /> : null}
-      {!canEdit ? (
-        <T v="caption" c="textSecondary">
-          You can chat, add expenses and book things. Planners change the plan.
-        </T>
-      ) : null}
-
-      <Sheet visible={confirmDelete} onClose={() => setConfirmDelete(false)} title="Delete this trip?">
-        <Col gap={10}>
-          <T v="body">It goes away for everyone in it, with its chat, bookings and expenses.</T>
-          <Button
-            label="Delete trip"
-            kind="danger"
-            grow={false}
-            onPress={async () => {
-              try {
-                await deleteTrip(trip.id);
-                track('trip_deleted');
-                setConfirmDelete(false);
-                router.replace('/trips');
-              } catch (e) {
-                toast(String((e as Error).message));
-              }
-            }}
-          />
-          <Button label="Keep it" kind="secondary" grow={false} onPress={() => setConfirmDelete(false)} />
-        </Col>
-      </Sheet>
-
-      <Sheet visible={confirmLeave} onClose={() => setConfirmLeave(false)} title="Leave this trip?">
-        <Col gap={10}>
-          <T v="body">You won&apos;t see the plan, chat or expenses any more. You can join again with the invite link.</T>
-          {(() => {
-            const mine = balances(expenses, settlements).get(me) ?? 0;
-            return Math.abs(mine) > 0.004 ? <Notice icon="wallet">{`You still ${mine < 0 ? 'owe' : 'get back'} ${inr(Math.abs(mine))}. Settle up first if you can; it stays in the trip either way.`}</Notice> : null;
-          })()}
-          <Button
-            label="Leave trip"
-            kind="danger"
-            grow={false}
-            onPress={async () => {
-              try {
-                await removeMember(trip.id, me);
-                track('trip_left');
-                setConfirmLeave(false);
-                router.replace('/trips');
-              } catch (e) {
-                toast(String((e as Error).message));
-              }
-            }}
-          />
-          <Button label="Stay" kind="secondary" grow={false} onPress={() => setConfirmLeave(false)} />
-        </Col>
-      </Sheet>
+      {ends}
     </Screen>
   );
 }
