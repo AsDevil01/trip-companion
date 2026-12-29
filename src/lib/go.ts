@@ -21,6 +21,8 @@ export type Fit = {
   people: number;
   answered: number;
   waiting: string[];
+  /** How many have to answer before anything is said. */
+  need?: number;
   ready: boolean;
   budget: 'fits' | 'over' | 'open' | null;
   dates: 'all' | 'some' | null;

@@ -6,6 +6,7 @@ import { loadGo } from './go';
 import { niceError, supabase } from './supabase';
 import { isOffline, onConnection, onReturn, savedTrip, saveTrip } from './offline';
 import { isOld } from './picks';
+import { enter, type Visit } from './room';
 import type { Booking, Expense, Member, Message, Settlement, Trip, TripPlan } from './types';
 
 type Bundle = Awaited<ReturnType<typeof loadTripBundle>>;
@@ -18,6 +19,9 @@ type TripCtx = Bundle & {
   loading: boolean;
   error: string | null;
   refresh: () => Promise<void>;
+  /** Counts up when somebody saved private answers; tellGroup says so to the others. */
+  stir: number;
+  tellGroup: () => void;
   /** When there's no signal: when the copy on this device was saved. */
   offlineAt: string | null;
   /** Shows a plan this person just saved at once, and keeps a late live update from an earlier save from undoing it. */
@@ -257,19 +261,24 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
     };
   }, [id, user, refresh, catchUp, change]);
 
-  // Who else has the trip open right now (Supabase presence; nothing is stored).
+  // Who else has the trip open right now, and word that someone saved private answers: those never show in the chat, so the
+  // others' screens are told to look again. Only that something was answered goes out, never what.
   const [here, setHere] = useState<string[]>([]);
+  const [stir, setStir] = useState(0);
+  const visit = useRef<Visit | null>(null);
+  const tellGroup = useCallback(() => visit.current?.say('answered'), []);
   useEffect(() => {
     if (!user) return;
-    const ch = supabase.channel(`here-${id}`, { config: { presence: { key: user.id } } });
-    ch.on('presence', { event: 'sync' }, () => {
-      const ids = Object.keys(ch.presenceState()).filter((k) => k !== user.id);
-      setHere((old) => (old.join() === ids.sort().join() ? old : ids.sort()));
-    }).subscribe((status) => {
-      if (status === 'SUBSCRIBED') ch.track({ at: Date.now() }).catch(() => {});
-    });
+    const look = () => {
+      const ids = v.others();
+      setHere((old) => (old.join() === ids.join() ? old : ids));
+    };
+    const v = enter(id, user.id, (what) => (what === 'answered' ? setStir((n) => n + 1) : look()));
+    visit.current = v;
+    look();
     return () => {
-      supabase.removeChannel(ch);
+      visit.current = null;
+      v.leave();
       setHere([]);
     };
   }, [id, user]);
@@ -307,8 +316,10 @@ export function TripProvider({ id, children }: { id: string; children: ReactNode
       notJoined: b.people.filter((p) => !p.claimed_by),
       isNotJoined: (uid: string) => b.people.some((p) => p.id === uid && !p.claimed_by),
       here: here.filter((uid) => names.has(uid)),
+      stir,
+      tellGroup,
     };
-  }, [data, loading, error, refresh, offlineAt, showPlan, put, drop, putBooking, putMember, putMessage, dropMessage, user, here]);
+  }, [data, loading, error, refresh, offlineAt, showPlan, put, drop, putBooking, putMember, putMessage, dropMessage, user, here, stir, tellGroup]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

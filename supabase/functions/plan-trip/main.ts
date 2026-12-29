@@ -375,8 +375,9 @@ export async function handle(req: Request): Promise<Response> {
     const out = (no ?? []).map((x: { user_id: string }) => x.user_id);
     const going = (all ?? []).map((x: { user_id: string }) => x.user_id).filter((x) => !out.includes(x));
     const done = ((rows ?? []) as Row[]).filter((x) => going.includes(x.user_id) && (x.no_limit || x.max_budget != null)).length;
-    // With one or two answers in a bigger group, the new plan would point at whoever answered.
-    if (!(done >= 3 || (going.length >= 2 && done >= going.length))) return fail('Wait until three of you have answered. Then nobody can tell whose answer changed the plan.', 409);
+    // With one or two answers in a bigger group, the new plan would point at whoever answered (the same rule as in fit).
+    const need = Math.max(old.travellers ?? 0, going.length) <= 2 ? 2 : 3;
+    if (done < need) return fail(need === 2 ? 'Wait until both of you have answered.' : 'Wait until three of you have answered. Then nobody can tell whose answer changed the plan.', 409);
     limits = limitsOf((rows ?? []) as Row[], out);
   }
 

@@ -51,7 +51,7 @@ const peopleLine = (d: Draft) =>
 
 export default function Plan() {
   const { c } = useTheme();
-  const params = useLocalSearchParams<{ text?: string; destination?: string; length?: PlanRequest['length']; start?: string; end?: string; label?: string; shot?: string }>();
+  const params = useLocalSearchParams<{ text?: string; destination?: string; length?: PlanRequest['length']; start?: string; end?: string; label?: string; shot?: string; people?: string; budget?: string }>();
   const { profile, setName } = useAuth();
   const home = profile?.home_city || 'Bengaluru';
   const taste = profile?.taste ?? {};
@@ -70,11 +70,12 @@ export default function Plan() {
       end,
       dateLabel: params.label ?? (params.start ? '' : 'next weekend'),
       datesAssumed: !params.start,
-      travellers: 4,
-      who: 'friends',
-      peopleAssumed: true,
+      // Said already, on the leave planner.
+      travellers: Number(params.people) || 4,
+      who: params.people === '1' ? 'solo' : params.people === '2' ? 'couple' : 'friends',
+      peopleAssumed: !params.people,
       // Start from what Trip AI remembers about them (You → What Trip AI remembers); anything typed wins.
-      budget: taste.budget ?? null,
+      budget: Number(params.budget) || (taste.budget ?? null),
       food: taste.food ?? 'any',
       pace: taste.pace ?? 'relaxed',
       modes: (taste.modes ?? []) as TravelMode[],

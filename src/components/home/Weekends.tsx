@@ -2,8 +2,8 @@
 import { Platform, Pressable, ScrollView, View, ViewStyle } from 'react-native';
 
 import { T } from '@/components/ui';
-import { type LongWeekend, weekendDays } from '@/lib/dates';
 import { parseDay, range } from '@/lib/format';
+import { type Break, breakDays, breakName } from '@/lib/leaves';
 import { useTheme } from '@/theme';
 import { radius } from '@/theme/tokens';
 
@@ -11,20 +11,21 @@ const D = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const pointer: ViewStyle = Platform.OS === 'web' ? ({ cursor: 'pointer' } as ViewStyle) : {};
 
-export function Weekends({ list, onPick, gutter }: { list: LongWeekend[]; onPick: (w: LongWeekend) => void; gutter: number }) {
+export function Weekends({ list, onPick, gutter }: { list: Break[]; onPick: (w: Break) => void; gutter: number }) {
   const { c } = useTheme();
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -gutter, flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: gutter, paddingVertical: 6, gap: 12 }}>
       {list.map((w) => {
-        const days = weekendDays(w);
-        const off = days.filter((d) => d.kind === 'leave').length;
+        const days = breakDays(w);
+        const off = w.leaves;
         const note = off ? `${days.length} days if you take ${off} off` : `${days.length} days, no leave needed`;
-        const hol = parseDay(w.day)!;
+        const first = parseDay(days.find((d) => d.kind === 'holiday')?.date ?? w.start)!;
+        const name = breakName(w);
         return (
           <Pressable
             key={w.start}
             accessibilityRole="button"
-            accessibilityLabel={`${w.label} long weekend, ${range(w.start, w.end)}, ${note}`}
+            accessibilityLabel={`${name}, ${range(w.start, w.end)}, ${note}`}
             onPress={() => onPick(w)}
             style={({ pressed }) => [{ backgroundColor: c.card, borderRadius: radius.tile, overflow: 'hidden', transform: [{ translateY: pressed ? 1 : 0 }], ...({ boxShadow: c.cardShadow } as ViewStyle) }, pointer]}>
             {/* The torn-off edge, with its two pin holes. */}
@@ -35,10 +36,10 @@ export function Weekends({ list, onPick, gutter }: { list: LongWeekend[]; onPick
             <View style={{ paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12, gap: 8 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
                 <T v="bodyStrong" style={{ fontFamily: 'Anek_700', fontSize: 17, lineHeight: 21 }}>
-                  {w.label}
+                  {name}
                 </T>
                 <T v="label" c="mute">
-                  {M[hol.getMonth()]}
+                  {M[first.getMonth()]}
                 </T>
               </View>
               <View style={{ flexDirection: 'row', gap: 6 }}>

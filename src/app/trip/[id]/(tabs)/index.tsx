@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Platform, Pressable, ScrollView, View, type ViewStyle } from 'react-native';
 
 import { Gather } from '@/components/Gather';
 import { GoCard } from '@/components/Go';
@@ -19,6 +19,7 @@ import { addDays, day, firstName, inr, isoDay, nightsBetween, placeName } from '
 import { inviteLink } from '@/lib/invite';
 import { atTime, awayTimes, inBy, partOfDay, phaseOf, ticketLine } from '@/lib/journey';
 import { perPerson } from '@/lib/picks';
+import { sayings } from '@/lib/sayings';
 import { balances, myShare } from '@/lib/settle';
 import { nextIndex } from '@/lib/today';
 import { useTrip } from '@/lib/trip';
@@ -153,6 +154,7 @@ export default function Overview() {
   return (
     <Screen edges={[]}>
       {!live && !over && group ? <GoCard booked={booked} /> : null}
+      {!live && !over && canPost ? <SayStrip list={sayings(trip, bookings)} onSay={(q) => router.push(`${base}/chat?ai=1&q=${encodeURIComponent(q)}&go=${Date.now()}` as never)} /> : null}
       {ride ? (
         <HeroCard
           eyebrow={phase.k === 'leaving' ? `You leave ${partOfDay(ride.at)}` : phase.k === 'going' ? 'On the way' : 'On the way home'}
@@ -351,5 +353,40 @@ function Glance({ total, parts, days, people, spent, away }: { total: number; pa
         </Row>
       ) : null}
     </Card>
+  );
+}
+
+/** One tap and Trip AI changes the plan; the answer in the chat has an Undo. */
+function SayStrip({ list, onSay }: { list: { say: string; q: string }[]; onSay: (q: string) => void }) {
+  const { c } = useTheme();
+  if (!list.length) return null;
+  return (
+    <Col gap={9} style={{ marginVertical: 2 }}>
+      <Row gap={8}>
+        <Icon name="sparkles" size={18} color={c.aiIcon} />
+        <T v="bodyStrong" style={{ fontSize: 16, lineHeight: 21 }}>
+          Say it, and the plan changes
+        </T>
+      </Row>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, marginHorizontal: -20 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 20, paddingBottom: 3 }}>
+        {list.map((x) => (
+          <Pressable
+            key={x.say}
+            accessibilityRole="button"
+            onPress={() => {
+              track('saying_tapped', { say: x.say });
+              onSay(x.q);
+            }}
+            style={({ pressed }) => [
+              { minHeight: 42, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 14, borderBottomRightRadius: 3, backgroundColor: c.card, transform: [{ translateY: pressed ? 1 : 0 }], ...({ boxShadow: c.cardShadow } as ViewStyle) },
+              Platform.OS === 'web' ? ({ cursor: 'pointer' } as ViewStyle) : null,
+            ]}>
+            <T v="bodyStrong" style={{ fontSize: 15.5, lineHeight: 20 }}>
+              {x.say}
+            </T>
+          </Pressable>
+        ))}
+      </ScrollView>
+    </Col>
   );
 }

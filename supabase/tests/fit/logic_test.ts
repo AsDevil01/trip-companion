@@ -22,7 +22,9 @@ Deno.test('the server file for places is the same as the app’s', async () => {
 });
 
 Deno.test('nothing is said until enough people have answered', () => {
-  assert(!enough(1, 4) && !enough(2, 4) && enough(3, 4) && enough(2, 2) && !enough(1, 1) && !enough(1, 2));
+  assert(!enough(1, 4, 4) && !enough(2, 4, 4) && enough(3, 4, 4) && !enough(1, 1, 2) && !enough(1, 2, 2));
+  // Two who joined a trip for four: each would know the other's answer. A trip for two can't do without.
+  assert(!enough(2, 2, 4) && enough(2, 2, 2) && !enough(2, 2, 3));
   const s = statusOf({ trip, members: ['a', 'b', 'c', 'd'], out: [], answers: [A('a'), A('b', { max_budget: 3000 })], windows: [], bookings: [] });
   assert(!s.ready && s.budget === null && s.dates === null && s.clash.length === 0 && s.answered === 2 && s.waiting.join() === 'c,d', JSON.stringify(s));
 });

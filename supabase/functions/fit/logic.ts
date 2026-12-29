@@ -52,10 +52,11 @@ export function answered(a: Answer | undefined, trip: TripRow, windows: Window[]
 }
 
 /**
- * When something can be said at all: once everyone who joined has answered, or at least three have. With fewer, "it
- * doesn't fit" would point at someone.
+ * When something can be said at all: once three have answered. With fewer, "it doesn't fit" would point at someone. A trip
+ * for two can't do without, so it needs both, and the app tells them that each can guess the other's answer.
  */
-export const enough = (done: number, members: number) => done >= 3 || (members >= 2 && done >= members);
+export const needed = (planned: number, members: number) => (Math.max(planned, members) <= 2 ? 2 : 3);
+export const enough = (done: number, members: number, planned: number) => done >= needed(planned, members);
 
 /** The most everyone can spend. Null when nobody has a limit. Never leaves the server. */
 export function cap(answers: Answer[]): number | null {
@@ -137,7 +138,8 @@ export type Status = {
   answered: number;
   /** Who hasn't answered yet, so the group can remind them. */
   waiting: string[];
-  /** Enough answers to say whether things fit. */
+  /** How many have to answer before anything is said. */
+  need: number;
   ready: boolean;
   budget: 'fits' | 'over' | 'open' | null;
   dates: 'all' | 'some' | null;
@@ -151,8 +153,9 @@ export function statusOf(o: { trip: TripRow; members: string[]; out: string[]; a
   const mine = new Map(o.answers.map((a) => [a.user_id, a]));
   const done = going.filter((m) => answered(mine.get(m), o.trip, o.windows));
   const list = done.map((m) => mine.get(m)!);
-  const ready = enough(done.length, going.length);
-  const none: Status = { people: going.length, answered: done.length, waiting: going.filter((m) => !done.includes(m)), ready, budget: null, dates: null, windows: null, clash: [] };
+  const need = needed(o.trip.travellers, going.length);
+  const ready = done.length >= need;
+  const none: Status = { people: going.length, answered: done.length, waiting: going.filter((m) => !done.includes(m)), need, ready, budget: null, dates: null, windows: null, clash: [] };
   if (!ready) return none;
   const limit = cap(list);
   const cost = costEach(o.trip, o.bookings);
