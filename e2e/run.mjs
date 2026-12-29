@@ -2113,29 +2113,35 @@ if (want('asks')) {
         check(`"${words}": the group, the journey, the dates and the rooms stay as they were`, r.what === 'done' && JSON.stringify(is) === JSON.stringify(was), `${JSON.stringify(was)} → ${JSON.stringify(is)} :: ${r.said}`);
       });
     }
-    // Sent one after another without waiting, as people do: every one of them counts.
+    // Sent one after another without waiting, as people do: every one of them counts, and counts once.
     await step('asks-in-a-row', s, async () => {
       const was = await now();
-      const three = [`budget is ${was.people + 8}k each`, `we are ${was.people + 2} now`, 'come back by bus'];
-      const all3 = three.map((w) => s.waitForResponse((x) => answersTo(x, w), { timeout: 170000 }));
-      for (const w of three) {
+      const a = await all();
+      const four = ['I paid 500 for tea', `we are ${was.people + 2} now`, 'add a cafe stop on day 1 at 5 pm', 'come back by bus'];
+      const allOf = four.map((w) => s.waitForResponse((x) => answersTo(x, w), { timeout: 170000 }));
+      for (const w of four) {
         await s.getByPlaceholder('Ask, or tell it what to change').fill(w);
         await s.getByRole('button', { name: 'Send' }).click();
         await sleep(700);
       }
+      check('the ones that wait say so', /Next in line/.test(await text(s)), (await text(s)).slice(-300));
       await shot(s, 'asks-in-a-row-waiting');
       const t0 = Date.now();
-      await Promise.all(all3);
-      note(`three in a row answered in ${Date.now() - t0} ms`);
+      await Promise.all(allOf);
+      note(`four in a row answered in ${Date.now() - t0} ms`);
       await sleep(2500);
       await scrollMainToBottom(s);
       await shot(s, 'asks-in-a-row');
-      const z = (await all()).trip;
+      const z = await all();
       const is = await now();
       const t = await text(s);
-      check('three messages in a row: all three are in the trip', z.budget_per_person === (was.people + 8) * 1000 && is.people === was.people + 2 && is.back === 'bus', `budget ${z.budget_per_person}, ${JSON.stringify(is)}`);
-      check('three messages in a row: nobody is told to ask again', !/Someone changed the plan while I was working/.test(t.slice(t.lastIndexOf(three[0]))), t.slice(-600));
-      check('three messages in a row: it stops thinking at the end', !/Trip AI is thinking/.test(t), t.slice(-300));
+      const teas = (x) => x.money.filter((e) => Number(e.amount) === 500).length;
+      const cafes = (x) => x.trip.plan.days[0].items.filter((k) => /caf[eé]/i.test(`${k.title} ${k.note ?? ''}`)).length;
+      check('four messages in a row: the group and the way back are as asked', is.people === was.people + 2 && is.back === 'bus', JSON.stringify(is));
+      check('four messages in a row: the tea is in the expenses once', teas(z) === teas(a) + 1, `${teas(a)} → ${teas(z)}: ${JSON.stringify(z.money.map((e) => [e.title, e.amount]))}`);
+      check('four messages in a row: the cafe stop is on day 1 once', cafes(z) === cafes(a) + 1, `${cafes(a)} → ${cafes(z)}: ${names(z.trip, 0).join(' | ')}`);
+      check('four messages in a row: nobody is told to ask again', !/Someone changed the plan while I was working/.test(t.slice(t.lastIndexOf(four[0]))), t.slice(-600));
+      check('four messages in a row: it stops thinking at the end', !/Trip AI is thinking|Next in line/.test(t), t.slice(-300));
     });
     await step('ask-place-people-travel', s, async () => {
       const was = await now();
