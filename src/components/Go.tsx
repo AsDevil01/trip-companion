@@ -109,12 +109,12 @@ export function useFit(tripId: string | undefined, on: boolean, key: string) {
 /** What everyone's private answers come to, without a name or a number. */
 export function FitLines({ fit, slip, nameOf, me }: { fit: Fit; slip: Slip; nameOf: (id: string) => string; me: string }) {
   if (!fit.ready) {
-    const need = Math.min(3, fit.people);
+    const need = fit.need ?? 3;
     const others = fit.waiting.filter((x) => x !== me).map((x) => firstName(nameOf(x)));
     return (
       <Line icon="lock" slip={slip}>
-        {fit.people < 2
-          ? 'Once friends join and answer in private, this says whether the trip fits everyone.'
+        {fit.people < need
+          ? `Once ${need === 2 ? 'both' : 'three'} of you have answered in private, this says whether the trip fits everyone. Sooner, and you could tell whose answer it was.`
           : `${fit.answered} of ${fit.people} have answered in private. ${need - fit.answered === 1 ? 'One more' : `${need - fit.answered} more`} and this says whether the trip fits everyone.${others.length && others.length <= 4 ? ` Still to come: ${list(others)}.` : ''}`}
       </Line>
     );
@@ -150,7 +150,7 @@ export function SlipCard({ top, bottom, slip }: { top: ReactNode; bottom?: React
 
 /** The slip on the Plan tab. `each` is what the trip costs each now, `quiet` once the trip has begun. */
 export function GoCard({ booked }: { booked: boolean }) {
-  const { trip, members, messages, bookings, me, canEdit, canPost, realName } = useTrip();
+  const { trip, members, messages, bookings, me, canEdit, canPost, realName, stir } = useTrip();
   const { dark, c } = useTheme();
   const toast = useToast();
   const { go, yes, mine, ready, reload } = useGo(trip?.id, me, goVersion(messages));
@@ -161,17 +161,18 @@ export function GoCard({ booked }: { booked: boolean }) {
     const t = setInterval(() => setNow(Date.now()), 30_000);
     return () => clearInterval(t);
   }, []);
-  // Changes that can change whether it fits: people, their yeses, my answers, the plan, and what's picked.
-  const key = [members.length, yes.filter((y) => y.yes).length, JSON.stringify(mine), trip?.updated_at, bookings.map((b) => `${b.status}${b.amount ?? ''}${b.updated_at}`).join()].join('|');
+  // Changes that can change whether it fits: people, their yeses, anyone's answers, the plan, and what's picked.
+  const key = [members.length, stir, yes.filter((y) => y.yes).length, JSON.stringify(mine), trip?.updated_at, bookings.map((b) => `${b.status}${b.amount ?? ''}${b.updated_at}`).join()].join('|');
   const { fit, reload: again } = useFit(trip?.id, members.length > 1 || !!go, key);
-  // Someone's answers don't show in the chat, so look again now and then while the trip waits for them.
+  // Their screen says so when someone answers; this is for when that word got lost on the way.
+  const open = go?.state === 'asking' || (go?.state === 'on' && !!fit?.waiting.length);
   useEffect(() => {
-    if (go?.state !== 'asking') return;
+    if (!open) return;
     const t = setInterval(() => {
       if (typeof document === 'undefined' || document.visibilityState === 'visible') again();
     }, 60_000);
     return () => clearInterval(t);
-  }, [go?.state, again]);
+  }, [open, again]);
   if (!trip || !ready) return null;
 
   const slip: Slip = go?.state === 'on' ? { bg: dark ? '#EFE2C6' : '#FFFFFF', ink: INK, sub: '#44526A', soft: 'rgba(15, 27, 46, 0.06)' } : WAITING;
@@ -275,7 +276,7 @@ export function GoCard({ booked }: { booked: boolean }) {
               {`${names.length} of you are going`}
             </T>
             <T c={slip.sub} style={{ fontSize: 16, lineHeight: 21 }}>
-              {cant.length ? `${list(cant)} can’t make it.` : 'Book the ride and the stay while there are seats.'}
+              {cant.length ? `${list(cant)} can’t make it.` : trip.plan ? 'Book the ride and the stay while there are seats.' : 'Next: a place all of you can make and afford.'}
             </T>
           </Col>
           <View style={{ paddingTop: 4, paddingRight: 4 }}>
@@ -283,7 +284,7 @@ export function GoCard({ booked }: { booked: boolean }) {
           </View>
         </Row>
         <Rings names={names} need={names.length} slip={slip} size={36} />
-        {canEdit && names.length !== trip.travellers && names.length > 1 && !booked ? (
+        {canEdit && trip.plan && names.length !== trip.travellers && names.length > 1 && !booked ? (
           <SlipButton label={`Plan it for ${names.length} instead of ${trip.travellers}`} icon="users" slip={slip} quiet onPress={() => router.push(`${base}/chat?go=1&q=${encodeURIComponent(`Make it ${names.length} people`)}` as never)} />
         ) : null}
       </>

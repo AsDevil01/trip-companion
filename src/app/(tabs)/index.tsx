@@ -5,7 +5,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
 import { HomeStage, type Page } from '@/components/home/HomeStage';
+import { HowFar } from '@/components/home/HowFar';
 import { Road } from '@/components/home/Road';
+import { SayIt } from '@/components/home/SayIt';
 import { Together } from '@/components/home/Together';
 import { Weekends } from '@/components/home/Weekends';
 import { Still } from '@/components/Still';
@@ -14,8 +16,8 @@ import { Button, Card, Chip, Row, Sheet, T, UnderClock, useToast } from '@/compo
 import { track } from '@/lib/analytics';
 import { myTrips } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { longWeekends } from '@/lib/dates';
 import { compactRange, isoDay } from '@/lib/format';
+import { breakName, holidayBreaks } from '@/lib/leaves';
 import { forYou, type Interest, interests, remember, roadFrom, way } from '@/lib/foryou';
 import { whenIdle } from '@/lib/gpu';
 import { CITIES, themeForPlace } from '@/lib/ideas';
@@ -28,6 +30,7 @@ import { whereIs } from '@/lib/world/where';
 import { onReturn } from '@/lib/offline';
 import { setPendingShot } from '@/lib/pending';
 import { isOld } from '@/lib/picks';
+import { placeAt } from '@/lib/places';
 import { supabase } from '@/lib/supabase';
 import { nextIndex } from '@/lib/today';
 import type { Booking, Trip } from '@/lib/types';
@@ -37,6 +40,7 @@ import type { TripThemeName } from '@/theme/tokens';
 
 const web = Platform.OS === 'web';
 const pointer: ViewStyle = web ? ({ cursor: 'pointer' } as ViewStyle) : {};
+const BENGALURU: [number, number] = [12.97, 77.59];
 /** Counts days, so each one gets its own places. */
 const dayNumber = () => Math.floor(Date.now() / 86_400_000);
 
@@ -63,7 +67,7 @@ export default function Home() {
   const [next, setNext] = useState<Trip | null>(null);
   const [things, setThings] = useState<Booking[]>([]);
   const [seen, setSeen] = useState<Interest[]>([]);
-  const weekends = useMemo(() => longWeekends(isoDay(new Date()), 4), []);
+  const weekends = useMemo(() => holidayBreaks(isoDay(new Date()), 6), []);
   const [dayNo, setDayNo] = useState(dayNumber);
   const input = useRef<{ focus: () => void } | null>(null);
   const end = useRef<unknown>(null);
@@ -191,6 +195,7 @@ export default function Home() {
   // What's further down the page waits until the first view is drawn.
   const [below, setBelow] = useState(!web);
   useEffect(() => whenIdle(() => setBelow(true), 300), []);
+  const homeAt = useMemo(() => placeAt(city), [city]);
   const stops = useMemo(() => roadFrom(city, picks.picks.map((p) => p.spot.place), dayNo), [city, picks, dayNo]);
 
   // ---------- ways to say what you want ----------
@@ -292,6 +297,8 @@ export default function Home() {
             }}
           />
 
+          <SayIt wide={wide} />
+
           {weekends.length ? (
             <View style={{ gap: 12 }}>
               <T v="display" style={{ fontSize: 30, lineHeight: 31 }}>
@@ -301,14 +308,29 @@ export default function Home() {
                 list={weekends}
                 gutter={gutter}
                 onPick={(w) => {
-                  track('long_weekend_tapped', { label: w.label });
-                  plan({ start: w.start, end: w.end, label: `${w.label} long weekend`, ...(text.trim() ? { text: text.trim() } : {}) });
+                  track('long_weekend_tapped', { label: breakName(w) });
+                  // Words already in the box say where, so the plan starts from them; otherwise see where those days can go.
+                  if (text.trim()) plan({ start: w.start, end: w.end, label: `${breakName(w)} break`, text: text.trim() });
+                  else router.push({ pathname: '/leaves', params: { start: w.start, end: w.end } } as never);
                 }}
               />
             </View>
           ) : null}
 
-          {!below ? <View style={{ height: 900 }} /> : null}
+          {below ? (
+            <HowFar
+              city={homeAt ? city : 'Bengaluru'}
+              from={homeAt ?? BENGALURU}
+              gutter={gutter}
+              wide={wide}
+              onOpen={() => {
+                track('leaves_opened', { from: 'home' });
+                router.push('/leaves' as never);
+              }}
+            />
+          ) : null}
+
+          {!below ? <View style={{ height: 1400 }} /> : null}
           {below && stops.length ? (
             <View style={{ gap: 14 }}>
               <T v="display" style={{ fontSize: 40, lineHeight: 38, maxWidth: 330 }}>

@@ -2,6 +2,7 @@
 // 15 to 19 April 2027 is five days for one leave.
 import { rangeLabel } from './dates';
 import { addDays, isoDay, parseDay } from './format';
+import { type Ask, type Place, PLACES, reach, type Reach } from './reach';
 
 export type Break = {
   start: string;
@@ -50,7 +51,8 @@ export function breakDays(b: { start: string; end: string }): { date: string; ki
   return out;
 }
 
-function measure(start: string, end: string): Break {
+/** What a stretch of days costs in leaves, and the holidays in it. */
+export function measure(start: string, end: string): Break {
   const days = breakDays({ start, end });
   // A holiday that falls on the weekend gives nobody a day off, so it doesn't count.
   const hol = days.filter((d) => d.kind === 'holiday');
@@ -114,4 +116,37 @@ export function holidayBreaks(today = isoDay(new Date()), max = 6): Break[] {
       else if (b.days - out[at].days >= (b.leaves - out[at].leaves) * 2 && b.leaves <= 1) out[at] = b;
     }
   return out.sort((a, b) => a.start.localeCompare(b.start)).slice(0, max);
+}
+
+/** What a place takes out of a break: how many of its days, and whether that is within the budget. */
+export type Trip = Reach & { place: Place; uses: number; fits: boolean };
+
+/**
+ * The longest trip to each place that fits both the days and the money. Six days off still allow a long weekend, so more
+ * leave or more money never takes a place away. Where nothing fits the money, the cheapest way to do it.
+ */
+export function tripsFor(ask: Ask, budget: number, places: Place[] = PLACES): Trip[] {
+  const out: Trip[] = [];
+  for (const p of places) {
+    let cheapest: Trip | null = null;
+    let fit: Trip | null = null;
+    for (let days = ask.days; days >= 1 && !fit; days--) {
+      const r = reach(p, { ...ask, days });
+      if (!r || !r.season) continue;
+      const t: Trip = { ...r, uses: days, fits: r.cost <= budget };
+      if (t.fits) fit = t;
+      else if (!cheapest || t.cost < cheapest.cost) cheapest = t;
+    }
+    const t = fit ?? cheapest;
+    if (t) out.push(t);
+  }
+  return out;
+}
+
+/** The break to show first: long for the leave it takes, and not too far off. */
+export function bestBreak(list: Break[], today = isoDay(new Date())): Break | null {
+  const off = (b: Break) => ((parseDay(b.start)?.getTime() ?? 0) - (parseDay(today)?.getTime() ?? 0)) / 86_400_000;
+  const score = (b: Break) => b.days - off(b) / 45;
+  const good = list.filter((b) => b.holidays.length && off(b) >= 7 && off(b) <= 140).sort((x, y) => score(y) - score(x));
+  return good[0] ?? list.find((b) => off(b) >= 5) ?? list[0] ?? null;
 }

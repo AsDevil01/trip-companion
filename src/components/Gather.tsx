@@ -28,11 +28,11 @@ const NONE: Record<'dates' | 'budget' | 'wont', string> = {
 };
 
 export function Gather() {
-  const { trip, members, messages, me, canEdit, realName, refresh } = useTrip();
+  const { trip, members, messages, me, canEdit, realName, refresh, stir } = useTrip();
   const { c } = useTheme();
   const toast = useToast();
   const { go, yes, mine, reload } = useGo(trip?.id, me, goVersion(messages));
-  const { fit, reload: again } = useFit(trip?.id, !!go, [members.length, yes.length, JSON.stringify(mine), JSON.stringify(go?.windows)].join('|'));
+  const { fit, reload: again } = useFit(trip?.id, !!go, [members.length, stir, yes.length, JSON.stringify(mine), JSON.stringify(go?.windows)].join('|'));
   const [busy, setBusy] = useState(false);
   const [wish, setWish] = useState('');
   const [none, setNone] = useState<'dates' | 'budget' | 'wont' | null>(null);
@@ -97,7 +97,9 @@ export function Gather() {
             <T c="textSecondary" style={{ fontSize: 15, lineHeight: 21 }}>
               {(fit?.people ?? members.length) < 2
                 ? 'Send the link first. Once your friends have answered, Trip AI looks for places all of you can make and afford.'
-                : `Trip AI looks once ${(fit?.people ?? 0) >= 3 ? 'three of you' : 'both of you'} have answered, so nobody can tell whose answer decided it.`}
+                : (fit?.need ?? 3) === 2
+                  ? 'Trip AI looks once both of you have answered.'
+                  : 'Trip AI looks once three of you have answered, so nobody can tell whose answer decided it.'}
             </T>
           )}
           {none ? (

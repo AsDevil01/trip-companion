@@ -32,7 +32,7 @@ type Step = 'who' | 'dates' | 'money' | 'wont' | 'tastes';
 
 /** Your answers, in private: one question at a time, then sealed. Only the last one, what you like, is for the group. */
 export default function AnswersPage() {
-  const { trip, members, messages, bookings, me, realName, notJoined, loading } = useTrip();
+  const { trip, members, messages, bookings, me, realName, notJoined, loading, tellGroup } = useTrip();
   const { new: joined } = useLocalSearchParams<{ new?: string }>();
   const { go, mine, ready, reload } = useGo(trip?.id, me, goVersion(messages));
   const insets = useSafeAreaInsets();
@@ -67,6 +67,8 @@ export default function AnswersPage() {
   const set = (patch: Partial<Answers>) => setDraft({ ...a, ...patch });
   const windows = go?.windows ?? [];
   const planned = !!(trip.start_date && trip.end_date);
+  // A trip for two: whatever doesn't fit has to be the other one's answer, so say so before they give theirs.
+  const pair = Math.max(trip.travellers, members.length) <= 2;
   const steps: Step[] = [...(joined === '1' && names.length ? ['who' as const] : []), ...(planned || windows.length ? ['dates' as const] : []), 'money', 'wont', 'tastes'];
   const step = steps[Math.min(at, steps.length - 1)];
   const host = members.find((m) => m.role === 'owner');
@@ -88,8 +90,10 @@ export default function AnswersPage() {
     try {
       if (step === 'who') {
         if (isMe) await claimTripPerson(isMe);
-      } else if (step !== 'tastes') await saveAnswers(trip.id, a);
-      else if (prefsReady(prefs)) {
+      } else if (step !== 'tastes') {
+        await saveAnswers(trip.id, a);
+        tellGroup();
+      } else if (prefsReady(prefs)) {
         await savePrefs(trip.id, prefs);
         track('prefs_saved', { from: 'answers' });
       }
@@ -136,7 +140,7 @@ export default function AnswersPage() {
             <T c="#D5DEEE" style={{ fontSize: 17, lineHeight: 23, textAlign: 'center' }}>
               {`Nobody in the trip can see your answers${hostName ? `, not even ${hostName}` : ''}. They only see whether it fits everyone.`}
             </T>
-            {members.length === 2 ? (
+            {pair ? (
               <T c="#A9B7D2" style={{ fontSize: 15, lineHeight: 20, textAlign: 'center' }}>
                 With just two of you, each can guess the other’s answer.
               </T>
@@ -227,7 +231,7 @@ export default function AnswersPage() {
               <Icon name="lock" size={17} color={AMBER} strokeWidth={2.1} />
             </View>
             <T c="#D5DEEE" style={{ flex: 1, fontSize: 15, lineHeight: 20 }}>
-              {step === 'wont' ? 'Nobody in the trip sees this. Trip AI reads it without your name, and Google, whose free AI it runs on, may keep it.' : `Nobody in the trip sees this${hostName ? `, not even ${hostName}` : ''}. They only see whether it fits everyone.`}
+              {step === 'wont' ? 'Nobody in the trip sees this. Trip AI reads it without your name, and Google, whose free AI it runs on, may keep it.' : pair ? 'They only see whether it fits you both. With just two of you, each can guess the other’s answer.' : `Nobody in the trip sees this${hostName ? `, not even ${hostName}` : ''}. They only see whether it fits everyone.`}
             </T>
           </Row>
         ) : null}

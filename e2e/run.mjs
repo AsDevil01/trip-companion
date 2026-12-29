@@ -1640,6 +1640,78 @@ if (tripId && want('friend')) {
   }
 }
 
+// How far some days off and some money go.
+if (want('leaves')) {
+  await step('leave-planner', p, async () => {
+    await p.goto(BASE);
+    await homeUp(p);
+    const open = p.getByRole('button', { name: 'Pick your leaves and budget' });
+    await open.waitFor({ timeout: 20000 });
+    await open.scrollIntoViewIfNeeded();
+    await sleep(1500);
+    await shot(p, 'home-how-far');
+    const cal = await p.evaluate(() => [...document.querySelectorAll('button[aria-label*="days if you take"], button[aria-label*="no leave needed"]')].map((b) => b.getAttribute('aria-label')));
+    note(`holiday breaks on Home: ${cal.join(' | ')}`);
+    check('Home shows the holiday breaks ahead', cal.length >= 4, cal.join(' | '));
+    await open.click();
+    await p.waitForURL(/\/leaves/, { timeout: 10000 });
+    await sleep(1800);
+    await shot(p, 'leaves-1');
+    const count = async () => Number(/(\d+) places? within reach/.exec(await text(p))?.[1] ?? 0);
+    const one = await count();
+    check('one leave and ₹8,000 reach some places', one >= 5, String(one));
+    await p.getByRole('button', { name: 'More leaves' }).click();
+    await p.getByRole('button', { name: 'More leaves' }).click();
+    await sleep(1200);
+    await shot(p, 'leaves-3-days-off');
+    const three = await count();
+    check('three leaves reach at least as many', three >= one, `${one} then ${three}`);
+    const on = await p.evaluate(() => [...document.querySelectorAll('[role="radio"][aria-checked="true"]')].map((x) => x.getAttribute('aria-label')).join(' | '));
+    note(`three leaves open on: ${on}`);
+    const slider = p.getByRole('slider');
+    await slider.focus();
+    for (let i = 0; i < 8; i++) await p.keyboard.press('ArrowRight');
+    await sleep(1200);
+    const rich = await count();
+    check('more money reaches more', rich > three, `${three} then ${rich}`);
+    await shot(p, 'leaves-more-money');
+    // Tap a lit lamp: the card below follows.
+    const before = await p.evaluate(() => [...document.querySelectorAll('button')].map((b) => b.innerText.trim()).find((t) => /^Plan /.test(t)));
+    const box = await p.getByRole('img', { name: /places within/ }).boundingBox();
+    let after = before;
+    for (const [x, y] of [[0.3, 0.55], [0.5, 0.8], [0.7, 0.6], [0.35, 0.3]]) {
+      await p.mouse.click(box.x + box.width * x, box.y + box.height * y);
+      await sleep(500);
+      after = await p.evaluate(() => [...document.querySelectorAll('button')].map((b) => b.innerText.trim()).find((t) => /^Plan /.test(t)));
+      if (after !== before) break;
+    }
+    check('tapping a lamp opens that place', after !== before, `${before} then ${after}`);
+    await scrollShots(p, 'leaves-down', 4);
+    const go = p.getByRole('button', { name: /^Plan (?!a trip)/ }).first();
+    const label = (await go.innerText()).trim();
+    await go.click();
+    await p.waitForURL(/\/plan\?/, { timeout: 10000 });
+    await sleep(2000);
+    await shot(p, 'leaves-to-plan');
+    const url = new URL(p.url());
+    const form = await text(p);
+    check('the plan form knows the place, the days and the money', !!url.searchParams.get('destination') && !!url.searchParams.get('start') && form.includes(url.searchParams.get('destination')), `${label}: ${url.search} ${form.slice(0, 200)}`);
+  });
+  await step('holiday-card-to-planner', p, async () => {
+    await p.goto(BASE);
+    await homeUp(p);
+    const card = p.getByRole('button', { name: /^Republic Day/ }).first();
+    if (!(await card.count())) return note('no Republic Day card today');
+    await card.scrollIntoViewIfNeeded();
+    await card.click();
+    await p.waitForURL(/\/leaves\?/, { timeout: 10000 });
+    await sleep(1500);
+    await shot(p, 'leaves-from-holiday');
+    const on = await p.evaluate(() => [...document.querySelectorAll('[role="radio"][aria-checked="true"]')].map((x) => x.getAttribute('aria-label')).join(' | '));
+    check('a holiday card opens the planner on those days', /Republic Day/.test(on), on);
+  });
+}
+
 // The group trip that happens: ask by a deadline, answer in private, see whether it fits, make it fit; and a trip that
 // starts with the people, before there is a place.
 if (want('together')) {
@@ -1705,16 +1777,18 @@ if (want('together')) {
       await sleep(1500);
       await shot(e, 'E-invite-with-deadline');
       check('invite: how many so far and until when', /1 so far, until \w{3} \d+ \w{3}, 9 PM/.test(await text(e)), (await text(e)).slice(0, 400));
-      await e.getByLabel('Your name').fill('QA Esha');
+      await e.getByLabel('Your name').fill('Esha QA');
       // A tight budget and no overnight buses: the plan for four by sleeper bus shouldn't fit any more.
       await joinTrip(e, { dates: true, budget: 4500, wont: ['Overnight buses'], note: 'Bad knee, so no long walks' }, 'E-answers');
       await acceptConsent(e).catch(() => {});
       await sleep(2500);
       await shot(e, 'E-plan-after-joining');
+      const two = await text(e);
+      check('two answers out of four say nothing yet, or each would know the other’s', !/Costs too much|Fits everyone|won’t do/.test(two), two.slice(0, 600));
       await f.goto(go);
       await f.getByText('Your yes makes it happen').waitFor({ timeout: 25000 });
       await shot(f, 'F-last-yes');
-      await f.getByLabel('Your name').fill('QA Farid');
+      await f.getByLabel('Your name').fill('Farid QA');
       await joinTrip(f, { dates: true, budget: null });
       await acceptConsent(f).catch(() => {});
       const live = await p.getByText('3 of you are going').first().waitFor({ timeout: 25000 }).then(() => true).catch(() => false);
@@ -1801,7 +1875,7 @@ if (want('together')) {
     await step('friends-tick-their-weekends', e, async () => {
       await openTrip(p, `${BASE}/trip/${gid}/answers`, null);
       await answerPrivately(p, { dates: [0, 1, 2], budget: 9000 }, 'gather-A');
-      for (const [page, who, name, a] of [[e, 'E', 'QA Esha', { dates: [1, 2], budget: 8000, wont: ['Flying', 'Cold places'] }], [f, 'F', 'QA Farid', { dates: [1, 3], budget: null }]]) {
+      for (const [page, who, name, a] of [[e, 'E', 'Esha QA', { dates: [1, 2], budget: 8000, wont: ['Flying', 'Cold places'] }], [f, 'F', 'Farid QA', { dates: [1, 3], budget: null }]]) {
         await page.goto(`${BASE}/join/${token}`);
         await page.getByRole('button', { name: "I'm in" }).waitFor({ timeout: 30000 });
         await sleep(800);

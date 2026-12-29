@@ -132,6 +132,9 @@
       .tc-range::-moz-range-thumb { width: 34px; height: 34px; border-radius: 17px; border: 0; background: #f6bc57; box-shadow: 0 2px 0 rgba(3, 8, 22, 0.55), 0 4px 10px rgba(3, 8, 22, 0.4); }
       .tc-range[data-empty]::-webkit-slider-thumb { background: #fff; }
       .tc-range[data-empty]::-moz-range-thumb { background: #fff; }
+      /* Names on the leave planner's picture come in after their lamp. */
+      @keyframes tc-name { from { opacity: 0; } }
+      [data-name] { animation: tc-name 0.22s 0.14s linear both; }
       /* Your answers go into an envelope: the slip slides in, the flap comes down, the seal goes on. */
       @keyframes tc-post { from { transform: translateY(-150px); } }
       [data-post] { animation: tc-post 0.62s 0.15s var(--sheet) both; }
