@@ -827,6 +827,7 @@ if (tripId && want('stay')) {
     const t0 = Date.now();
     await p.waitForFunction(() => /places? with rooms|No rooms match|No rooms around|Couldn’t load hotels|Couldn't load hotels|isn’t switched on|isn't switched on/.test(document.body.innerText), null, { timeout: 60000 });
     check('hotels load within 20s', Date.now() - t0 < 20000, `${Date.now() - t0} ms`);
+    note(`hotel answers: ${report.calls.filter((c) => c.fn === 'hotels' && c.action === 'search').length} searches`);
     await sleep(2500);
     const img = await images(p, 'stays');
     const t = await text(p);
@@ -1724,7 +1725,17 @@ if (want('you')) {
   });
   await step('you-and-dark', p, async () => {
     await p.goto(`${BASE}/you`);
-    await sleep(1500);
+    // Until the trips are here the passport says nothing: someone with a trip never reads that their first is still to come.
+    const early = await p.evaluate(async () => {
+      let said = false;
+      for (const t0 = Date.now(); Date.now() - t0 < 12000; await new Promise((r) => setTimeout(r, 40))) {
+        if (/Your first trip leaves/.test(document.body.innerText)) said = true;
+        if (document.querySelector('svg text')) break;
+      }
+      return said;
+    });
+    check('the passport never forgets a trip while it loads', !early);
+    await sleep(800);
     await shot(p, 'you');
     const stamps = await p.evaluate(() => [...document.querySelectorAll('svg text')].filter((t) => /Tight/.test(getComputedStyle(t).fontFamily)).map((t) => [t.textContent, Math.round(parseFloat(getComputedStyle(t).fontSize) * 10) / 10]));
     check('passport stamps are readable', stamps.length > 0 && stamps.every(([t, px]) => px >= 7.5 && !/,/.test(t)), JSON.stringify(stamps));

@@ -56,6 +56,8 @@ export default function Stays() {
   const fromChat = Object.keys(asked).length > 0;
   const [editing, setEditing] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  // A few places are up already while the search has another look.
+  const [more, setMore] = useState(false);
 
   const checkin = trip?.start_date ?? null;
   const checkout = trip?.end_date ?? null;
@@ -67,19 +69,22 @@ export default function Stays() {
     // The search is a network call; loading state is set before it starts.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setState('loading');
+    setMore(false);
+    const show = (r: HotelSearch, looking: boolean) => {
+      if (!live) return;
+      setRes(r);
+      setGotAt(Date.now());
+      setNow(Date.now());
+      setState('ready');
+      setMore(looking);
+    };
     hotelsAvailable()
       .then((on) => {
         if (!on) throw new Error('switched on');
         const spot = placeAt(where);
-        return searchHotels({ query: where.trim(), checkin, checkout, adults: people, rooms, ...(spot ? { lat: spot[0], lon: spot[1] } : {}) });
+        return searchHotels({ query: where.trim(), checkin, checkout, adults: people, rooms, ...(spot ? { lat: spot[0], lon: spot[1] } : {}) }, (some) => show(some, true));
       })
-      .then((r) => {
-        if (!live) return;
-        setRes(r);
-        setGotAt(Date.now());
-        setNow(Date.now());
-        setState('ready');
-      })
+      .then((r) => show(r, false))
       .catch((e: Error) => {
         if (!live) return;
         setError(e.message);
@@ -173,18 +178,7 @@ export default function Stays() {
         </Row>
       ) : null}
 
-      {state === 'loading'
-        ? [0, 1, 2].map((i) => (
-            <Card key={i} pad={false} style={{ overflow: 'hidden' }}>
-              <View style={{ height: 190, backgroundColor: c.sunken }} />
-              <View style={{ padding: 14, gap: 8 }}>
-                <Skeleton w="60%" h={14} />
-                <Skeleton w="40%" />
-                <Skeleton w="30%" h={16} />
-              </View>
-            </Card>
-          ))
-        : null}
+      {state === 'loading' ? [0, 1, 2].map((i) => <OnItsWay key={i} />) : null}
 
       {none ? (
         <Card gap={10}>
@@ -211,7 +205,7 @@ export default function Stays() {
         <>
           <Row between>
             <T v="caption" c="textSecondary" style={{ flex: 1 }}>
-              {list.length ? `${list.length} ${list.length === 1 ? 'place' : 'places'} with rooms for your dates` : 'No rooms match these filters.'}
+              {more ? `${list.length || 'None'} so far. Looking for more places…` : list.length ? `${list.length} ${list.length === 1 ? 'place' : 'places'} with rooms for your dates` : 'No rooms match these filters.'}
             </T>
             <Pressable accessibilityRole="button" accessibilityLabel="Check prices again" hitSlop={8} onPress={() => setAttempt((a) => a + 1)}>
               <Row gap={4}>
@@ -228,7 +222,7 @@ export default function Stays() {
               {[priced !== rooms ? `${people > rooms * 2 ? 'Nobody has a room for three' : `Nobody has ${rooms} ${rooms === 1 ? 'room' : 'rooms'} for ${people} free`}, so these prices are for ${priced} rooms.` : '', far ? `${town} has few places free, so some up to 30 km away are here too.` : ''].filter(Boolean).join(' ')}
             </T>
           ) : null}
-          {!list.length && (res?.hotels.length ?? 0) > 0 ? (
+          {!more && !list.length && (res?.hotels.length ?? 0) > 0 ? (
             <Button
               label={res?.hotels.length === 1 ? 'Show the one place there is' : `Show all ${res?.hotels.length} places`}
               icon="x"
@@ -240,6 +234,7 @@ export default function Stays() {
           {list.map((h) => (
             <HotelCard key={h.id} h={h} nights={nights} rooms={priced} town={town} theme={trip.theme} onPress={() => open(h)} dark={dark} />
           ))}
+          {more ? <OnItsWay /> : null}
         </>
       ) : null}
 
@@ -277,7 +272,7 @@ export default function Stays() {
         </>
       ) : null}
 
-      {state === 'off' || state === 'error' || (state === 'ready' && list.length < 3) ? (
+      {state === 'off' || state === 'error' || (state === 'ready' && !more && list.length < 3) ? (
         <Col gap={8}>
           <T v="caption" c="textSecondary">
             {state === 'off' ? 'Compare prices and book' : 'More places on other sites'}
@@ -320,6 +315,21 @@ export default function Stays() {
         />
       </Sheet>
     </Screen>
+  );
+}
+
+/** Stands where a hotel will be. */
+function OnItsWay() {
+  const { c } = useTheme();
+  return (
+    <Card pad={false} style={{ overflow: 'hidden' }}>
+      <View style={{ height: 190, backgroundColor: c.sunken }} />
+      <View style={{ padding: 14, gap: 8 }}>
+        <Skeleton w="60%" h={14} />
+        <Skeleton w="40%" />
+        <Skeleton w="30%" h={16} />
+      </View>
+    </Card>
   );
 }
 

@@ -336,14 +336,41 @@ async function askTwice<T>(ask: () => Promise<T>, good: (x: T) => boolean): Prom
 const listed = new Map<string, { at: number; room: RoomOffer }>();
 const stayKey = (id: string, q: { checkin: string; checkout: string; adults: number }, rooms = 0) => [id, q.checkin, q.checkout, q.adults, rooms].join('|');
 
-export async function searchHotels(q: { query: string; checkin: string; checkout: string; adults: number; rooms?: number; lat?: number; lon?: number }): Promise<HotelSearch> {
+type HotelAsk = { query: string; checkin: string; checkout: string; adults: number; rooms?: number; lat?: number; lon?: number };
+/** Fewer places than this, and the first answer isn't believed. */
+const THIN = 6;
+
+/**
+ * Hotels with rooms and prices. The hotel service sometimes names one or two places for a town that has a dozen: after such
+ * a thin answer it is asked again, up to twice, and what it adds is joined to the list. `onSome` gets the list so far.
+ */
+export async function searchHotels(q: HotelAsk, onSome?: (some: HotelSearch) => void): Promise<HotelSearch> {
   const t0 = Date.now();
-  const out = await askTwice(
-    () => fn<HotelSearch>('hotels', { action: 'search', ...q }),
-    (x) => x.hotels.length > 0,
-  );
-  track('hotels_searched', { results: out.hotels.length, ms: Date.now() - t0, mode: out.mode });
-  listed.clear();
+  const ask = () => fn<HotelSearch>('hotels', { action: 'search', ...q });
+  let out = await askTwice(ask, (x) => x.hotels.length > 0);
+  const first = out.hotels.length;
+  for (const wait of [1200, 3500]) {
+    if (!out.hotels.length || out.hotels.length >= THIN) break;
+    onSome?.(remember(out, q));
+    await new Promise((r) => setTimeout(r, wait));
+    const next = await ask().catch(() => null);
+    if (next) out = joined(out, next);
+  }
+  track('hotels_searched', { results: out.hotels.length, first, ms: Date.now() - t0, mode: out.mode });
+  return remember(out, q);
+}
+
+/** The newer prices, and the places only the older answer had. Prices for another number of rooms can't stand in one list. */
+function joined(old: HotelSearch, next: HotelSearch): HotelSearch {
+  if (next.occupancies.length !== old.occupancies.length) return next.hotels.length > old.hotels.length ? next : old;
+  const have = new Set(next.hotels.map((h) => h.id));
+  return { ...next, wide: next.wide || old.wide, hotels: [...next.hotels, ...old.hotels.filter((h) => !have.has(h.id))] };
+}
+
+/** Keeps the room each hotel showed (see `listed`), and tidies the names. */
+function remember(out: HotelSearch, q: HotelAsk): HotelSearch {
+  // Another search may have finished meanwhile: only what is too old to offer goes.
+  for (const [k, v] of listed) if (Date.now() - v.at > 20 * 60_000) listed.delete(k);
   for (const h of out.hotels) listed.set(stayKey(h.id, q, out.occupancies.length), { at: Date.now(), room: { offerId: h.offerId, name: h.roomName || 'Room', board: h.board, total: h.total, perNight: h.perNight, currency: h.currency, refundable: h.refundable, cancelBy: null, photos: [] } });
   return { ...out, hotels: out.hotels.map((h) => ({ ...h, name: hotelName(h.name) })) };
 }

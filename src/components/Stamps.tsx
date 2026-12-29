@@ -72,9 +72,11 @@ function One({ s, i, ink }: { s: Stamp; i: number; ink: string }) {
   );
 }
 
-export function Stamps({ list }: { list: Stamp[] }) {
+/** `list` is null until the trips are here: nothing is said about them before that. */
+export function Stamps({ list }: { list: Stamp[] | null }) {
   const { dark } = useTheme();
   const inks = INK[dark ? 'dark' : 'light'];
+  if (!list) return <View style={{ height: 46 }} />;
   if (!list.length)
     return (
       <T v="caption" c="textSecondary" style={{ paddingVertical: 14 }}>
