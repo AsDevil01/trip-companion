@@ -175,7 +175,7 @@ var TM = (() => {
     return loading;
   }
   var CSS = `
-.tc-pin{all:unset;box-sizing:border-box;cursor:pointer;width:44px;height:52px;position:relative;-webkit-tap-highlight-color:transparent}
+.tc-pin{all:unset;box-sizing:border-box;cursor:pointer;width:44px;height:52px;position:absolute;top:0;left:0;will-change:transform;-webkit-tap-highlight-color:transparent}
 .tc-pin i{position:absolute;left:0;top:0;width:44px;height:52px;transform-origin:50% 100%;transition:transform .28s cubic-bezier(.22,.9,.28,1);filter:drop-shadow(0 1px 0 rgba(10,20,45,.35)) drop-shadow(0 4px 5px rgba(10,20,45,.28))}
 .tc-pin i::after{content:"";position:absolute;left:16px;top:41px;border:6px solid transparent;border-top:9px solid var(--c);border-bottom:0}
 .tc-pin b{position:absolute;inset:0 0 8px 0;border-radius:9px;background:var(--c) center/cover no-repeat;border:2.5px solid var(--c);box-shadow:inset 0 0 0 1.5px #fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -186,9 +186,11 @@ var TM = (() => {
 .tc-pin[data-on="1"] span{opacity:1}
 .tc-pin[data-far="1"] i{transform:scale(.66)}
 .tc-pin:focus-visible b{outline:3px solid #f0a63c;outline-offset:1px}
+.tc-map .maplibregl-ctrl-top-left{top:54px}
 .tc-map .maplibregl-ctrl-attrib{font:11px/15px system-ui,sans-serif}
 @media (prefers-reduced-motion:reduce){.tc-pin i,.tc-pin span{transition:none}}
 `;
+  var LEAN = 68;
   function tripMap(ml, el, o) {
     if (!document.getElementById("tc-map-css")) {
       const s = document.createElement("style");
@@ -202,7 +204,7 @@ var TM = (() => {
       style: mapStyle(o.dark),
       center: [o.centre[1], o.centre[0]],
       zoom: o.zoom,
-      maxPitch: 70,
+      maxPitch: 75,
       maxZoom: 17,
       attributionControl: false,
       dragRotate: true,
@@ -234,12 +236,13 @@ var TM = (() => {
     map.once("load", () => {
       ready = true;
       drawRoads();
+      setTimeout(() => el.querySelector(".maplibregl-ctrl-attrib.maplibregl-compact-show")?.classList.remove("maplibregl-compact-show"), 6e3);
     });
     const fit = () => {
       if (!list.length) return;
       const b = new ml.LngLatBounds();
       list.forEach((p) => b.extend([p.lon, p.lat]));
-      map.fitBounds(b, { padding: { ...o.pad, top: o.pad.top + 56 }, maxZoom: 13.2, duration: move(700), pitch: tilted ? 58 : 0 });
+      map.fitBounds(b, { padding: { ...o.pad, top: o.pad.top + 56 }, maxZoom: 13.2, duration: move(700), pitch: tilted ? LEAN : 0 });
     };
     const make = (p) => {
       const b = document.createElement("button");
@@ -310,15 +313,15 @@ var TM = (() => {
         on = id;
         mark();
         const p = list.find((x) => x.id === id);
-        if (p && go) map.easeTo({ center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), 12.4), padding: o.pad, duration: move(650), pitch: tilted ? 60 : 0 });
+        if (p && go) map.easeTo({ center: [p.lon, p.lat], zoom: tilted ? Math.min(map.getZoom(), 12.2) : Math.max(map.getZoom(), 12.4), padding: o.pad, duration: move(650), pitch: tilted ? LEAN : 0 });
       },
       tilt(up) {
         tilted = up;
         try {
-          map.setTerrain(up ? { source: "height", exaggeration: 1.5 } : null);
+          map.setTerrain(up ? { source: "height", exaggeration: 1.7 } : null);
         } catch {
         }
-        map.easeTo({ pitch: up ? 62 : 0, bearing: up ? -18 : 0, duration: move(900) });
+        map.easeTo({ pitch: up ? LEAN : 0, bearing: up ? -20 : 0, zoom: up ? Math.min(map.getZoom(), 11.6) : map.getZoom(), duration: move(1e3) });
       },
       fit,
       destroy() {
