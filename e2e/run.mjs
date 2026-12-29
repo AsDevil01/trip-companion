@@ -1947,6 +1947,7 @@ if (want('asks')) {
   const s = S.page;
   let mine = null;
   let rest = null;
+  let perRoom = 2;
   s.on('request', (r) => {
     const h = r.headers();
     if (/\/rest\/v1\//.test(r.url()) && h.authorization && h.apikey) rest = { base: r.url().split('/rest/v1/')[0], headers: { apikey: h.apikey, authorization: h.authorization } };
@@ -1960,13 +1961,21 @@ if (want('asks')) {
     return { place: t.destination, start: t.start_date, end: t.end_date, people: t.travellers, there: on(t.plan?.getting_there), back: on(t.plan?.getting_back), food: t.request?.food ?? 'any', cap: f.max_price ?? null, breakfast: !!f.breakfast, days: t.plan?.days?.length ?? 0, rooms: ((t.plan?.stays ?? []).find((o) => o.best) ?? t.plan?.stays?.[0])?.rooms ?? null };
   };
   const whole = async (table, col) => (await S.context.request.get(`${rest.base}/rest/v1/${table}?${col}=eq.${mine}&select=*`, { headers: rest.headers })).json();
+  const sent = (x) => {
+    try {
+      return /functions\/v1\/trip-ai/.test(x.url()) && x.request().method() === 'POST' ? x.request().postDataJSON() : null;
+    } catch {
+      return null;
+    }
+  };
+  const answersTo = (x, words) => x.status() === 200 && sent(x)?.text === words;
   const say = async (words, label) => {
     const box = s.getByPlaceholder('Ask, or tell it what to change');
     if (!(await box.count())) await tapLowest(s, 'Trip AI');
     await s.getByPlaceholder('Ask, or tell it what to change').fill(words);
     await s.getByRole('button', { name: 'Send' }).click();
     const t0 = Date.now();
-    const r = await waitForAI(s, label, () => s.waitForResponse((x) => /functions\/v1\/trip-ai/.test(x.url()) && x.request().method() === 'POST' && x.status() === 200, { timeout: 150000 }));
+    const r = await waitForAI(s, label, () => s.waitForResponse((x) => answersTo(x, words), { timeout: 150000 }));
     await sleep(2500);
     await scrollMainToBottom(s);
     await sleep(400);
@@ -1990,6 +1999,7 @@ if (want('asks')) {
     await sleep(3000);
     const t = await now();
     note(`asks: trip ${mine} ${JSON.stringify(t)}`);
+    perRoom = Math.max(2, Math.ceil(t.people / Math.max(1, t.rooms ?? 1)));
     check('asks: the trip is planned for 4 to Goa by bus', t.people === 4 && /Goa/.test(t.place) && t.there === 'bus', JSON.stringify(t));
   });
   const y = new Date().getMonth() >= 2 ? new Date().getFullYear() + 1 : new Date().getFullYear();
@@ -2021,8 +2031,8 @@ if (want('asks')) {
       const moved = Object.keys(is).filter((k) => k !== 'rooms' && !(k in wants) && !may.includes(k) && is[k] !== was[k]).map((k) => `${k} went ${was[k]} → ${is[k]} unasked`);
       check(`"${words}": all of it is in the trip`, r.what === 'done' && !wrong.length, `${r.what}. ${wrong.join('; ')} :: ${r.said}`);
       check(`"${words}": nothing else moved`, !moved.length, moved.join('; '));
-      // Two to a room, as planned: the number of rooms follows the group and doesn't creep up with every change.
-      check(`"${words}": rooms fit the group`, is.rooms === Math.ceil(is.people / 2), `${is.people} people, ${is.rooms} rooms`);
+      // As many to a room as it was planned with: the rooms follow the group and don't creep up with every change.
+      check(`"${words}": rooms fit the group`, is.rooms === Math.ceil(is.people / perRoom), `${is.people} people, ${is.rooms} rooms, planned ${perRoom} to a room`);
     });
   }
   if (mine) {
@@ -2049,8 +2059,10 @@ if (want('asks')) {
       await openTab(s, 'Chat');
       await sleep(1500);
       const was = await now();
+      const undone = s.waitForResponse((x) => sent(x)?.action === 'undo', { timeout: 60000 });
       await s.getByRole('button', { name: 'Undo' }).last().click();
-      await sleep(4000);
+      await undone;
+      await sleep(2500);
       const is = await now();
       await shot(s, 'asks-undo');
       check('asks: Undo puts the last change back', is.people === 4 && is.back === 'train', `${JSON.stringify(was)} → ${JSON.stringify(is)}`);
@@ -2076,13 +2088,70 @@ if (want('asks')) {
         check(`"${words}": it is so`, r.what === 'done' && ok(a, z), `${r.what}. ${tell(z, a)} :: ${r.said}`);
       });
     }
-    // There is no control for rooms in the plan itself, so the answer has to be honest about it.
     await step('ask-rooms', s, async () => {
       const was = await now();
-      const r = await say('we need only 2 rooms', 'ask-rooms');
+      const want = was.rooms === 3 ? 2 : 3;
+      const r = await say(`we need ${want === 2 ? 'only ' : ''}${want} rooms`, 'ask-rooms');
       const is = await now();
-      note(`asked for 2 rooms: ${was.rooms} → ${is.rooms} :: ${r.said}`, 900);
-      check('asking for 2 rooms: done, or said plainly that it is not', is.rooms === 2 || !/\b(updated|changed|set|switched)\b/i.test(r.said.split('Trip AI')[1] ?? ''), `${was.rooms} → ${is.rooms} :: ${r.said}`);
+      note(`asked for ${want} rooms: ${was.rooms} → ${is.rooms} :: ${r.said}`, 900);
+      check('a number of rooms can be asked for', is.rooms === want && is.people === was.people, `${was.rooms} → ${is.rooms} :: ${r.said}`);
+      await openTrip(s, `${BASE}/trip/${mine}/stays`, null);
+      await s.getByText(new RegExp(`${want} rooms`)).first().waitFor({ timeout: 40000 }).catch(() => {});
+      const t = await text(s);
+      await shot(s, 'ask-rooms-stays');
+      check('and Stays searches for that many', new RegExp(`${want} rooms`).test(t) || /Nobody has/.test(t), t.slice(0, 500));
+      await openTrip(s, `${BASE}/trip/${mine}/chat`, null);
+      await sleep(1500);
+    });
+    // Times, single rides and part of the group: the group and the journey stay as they are.
+    for (const [i, words] of ['Dinner on day 2 is too early, make it 9', 'take a cab to the beach on day 2', 'only 2 of us going for scuba on day 2, add it at 3 pm', 'thanks!'].entries()) {
+      await step(`ask-quiet-${i + 1}`, s, async () => {
+        const was = await now();
+        const r = await say(words, `ask-quiet-${i + 1}`);
+        const is = await now();
+        note(`asked "${words}" (${r.ms} ms) :: ${r.said}`, 700);
+        check(`"${words}": the group, the journey, the dates and the rooms stay as they were`, r.what === 'done' && JSON.stringify(is) === JSON.stringify(was), `${JSON.stringify(was)} → ${JSON.stringify(is)} :: ${r.said}`);
+      });
+    }
+    // Sent one after another without waiting, as people do: every one of them counts.
+    await step('asks-in-a-row', s, async () => {
+      const was = await now();
+      const three = [`budget is ${was.people + 8}k each`, `we are ${was.people + 2} now`, 'come back by bus'];
+      const all3 = three.map((w) => s.waitForResponse((x) => answersTo(x, w), { timeout: 170000 }));
+      for (const w of three) {
+        await s.getByPlaceholder('Ask, or tell it what to change').fill(w);
+        await s.getByRole('button', { name: 'Send' }).click();
+        await sleep(700);
+      }
+      await shot(s, 'asks-in-a-row-waiting');
+      const t0 = Date.now();
+      await Promise.all(all3);
+      note(`three in a row answered in ${Date.now() - t0} ms`);
+      await sleep(2500);
+      await scrollMainToBottom(s);
+      await shot(s, 'asks-in-a-row');
+      const z = (await all()).trip;
+      const is = await now();
+      const t = await text(s);
+      check('three messages in a row: all three are in the trip', z.budget_per_person === (was.people + 8) * 1000 && is.people === was.people + 2 && is.back === 'bus', `budget ${z.budget_per_person}, ${JSON.stringify(is)}`);
+      check('three messages in a row: nobody is told to ask again', !/Someone changed the plan while I was working/.test(t.slice(t.lastIndexOf(three[0]))), t.slice(-600));
+      check('three messages in a row: it stops thinking at the end', !/Trip AI is thinking/.test(t), t.slice(-300));
+    });
+    await step('ask-place-people-travel', s, async () => {
+      const was = await now();
+      const words = "let's go to Gokarna instead, 5 of us, and by train";
+      const r = await say(words, 'ask-all-three');
+      let is = was;
+      for (const t0 = Date.now(); Date.now() - t0 < 170000; await sleep(4000)) {
+        is = await now();
+        if (/Gokarna/.test(is.place ?? '')) break;
+      }
+      await sleep(3000);
+      await scrollMainToBottom(s);
+      await shot(s, 'ask-all-three-done');
+      note(`place, people and travel at once: ${JSON.stringify(was)} → ${JSON.stringify(is)} :: ${r.said}`, 900);
+      check('place, people and travel in one message: all three are in the new plan', /Gokarna/.test(is.place ?? '') && is.people === 5 && is.there === 'train' && is.back === 'train', `${JSON.stringify(is)} :: ${r.said}`);
+      check('and the dates stay', is.start === was.start && is.end === was.end, `${was.start}–${was.end} → ${is.start}–${is.end}`);
     });
     await step('ask-start-city', s, async () => {
       const a = (await all()).trip;
@@ -2095,6 +2164,7 @@ if (want('asks')) {
       await sleep(3000);
       await scrollMainToBottom(s);
       await shot(s, 'ask-start-city-done');
+      check('it says it is planning from Pune, in plain words', !/plan for from/.test(await text(s)));
       note(`from Pune: ${z.start_city} → ${z.destination}, ${z.start_date} to ${z.end_date}, ${z.travellers} people :: ${r.said}`, 700);
       check('starting from another city plans it again from there', /Pune/.test(z.start_city ?? '') && z.plan.getting_there.some((o) => /Pune/i.test(JSON.stringify(o))), `${z.start_city} :: ${JSON.stringify(z.plan.getting_there.slice(0, 2)).slice(0, 300)}`);
       check('and keeps the place, the people and the dates', z.destination === a.destination && z.travellers === a.travellers && z.start_date === a.start_date && z.end_date === a.end_date, `${a.destination} ${a.travellers} ${a.start_date}–${a.end_date} → ${z.destination} ${z.travellers} ${z.start_date}–${z.end_date}`);
@@ -2108,7 +2178,10 @@ if (want('asks')) {
       await sleep(700);
       await btn(s, 'Delete trip').click();
       await sleep(3000);
-      check('asks: the trip is gone from My trips', !/Goa/.test((await s.goto(`${BASE}/trips`), await sleep(2500), await text(s))));
+      check('asks: the trip is really gone', (await whole('trips', 'id')).length === 0);
+      await s.goto(`${BASE}/trips`);
+      await sleep(2500);
+      await shot(s, 'asks-gone');
     });
   }
   await S.browser.close();

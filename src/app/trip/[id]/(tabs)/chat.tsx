@@ -59,8 +59,12 @@ function ChatScreen() {
   const [aiPick, setAi] = useState<boolean | null>(params.ai === '1' || !!params.q ? true : null);
   const ai = aiPick ?? members.length <= 1;
   const [priv, setPriv] = useState(false);
-  const [thinking, setThinking] = useState(false);
-  const [slow, setSlow] = useState(false);
+  // What Trip AI still has to answer, oldest first, each with the newest answer there was when it was asked.
+  const [open, setOpen] = useState<{ id: string; q: string; after?: string }[]>([]);
+  const lastAnswer = [...messages].reverse().find((m) => m.kind === 'ai');
+  // An answer can show up in the chat a moment before its request finishes: from then on it isn't thinking any more.
+  const thinking = open.length > 1 || (open.length === 1 && !(lastAnswer && lastAnswer.id !== open[0].after && lastAnswer.payload?.asked === open[0].q.slice(0, 200)));
+  const [slowFor, setSlowFor] = useState<string | null>(null);
   // The last question Trip AI couldn't answer, so it can be asked again without retyping.
   const [failed, setFailed] = useState<{ q: string; priv: boolean; msg: string; replan?: { r: Replan; mid?: string } } | null>(null);
   // A new place asked for in chat: the trip is being planned again.
@@ -69,6 +73,8 @@ function ChatScreen() {
   const [handOver, setHandOver] = useState<string | null>(null);
   // Your messages go out one after another, so they arrive in the order you wrote them.
   const line = useRef<Promise<unknown>>(Promise.resolve());
+  // The ones for Trip AI are then answered one after another too.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
   // One that couldn't be sent: sent again, it keeps its id, so it can't end up in the chat twice.
   const unsent = useRef<{ id: string; body: string } | null>(null);
   // "Wrong?" on an AI answer opens a short report.
@@ -103,14 +109,6 @@ function ChatScreen() {
   const asked = useRef<string | null>(null);
 
 
-  // Stop the thinking indicator when the AI's reply lands.
-  const [seenCount, setSeenCount] = useState(messages.length);
-  if (messages.length !== seenCount) {
-    setSeenCount(messages.length);
-    const newest = messages[messages.length - 1];
-    if (thinking && newest && (newest.kind === 'ai' || newest.kind === 'proposal' || newest.kind === 'action')) setThinking(false);
-  }
-
   useEffect(() => {
     const t = setTimeout(() => {
       if (atEnd.current) scroll.current?.scrollToEnd({ animated: true });
@@ -120,44 +118,56 @@ function ChatScreen() {
   }, [messages.length, thinking, failed]);
 
   // The free AI sometimes needs a minute when it's busy; say so instead of spinning silently.
+  const onIt = thinking ? open[0].id : null;
   useEffect(() => {
-    if (!thinking) return;
-    const t = setTimeout(() => setSlow(true), 20_000);
+    if (!onIt) return;
+    const t = setTimeout(() => setSlowFor(onIt), 20_000);
     return () => clearTimeout(t);
-  }, [thinking]);
+  }, [onIt]);
 
   const theme = themeOf(trip.theme);
 
   const replan = (r: Replan, mid?: string) => {
+    const where = r.destination ? `for ${r.destination}` : `from ${r.start_city}`;
     setFailed(null);
-    setReplanning(r.destination ?? `from ${r.start_city}`);
-    replanTrip(trip.id, r, mid)
+    setReplanning(where);
+    return replanTrip(trip.id, r, mid)
       .then(() => {
         refresh();
         haptic.success();
-        toast(`New plan for ${r.destination ?? 'the trip'} is ready`);
+        toast(`New plan ${where} is ready`);
       })
       .catch((e) => setFailed({ q: '', priv: false, msg: (e as Error).message, replan: { r, mid } }))
       .finally(() => setReplanning(null));
   };
 
-  const ask = (q: string, isPriv: boolean) => {
+  /** Shows that Trip AI is on it, until the id this gives back is cleared. */
+  const wait = (q: string) => {
+    const id = newId();
+    setOpen((o) => [...o, { id, q, after: lastAnswer?.id }]);
+    return id;
+  };
+  const clear = (id: string) => setOpen((o) => o.filter((x) => x.id !== id));
+
+  const ask = (q: string, isPriv: boolean, id = wait(q)) => {
     setFailed(null);
     setHandOver(null);
-    setSlow(false);
-    setThinking(true);
-    askTrip(trip.id, q, isPriv)
-      .then((out) => {
+    // One at a time, in the order they were sent: two at once would both change the plan as it was, and one would be lost.
+    queue.current = queue.current.then(async () => {
+      let again: Replan | null | undefined;
+      try {
+        const out = await askTrip(trip.id, q, isPriv);
         refresh();
-        setThinking(false);
         if (out.landing === 'applied') haptic.applied();
         else if (out.landing === 'suggested' || out.landing === 'conflict') haptic.warning();
-        if (out.replan) replan(out.replan);
-      })
-      .catch((e) => {
-        setThinking(false);
+        again = out.replan;
+      } catch (e) {
         setFailed({ q, priv: isPriv, msg: (e as Error).message });
-      });
+      }
+      clear(id);
+      // The next message is about the new plan, so it waits for it.
+      if (again) await replan(again);
+    });
   };
 
   // One-tap questions and changes, so nobody has to type the common ones.
@@ -188,9 +198,9 @@ function ChatScreen() {
     if (!typed) setText('');
     setFailed(null);
     setHandOver(null);
+    const q = body.replace(/^@trip\s*/i, '');
+    const waiting = isAi ? wait(q) : undefined;
     if (isAi) {
-      setSlow(false);
-      setThinking(true);
       // The keyboard steps aside, so there's room for the answer.
       if (isTouch()) (box.current as { blur?: () => void } | null)?.blur?.();
     }
@@ -201,7 +211,7 @@ function ChatScreen() {
     } catch (e) {
       if (dropMessage(id)) {
         unsent.current = { id, body };
-        if (isAi) setThinking(false);
+        if (waiting) clear(waiting);
         // Back in the box, so nothing you wrote is lost.
         if (!typed) setText((t) => (t.trim() ? `${body} ${t}` : body));
         toast((e as Error).message);
@@ -209,7 +219,7 @@ function ChatScreen() {
       }
     }
     track('chat_sent', { ai: isAi, private: isPriv });
-    if (isAi) ask(body.replace(/^@trip\s*/i, ''), isPriv);
+    if (isAi) ask(q, isPriv, waiting);
     else if (LOOKS_LIKE_CHANGE.test(body)) setHandOver(body);
   };
   useEffect(() => {
@@ -255,8 +265,10 @@ function ChatScreen() {
     setBusyId(m.id);
     try {
       const out = await applySuggestion(m.id);
-      if (out.replan) {
-        replan(out.replan, out.message_id);
+      const again = out.replan;
+      if (again) {
+        // Anything asked meanwhile is about the new plan, so it waits its turn too.
+        queue.current = queue.current.then(() => replan(again, out.message_id));
         return;
       }
       await refresh();
@@ -398,7 +410,7 @@ function ChatScreen() {
           <Row gap={8} style={{ alignSelf: 'flex-start', maxWidth: '88%', backgroundColor: c.ai, borderRadius: 10, paddingVertical: 9, paddingHorizontal: 12 }}>
             <ActivityIndicator size="small" color={c.aiIcon} />
             <T v="caption" c="textSecondary" style={{ flexShrink: 1 }}>
-              {`Making a new plan for ${replanning}: days, ways to travel and stays. This takes up to a minute.`}
+              {`Making a new plan ${replanning}: days, ways to travel and stays. This takes up to a minute.`}
             </T>
           </Row>
         ) : null}
@@ -406,7 +418,7 @@ function ChatScreen() {
           <Row gap={8} style={{ alignSelf: 'flex-start', maxWidth: '88%', backgroundColor: c.ai, borderRadius: 10, paddingVertical: 9, paddingHorizontal: 12 }}>
             <ActivityIndicator size="small" color={c.aiIcon} />
             <T v="caption" c="textSecondary" style={{ flexShrink: 1 }}>
-              {slow ? 'Still working on it. The free AI is busy right now, so this can take a minute.' : 'Trip AI is thinking…'}
+              {slowFor === onIt ? 'Still working on it. The free AI is busy right now, so this can take a minute.' : 'Trip AI is thinking…'}
             </T>
           </Row>
         ) : failed ? (
