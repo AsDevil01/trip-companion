@@ -326,7 +326,7 @@ export default function Home() {
         <View style={{ backgroundColor: ground, paddingHorizontal: gutter, paddingTop: 2, paddingBottom: 92 + insets.bottom, alignItems: 'center' }}>
           <View ref={end as never} />
           <T v="caption" c="#B6C3DC" center>
-            Photos from Wikipedia. Prices are estimates until you book.
+            Photos from Wikipedia. Costs get exact as you book.
           </T>
           <Pressable accessibilityRole="link" onPress={() => router.push('/about')} style={[{ paddingVertical: 10, paddingHorizontal: 12 }, pointer]}>
             <T v="caption" c="#E6ECF7" style={{ fontFamily: 'Anek_600' }}>

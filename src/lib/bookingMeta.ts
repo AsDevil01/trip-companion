@@ -1,7 +1,10 @@
 import type { IconName } from '@/components/Icon';
 import type { StatusKind } from '@/components/ui';
 
-import type { Booking, BookingKind, ItemKind, TravelMode } from './types';
+import type { Booking, BookingKind, ItemKind, TravelMode, TravelOption, TripPlan } from './types';
+import { plainRide } from './ways';
+
+export const TRAVEL_KINDS: BookingKind[] = ['bus', 'train', 'flight', 'cab', 'drive'];
 
 export const kindIcon: Record<BookingKind | TravelMode, IconName> = {
   bus: 'bus',
@@ -24,8 +27,28 @@ export const itemIcon: Record<ItemKind, IconName> = {
   free: 'clock',
 };
 
-/** "Stay · Zostel Gokarna", or the hotel that was really booked for it. */
-export const bookingTitle = (b: Booking): string => ((b.status === 'booked' || b.details?.old) && b.details?.hotel?.name ? `Stay · ${b.details.hotel.name}` : b.title);
+/**
+ * What a booking is called on screen: the hotel that was booked, the operator on the ticket, or the kind of ride
+ * ("Getting there · AC sleeper bus") or stay ("Stay · Homestay, Madikeri"). The plan's own name for a bus, a flight or a
+ * hotel is a guess, so it is never shown.
+ */
+export function bookingTitle(b: Booking, plan?: TripPlan | null): string {
+  if ((b.status === 'booked' || b.details?.old) && b.details?.hotel?.name) return `Stay · ${b.details.hotel.name}`;
+  const cut = b.title.indexOf(' · ');
+  const name = b.title.slice(cut + 3);
+  if (cut > 0 && b.kind === 'stay' && b.status === 'to_book' && !(b.details?.option && 'id' in b.details.option)) {
+    // The plan only knows the kind of stay that fits; the hotel is for the group to choose.
+    const s = plan?.stays?.find((x) => x.name === name);
+    if (s) return `${b.title.slice(0, cut)} · ${[s.kind.charAt(0).toUpperCase() + s.kind.slice(1), s.area.replace(/^(near|in|at) /i, (w) => w.toLowerCase())].filter(Boolean).join(', ')}`;
+  }
+  if (cut < 0 || !TRAVEL_KINDS.includes(b.kind)) return b.title;
+  const operator = b.status === 'booked' || b.details?.old ? b.details?.ticket?.operator?.trim() : '';
+  if (operator) return `${b.title.slice(0, cut)} · ${operator}`;
+  const picked = b.details?.option && 'depart' in b.details.option ? (b.details.option as TravelOption) : null;
+  const o = picked ?? [...(plan?.getting_there ?? []), ...(plan?.getting_back ?? [])].find((x) => x.title === name);
+  // Real trains carry their number.
+  return plainRide(b.title, o ?? { mode: b.kind as TravelMode, title: name, depart: '', rail: /\(\d{5}\)/.test(name) || undefined });
+}
 
 export function bookingStatus(b: Booking, nameOf: (id?: string | null) => string): { kind: StatusKind; label: string } {
   // Booked for the plan before this one: still a real booking, just not part of the trip now.
@@ -45,4 +68,3 @@ export function bookingStatus(b: Booking, nameOf: (id?: string | null) => string
   return { kind: 'toBook', label: 'To book, nobody yet' };
 }
 
-export const TRAVEL_KINDS: BookingKind[] = ['bus', 'train', 'flight', 'cab', 'drive'];

@@ -211,7 +211,7 @@ export default function Packing() {
         </Pressable>
         <Pressable accessibilityRole={b || (showWho && canPick) ? 'button' : undefined} style={{ flex: 1, gap: 2 }} disabled={!b && !(showWho && canPick)} onPress={() => (b ? router.push(`/trip/${trip.id}/booking/${b.id}`) : setPick(it))}>
           <T v="body" style={{ textDecorationLine: packed && !theirs ? 'line-through' : 'none', opacity: packed && !theirs ? 0.55 : 1 }}>
-            {b ? bookingTitle(b).replace(' · ', ': ') : it.title.replace(/^Ticket: /, '')}
+            {b ? bookingTitle(b, trip?.plan).replace(' · ', ': ') : it.title.replace(/^Ticket: /, '')}
           </T>
           {sub ? (
             <T v="label" c={(b && b.status !== 'booked') || (it.shared && showWho && !it.bring_by) ? 'sunText' : 'textSecondary'}>

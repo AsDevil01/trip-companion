@@ -12,7 +12,7 @@ import { track } from '@/lib/analytics';
 import { bookingTitle, itemIcon, kindIcon, TRAVEL_KINDS } from '@/lib/bookingMeta';
 import { tripWeather, weatherLabel, type DayWeather } from '@/lib/extras';
 import { addDays, compactRange, day, inr, isoDay, placeName } from '@/lib/format';
-import { inBy, partOfDay, phaseOf, rides, ticketLine } from '@/lib/journey';
+import { atTime, inBy, partOfDay, phaseOf, rides, ticketLine } from '@/lib/journey';
 import { mapsSearch } from '@/lib/partners';
 import { legMinutes, stopPoints } from '@/lib/route';
 import { clockText, greeting, inText, itemMinutes, nextIndex, shiftRest } from '@/lib/today';
@@ -411,7 +411,7 @@ export default function Today() {
                   <Row gap={8}>
                     <Icon name={kindIcon[b.kind]} size={16} color={c.text} />
                     <T v="bodyStrong" style={{ flex: 1 }}>
-                      {bookingTitle(b).replace(' · ', ': ')}
+                      {bookingTitle(b, trip.plan).replace(' · ', ': ')}
                     </T>
                   </Row>
                   {tk ? (
@@ -450,7 +450,7 @@ function RideCard({ ride, leaving, now, city, onOpen, onLate }: { ride: Ride; le
   const more = booked ? 'ticket' : leaving && onLate ? 'late' : null;
   return (
     <View style={{ backgroundColor: c.hero, borderRadius: 10, padding: 20, gap: 10, ...({ boxShadow: c.heroShadow } as object) }}>
-      <Eyebrow c="sun">{leaving ? (ride.time ? `Leaves at ${ride.time}` : 'Leaves today') : `Gets in at ${inBy(ride, now) ?? 'its own time'}`}</Eyebrow>
+      <Eyebrow c="sun">{leaving ? (ride.time ? `Leaves ${atTime(ride)}` : 'Leaves today') : `Gets in at ${inBy(ride, now) ?? 'its own time'}`}</Eyebrow>
       <Row gap={10} center={false}>
         <Icon name={kindIcon[ride.kind]} size={22} color={c.heroSub} />
         <T v="display" c="heroText" style={{ flex: 1, fontSize: 26, lineHeight: 31 }}>

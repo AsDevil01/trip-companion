@@ -26,6 +26,7 @@ const note = (s, max = 500) => {
 
 const tokens = {}; // trip id -> invite token
 let lastHotels = null;
+let lastGeo = null;
 
 async function newUser(type, device, label, extra = {}) {
   const browser = await type.launch();
@@ -75,6 +76,7 @@ function watch(page, label) {
       }
       report.calls.push({ who: label, fn, action: body?.action, status: r.status(), ms: Math.round(t.responseEnd > 0 ? t.responseEnd : -1), error: json?.message });
       if (fn === 'hotels' && body?.action === 'search' && json?.hotels) lastHotels = json;
+      if (fn === 'geocode' && json?.points) lastGeo = json;
     }
     if (u.includes('/rest/v1/trips') && req.method() === 'GET' && r.status() === 200) {
       try {
@@ -613,8 +615,8 @@ if (want('plan')) {
 if (tripId && want('look')) {
   await step('timeline', p, async () => {
     await openTab(p, 'Timeline');
-    await sleep(1500);
-    day1Arrives = /\b\d{1,2}:\d{2}\s?AM\s*\n\s*Arriv/i.test(await text(p));
+    await sleep(2500);
+    day1Arrives = /\b\d{1,2}:\d{2}\s*AM\s*Arriv/i.test(await text(p));
     note(`day 1 opens with a morning arrival: ${day1Arrives}`);
     await images(p, 'timeline');
     await scrollShots(p, 'timeline-day1', 3);
@@ -623,16 +625,26 @@ if (tripId && want('look')) {
     check('timeline has a chip per day', n >= 2, n);
     if (n >= 2) {
       await chips.nth(1).click();
-      await sleep(1500);
+      await sleep(2500);
       await images(p, 'timeline-day2');
-      await scrollShots(p, 'timeline-day2', 3);
+      const t2 = await text(p);
+      check('the day says when the sun is up there', /Daylight \d{1,2}:\d\d AM to \d{1,2}:\d\d PM/.test(t2), t2.slice(0, 300));
+      check('the day shows its sunset', (await p.getByLabel(/^Sunset \d/).count()) === 1);
+      check('roads or walks between stops are given', /\d+ km, about \d|\d+ min walk/.test(t2), t2.slice(0, 900));
+      await scrollShots(p, 'timeline-day2', 5);
       const broken = await p.evaluate(() =>
         [...document.querySelectorAll('[dir=auto]')]
-          .filter((e) => e.clientWidth && /^\d{1,2}:\d\d\s?[AP]M$/.test(e.textContent.trim()))
-          .filter((e) => e.getBoundingClientRect().height > parseFloat(getComputedStyle(e).lineHeight) * 1.5 || e.scrollWidth > e.clientWidth)
+          .filter((e) => e.clientWidth && /^\d{1,2}:\d\d$/.test(e.textContent.trim()))
+          .filter((e) => e.getBoundingClientRect().height > parseFloat(getComputedStyle(e).lineHeight) * 1.5 || e.scrollWidth > e.clientWidth + 1)
           .map((e) => e.textContent),
       );
       check('every time stays on one line', broken.length === 0, broken.join(', '));
+      const seams = await p.evaluate(() => {
+        // Stretches of sky must meet: a gap between two would show as a line.
+        const all = [...document.querySelectorAll('[data-turn] > div')].map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0);
+        return all.slice(1).filter((r, i) => r.top - all[i].bottom > 0.02).length;
+      });
+      check('the sky has no gaps', seams === 0, seams);
       const items = p.locator('[role="button"]').filter({ hasText: /\d{1,2}:\d{2}\s?(AM|PM)/ });
       if ((await items.count()) > 1) {
         await items.nth(1).click();
@@ -641,6 +653,37 @@ if (tripId && want('look')) {
         await p.getByRole('button', { name: 'Close' }).first().click().catch(() => p.keyboard.press('Escape'));
         await sleep(600);
       }
+      // A swipe turns to the next day, and the other way back; a scroll doesn't.
+      const swipe = async (x0, y0, x1, y1) => {
+        const cdp = await p.context().newCDPSession(p);
+        const pt = (x, y) => [{ x, y, id: 1 }];
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pt(x0, y0) });
+        for (let i = 1; i <= 6; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pt(x0 + ((x1 - x0) * i) / 6, y0 + ((y1 - y0) * i) / 6) });
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await sleep(1400);
+      };
+      const openDay = () => p.getByRole('button', { name: /^Day \d+, /, pressed: true }).first().getAttribute('aria-label').catch(() => '');
+      const at = await openDay();
+      await swipe(330, 480, 90, 492);
+      const after = await openDay();
+      if (n > 2) check('a swipe opens the next day', /^Day 3/.test(after), `${at} → ${after}`);
+      await swipe(90, 480, 330, 490);
+      check('and a swipe back the day before', /^Day 2/.test(await openDay()), await openDay());
+      await swipe(200, 600, 214, 300);
+      check('scrolling down does not turn the day', /^Day 2/.test(await openDay()), await openDay());
+      if (n > 2) {
+        await p.getByRole('button', { name: /^Next: day 3/ }).click();
+        await sleep(1500);
+        check('the foot of a day leads to the next one, from its top', /^Day 3/.test(await openDay()) && (await p.getByRole('button', { name: /^Day 1, / }).first().boundingBox())?.y > 60, await openDay());
+        await shot(p, 'timeline-day3');
+      }
+      const onMap = p.getByRole('link', { name: 'See it on the map' });
+      if (await onMap.count()) {
+        const day = (/^Day (\d)/.exec(await openDay()) ?? [])[1];
+        await onMap.first().click();
+        await sleep(3000);
+        check('the day opens on the map', (await p.getByRole('button', { name: new RegExp(`^Day ${day}, `), pressed: true }).locator('visible=true').count()) > 0, p.url());
+      } else note('no stop of the last day is on the map');
     }
   });
 
@@ -648,7 +691,10 @@ if (tripId && want('look')) {
     await openTab(p, 'Bookings');
     await shot(p, 'bookings');
     const t = await text(p);
-    check('bookings include getting there, stay and getting back', /Getting there/i.test(t) && /\bStay\b/i.test(t) && /Getting back/i.test(t), t.slice(0, 500));
+    const tickets = await p.getByRole('button', { name: /^(Getting there|Stay|Getting back)\b/ }).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
+    check('bookings include getting there, stay and getting back', ['Getting there', 'Stay', 'Getting back'].every((x) => tickets.some((l) => l.startsWith(x))), tickets.join(' | '));
+    check('blank tickets say what kind of ride and what it usually costs', /₹[\d,]+–[\d,]+ each|₹[\d,]+ each/.test(t), t.slice(0, 500));
+    await scrollShots(p, 'bookings-all', 3);
   });
 }
 
@@ -661,42 +707,33 @@ if (tripId && want('travel')) {
     const before = each(await text(p));
     await openBooking(p, /^Getting there/);
     await scrollShots(p, 'booking-there', 5);
-    // Another option picked by hand: the list and the cost per person follow it.
-    const cards = p.getByRole('button').filter({ hasText: /each/ }).filter({ hasText: /Check|estimate|RailCore/ });
-    const seen = await cards.evaluateAll((els) => els.map((e) => ({ name: e.innerText.split('\n')[0].trim(), cost: Number((/₹([\d,]+)\s*each/.exec(e.innerText.replace(/\n/g, ' '))?.[1] ?? '0').replace(/,/g, '')), mine: /Your pick/.test(e.innerText) })));
+    // Another kind of ride picked by hand: the ticket and the cost per person follow it.
+    const cards = p.getByRole('button', { name: /₹[\d,]+(–[\d,]+)? each/ });
+    const seen = await cards.evaluateAll((els) => els.map((e) => ({ name: e.getAttribute('aria-label'), mine: e.getAttribute('aria-pressed') === 'true' })).map((x) => ({ ...x, title: x.name.split(', ₹')[0], low: Number((/₹([\d,]+)/.exec(x.name)?.[1] ?? '0').replace(/,/g, '')) })));
+    note(`ways there: ${seen.map((x) => x.name).join(' | ')}`);
+    check('several ways to get there are offered', seen.length >= 3, seen.length);
+    const guessed = seen.filter((x) => /KSRTC|VRL|SRS|Orange|IndiGo|Air India|Akasa|SpiceJet|IntrCity|Zingbus|NueGo/i.test(x.name) && !/\(\d{5}\)/.test(x.name));
+    check('no guessed bus company or airline is named', guessed.length === 0, guessed.map((x) => x.name).join(' | '));
     const mine = seen.find((x) => x.mine);
-    const other = seen.find((x) => !x.mine && mine && x.name !== mine.name && x.cost !== mine.cost);
+    const other = seen.filter((x) => !x.mine && mine && Math.abs(x.low - mine.low) >= 200).sort((x, y) => Math.abs(y.low - mine.low) - Math.abs(x.low - mine.low))[0];
     if (mine && other) {
-      await cards.filter({ hasText: other.name }).first().click();
+      await cards.filter({ has: p.locator(':scope') }).nth(seen.indexOf(other)).click();
       await sleep(1500);
       await openTrip(p, `${BASE}/trip/${tripId}/bookings`, null);
       await sleep(1500);
       const lt = await text(p);
       await shot(p, 'picked-by-hand');
-      check('the list names the bus picked by hand', lt.includes(other.name), `${other.name} | ${lt.slice(0, 300)}`);
-      check('the cost per person follows the pick', Math.abs(each(lt) - before - (other.cost - mine.cost)) <= 1, `${before} → ${each(lt)}, bus ${mine.cost} → ${other.cost}`);
+      check('the ticket names the ride picked by hand', lt.includes(other.title.split(' + ')[0]), `${other.title} | ${lt.slice(0, 300)}`);
+      check('the cost per person follows the pick', other.low > mine.low ? each(lt) > before : each(lt) < before, `${before} → ${each(lt)}, ride from ₹${mine.low} → ₹${other.low}`);
       await openBooking(p, /^Getting there/);
       await sleep(1200);
-      await cards.filter({ hasText: mine.name }).first().click();
+      await cards.nth(seen.indexOf(mine)).click();
       await sleep(1500);
     } else note(`picking by hand not tried: ${JSON.stringify(seen).slice(0, 300)}`);
     const bt = await text(p);
-    const when = /(Mon|Tue|Wed|Thu|Fri|Sat|Sun),? (\d{1,2}) Feb,? (\d{1,2}:\d{2}\s?(AM|PM))/.exec(bt);
+    const when = /(Mon|Tue|Wed|Thu|Fri|Sat|Sun),? (\d{1,2}) Feb,? (?:around )?(\d{1,2}:\d{2}\s?(AM|PM))/.exec(bt);
     note(`getting there shows: ${when ? when[0] : 'no date'}`);
     if (day1Arrives && when && /PM/.test(when[3])) check('overnight bus shows the evening before day 1', when[2] === '11', when[0]);
-    const options = p.locator('text=each');
-    const shown = await options.count();
-    note(`getting-there options shown: ${shown}`);
-    check('several ways to get there are offered', shown >= 3, `${shown}`);
-    const more = p.getByRole('button', { name: 'Show more ways to go' });
-    if (await more.count()) {
-      await more.click();
-      await p.waitForFunction((n) => (document.body.innerText.match(/\beach\b/g) || []).length > n, shown, { timeout: 90000 }).catch(() => {});
-      const after = await options.count();
-      note(`after "Show more ways to go": ${after}`);
-      check('Show more ways to go adds options', after > shown, `${shown} → ${after}`);
-      await shot(p, 'more-ways');
-    } else note('no "Show more ways to go" button (list already full)');
     const book = p.getByRole('button', { name: /^Book on / }).first();
     if (await book.count()) {
       // Remember the address the app asks to open: partner sites often refuse a test browser in a
@@ -796,34 +833,18 @@ if (tripId && want('stay')) {
   let hotelsOn = false;
   await step('stays-search', p, async () => {
     await openTrip(p, `${BASE}/trip/${tripId}/bookings`, null);
-    await openBooking(p, /^Stay ·/);
+    await openBooking(p, /^Stay\b/);
     await sleep(2500); // the app asks once whether live hotel search works
     await shot(p, 'stay-booking');
     const bt = await text(p);
     check('stay shows check-in to check-out', /\w{3} \d{1,2} \w{3} to \w{3} \d{1,2} \w{3}/.test(bt), bt.slice(0, 400));
-    const [pop] = await Promise.all([p.context().waitForEvent('page', { timeout: 8000 }).catch(() => null), btn(p, 'Book on Booking.com').click()]);
-    const u = pop ? decodeURIComponent(pop.url()) : '';
-    const ci = /checkin=(\d{4}-\d{2}-\d{2})/.exec(u)?.[1];
-    const co = /checkout=(\d{4}-\d{2}-\d{2})/.exec(u)?.[1];
-    check('Booking.com gets check-in before check-out', !!ci && !!co && ci < co, u.slice(0, 240));
-    if (pop) await pop.close();
     const see = p.getByRole('button', { name: 'See hotels with photos' });
     hotelsOn = (await see.count()) > 0;
     note(`live hotel search: ${hotelsOn ? 'on' : 'off (no accepted hotel key)'}`);
-    if (!hotelsOn) {
-      check('stay shows the AI picks to compare', /AI picks to compare/.test(bt), bt.slice(0, 300));
-      check('stay booking has no hotel error', !/Couldn.t load hotels|switched on/i.test(bt));
-      // The stays page opened directly (a shared link or a reload) also works.
-      await openTrip(p, `${BASE}/trip/${tripId}/stays`, null);
-      await p.waitForFunction(() => /Compare prices and book|places? with rooms/.test(document.body.innerText), null, { timeout: 30000 });
-      await sleep(1500);
-      await shot(p, 'stays-off');
-      const t = await text(p);
-      check('stays page shows the AI picks and booking sites', /Stays the AI picked/.test(t) && /Open Booking\.com/.test(t), t.slice(0, 300));
-      check('stays page has no hotel error', !/Couldn.t load hotels|switched on|Try again/i.test(t));
-      return;
-    }
-    await p.getByRole('button', { name: 'See hotels with photos' }).click();
+    check('hotel search is on', hotelsOn, bt.slice(0, 300));
+    if (!hotelsOn) return;
+    check('no hotel is named before the group has looked', !/₹[\d,]+ a room a night/.test(bt), bt.slice(0, 400));
+    await see.click();
     const t0 = Date.now();
     await p.waitForFunction(() => /places? with rooms|No rooms match|No rooms around|Couldn’t load hotels|Couldn't load hotels|isn’t switched on|isn't switched on/.test(document.body.innerText), null, { timeout: 60000 });
     check('hotels load within 20s', Date.now() - t0 < 20000, `${Date.now() - t0} ms`);
@@ -834,6 +855,7 @@ if (tripId && want('stay')) {
     const m = /(\d+) places? with rooms/.exec(t);
     check('at least 8 hotels', m && Number(m[1]) >= 8, m ? m[1] : t.slice(0, 300));
     check('hotel photos load', img.loaded >= 3, JSON.stringify(img).slice(0, 300));
+    check('prices are called guide prices, not live ones', /Guide prices/.test(t) && !/Live prices|test/i.test(t), t.slice(0, 400));
     await scrollShots(p, 'stays', 5);
     if (m) {
       await byText(p, 'Lowest price').click();
@@ -844,179 +866,87 @@ if (tripId && want('stay')) {
       await shot(p, 'stays-free-cancel');
       await byText(p, 'Free cancellation').click();
       await byText(p, 'Top picks').click();
+      await sleep(800);
     }
   });
 
   if (hotelsOn) {
-    await step('hotel-and-room', p, async () => {
-      const h = lastHotels?.hotels?.[0];
-      if (!h) throw new Error('no hotels to open');
-      await p.getByRole('button', { name: h.name, exact: true }).first().click();
+    await step('hotel-shortlist', p, async () => {
+      const hearts = p.getByRole('button', { name: /^Shortlist / });
+      note(`hearts: ${await hearts.count()}, first: ${await hearts.first().getAttribute('aria-label').catch(() => '')}`);
+      check('hotels can be put aside for the group', (await hearts.count()) >= 2);
+      // Each one put aside leaves the list of empty hearts, so the first is always the next hotel.
+      await hearts.first().click();
+      await sleep(1500);
+      await hearts.first().click();
+      await sleep(1500);
+      check('two hearts are filled', (await p.getByRole('button', { name: /^Take .+ off the shortlist/ }).count()) === 2);
+      await shot(p, 'stays-hearts');
+      await openTrip(p, `${BASE}/trip/${tripId}/bookings`, null);
+      await sleep(2000);
+      await shot(p, 'bookings-shortlist');
+      check('the blank tag offers the ones put aside', (await p.getByText('Choose one', { exact: true }).count()) > 0, (await text(p)).slice(0, 500));
+      await openBooking(p, /^Stay\b/);
+      await sleep(1500);
+      await scrollShots(p, 'stay-shortlist', 3);
+      const t = await text(p);
+      check('both are on the stay’s own page, with a vote', (t.match(/Make it our pick/g) ?? []).length === 2 && /Let the group vote on these 2/.test(t), t.slice(0, 700));
+    });
+
+    await step('hotel-and-book', p, async () => {
+      await p.getByRole('button', { name: /^Open / }).first().click();
       await p.getByText('Rooms for your dates', { exact: true }).waitFor({ timeout: 20000 });
-      await p.getByRole('button', { name: 'Choose' }).first().waitFor({ timeout: 45000 });
+      await p.getByText(/a night, ₹[\d,]+ in all/).first().waitFor({ timeout: 45000 }).catch(() => {});
       await sleep(2000);
       await images(p, 'hotel');
       await scrollShots(p, 'hotel', 5);
-      await p.getByRole('button', { name: 'Choose' }).first().click();
-      await p.getByText('Book this stay').waitFor();
-      await sleep(1000);
-      await shot(p, 'checkout');
-    });
-
-    await step('pay-with-test-card', p, async () => {
-      await p.locator('xpath=//div[normalize-space(.)="Last name"]/following::input[1]').first().fill('Tester');
-      await p.getByPlaceholder('you@example.com').fill('qa.tester@example.com');
-      await p.getByPlaceholder('+91 98765 43210').fill('+91 90000 00000');
-      await shot(p, 'checkout-filled');
-      await btn(p, 'Continue to payment').click();
-      await p.getByText('Pay and confirm').waitFor({ timeout: 45000 });
-      await sleep(6000);
-      await scrollShots(p, 'payment-form', 3);
-      const lay = await p.evaluate(() => {
-        const box = document.querySelector('#tc-payment');
-        if (!box) return null;
-        const w = box.getBoundingClientRect().width;
-        const frames = [...box.querySelectorAll('iframe')].map((f) => Math.round(f.getBoundingClientRect().width)).filter((x) => x > 0);
-        const outline = [...box.querySelectorAll('*')].filter((e) => e.tagName !== 'IFRAME').slice(0, 40).map((e) => `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}${typeof e.className === 'string' && e.className ? '.' + e.className.split(' ').slice(0, 2).join('.') : ''}:${Math.round(e.getBoundingClientRect().width)}`);
-        const b = box.querySelector('button');
-        return { w: Math.round(w), frames, outline, button: b ? { text: b.innerText, w: Math.round(b.getBoundingClientRect().width), h: Math.round(b.getBoundingClientRect().height) } : null };
+      const ht = await text(p);
+      check('the hotel page says prices are a guide', /Guide prices/.test(ht) && !/test card|test booking|4242/i.test(ht), ht.slice(0, 500));
+      const pick = btn(p, 'Make it our pick');
+      if (await pick.count()) await pick.click();
+      await sleep(1500);
+      check('the hotel becomes the group’s pick', (await btn(p, 'Make it our pick').count()) === 0, (await text(p)).slice(0, 500));
+      await shot(p, 'hotel-picked');
+      await p.evaluate(() => {
+        if (window.__tcOpened) return;
+        window.__tcOpened = [];
+        const o = window.open.bind(window);
+        window.open = (u, ...a) => { window.__tcOpened.push(String(u)); return o(u, ...a); };
       });
-      note(`payment layout: ${JSON.stringify(lay).slice(0, 1500)}`);
-      check('payment form uses the card width', !!lay && lay.frames.length > 0 && Math.max(...lay.frames) >= lay.w * 0.7, JSON.stringify(lay && { w: lay.w, frames: lay.frames }));
-      check('pay button is full width and tall enough', !!lay?.button && lay.button.w >= lay.w * 0.7 && lay.button.h >= 40, JSON.stringify(lay?.button));
-      // What a person actually sees: every frame on the page and how wide the card fields are inside Stripe's frames.
-      const frameInfo = async (label) => {
-        const host = await p.evaluate(() =>
-          [...document.querySelectorAll('iframe')].map((f) => {
-            const r = f.getBoundingClientRect();
-            const chain = [];
-            for (let e = f.parentElement; e && chain.length < 4; e = e.parentElement) chain.push(`${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}${typeof e.className === 'string' && e.className ? '.' + e.className.split(' ')[0] : ''}:${Math.round(e.getBoundingClientRect().width)}`);
-            return { src: (f.src || '').replace(/[#?].*/, '').slice(-60), name: f.name.slice(0, 30), x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), style: (f.getAttribute('style') || '').slice(0, 260), chain };
-          }),
-        );
-        const inner = [];
-        for (const f of p.frames()) {
-          if (!/stripe/.test(f.url())) continue;
-          const d = await f
-            .evaluate(() => ({
-              vw: window.innerWidth,
-              vh: window.innerHeight,
-              bodyW: document.body?.scrollWidth,
-              bodyH: document.body?.scrollHeight,
-              inputs: [...document.querySelectorAll('input')].filter((i) => i.getBoundingClientRect().width > 0).slice(0, 5).map((i) => `${i.name || i.type}:${Math.round(i.getBoundingClientRect().width)}`),
-              widest: Math.round(Math.max(0, ...[...document.querySelectorAll('div,form')].map((e) => e.getBoundingClientRect().width))),
-              // From the card number field up to the page: where does the width shrink, and why?
-              up: (() => {
-                const out = [];
-                let e = document.querySelector('input[name="number"]') || document.querySelector('input');
-                for (; e && out.length < 22; e = e.parentElement) {
-                  const cs = getComputedStyle(e);
-                  out.push(`${e.tagName.toLowerCase()}${typeof e.className === 'string' && e.className ? '.' + e.className.split(' ').slice(0, 2).join('.') : ''}:${Math.round(e.getBoundingClientRect().width)}[${cs.display}${cs.width.endsWith('px') && e.style.width ? ' w=' + e.style.width : ''}${cs.maxWidth !== 'none' ? ' max=' + cs.maxWidth : ''}${cs.flex !== '0 1 auto' ? ' flex=' + cs.flex : ''}${cs.gridTemplateColumns && cs.gridTemplateColumns !== 'none' ? ' cols=' + cs.gridTemplateColumns.slice(0, 40) : ''}]`);
-                }
-                return out;
-              })(),
-            }))
-            .catch((e) => ({ error: String(e).slice(0, 80) }));
-          inner.push({ url: f.url().replace(/[#?].*/, '').slice(-50), ...d });
-        }
-        note(`payment frames ${label}: ${JSON.stringify({ host, inner })}`, 12000);
-        return inner;
-      };
-      const assets = await p.evaluate(() => [...document.querySelectorAll('link[rel=stylesheet],script[src]')].map((e) => e.href || e.src).filter((u) => u && !u.startsWith(location.origin)));
-      note(`payment assets: ${assets.join(' | ').slice(0, 1200)}`);
-      const inner = await frameInfo('as shown');
-      const card = inner.find((x) => (x.inputs ?? []).some((i) => i.startsWith('number:')));
-      const cardW = card ? Number(card.inputs.find((i) => i.startsWith('number:')).split(':')[1]) : 0;
-      note(`card number field in Chrome's Pixel 7 emulation: ${cardW}px in a ${lay?.w}px form`);
-      if (cardW < 200 && process.env.PAY_DEBUG) {
-        // Find out whether the app's own payment styles cause it.
-        await p.evaluate(() => document.getElementById('tc-pay-css')?.remove());
-        await sleep(2500);
-        await frameInfo('without app styles');
-        await shot(p, 'payment-form-no-app-css');
-        const vp = p.viewportSize();
-        await p.setViewportSize({ width: vp.width - 1, height: vp.height }).catch(() => {});
-        await sleep(2500);
-        await frameInfo('after a resize');
-        await shot(p, 'payment-form-after-resize');
-        await p.setViewportSize(vp).catch(() => {});
+      const [pop] = await Promise.all([p.context().waitForEvent('page', { timeout: 10000 }).catch(() => null), p.getByRole('button', { name: /Book on Booking\.com/ }).first().click()]);
+      const u = decodeURIComponent((await p.evaluate(() => window.__tcOpened.slice(-1)[0] ?? '').catch(() => '')) || pop?.url() || '');
+      note(`booking link: ${u.slice(0, 300)}`);
+      const ci = /checkin=(\d{4}-\d{2}-\d{2})/.exec(u)?.[1];
+      const co = /checkout=(\d{4}-\d{2}-\d{2})/.exec(u)?.[1];
+      check('Booking.com opens on this hotel, with the dates, people and rooms filled in', /booking\.com/.test(u) && !!ci && !!co && ci < co && /group_adults=\d/.test(u) && /no_rooms=\d/.test(u), u.slice(0, 300));
+      if (pop) {
+        await pop.waitForLoadState('domcontentloaded', { timeout: 20000 }).catch(() => {});
+        await sleep(5000);
+        await shot(pop, 'booking-com').catch(() => {});
+        await pop.close();
       }
-      // The same payment form on other phones: Safari on an iPhone, and Chrome at phone size without Chrome's
-      // phone emulation (which shrinks cross-site frames by the screen's pixel ratio).
-      const checkoutUrl = p.url();
-      const state = await p.context().storageState();
-      for (const [label, type, opts] of [
-        ['iPhone Safari', webkit, { ...devices['iPhone 13'] }],
-        ['Chrome phone size', chromium, { viewport: { width: 412, height: 839 }, deviceScaleFactor: 1, hasTouch: true }],
-      ]) {
-        let br;
-        try {
-          br = await type.launch();
-          const ctx = await br.newContext({ ...opts, storageState: state, locale: 'en-IN', timezoneId: 'Asia/Kolkata' });
-          await ctx.route(/posthog\.com/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"status":1}' }));
-          const q = await ctx.newPage();
-          q.setDefaultTimeout(30000);
-          const errs = [];
-          q.on('console', (m) => m.type() === 'error' && errs.push(m.text().slice(0, 160)));
-          q.on('pageerror', (e) => errs.push(String(e).slice(0, 160)));
-          await q.goto(checkoutUrl);
-          await q.getByText('Book this stay').waitFor({ timeout: 30000 });
-          await sleep(1500);
-          await q.locator('xpath=//div[normalize-space(.)="Last name"]/following::input[1]').first().fill('Tester');
-          await q.getByPlaceholder('you@example.com').fill('qa.tester@example.com');
-          await q.getByPlaceholder('+91 98765 43210').fill('+91 90000 00000');
-          await q.getByRole('button', { name: 'Continue to payment' }).click();
-          await q.getByText('Pay and confirm').waitFor({ timeout: 45000 });
-          let sizes = [];
-          for (let i = 0; i < 12 && !sizes.length; i++) {
-            await sleep(2000);
-            for (const f of q.frames()) {
-              if (!/stripe/.test(f.url())) continue;
-              const d = await f.evaluate(() => ({ vw: window.innerWidth, number: Math.round(document.querySelector('input[name="number"]')?.getBoundingClientRect().width ?? 0) })).catch(() => null);
-              if (d && d.number) sizes.push(d);
-            }
-          }
-          const boxW = await q.evaluate(() => Math.round(document.querySelector('#tc-payment')?.getBoundingClientRect().width ?? 0));
-          const frames = await q.evaluate(() => [...document.querySelectorAll('#tc-payment iframe')].map((f) => `${(f.src || '').replace(/[#?].*/, '').slice(-40)} ${Math.round(f.getBoundingClientRect().width)}x${Math.round(f.getBoundingClientRect().height)}`));
-          note(`payment form on ${label}: form ${boxW}px, card frames ${JSON.stringify(sizes)}, frames ${JSON.stringify(frames)}, all frames ${q.frames().length}, errors ${JSON.stringify(errs.slice(0, 6))}`, 3000);
-          await q.evaluate(() => document.querySelector('#tc-payment')?.scrollIntoView({ block: 'start' })).catch(() => {});
-          await sleep(600);
-          await shot(q, `payment-form-${label.replace(/\s+/g, '-').toLowerCase()}`);
-          if (sizes.length || type !== webkit) check(`card number field is wide enough to read on ${label}`, sizes.some((x) => x.number >= 200), JSON.stringify({ boxW, sizes }));
-          else {
-            // The test runner's Safari can't verify Stripe's certificate, so its card form never loads. That is a
-            // fair test of what a person sees when the form can't load: a clear message and Try again.
-            note(`${label}: the payment provider's form can't load in the test runner's Safari (${JSON.stringify(errs.slice(0, 2))})`);
-            const said = await q.getByText('The card form didn’t load', { exact: false }).waitFor({ timeout: 40000 }).then(() => true, () => false);
-            await shot(q, 'payment-form-did-not-load');
-            check('when the card form can’t load, the app says so and offers Try again', said && (await q.getByRole('button', { name: 'Try again' }).count()) > 0);
-          }
-        } catch (e) {
-          note(`payment form on ${label}: ${String(e).slice(0, 200)}`);
-        } finally {
-          await br?.close().catch(() => {});
-        }
-      }
-      const ok = await fillCard(p);
-      check('card form found and filled', ok);
-      await sleep(1000);
-      await scrollMainToBottom(p);
-      await shot(p, 'payment-filled');
-      const pay = p.locator('#tc-payment button, button.lp-submit-button').first();
-      if (await pay.count()) await pay.click();
-      else note('no pay button found');
-      await p.waitForURL(/\/stay\/done/, { timeout: 90000 });
-      await p.waitForFunction(() => /booking confirmed|Booked|didn’t go through|didn't go through/i.test(document.body.innerText), null, { timeout: 90000 });
-      await sleep(2000);
-      await shot(p, 'stay-done');
-      check('stay booking confirmed', /booking confirmed|Booked/i.test(await text(p)), (await text(p)).slice(0, 300));
-      const hotel = /([^\n]+)\s*\n+\s*Test booking confirmed/.exec(await text(p))?.[1]?.trim();
-      await btn(p, 'Back to the trip').click();
+      await p.bringToFront();
+      // Back from the booking site: the app asks whether it went through.
+      await p.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('focus')); });
+      const asked = await p.getByText(/Did you book it/).first().waitFor({ timeout: 8000 }).then(() => true, () => false);
+      check('back in the app, it asks whether you booked', asked, (await text(p)).slice(-500));
+      await shot(p, 'did-you-book-hotel');
+      if (asked) await btn(p, "Yes, it's booked").click();
+      else await btn(p, "We've booked it").click();
+      await sleep(800);
+      await p.getByLabel('Total paid (₹)').fill('16154');
+      await shot(p, 'hotel-booked-form');
+      await btn(p, 'Save').click();
+      await p.waitForURL(/\/bookings/, { timeout: 20000 }).catch(() => {});
       await sleep(2500);
       await shot(p, 'bookings-after-stay');
-      check('the list names the hotel that was booked', !!hotel && (await text(p)).includes(hotel), `${hotel} | ${(await text(p)).slice(0, 400)}`);
+      const lt = await text(p);
+      check('the stay is booked, with its tag stamped', /BOOKED/.test(lt) && /\d of \d booked|All booked/.test(lt), lt.slice(0, 500));
+      await openTab(p, 'Expenses');
+      await sleep(1500);
+      check('what the stay cost is in Money', /₹16,154/.test(await text(p)), (await text(p)).slice(0, 500));
     });
-  } else note('in-app hotel booking skipped: live hotel search is off');
+  } else note('hotel steps skipped: live hotel search is off');
 }
 
 if (tripId && want('money')) {
@@ -1248,7 +1178,7 @@ if (tripId && want('chat')) {
     await sleep(2500);
     const nb = await text(p);
     await scrollShots(p, 'bookings-new-place', 2);
-    check('Book: the new place starts unbooked', /0 of \d booked/.test(nb), nb.slice(0, 300));
+    check('Book: the new place starts unbooked', /\d to book/.test(nb) && !/\d of \d booked/.test(nb), nb.slice(0, 300));
     check('Book: the old bookings are kept apart, to cancel', /Booked for (Madikeri|Coorg)\s/.test(nb) && /The plan changed after these were booked/.test(nb), nb.slice(-900));
     await openTab(p, 'Overview');
     await sleep(2500);
@@ -1268,7 +1198,7 @@ if (tripId && want('chat')) {
     await openTab(p, 'Bookings');
     await sleep(2500);
     const ub = await text(p);
-    check('Undo brings its bookings back too', !/Booked for /.test(ub) && !/0 of \d booked/.test(ub), ub.slice(0, 500));
+    check('Undo brings its bookings back too', !/Booked for /.test(ub) && /\d of \d booked|All booked/.test(ub), ub.slice(0, 500));
   });
   await step('map-and-weather', p, async () => {
     await openTrip(p, `${BASE}/trip/${tripId}`, null);
@@ -1294,26 +1224,35 @@ if (tripId && want('chat')) {
     await openTab(p, 'Map');
     await sleep(2000);
     check('Map tab has a day picker', (await p.getByRole('button', { name: 'All days' }).count()) > 0);
-    // Place cards (not the map's own pins, which share the label).
-    const all = p.getByRole('button', { name: /, day \d/ });
+    const all = p.getByRole('button', { name: /, day \d+(, show on map)?$/ });
     await p.getByRole('button', { name: /, day \d+, show on map$/ }).first().waitFor({ timeout: 30000 }).catch(() => {});
-    const n = (await all.evaluateAll((els) => els.filter((e) => !e.classList.contains('maplibregl-marker')).length)) || 0;
+    const n = await all.count();
     check('Map tab lists the places as cards', n >= 3, `${n}`);
-    await sleep(4000);
-    const pins = await p.locator('.maplibregl-marker').count();
+    await sleep(6000);
+    const pins = await p.locator('.tc-pin').count();
     check('Map tab shows the pins', pins >= 2, `${pins}`);
+    const size = await p.locator('.maplibregl-canvas').last().boundingBox();
+    check('the map fills the screen under the header', !!size && size.width >= 380 && size.height > 480, JSON.stringify(size));
     await shot(p, 'map-tab');
-    if (n) {
-      await p.getByRole('button', { name: /, show on map$/ }).first().click();
-      await sleep(1500);
-      check('tapping a card opens its label on the map', (await p.locator('.maplibregl-popup').count()) > 0);
+    const onMap = p.getByRole('button', { name: /, show on map$/ });
+    if (await onMap.count()) {
+      await onMap.last().click();
+      await sleep(2500);
+      check('picking a card marks its pin and names it', (await p.locator('.tc-pin[data-on="1"]').count()) === 1, await p.locator('.tc-pin[data-on="1"]').count());
       await shot(p, 'map-tab-picked');
     }
-    await p.getByRole('button', { name: 'Day 2', exact: true }).click().catch(() => {});
+    await p.getByRole('button', { name: '3D map' }).click();
+    await sleep(6000);
+    await shot(p, 'map-tab-3d');
+    await p.getByRole('button', { name: 'Flat map' }).click();
     await sleep(1500);
-    const labels = await p.getByRole('button', { name: /, day \d/ }).evaluateAll((els) => els.filter((e) => !e.classList.contains('maplibregl-marker')).map((e) => e.getAttribute('aria-label') || ''));
+    await p.getByRole('button', { name: /^Day 2, / }).locator('visible=true').first().click().catch(() => {});
+    await sleep(2500);
+    const labels = await all.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') || ''));
     check('picking a day shows only its stops', labels.length > 0 && labels.every((l) => /, day 2\b/.test(l)), labels.join(' | ').slice(0, 300));
-    await scrollShots(p, 'map-tab-day2', 2);
+    await shot(p, 'map-tab-day2');
+    note(`road legs from the server: ${lastGeo?.roads?.length ?? 0}, points ${lastGeo?.points?.length ?? 0}`);
+    check('the stops are joined by real roads', (lastGeo?.roads?.length ?? 0) > 0, JSON.stringify((lastGeo?.roads ?? []).slice(0, 2)).slice(0, 200));
   });
   await step('packing', p, async () => {
     await openTrip(p, `${BASE}/trip/${tripId}`, null);
@@ -1463,7 +1402,7 @@ if (tripId && want('friend')) {
       await shot(b, 'B-join');
       const jt = await text(b);
       check('the invite says who asked, where and when', /invited you/.test(jt) && /Coorg|Madikeri/.test(jt) && /Feb/.test(jt), jt.slice(0, 300));
-      check('nothing covers the invite', !/Welcome to the test/.test(jt));
+      check('nothing covers the invite', !/Got it, let's plan/.test(jt));
       await btn(b, "I'm in").click();
       check('I’m in without a name points to the name box', await b.getByText('Type your name first').waitFor({ timeout: 4000 }).then(() => true, () => false));
       await shot(b, 'B-join-needs-name');
@@ -1658,7 +1597,7 @@ if (tripId && want('privacy')) {
     await sleep(800);
     await d.reload();
     await sleep(4000);
-    check('welcome does not come back after saying no', !(await d.getByText('Welcome to the test').isVisible().catch(() => false)));
+    check('welcome does not come back after saying no', !(await d.getByRole('button', { name: "Got it, let's plan" }).isVisible().catch(() => false)));
     await d.goto(`${BASE}/privacy`);
     await sleep(2500);
     const sw = d.getByRole('switch', { name: 'Help improve the test' });
@@ -1671,7 +1610,7 @@ if (tripId && want('privacy')) {
     check('analytics switch turns off', (await sw.getAttribute('aria-checked')) === 'false', await sw.getAttribute('aria-checked'));
     await d.goto(`${BASE}/you`);
     await sleep(2500);
-    check('welcome does not come back after turning analytics off', !(await d.getByText('Welcome to the test').isVisible().catch(() => false)));
+    check('welcome does not come back after turning analytics off', !(await d.getByRole('button', { name: "Got it, let's plan" }).isVisible().catch(() => false)));
     await shot(d, 'D-analytics-off');
     await d.getByPlaceholder('The bookings screen was confusing because…').fill('QA run 4: feedback with analytics off');
     await btn(d, 'Send feedback').click();

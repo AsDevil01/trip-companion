@@ -112,6 +112,7 @@ export function Screen({
   keyboard,
   nav,
   bleed,
+  slim,
 }: {
   children: ReactNode;
   scroll?: boolean;
@@ -126,12 +127,14 @@ export function Screen({
   nav?: boolean;
   /** Opens with a picture that runs up behind the phone's clock (PlaceHead). */
   bleed?: boolean;
+  /** Inside a trip: a tab under the small header instead of the one with the picture. */
+  slim?: boolean;
 }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   // Inside a trip, the shared header lies over the top of the screen.
-  const { room, max } = useHeadRoom();
-  const over = edges.length ? 0 : room;
+  const { room, tight, max } = useHeadRoom();
+  const over = edges.length ? 0 : slim ? tight : room;
   // Room for the phone's gesture bar, under whatever comes last. Inside a trip, the ask bar below the screen leaves it.
   const bar = edges.length ? insets.bottom : 0;
   const below = (nav ? 104 : padded ? 28 : 0) + (footer ? 0 : bar);

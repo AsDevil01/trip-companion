@@ -1,4 +1,5 @@
 // Map positions, weather, calendar export, packing list and polls for a trip.
+import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
 import { addDays, isoDay } from './format';
@@ -25,7 +26,9 @@ async function invoke<T>(name: string, body: Record<string, unknown>): Promise<T
 // ---------- map ----------
 /** exact: the spot is from OpenStreetMap; otherwise it is the AI's estimate. */
 export type MapPoint = { name: string; day: number; lat: number; lon: number; exact?: boolean };
-export type TripGeo = { centre: { name: string; lat: number; lon: number } | null; points: MapPoint[]; pending: number };
+/** The drive from one stop of a day to the next, along real roads. */
+export type RoadLeg = { day: number; from: [number, number]; to: [number, number]; /** Longitude first, the way maps want it. */ line: [number, number][]; km: number; mins: number; walk?: boolean };
+export type TripGeo = { centre: { name: string; lat: number; lon: number } | null; points: MapPoint[]; pending: number; roads?: RoadLeg[] };
 
 const geoCache = new Map<string, TripGeo>();
 /** Where the trip's places are. The server looks each place up once and remembers it. */
@@ -90,6 +93,26 @@ export function weatherLabel(code: number): { label: string; icon: 'sun' | 'clou
   if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { label: 'Snow', icon: 'snow' };
   if (code >= 51) return { label: code >= 63 && code < 70 ? 'Heavy rain' : 'Rain', icon: 'rain' };
   return { label: 'Fair', icon: 'cloud' };
+}
+
+/** One trip day's weather in a few words: "28° and sunny." or "Around 28° on this date last year." */
+export function useDayWeather(centre: { lat: number; lon: number } | null, start?: string | null, end?: string | null, date?: string): string | null {
+  const [w, setW] = useState<TripWeather | null>(null);
+  const lat = centre?.lat;
+  const lon = centre?.lon;
+  useEffect(() => {
+    if (lat == null || lon == null || !start || !end) return;
+    let live = true;
+    tripWeather(lat, lon, start, end).then((x) => live && setW(x));
+    return () => {
+      live = false;
+    };
+  }, [lat, lon, start, end]);
+  const d = w?.days.find((x) => x.date === date);
+  if (!d || !w) return null;
+  const wet = d.rain >= 2;
+  if (w.kind === 'forecast') return `${d.max}°, ${wet ? 'rain likely' : weatherLabel(d.code).label.toLowerCase()}.`;
+  return `Around ${d.max}° by day and ${d.min}° at night on this date last year${wet ? ', with rain' : ''}.`;
 }
 
 // ---------- calendar ----------

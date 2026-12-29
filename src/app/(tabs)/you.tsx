@@ -129,7 +129,7 @@ export default function You() {
           right={saved ? 'On' : undefined}
         />
         <ListRow icon="shield" title="Privacy and data" onPress={() => router.push('/privacy')} />
-        <ListRow icon="help" title="How this test works" onPress={() => router.push('/about')} last />
+        <ListRow icon="help" title="How it works" onPress={() => router.push('/about')} last />
       </Card>
 
       <Card gap={8}>

@@ -126,6 +126,8 @@ export default function Checkout() {
     setError('');
     try {
       const out = await prebookHotel(p.offerId);
+      // Paying here is only for real bookings. Until they're switched on, the hotel page sends people to a booking site.
+      if (out.mode !== 'live') throw new Error("Booking inside the app isn't open yet. Go back and book it on the hotel's page.");
       saveCheckout({
         tripId: trip.id,
         bookingId: p.bid,
@@ -197,11 +199,7 @@ export default function Checkout() {
         ) : null}
       </Card>
 
-      <Notice icon="info">
-        {(pre?.mode ?? 'sandbox') === 'sandbox'
-          ? 'This is a test booking. Pay with the test card 4242 4242 4242 4242, any future date and any CVV. No room is reserved and no money is taken.'
-          : 'You pay the hotel price securely. You get an email confirmation.'}
-      </Notice>
+      <Notice icon="info">You pay the hotel price securely. You get an email confirmation.</Notice>
 
       {!pre ? (
         <>
@@ -232,7 +230,7 @@ export default function Checkout() {
             <Button label="Continue to payment" icon="card" loading={busy} disabled={!ready} onPress={hold} />
           ) : (
             <Card gap={8}>
-              <T v="body">Test bookings finish on the web version of the app for now.</T>
+              <T v="body">Paying finishes on the web version of the app for now.</T>
               <Button label="Open on the web" icon="external-link" kind="secondary" grow={false} onPress={() => Linking.openURL(`${SITE}/trip/${trip.id}/stays`)} />
             </Card>
           )}

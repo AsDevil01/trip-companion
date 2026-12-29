@@ -61,6 +61,18 @@ export function partnerLinks(kind: BookingKind, o: { from?: string | null; to?: 
   }
 }
 
+/** Where one hotel can be booked for real: its name, the dates and the group are filled in. */
+export function hotelLinks(o: { name: string; town?: string | null; date?: string | null; checkout?: string | null; people?: number; rooms?: number }): PartnerLink[] {
+  const people = Math.max(1, o.people ?? 1);
+  const town = city(o.town);
+  const q = town && !o.name.toLowerCase().includes(town.toLowerCase()) ? `${o.name}, ${town}` : o.name;
+  const dates = o.date && o.checkout ? `&checkin=${o.date}&checkout=${o.checkout}` : '';
+  return [
+    { name: 'Booking.com', url: `https://www.booking.com/searchresults.html?ss=${enc(q)}${dates}&group_adults=${people}&no_rooms=${Math.max(1, o.rooms ?? Math.ceil(people / 2))}`, note: 'Your dates and group are filled in' },
+    { name: 'Google', url: `https://www.google.com/travel/search?q=${enc(q)}`, note: 'Compares its price on every site' },
+  ];
+}
+
 export function mapsSearch(q: string) {
   return `https://www.google.com/maps/search/?api=1&query=${enc(q)}`;
 }

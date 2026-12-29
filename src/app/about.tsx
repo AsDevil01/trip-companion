@@ -10,12 +10,12 @@ import { useTheme } from '@/theme';
 const POINTS: [string, string][] = [
   ['Plan', 'Type the trip in your own words: who, where, when, budget, food, how you want to travel. The app fills in everything it understood; you only fix what it got wrong. The AI then builds the days, stays, travel options and a cost per person.'],
   ['Shape it together', 'Invite friends on WhatsApp. Everyone sees the same plan and chat. Ask Trip AI anything; changes show as before and after, and a planner approves them.'],
-  ['Buses, trains and flights', 'One tap opens redBus, IRCTC or Google Flights on your route with the trip details copied, so you can book in a minute. Add the ticket after and everyone sees it.'],
+  ['Buses, trains and flights', 'You see what usually runs on the route, when, and what it costs; trains come from the real timetable. One tap opens redBus, IRCTC or Google Flights on your route for the exact ones. Add the ticket after and everyone sees it.'],
   ['Travel and settle', 'On the trip, Today shows what is next and when to leave. Add spends as you go, split equally, by shares or exact amounts, and ask friends to pay with a UPI link.'],
 ];
 
-const STAYS_LIVE = 'Real hotels with photos, ratings and prices for your dates. You can book right in the app. For now these are test bookings: no room is reserved and no money is taken (use the test card shown at checkout).';
-const STAYS_PICKS = 'The AI suggests stays that fit your group and budget. One tap opens Booking.com or Airbnb with your dates and group filled in, to compare live prices and book.';
+const STAYS_LIVE = 'Real hotels with photos, ratings and guide prices for your dates. Put a few aside, let the group vote, then book on Booking.com with your dates and group filled in.';
+const STAYS_PICKS = 'The plan says what kind of stay fits your group and budget. One tap opens Booking.com or Airbnb with your dates and group filled in, to compare prices and book.';
 
 export default function About() {
   const hotelsOn = useHotelsAvailable();
@@ -23,7 +23,7 @@ export default function About() {
   return (
     <Screen>
       <Back label="You" href="/you" />
-      <T v="display">How this test works</T>
+      <T v="display">How it works</T>
       <Col gap={10}>
         {points.map(([title, body]) => (
           <Card key={title} gap={4}>
@@ -34,7 +34,7 @@ export default function About() {
           </Card>
         ))}
       </Col>
-      <Notice icon="info">{`Prices in the plan are AI estimates; check the price on the partner's site before you pay. Trains marked RailCore show the real timetable from RailCore, an independent service that isn't IRCTC.${hotelsOn ? ' Hotel prices in the app are live.' : ''}`}</Notice>
+      <Notice icon="info">{`The cost of a trip is worked out from what things usually cost, and gets exact as you book. Train times come from RailCore, an independent service that isn't IRCTC.${hotelsOn ? ' Hotel prices are a guide; the booking site has the final one.' : ''}`}</Notice>
       <PhotoCredits />
       <T v="caption" c="textSecondary">
         {`Photos inside a plan come from Wikipedia and Wikimedia Commons, under their free licences.${hotelsOn ? ' Hotel photos and prices come from our hotel partner, Nuitée (liteAPI).' : ''} Weather by Open-Meteo.com (CC BY 4.0). Lettering: Anek by Ek Type, and Noto by Google for the other scripts (SIL Open Font License).`}

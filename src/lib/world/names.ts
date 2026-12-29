@@ -136,9 +136,12 @@ export const WHERE: Record<string, [number, number]> = {
   wild: [11.67, 76.63],
 };
 
+/** The time zone there. */
+export const zoneOf = (id: string): string => CLOCK[id] ?? 'Asia/Kolkata';
+
 /** The time on the wall there, like "8:52 pm". */
 export function clockAt(id: string, now: Date): string {
-  const zone = CLOCK[id] ?? 'Asia/Kolkata';
+  const zone = zoneOf(id);
   try {
     return new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: zone }).format(now).toLowerCase();
   } catch {

@@ -1,6 +1,6 @@
 // Distances between a day's stops and a Google Maps route for the day. Distances are worked out from the map
 // positions (straight line, stretched for roads), so they are rough guides; Google Maps gives the real route.
-import type { MapPoint } from './extras';
+import type { MapPoint, RoadLeg } from './extras';
 import type { PlanItem } from './types';
 
 const clean = (s: string) => s.replace(/\s+/g, ' ').trim();
@@ -31,25 +31,31 @@ function km(a: { lat: number; lon: number }, b: { lat: number; lon: number }) {
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
-/** Rough minutes from one stop to the next, and whether it's a walk; null when the two are the same spot. */
-export function legMinutes(a: MapPoint, b: MapPoint): { mins: number; walk: boolean; road: number } | null {
+const close = (a: [number, number], b: { lat: number; lon: number }) => Math.abs(a[0] - b.lat) < 2e-4 && Math.abs(a[1] - b.lon) < 2e-4;
+
+/**
+ * Minutes from one stop to the next, and whether it's a walk; null when the two are the same spot. Real roads when the
+ * trip has them, otherwise a rough guess from the map.
+ */
+export function legMinutes(a: MapPoint, b: MapPoint, roads?: RoadLeg[]): { mins: number; walk: boolean; road: number; real?: boolean } | null {
   const straight = km(a, b);
   if (straight < 0.2) return null;
+  const known = roads?.find((r) => close(r.from, a) && close(r.to, b));
+  if (known) {
+    return { mins: Math.max(5, Math.round(known.mins / 5) * 5), walk: !!known.walk, road: known.km, real: true };
+  }
   const road = straight * 1.35;
   if (road < 1.5) return { mins: Math.max(5, Math.round(((road / 4.5) * 60) / 5) * 5), walk: true, road };
   // Town roads are slow; longer hops are mostly highway.
   return { mins: Math.round(((road / (road < 15 ? 25 : 40)) * 60 + 5) / 5) * 5, walk: false, road };
 }
 
-/** "About 6 km · 20 min by road", "About 10 min walk", or null when the two are the same spot. */
-export function legLabel(a: MapPoint, b: MapPoint): string | null {
-  const leg = legMinutes(a, b);
-  if (!leg) return null;
-  const { road } = leg;
-  if (leg.walk) return `About ${leg.mins} min walk`;
-  const mins = leg.mins;
+/** "6.7 km, about 20 min", "10 min walk". */
+export function legText(leg: { mins: number; walk: boolean; road: number }): string {
+  const { mins, road } = leg;
+  if (leg.walk) return `${mins} min walk`;
   const time = mins >= 60 ? `${Math.floor(mins / 60)}h${mins % 60 ? ` ${mins % 60} min` : ''}` : `${mins} min`;
-  return `About ${road < 10 ? road.toFixed(1).replace(/\.0$/, '') : Math.round(road)} km, ${time} by road`;
+  return `${road < 10 ? road.toFixed(1).replace(/\.0$/, '') : Math.round(road)} km, about ${time}`;
 }
 
 /** Google Maps directions through the day's stops in order (up to 10). */

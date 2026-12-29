@@ -2,6 +2,7 @@
 import { TRAVEL_KINDS } from './bookingMeta';
 import { niceError, supabase } from './supabase';
 import type { Booking, StayOption, TravelOption } from './types';
+import { kindOfRide } from './ways';
 
 export type Food = 'veg' | 'egg' | 'jain' | 'any';
 export type Pace = 'relaxed' | 'balanced' | 'packed';
@@ -116,7 +117,7 @@ export function pickPatch(b: Booking, o: TravelOption | StayOption): Partial<Boo
   return {
     details: { ...b.details, option: o },
     ...stay,
-    ...(mainLeg && t ? { title: `${back ? 'Getting back' : 'Getting there'} · ${t.title}`.slice(0, 160) } : {}),
+    ...(mainLeg && t ? { title: `${back ? 'Getting back' : 'Getting there'} · ${t.rail ? t.title : kindOfRide(t)}`.slice(0, 160) } : {}),
     ...(switchMode ? { kind: t!.mode as Booking['kind'] } : {}),
   };
 }

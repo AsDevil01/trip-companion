@@ -98,7 +98,7 @@ export default function PlanCard() {
           <Col gap={1} style={{ flex: 1 }}>
             <T v="bodyStrong">Show the cost</T>
             <T v="caption" c="textSecondary">
-              The estimate for each person
+              About what it costs each
             </T>
           </Col>
           <Toggle

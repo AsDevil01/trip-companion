@@ -4,25 +4,28 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Linking, Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { Glass, Photo, PressScale } from '@/components/photo';
+import { Photo, PressScale } from '@/components/photo';
 import { OldBooking } from '@/components/OldBooking';
+import { StayPick, VoteOnStays } from '@/components/StayPick';
 import { Ticket } from '@/components/Ticket';
+import { WayTicket } from '@/components/Ways';
 import { Back, Button, Card, Checkbox, Chip, Col, Empty, Field, Notice, Row, Screen, SectionTitle, Status, T, useToast } from '@/components/ui';
-import { addExpense, appConfig, moreOptions, postSystem, readTicket, updateBooking } from '@/lib/api';
+import { addExpense, appConfig, postSystem, readTicket, updateBooking } from '@/lib/api';
 import { track } from '@/lib/analytics';
 import { bookingStatus, bookingTitle, kindIcon, TRAVEL_KINDS } from '@/lib/bookingMeta';
-import { ago, day, duration, inr, niceDates, placeName } from '@/lib/format';
+import { ago, day, inr, niceDates, placeName } from '@/lib/format';
 import { cleanBoard, useHotelsAvailable } from '@/lib/hotels';
 import { pickTicketImage } from '@/lib/image';
 import { inviteLink } from '@/lib/invite';
 import { ticketCheck } from '@/lib/journey';
-import { partnerLinks, whatsappTo } from '@/lib/partners';
+import { hotelLinks, partnerLinks, whatsappTo } from '@/lib/partners';
 import { currentPick, sameOption } from '@/lib/picks';
 import { equalSplit } from '@/lib/settle';
 import { departDay } from '@/lib/travelDates';
 import { createBookingPoll, pickPatch } from '@/lib/group';
 import { useTrip } from '@/lib/trip';
 import type { Booking, StayOption, TicketFields, TravelOption } from '@/lib/types';
+import { kindOfRide, priceText, type Way, waysOf } from '@/lib/ways';
 import { useTheme } from '@/theme';
 
 type Stage = 'idle' | 'asked' | 'reading' | 'check' | 'manual';
@@ -37,16 +40,6 @@ const FIELDS: [keyof TicketFields, string][] = [
   ['seats', 'Seats / room'],
   ['pnr', 'Booking ID'],
 ];
-
-/** Where an option's times and price come from, so nobody mistakes an estimate for a quote. */
-function priceLabel(t: TravelOption) {
-  if (t.rail) {
-    const when = new Date(t.rail.checked_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-    if (t.rail.ahead) return `Real train from RailCore's current timetable, ${when} Check again when bookings open.`;
-    return t.rail.fare_real ? `Real train and fare from RailCore, ${when}. Check seats on IRCTC.` : `Real train from RailCore, fare estimated. Check IRCTC.`;
-  }
-  return t.mode === 'train' ? 'AI estimate. Check seats on IRCTC.' : t.mode === 'drive' ? 'Fuel and tolls, estimated' : 'AI estimate. Check the live fare.';
-}
 
 export default function BookingScreen() {
   const { bid } = useLocalSearchParams<{ bid: string }>();
@@ -73,7 +66,6 @@ export default function BookingScreen() {
   const [saving, setSaving] = useState(false);
   // undefined: follow the way to travel asked for in Trip AI or on the plan form ("by train").
   const [modePick, setModeFilter] = useState<string | null | undefined>(undefined);
-  const [finding, setFinding] = useState(false);
   const opened = useRef(false);
   // The kind of ride it was when this screen opened: its options come first, and picking a train doesn't reshuffle them.
   const [firstKind, setFirstKind] = useState<Booking['kind'] | null>(null);
@@ -124,22 +116,41 @@ export default function BookingScreen() {
   const modeFilter = modePick === undefined ? askedMode : modePick;
   const options = modeFilter ? allOptions.filter((o) => 'mode' in o && o.mode === modeFilter) : allOptions;
   const chosen = currentPick(allOptions, b);
+  const ways = isTravel ? waysOf(options as TravelOption[]) : [];
+  const shortlist = b.details.shortlist ?? [];
   const openVote = messages.find((m) => m.kind === 'poll' && (m.payload as { type?: string; booking_id?: string; closed?: boolean } | null)?.booking_id === b.id && !(m.payload as { closed?: boolean }).closed);
   const from = isBack ? trip.destination : trip.start_city;
   const to = isBack ? trip.start_city : trip.destination;
   const travelOpt = isTravel && chosen && 'depart' in chosen ? (chosen as TravelOption) : null;
   // An overnight bus that arrives on the first morning leaves the evening before the trip starts.
   const date = travelOpt ? departDay(plan, trip.start_date, trip.end_date, isBack, travelOpt) : isBack ? trip.end_date : trip.start_date;
-  const when = travelOpt && date ? `${day(date)}, ${travelOpt.depart}` : b.kind === 'stay' && trip.start_date && trip.end_date && /^\d{4}-\d{2}-\d{2}$/.test(b.details.when ?? '') ? `${day(trip.start_date)} to ${day(trip.end_date)}` : niceDates(b.details.when);
+  const when = travelOpt && date ? `${day(date)}, ${travelOpt.rail ? '' : 'around '}${travelOpt.depart}` : b.kind === 'stay' && trip.start_date && trip.end_date && /^\d{4}-\d{2}-\d{2}$/.test(b.details.when ?? '') ? `${day(trip.start_date)} to ${day(trip.end_date)}` : niceDates(b.details.when);
   // A stay is check-in to check-out; a journey is the day it leaves.
   const dateText = b.kind === 'stay' && trip.start_date && trip.end_date ? `${day(trip.start_date)} to ${day(trip.end_date)}` : date ? day(date) : null;
-  const links = partnerLinks(b.kind, { from, to, date, checkout: trip.end_date, people: trip.travellers, rooms: (chosen as StayOption | undefined)?.rooms, query: b.kind === 'stay' ? (chosen as StayOption | undefined)?.area || trip.destination : b.title });
+  const hotel = b.kind === 'stay' && chosen && 'name' in chosen && chosen.id ? (chosen as StayOption) : null;
+  const links = hotel ? hotelLinks({ name: hotel.name, town: trip.destination, date, checkout: trip.end_date, people: trip.travellers, rooms: hotel.rooms }) : partnerLinks(b.kind, { from, to, date, checkout: trip.end_date, people: trip.travellers, rooms: (chosen as StayOption | undefined)?.rooms, query: b.kind === 'stay' ? (chosen as StayOption | undefined)?.area || trip.destination : b.title });
   const details = [
     isTravel ? `${from ?? ''} to ${to ?? ''}` : trip.destination,
     dateText,
     `${trip.travellers} ${trip.travellers === 1 ? 'person' : 'people'}`,
-    chosen ? ('depart' in chosen ? `${chosen.title}, ${chosen.depart}` : chosen.name) : null,
+    chosen ? ('depart' in chosen ? (chosen.rail ? `${chosen.title}, ${chosen.depart}` : `${kindOfRide(chosen)}, around ${chosen.depart}`) : chosen.id || !hotelsOn ? chosen.name : null) : null,
   ].filter(Boolean) as string[];
+
+  /** Where the exact times and fares are ("redBus"), for the note above the list. */
+  const live = isTravel && links[0] && links[0].name !== 'Google Maps' ? links[0].name : null;
+
+  const askVote = async (question: string, choices: { label: string; pick: TravelOption | StayOption }[]) => {
+    setAsking(true);
+    try {
+      await createBookingPoll(b.id, question, choices.map((x) => x.label), choices.map((x) => x.pick));
+      track('booking_poll_created', { kind: b.kind, options: choices.length });
+      router.push(`/trip/${trip.id}/chat` as never);
+    } catch (e) {
+      toast((e as Error).message);
+    } finally {
+      setAsking(false);
+    }
+  };
 
   const save = async (patch: Partial<Booking>) => {
     // Shown at once; if it can't be saved, the refresh puts the screen back.
@@ -205,7 +216,12 @@ export default function BookingScreen() {
         status: 'booked',
         status_source: source,
         ...(paid ? {} : { amount: amt || null, paid_by: amt ? payer : null }),
-        details: { ...b.details, ticket: Object.keys(ticket).length ? ticket : b.details.ticket, booked_by: b.details.booked_by ?? me },
+        details: {
+          ...b.details,
+          ...(hotel && !b.details.hotel ? { hotel: { id: hotel.id!, name: hotel.name, photo: hotel.photo } } : {}),
+          ticket: Object.keys(ticket).length ? ticket : b.details.ticket,
+          booked_by: b.details.booked_by ?? me,
+        },
       });
       if (amt && split) {
         await addExpense({
@@ -311,7 +327,7 @@ export default function BookingScreen() {
       <Back label="Bookings" href={`/trip/${trip.id}/bookings`} />
       <Row gap={10}>
         <T v="display" style={{ flex: 1, fontSize: 30, lineHeight: 32 }}>
-          {bookingTitle(b).replace(' · ', ': ')}
+          {bookingTitle(b, plan).replace(' · ', ': ')}
         </T>
       </Row>
       <Status {...bookingStatus(b, nameOf)} />
@@ -321,24 +337,7 @@ export default function BookingScreen() {
         </T>
       ) : null}
 
-      {b.kind === 'stay' && b.status === 'to_book' && hotelsOn ? (
-        <PressScale label="See hotels with photos" onPress={() => { track('stays_opened', { from: 'booking' }); router.push({ pathname: '/trip/[id]/stays', params: { id: trip.id, bid: b.id } } as never); }} style={[{ borderRadius: 10, overflow: 'hidden', backgroundColor: c.card }, { boxShadow: c.cardShadow } as object]}>
-          <Photo place={trip.destination} theme={trip.theme} shade="bottom" style={{ height: 150 }}>
-            <View style={{ position: 'absolute', top: 10, left: 10 }}>
-              <Glass label="Real hotels, live prices" icon="bed" />
-            </View>
-            <View style={{ position: 'absolute', left: 14, right: 14, bottom: 12 }}>
-              <T v="title" c="#FFFFFF">{`Find a stay in ${placeName(trip.destination) || 'town'}`}</T>
-            </View>
-          </Photo>
-          <Row gap={8} style={{ padding: 14 }}>
-            <T v="caption" c="textSecondary" style={{ flex: 1 }}>
-              Photos, ratings and prices for your dates. Book right here.
-            </T>
-            <Icon name="chevron-right" size={18} color={c.link} />
-          </Row>
-        </PressScale>
-      ) : null}
+      {b.kind === 'stay' && b.status === 'to_book' ? <StayPick trip={trip} b={b} canPost={canPost} hotelsOn={!!hotelsOn} onSave={save} /> : null}
 
       {b.details.hotel ? (
         <Card pad={false} style={{ overflow: 'hidden' }}>
@@ -401,177 +400,106 @@ export default function BookingScreen() {
       {booked ? ticketForm : null}
       {b.details.old ? <OldBooking b={b} /> : null}
 
-      {allOptions.length && b.status === 'to_book' ? (
+      {isTravel && ways.length && b.status === 'to_book' ? (
         <>
-          <SectionTitle>{b.kind === 'stay' ? 'AI picks to compare' : `${placeName(from)} to ${placeName(to)}`}</SectionTitle>
+          <SectionTitle>{`${placeName(from)} to ${placeName(to)}`}</SectionTitle>
           {modes.length > 1 ? (
             <Row gap={6} wrap>
-              <Chip label={`All ${allOptions.length}`} selected={!modeFilter} onPress={() => setModeFilter(null)} />
+              <Chip label="All" selected={!modeFilter} onPress={() => setModeFilter(null)} />
               {modes.map((m) => (
-                <Chip key={m} icon={kindIcon[m] ?? 'route'} label={`${MODE_NAME[m] ?? m} ${legs.filter((o) => o.mode === m).length}`} selected={modeFilter === m} onPress={() => setModeFilter(modeFilter === m ? null : m)} />
+                <Chip key={m} icon={kindIcon[m] ?? 'route'} label={MODE_NAME[m] ?? m} selected={modeFilter === m} onPress={() => setModeFilter(modeFilter === m ? null : m)} />
               ))}
             </Row>
           ) : null}
-          {options.map((o, i) => {
-            const sel = sameOption(chosen, o);
-            const pick = canPost
-              ? () => {
-                  // Picking a train for "Getting there · <bus>" makes it a train booking; the title follows the pick.
-                  const t = 'mode' in o ? (o as TravelOption) : null;
-                  const switchMode = mainLeg && t && t.mode !== b.kind && TRAVEL_KINDS.includes(t.mode as never);
-                  save(pickPatch(b, o));
-                  track('option_chosen', { kind: b.kind, best: !!o.best, switched: !!switchMode });
-                }
-              : undefined;
-            if ('depart' in o) {
-              const t = o as TravelOption;
-              return (
-                <Card key={i} accent={sel} onPress={pick} gap={10} style={{ padding: 14 }}>
-                  <Row gap={12}>
-                    <View style={{ width: 40, height: 40, borderRadius: 8, backgroundColor: c.tag, alignItems: 'center', justifyContent: 'center' }}>
-                      <Icon name={kindIcon[t.mode] ?? 'route'} size={20} color={c.tagText} />
-                    </View>
-                    <View style={{ flex: 1, gap: 1 }}>
-                      <T v="bodyStrong" lines={2}>
-                        {t.title}
-                      </T>
-                      <T v="caption" c="textSecondary">
-                        {duration(t.duration)}
-                      </T>
-                    </View>
-                    <View style={{ alignItems: 'flex-end' }}>
-                      <T v="title">{inr(t.price_per_person)}</T>
-                      <T v="caption" c="textSecondary">
-                        each
-                      </T>
-                    </View>
-                  </Row>
-                  <Row gap={8}>
-                    <T v="bodyStrong">{t.depart}</T>
-                    <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}>
-                      <View style={{ width: 7, height: 7, borderRadius: 4, borderWidth: 1.5, borderColor: c.textSecondary }} />
-                      <View style={{ flex: 1, height: 1.5, backgroundColor: c.border }} />
-                      <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: c.textSecondary }} />
-                    </View>
-                    <T v="bodyStrong">{t.arrive}</T>
-                  </Row>
-                  {t.note ? (
-                    <T v="caption" c="textSecondary">
-                      {t.note}
-                    </T>
-                  ) : null}
-                  <Row between>
-                    {t.best ? <Chip label="Best for your plan" icon="star" tag /> : <T v="label" c="textSecondary">{priceLabel(t)}</T>}
-                    <T v="caption" c="textSecondary">{`${inr(t.price_per_person * Math.max(1, trip.travellers ?? 1))} for ${trip.travellers}`}</T>
-                  </Row>
-                  {t.best ? (
-                    <T v="label" c="textSecondary" style={{ marginTop: -4 }}>
-                      {priceLabel(t)}
-                    </T>
-                  ) : null}
-                  {sel ? (
-                    <Row gap={4}>
-                      <Icon name="check" size={14} color={c.link} />
-                      <T v="label" c="link">
-                        Your pick
-                      </T>
-                    </Row>
-                  ) : null}
-                </Card>
-              );
-            }
-            const st = o as StayOption;
-            return (
-              <Card key={i} accent={sel} onPress={pick} gap={3}>
-                <Row between>
-                  <T v="bodyStrong" style={{ flex: 1 }}>
-                    {st.name}
-                  </T>
-                  <T v="bodyStrong">{inr(st.price_per_night)}</T>
-                </Row>
-                <T v="caption" c="textSecondary">
-                  {`${st.kind}, ${st.area}, per night, ${st.rooms} room${st.rooms === 1 ? '' : 's'}`}
-                </T>
-                <Status kind="neutral" label="AI estimate. Check the live price." />
-                {st.note ? (
-                  <T v="caption" c="textSecondary">
-                    {st.note}
-                  </T>
-                ) : null}
-                {st.best ? <Chip label="Best fit for your plan" tag /> : null}
-              </Card>
-            );
-          })}
-          {canPost && (b.kind === 'stay' || mainLeg) && allOptions.length < 10 && !(modeFilter === 'train' && legs.some((o) => o.mode === 'train' && o.rail)) ? (
-            <Button
-              label={finding ? 'Finding more…' : b.kind === 'stay' ? 'Show more stays' : modeFilter ? `Show more ${(MODE_NAME[modeFilter] ?? modeFilter).toLowerCase()}` : 'Show more ways to go'}
-              icon="sparkles"
-              kind="secondary"
-              grow={false}
-              loading={finding}
-              onPress={async () => {
-                setFinding(true);
-                try {
-                  const r = await moreOptions(trip.id, b.kind === 'stay' ? 'stay' : isBack ? 'back' : 'there', modeFilter);
-                  await refresh();
-                  toast(r.added ? `Added ${r.added} more` : 'No new options found');
-                } catch (e) {
-                  toast((e as Error).message);
-                } finally {
-                  setFinding(false);
-                }
-              }}
+          {ways.some((w) => !w.real) ? (
+            <T v="caption" c="textSecondary" style={{ marginTop: -4 }}>
+              {`What usually runs on this route and what it costs.${live ? ` ${live} has the exact times and fares for your date.` : ''}`}
+            </T>
+          ) : null}
+          {ways.map((w) => (
+            <WayTicket
+              key={w.id}
+              w={w}
+              people={Math.max(1, trip.travellers ?? 1)}
+              selected={w.options.some((o) => sameOption(chosen, o))}
+              onPress={
+                canPost
+                  ? () => {
+                      // Picking a train for "Getting there · <bus>" makes it a train booking; the title follows the pick.
+                      const switchMode = mainLeg && w.mode !== b.kind && TRAVEL_KINDS.includes(w.mode as never);
+                      save(pickPatch(b, w.pick));
+                      track('option_chosen', { kind: b.kind, best: w.best, switched: !!switchMode });
+                    }
+                  : undefined
+              }
             />
-          ) : null}
-          {canPost && trip.travellers > 1 && options.length >= 2 ? (
-            openVote ? (
-              <Card gap={6} onPress={() => router.push(`/trip/${trip.id}/chat` as never)}>
-                <Row gap={8}>
-                  <Icon name="poll" size={16} color={c.link} />
-                  <T v="bodyStrong" style={{ flex: 1 }}>
-                    The group is voting on this
-                  </T>
-                  <Icon name="chevron-right" size={16} color={c.mute} />
-                </Row>
-                <T v="caption" c="textSecondary">
-                  {(() => {
-                    const n = Object.keys((openVote.payload as { votes?: Record<string, number> }).votes ?? {}).length;
-                    return `${n} of ${trip.travellers} voted so far. A planner picks the winner in the chat.`;
-                  })()}
-                </T>
-              </Card>
-            ) : (
-              <Button
-                label="Ask the group to vote"
-                icon="poll"
-                kind="secondary"
-                grow={false}
-                loading={asking}
-                onPress={async () => {
-                  setAsking(true);
-                  try {
-                    // The current pick first, then the first of each other way to go (a train beside the buses), then the rest, up to four.
-                    const sorted = [...options].sort((x, y) => Number(y === chosen) - Number(x === chosen) || Number(!!y.best) - Number(!!x.best));
-                    const modeOf = (o: (typeof options)[number]) => ('mode' in o ? (o as TravelOption).mode : 'stay');
-                    const firsts = sorted.filter((o, i) => sorted.findIndex((x) => modeOf(x) === modeOf(o)) === i);
-                    const ranked = [...firsts, ...sorted.filter((o) => !firsts.includes(o))].slice(0, 4);
-                    const labels = ranked.map((o) =>
-                      'depart' in o ? `${(o as TravelOption).title} · ${(o as TravelOption).depart} · ${inr((o as TravelOption).price_per_person)}` : `${(o as StayOption).name} · ${inr((o as StayOption).price_per_night)} a night`,
-                    );
-                    const q = b.kind === 'stay' ? 'Which stay should we book?' : isBack ? 'How should we get back?' : 'How should we get there?';
-                    await createBookingPoll(b.id, q, labels, ranked);
-                    track('booking_poll_created', { kind: b.kind, options: ranked.length });
-                    router.push(`/trip/${trip.id}/chat` as never);
-                  } catch (e) {
-                    toast((e as Error).message);
-                  } finally {
-                    setAsking(false);
-                  }
-                }}
-              />
-            )
-          ) : null}
+          ))}
         </>
+      ) : null}
+
+      {b.kind === 'stay' && b.status === 'to_book' && hotelsOn === false && !shortlist.length && allOptions.length ? (
+        <>
+          <SectionTitle>What to look for</SectionTitle>
+          {(allOptions as StayOption[]).map((st, i) => (
+            <Card key={i} accent={sameOption(chosen, st)} onPress={canPost ? () => save(pickPatch(b, st)) : undefined} gap={3}>
+              <Row between>
+                <T v="bodyStrong" style={{ flex: 1 }}>
+                  {st.name}
+                </T>
+                <T v="bodyStrong">{`about ${inr(st.price_per_night)}`}</T>
+              </Row>
+              <T v="caption" c="textSecondary">
+                {`${st.kind}, ${st.area}, a night for each room`}
+              </T>
+              {st.note ? (
+                <T v="caption" c="textSecondary">
+                  {st.note}
+                </T>
+              ) : null}
+            </Card>
+          ))}
+        </>
+      ) : null}
+
+      {b.status === 'to_book' && canPost && trip.travellers > 1 ? (
+        openVote ? (
+          <Card gap={6} onPress={() => router.push(`/trip/${trip.id}/chat` as never)}>
+            <Row gap={8}>
+              <Icon name="poll" size={16} color={c.link} />
+              <T v="bodyStrong" style={{ flex: 1 }}>
+                The group is voting on this
+              </T>
+              <Icon name="chevron-right" size={16} color={c.mute} />
+            </Row>
+            <T v="caption" c="textSecondary">
+              {(() => {
+                const n = Object.keys((openVote.payload as { votes?: Record<string, number> }).votes ?? {}).length;
+                return `${n} of ${trip.travellers} voted so far. A planner picks the winner in the chat.`;
+              })()}
+            </T>
+          </Card>
+        ) : b.kind === 'stay' ? (
+          <VoteOnStays n={Math.min(4, shortlist.length)} loading={asking} onPress={() => askVote('Which stay should we book?', shortlist.slice(0, 4).map((s) => ({ label: `${s.name.slice(0, 52)} · about ${inr(s.price_per_night)} a room`, pick: s })))} />
+        ) : ways.length >= 2 ? (
+          <Button
+            label="Ask the group to vote"
+            icon="poll"
+            kind="secondary"
+            grow={false}
+            loading={asking}
+            onPress={() => {
+              // The current pick first, then the first of each other way to go (a train beside the buses), then the rest, up to four.
+              const on = (w: Way) => w.options.some((o) => sameOption(chosen, o));
+              const sorted = [...ways].sort((x, y) => Number(on(y)) - Number(on(x)) || Number(y.best) - Number(x.best));
+              const firsts = sorted.filter((w, i) => sorted.findIndex((x) => x.mode === w.mode) === i);
+              const ranked = [...firsts, ...sorted.filter((w) => !firsts.includes(w))].slice(0, 4);
+              return askVote(
+                isBack ? 'How should we get back?' : 'How should we get there?',
+                ranked.map((w) => ({ label: `${w.title.slice(0, 44)} · ${w.real ? w.real.depart : w.lasts} · ${priceText(w)}`, pick: w.pick })),
+              );
+            }}
+          />
+        ) : null
       ) : null}
 
       {b.status === 'to_book' && canPost ? (
