@@ -68,7 +68,7 @@ export default function Privacy() {
       <Notice icon="shield">We never read your Gmail or see your card details. Tickets reach us only when you add a photo yourself, and we don&apos;t keep the photo.</Notice>
       <Card gap={0} style={{ paddingVertical: 2 }}>
         <ListRow
-          title="Help improve the test"
+          title="Help improve the app"
           sub="Screens, taps and recordings with typed text hidden"
           chevron={false}
           right={
@@ -79,7 +79,7 @@ export default function Privacy() {
                 setItem('consent.v1', v);
                 setConsent(v);
               }}
-              label="Help improve the test"
+              label="Help improve the app"
             />
           }
         />

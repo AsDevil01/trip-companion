@@ -50,7 +50,7 @@ export async function drawPlanCard(trip: Trip, o: { each: number; people: number
     ctx.font = `28px ${SANS_B}`;
     ctx.fillText(`And ${more} more ${more === 1 ? 'day' : 'days'} in the app`, 64, Math.min(y + 24, H - 134));
   }
-  footer(ctx, o.each ? { left: `About ${inr(o.each)} each`, note: 'An estimate. Check prices when you book.' } : {});
+  footer(ctx, o.each ? { left: `About ${inr(o.each)} each`, note: 'Travel, stay, food and getting around' } : {});
   return save(canvas);
 }
 
@@ -62,7 +62,7 @@ export function planText(trip: Trip, o: { each: number; link: string }): string 
     const stops = d.items.filter((it) => it.kind === 'sight' || it.kind === 'activity').map((it) => it.title);
     if (stops.length) lines.push(`Day ${i + 1}: ${stops.slice(0, 4).join(', ')}`);
   });
-  if (o.each) lines.push(`About ${inr(o.each)} each (estimate)`);
+  if (o.each) lines.push(`About ${inr(o.each)} each, all in`);
   lines.push(`See the plan and join: ${o.link}`);
   return lines.join('\n');
 }

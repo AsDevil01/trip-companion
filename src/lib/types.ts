@@ -21,6 +21,9 @@ export type TravelOption = {
   arrive: string;
   duration: string;
   price_per_person: number;
+  /** What this kind of ride usually costs each, when the plan says it as a range. */
+  price_low?: number;
+  price_high?: number;
   note?: string;
   best?: boolean;
   /** YYYY-MM-DD the journey leaves; an overnight bus can leave the evening before the trip starts. */
@@ -33,10 +36,16 @@ export type StayOption = {
   name: string;
   kind: string;
   area: string;
+  /** Per room. */
   price_per_night: number;
   rooms: number;
   note?: string;
   best?: boolean;
+  /** Set for a real hotel from the search: its id there, a photo, its rating, and when its guide price was looked up. */
+  id?: string;
+  photo?: string | null;
+  rating?: number | null;
+  seen_at?: string;
 };
 
 export type ChecklistItem = { kind: BookingKind; title: string; when?: string; note?: string };
@@ -221,6 +230,8 @@ export type Booking = {
     when?: string;
     note?: string;
     option?: TravelOption | StayOption;
+    /** Hotels someone put aside for the group to look at and vote on. */
+    shortlist?: StayOption[];
     ticket?: TicketFields;
     /** Someone asked the organiser to book it for them on WhatsApp. */
     requested?: { by: string; at: string; to: string };

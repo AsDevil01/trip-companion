@@ -24,7 +24,7 @@ export type RealTrain = {
 
 type Fare = { train_number: string; fares: { class_code: string; fare: number }[] };
 
-/** The key, under RAILCORE_KEY or any secret whose name has "Rail Core" in it (Abhi saved it as "Rail Core Trip API"). */
+/** The key, under RAILCORE_KEY or any secret whose name has "Rail Core" in it. */
 export const railKey = (): string => {
   const direct = Deno.env.get('RAILCORE_KEY');
   if (direct) return direct;

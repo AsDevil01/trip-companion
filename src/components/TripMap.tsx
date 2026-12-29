@@ -6,39 +6,12 @@ import { Platform, View } from 'react-native';
 
 import { T } from '@/components/ui';
 import type { MapPoint } from '@/lib/extras';
+import { mapStyle } from '@/lib/mapStyle';
+import { loadMapLibre } from '@/lib/tripMap';
 import { useTheme } from '@/theme';
-
-const VERSION = '5.24.1';
-const JS = `https://cdn.jsdelivr.net/npm/maplibre-gl@${VERSION}/dist/maplibre-gl.js`;
-const CSS = `https://cdn.jsdelivr.net/npm/maplibre-gl@${VERSION}/dist/maplibre-gl.css`;
-const STYLE = { light: 'https://tiles.openfreemap.org/styles/positron', dark: 'https://tiles.openfreemap.org/styles/dark', fallback: 'https://tiles.openfreemap.org/styles/liberty' };
+import { dayColour } from '@/theme/pages';
 
 type ML = any; // the map library has no types here
-let loading: Promise<ML> | null = null;
-function loadMapLibre(): Promise<ML> {
-  const w = window as unknown as { maplibregl?: ML };
-  if (w.maplibregl) return Promise.resolve(w.maplibregl);
-  if (loading) return loading;
-  loading = new Promise((resolve, reject) => {
-    const css = document.createElement('link');
-    css.rel = 'stylesheet';
-    css.href = CSS;
-    document.head.appendChild(css);
-    const s = document.createElement('script');
-    s.src = JS;
-    s.async = true;
-    s.onload = () => resolve(w.maplibregl);
-    s.onerror = () => {
-      loading = null;
-      reject(new Error('map failed to load'));
-    };
-    document.head.appendChild(s);
-  });
-  return loading;
-}
-
-/** Day colours for the pins, so each day reads apart. */
-export const DAY_COLOURS = ['#285FCB', '#D56E58', '#1F7A4D', '#8A5E25', '#7B4BB7', '#1B6F73', '#B23A2B'];
 
 type Props = {
   points: MapPoint[];
@@ -72,19 +45,11 @@ export function TripMap({ points, centre, height = 220, day = null, route = true
         if (gone || !el || map.current) return;
         const m = new maplibregl.Map({
           container: el,
-          style: dark ? STYLE.dark : STYLE.light,
+          style: mapStyle(dark),
           center: centre ? [centre.lon, centre.lat] : [78.9, 20.6],
           zoom: centre ? 10 : 4,
           attributionControl: { compact: true },
           cooperativeGestures: true,
-        });
-        let swapped = false;
-        m.on('error', () => {
-          // A style that won't load falls back to the standard one.
-          if (!swapped && !m.isStyleLoaded()) {
-            swapped = true;
-            m.setStyle(STYLE.fallback);
-          }
         });
         m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
         map.current = m;
@@ -110,7 +75,7 @@ export function TripMap({ points, centre, height = 220, day = null, route = true
       markers.current = [];
       shown.forEach((p, i) => {
         const dot = document.createElement('button');
-        const colour = DAY_COLOURS[(p.day - 1) % DAY_COLOURS.length];
+        const colour = dayColour(p.day);
         dot.setAttribute('aria-label', `${p.name}, day ${p.day}`);
         dot.textContent = String(day ? i + 1 : p.day);
         Object.assign(dot.style, {
@@ -131,7 +96,7 @@ export function TripMap({ points, centre, height = 220, day = null, route = true
       });
       const lines = Array.from(new Set(shown.map((p) => p.day))).map((d) => ({
         type: 'Feature',
-        properties: { colour: DAY_COLOURS[(d - 1) % DAY_COLOURS.length] },
+        properties: { colour: dayColour(d) },
         geometry: { type: 'LineString', coordinates: shown.filter((p) => p.day === d).map((p) => [p.lon, p.lat]) },
       }));
       const data = { type: 'FeatureCollection', features: route ? lines.filter((l) => l.geometry.coordinates.length > 1) : [] };

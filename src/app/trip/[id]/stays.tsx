@@ -4,11 +4,12 @@ import { Linking, Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Glass, PhotoPager, PressScale } from '@/components/photo';
+import { Heart } from '@/components/StayPick';
 import { PlaceHead, SkyButton } from '@/components/TripHead';
-import { Button, Card, Chip, Col, Empty, Field, Notice, Row, Screen, Sheet, Skeleton, T } from '@/components/ui';
-import { hotelsAvailable, searchHotels } from '@/lib/api';
+import { Button, Card, Chip, Col, Empty, Field, Row, Screen, Sheet, Skeleton, T, useToast } from '@/components/ui';
+import { hotelsAvailable, searchHotels, updateBooking } from '@/lib/api';
 import { track } from '@/lib/analytics';
-import { cleanBoard, ratingText, roomsFor } from '@/lib/hotels';
+import { asStay, cleanBoard, ratingText, roomsFor, stayToBook, toggleStay } from '@/lib/hotels';
 import { inr, nightsBetween, placeName, range } from '@/lib/format';
 import { partnerLinks } from '@/lib/partners';
 import { perPerson } from '@/lib/picks';
@@ -21,8 +22,9 @@ type Sort = 'top' | 'price' | 'rating';
 
 export default function Stays() {
   const { bid } = useLocalSearchParams<{ bid?: string }>();
-  const { trip, bookings } = useTrip();
+  const { trip, bookings, canPost, putBooking, refresh } = useTrip();
   const { c, dark } = useTheme();
+  const toast = useToast();
   // What the person changed; until then the trip's own place and rooms (the trip may still be loading on first render).
   const [wherePick, setWhere] = useState<string | null>(null);
   const [roomsPick, setRooms] = useState<number | null>(null);
@@ -51,7 +53,7 @@ export default function Stays() {
   const sort: Sort = picks.sort ?? (['top', 'price', 'rating'].includes(String(asked.sort)) ? (asked.sort as Sort) : 'top');
   const freeCancel = picks.freeCancel ?? !!asked.free_cancel;
   const breakfast = picks.breakfast ?? !!asked.breakfast;
-  const maxPrice = picks.noCap ? null : asked.max_price ?? null;
+  const maxPrice = picks.noCap ? null : (asked.max_price ?? null);
   const setSort = (v: Sort) => setPicks((p) => ({ ...p, sort: v }));
   const fromChat = Object.keys(asked).length > 0;
   const [editing, setEditing] = useState(false);
@@ -123,6 +125,25 @@ export default function Stays() {
   const summary = [range(checkin, checkout), `${people} ${people === 1 ? 'guest' : 'guests'}`, `${priced} ${priced === 1 ? 'room' : 'rooms'}`].join(', ');
   const links = partnerLinks('stay', { to: trip.destination, date: checkin, checkout, people, rooms, query: where });
 
+  // Hotels put aside for the group live on the trip's stay booking.
+  const stay = stayToBook(bookings, bid);
+  const kept = stay?.details.shortlist ?? [];
+  const heart = async (h: HotelResult) => {
+    if (!stay) return;
+    const patch = toggleStay(stay, asStay({ ...h, area: h.area || h.address }, priced));
+    const on = (patch.details?.shortlist?.length ?? 0) > kept.length;
+    track('hotel_shortlisted', { on, from: 'list' });
+    putBooking(stay.id, patch);
+    try {
+      await updateBooking(stay.id, patch);
+      if (on) toast({ text: `Put aside for ${people > 1 ? 'the group' : 'later'}`, action: { label: 'See them', onPress: () => router.push(`/trip/${trip.id}/booking/${stay.id}` as never) } });
+    } catch (e) {
+      putBooking(stay.id, null);
+      toast((e as Error).message);
+    }
+    refresh();
+  };
+
   const open = (h: HotelResult) => {
     track('hotel_opened', { rank: list.indexOf(h) + 1, refundable: h.refundable, sort });
     router.push({ pathname: '/trip/[id]/stay/[hid]', params: { id: trip.id, hid: h.id, ...(bid ? { bid } : {}), rooms: String(priced) } } as never);
@@ -152,10 +173,6 @@ export default function Stays() {
           )
         }
       />
-
-      {res?.mode === 'sandbox' ? (
-        <Notice icon="info">Test bookings: real hotels and prices, but nothing is reserved and no money is taken.</Notice>
-      ) : null}
 
       {!checkin || !checkout ? <Empty icon="calendar" title="Pick the trip dates first" sub="Hotels need check-in and check-out dates." /> : null}
 
@@ -211,7 +228,7 @@ export default function Stays() {
               <Row gap={4}>
                 <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: now - gotAt > 15 * 60_000 ? c.toBook : c.success }} />
                 <T v="label" c="textSecondary">
-                  {`Live prices, ${ago(now - gotAt)}`}
+                  {`Guide prices, ${ago(now - gotAt)}`}
                 </T>
                 <Icon name="refresh" size={12} color={c.textSecondary} />
               </Row>
@@ -219,20 +236,30 @@ export default function Stays() {
           </Row>
           {priced !== rooms || far ? (
             <T v="caption" c="textSecondary">
-              {[priced !== rooms ? `${people > rooms * 2 ? 'Nobody has a room for three' : `Nobody has ${rooms} ${rooms === 1 ? 'room' : 'rooms'} for ${people} free`}, so these prices are for ${priced} rooms.` : '', far ? `${town} has few places free, so some up to 30 km away are here too.` : ''].filter(Boolean).join(' ')}
+              {[
+                priced !== rooms ? `${people > rooms * 2 ? 'Nobody has a room for three' : `Nobody has ${rooms} ${rooms === 1 ? 'room' : 'rooms'} for ${people} free`}, so these prices are for ${priced} rooms.` : '',
+                far ? `${town} has few places free, so some up to 30 km away are here too.` : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
             </T>
           ) : null}
           {!more && !list.length && (res?.hotels.length ?? 0) > 0 ? (
-            <Button
-              label={res?.hotels.length === 1 ? 'Show the one place there is' : `Show all ${res?.hotels.length} places`}
-              icon="x"
-              kind="secondary"
-              grow={false}
-              onPress={() => setPicks({ sort: 'top', freeCancel: false, breakfast: false, noCap: true })}
-            />
+            <Button label={res?.hotels.length === 1 ? 'Show the one place there is' : `Show all ${res?.hotels.length} places`} icon="x" kind="secondary" grow={false} onPress={() => setPicks({ sort: 'top', freeCancel: false, breakfast: false, noCap: true })} />
           ) : null}
           {list.map((h) => (
-            <HotelCard key={h.id} h={h} nights={nights} rooms={priced} town={town} theme={trip.theme} onPress={() => open(h)} dark={dark} />
+            <HotelCard
+              key={h.id}
+              h={h}
+              nights={nights}
+              rooms={priced}
+              town={town}
+              theme={trip.theme}
+              onPress={() => open(h)}
+              dark={dark}
+              kept={kept.some((x) => x.id === h.id)}
+              onKeep={stay && canPost && stay.status === 'to_book' ? () => heart(h) : undefined}
+            />
           ))}
           {more ? <OnItsWay /> : null}
         </>
@@ -251,7 +278,7 @@ export default function Stays() {
       {state === 'off' || state === 'error' || none ? (
         <>
           <T v="caption" c="textSecondary">
-            {none ? 'The AI’s picks for this trip:' : state === 'off' ? 'Stays the AI picked for your group and budget. Compare live prices and book on the sites below.' : 'Meanwhile, the AI’s picks for this trip:'}
+            {none ? 'What to look for:' : state === 'off' ? 'The kinds of stay that suit your group and budget. Compare prices and book on the sites below.' : 'Meanwhile, what to look for:'}
           </T>
           {(trip.plan?.stays ?? []).map((s) => (
             <Card key={s.name} gap={3}>
@@ -259,9 +286,9 @@ export default function Stays() {
                 <T v="bodyStrong" style={{ flex: 1 }}>
                   {s.name}
                 </T>
-                <T v="bodyStrong">{inr(s.price_per_night)}</T>
+                <T v="bodyStrong">{`about ${inr(s.price_per_night)}`}</T>
               </Row>
-              <T v="caption" c="textSecondary">{`${s.kind}, ${s.area}, per night, ${s.rooms} room${s.rooms === 1 ? '' : 's'}`}</T>
+              <T v="caption" c="textSecondary">{`${s.kind}, ${s.area}, a night for each room`}</T>
               {s.note ? (
                 <T v="caption" c="textSecondary">
                   {s.note}
@@ -333,76 +360,90 @@ function OnItsWay() {
   );
 }
 
-function HotelCard({ h, nights, rooms, town, theme, onPress, dark }: { h: HotelResult; nights: number; rooms: number; town: string; theme?: string | null; onPress: () => void; dark: boolean }) {
+function HotelCard({ h, nights, rooms, town, theme, onPress, dark, kept, onKeep }: { h: HotelResult; nights: number; rooms: number; town: string; theme?: string | null; onPress: () => void; dark: boolean; kept: boolean; onKeep?: () => void }) {
   const { c } = useTheme();
   const board = cleanBoard(h.board);
   return (
-    <PressScale label={h.name} onPress={onPress} style={[{ backgroundColor: c.card, borderRadius: 10, overflow: 'hidden' }, { boxShadow: c.cardShadow } as object]}>
-      <PhotoPager photos={h.photos} height={196} theme={theme} onPress={onPress}>
-        <View pointerEvents="none" style={{ position: 'absolute', top: 10, left: 10, right: 10, flexDirection: 'row', justifyContent: 'space-between' }}>
-          {h.refundable ? <Glass label="Free cancellation" icon="undo" strong /> : <View />}
-          {h.stars ? <Glass label={`${'★'.repeat(Math.round(h.stars))}`} /> : null}
-        </View>
-      </PhotoPager>
-      <View style={{ padding: 14, gap: 4 }}>
-        <T v="bodyStrong" lines={2} style={{ fontSize: 15.5 }}>
-          {h.name}
-        </T>
-        {h.rating ? (
-          <Row gap={6}>
-            <View style={{ backgroundColor: c.success, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 1 }}>
-              <T v="label" c="#FFFFFF">
-                {(h.rating > 5 ? h.rating : h.rating * 2).toFixed(1)}
-              </T>
-            </View>
-            <T v="caption" c="textSecondary" lines={1} style={{ flex: 1 }}>
-              {ratingText(h.rating, h.reviews).replace(/^[\d.\/]+ /, '')}
-            </T>
-          </Row>
-        ) : null}
-        {h.address || h.area || (h.km ?? 0) >= 4 ? (
-          <Row gap={4}>
-            <Icon name="map-pin" size={13} color={c.textSecondary} />
-            <T v="caption" c="textSecondary" lines={1} style={{ flex: 1 }}>
-              {[(h.km ?? 0) >= 4 ? `${h.km} km from ${town}` : '', h.address || h.area].filter(Boolean).join(', ')}
-            </T>
-          </Row>
-        ) : null}
-        <Row between center={false} style={{ marginTop: 6 }}>
-          <Col gap={2} style={{ flex: 1 }}>
-            {board ? (
-              <Row gap={4}>
-                <Icon name={/room only/i.test(board) ? 'bed' : 'coffee'} size={13} color={/room only/i.test(board) ? c.textSecondary : c.success} />
-                <T v="caption" c={/room only/i.test(board) ? 'textSecondary' : 'success'}>
-                  {board}
+    <View>
+      <PressScale label={h.name} onPress={onPress} style={[{ backgroundColor: c.card, borderRadius: 10, overflow: 'hidden' }, { boxShadow: c.cardShadow } as object]}>
+        <PhotoPager photos={h.photos} height={196} theme={theme} onPress={onPress}>
+          <View pointerEvents="none" style={{ position: 'absolute', top: 10, left: 10, flexDirection: 'row', gap: 6 }}>
+            {h.refundable ? <Glass label="Free cancellation" icon="undo" strong /> : null}
+            {h.stars ? <Glass label={`${'★'.repeat(Math.round(h.stars))}`} /> : null}
+          </View>
+        </PhotoPager>
+        <View style={{ padding: 14, gap: 4 }}>
+          <T v="bodyStrong" lines={2} style={{ fontSize: 15.5 }}>
+            {h.name}
+          </T>
+          {h.rating ? (
+            <Row gap={6}>
+              <View style={{ backgroundColor: '#1B7550', borderRadius: 4, paddingHorizontal: 6, paddingVertical: 1 }}>
+                <T v="label" c="#FFFFFF">
+                  {(h.rating > 5 ? h.rating : h.rating * 2).toFixed(1)}
                 </T>
-              </Row>
-            ) : null}
-            {h.roomName ? (
-              <T v="caption" c="textSecondary" lines={1}>
-                {h.roomName}
-              </T>
-            ) : null}
-          </Col>
-          <Col gap={0} style={{ alignItems: 'flex-end' }}>
-            <Row gap={3} style={{ alignItems: 'baseline' }}>
-              <T v="title">{inr(h.perNight)}</T>
-              <T v="caption" c="textSecondary">
-                /night
+              </View>
+              <T v="caption" c="textSecondary" lines={1} style={{ flex: 1 }}>
+                {ratingText(h.rating, h.reviews).replace(/^[\d.\/]+ /, '')}
               </T>
             </Row>
-            <T v="caption" c="textSecondary">{`${inr(Math.round(h.total))} for ${nights} night${nights === 1 ? '' : 's'}${rooms > 1 ? `, ${rooms} rooms` : ''}`}</T>
-          </Col>
-        </Row>
-      </View>
-    </PressScale>
+          ) : null}
+          {h.address || h.area || (h.km ?? 0) >= 4 ? (
+            <Row gap={4}>
+              <Icon name="map-pin" size={13} color={c.textSecondary} />
+              <T v="caption" c="textSecondary" lines={1} style={{ flex: 1 }}>
+                {[(h.km ?? 0) >= 4 ? `${h.km} km from ${town}` : '', h.address || h.area].filter(Boolean).join(', ')}
+              </T>
+            </Row>
+          ) : null}
+          <Row between center={false} style={{ marginTop: 6 }}>
+            <Col gap={2} style={{ flex: 1 }}>
+              {board ? (
+                <Row gap={4}>
+                  <Icon name={/room only/i.test(board) ? 'bed' : 'coffee'} size={13} color={/room only/i.test(board) ? c.textSecondary : c.success} />
+                  <T v="caption" c={/room only/i.test(board) ? 'textSecondary' : 'success'}>
+                    {board}
+                  </T>
+                </Row>
+              ) : null}
+              {h.roomName ? (
+                <T v="caption" c="textSecondary" lines={1}>
+                  {h.roomName}
+                </T>
+              ) : null}
+            </Col>
+            <Col gap={0} style={{ alignItems: 'flex-end' }}>
+              <Row gap={3} style={{ alignItems: 'baseline' }}>
+                <T v="title">{inr(h.perNight)}</T>
+                <T v="caption" c="textSecondary">
+                  /night
+                </T>
+              </Row>
+              <T v="caption" c="textSecondary">{`${inr(Math.round(h.total))} for ${nights} night${nights === 1 ? '' : 's'}${rooms > 1 ? `, ${rooms} rooms` : ''}`}</T>
+            </Col>
+          </Row>
+        </View>
+      </PressScale>
+      {/* Beside the card, not inside it: a button can't hold another one. */}
+      {onKeep ? (
+        <View style={{ position: 'absolute', top: 8, right: 8 }}>
+          <Heart on={kept} name={h.name} onPress={onKeep} />
+        </View>
+      ) : null}
+    </View>
   );
 }
 
 function Round({ icon, label, onPress, disabled }: { icon: 'plus' | 'minus'; label: string; onPress: () => void; disabled?: boolean }) {
   const { c } = useTheme();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} disabled={disabled} style={{ width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: c.borderStrong, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : 1 }}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      disabled={disabled}
+      style={{ width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: c.borderStrong, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : 1 }}
+    >
       <Icon name={icon} size={16} color={c.text} />
     </Pressable>
   );

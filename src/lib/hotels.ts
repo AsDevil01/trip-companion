@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 
 import { hotelsAvailable } from './api';
 
-import type { StayOption, Trip } from './types';
+import type { Booking, StayOption, Trip } from './types';
 
 /** true when live hotel search works, false when it doesn't, null while checking. */
 export function useHotelsAvailable() {
@@ -34,6 +34,21 @@ export function roomsFor(trip: Trip) {
   const people = Math.max(1, trip.travellers ?? 2);
   const r = best?.rooms ? Math.round(best.rooms) : Math.max(1, Math.floor(people / 2));
   return Math.max(1, Math.min(people, r));
+}
+
+/** A hotel from the search as something the group can choose. Its guide price is kept per room, with the day it was looked up. */
+export function asStay(h: { id: string; name: string; area?: string | null; perNight: number; photo?: string | null; rating?: number | null }, rooms: number): StayOption {
+  return { id: h.id, name: h.name, kind: 'Hotel', area: h.area ?? '', price_per_night: Math.round(h.perNight / Math.max(1, rooms)), rooms: Math.max(1, rooms), photo: h.photo ?? null, rating: h.rating ?? null, seen_at: new Date().toISOString() };
+}
+
+/** The stay this trip still has to book, where hotels are put aside for the group. */
+export const stayToBook = (bookings: Booking[], id?: string | null) => bookings.find((b) => b.id === id && b.kind === 'stay') ?? bookings.find((b) => b.kind === 'stay' && b.status === 'to_book') ?? null;
+
+/** Puts a hotel aside for the group, or takes it off again. Keeps the last six. */
+export function toggleStay(b: Booking, s: StayOption): Partial<Booking> {
+  const list = b.details.shortlist ?? [];
+  const had = list.some((x) => x.id === s.id);
+  return { details: { ...b.details, shortlist: had ? list.filter((x) => x.id !== s.id) : [...list, s].slice(-6) } };
 }
 
 export function cleanBoard(b?: string | null) {

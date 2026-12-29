@@ -12,10 +12,10 @@ import { Faces } from '@/components/TripHead';
 import { Button, Card, Col, Eyebrow, HeroCard, Notice, Row, Screen, SectionTitle, Sheet, T, useToast } from '@/components/ui';
 import { deleteTrip, removeMember } from '@/lib/api';
 import { track } from '@/lib/analytics';
-import { bookingStatus, kindIcon } from '@/lib/bookingMeta';
+import { bookingStatus, bookingTitle, kindIcon } from '@/lib/bookingMeta';
 import { addDays, day, firstName, inr, isoDay, nightsBetween, placeName } from '@/lib/format';
 import { inviteLink } from '@/lib/invite';
-import { awayTimes, inBy, partOfDay, phaseOf, ticketLine } from '@/lib/journey';
+import { atTime, awayTimes, inBy, partOfDay, phaseOf, ticketLine } from '@/lib/journey';
 import { whatsappShare } from '@/lib/partners';
 import { perPerson } from '@/lib/picks';
 import { balances, myShare } from '@/lib/settle';
@@ -70,7 +70,7 @@ export default function Overview() {
         <HeroCard
           eyebrow={phase.k === 'leaving' ? `You leave ${partOfDay(ride.at)}` : phase.k === 'going' ? 'On the way' : 'On the way home'}
           icon={kindIcon[ride.kind]}
-          title={phase.k === 'leaving' ? [ride.title, ride.time].filter(Boolean).join(', ') : `In ${placeName(phase.k === 'going' ? trip.destination : trip.start_city) || 'town'} ${inBy(ride) ? `by ${inBy(ride)}` : 'soon'}`}
+          title={phase.k === 'leaving' ? [ride.title, atTime(ride)].filter(Boolean).join(' ') : `In ${placeName(phase.k === 'going' ? trip.destination : trip.start_city) || 'town'} ${inBy(ride) ? `by ${inBy(ride)}` : 'soon'}`}
           sub={phase.k === 'leaving' ? (ticketLine(ride) ?? 'Today has your packing list and tomorrow’s plan.') : phase.k === 'going' ? [ride.title, ride.booking?.status === 'booked' ? ticketLine(ride) : null].filter(Boolean).join('. ') : 'Add the last spends while everyone remembers them.'}
           action={unbooked ? 'Compare and book' : 'Open today'}
           onAction={() => router.push(unbooked ? `${base}/booking/${unbooked.id}` : `${base}/travel`)}
@@ -94,7 +94,7 @@ export default function Overview() {
           icon={kindIcon[next.kind]}
           done={done}
           total={bookings.length}
-          title={next.title.replace(' · ', ': ')}
+          title={bookingTitle(next, plan).replace(' · ', ': ')}
           sub={bookingStatus(next, nameOf).label}
           action="Compare and book"
           onAction={() => router.push(`${base}/booking/${next.id}`)}
@@ -117,7 +117,7 @@ export default function Overview() {
           days={Math.max(1, nightsBetween(trip.start_date, trip.end_date) + 1)}
           people={trip.travellers}
           spent={spent}
-          away={!over && (away.leave || away.home) ? [away.leave ? `Leave ${[day(away.leave.date), away.leave.time].filter(Boolean).join(', ')}` : null, away.home ? `Back ${[day(away.home.inDate), away.home.inTime].filter(Boolean).join(', ')}` : null].filter(Boolean).join('. ') : null}
+          away={!over && (away.leave || away.home) ? [away.leave ? `Leave ${[day(away.leave.date), `${away.leave.sure ? '' : 'around '}${away.leave.time ?? ''}`.trim()].filter(Boolean).join(', ')}` : null, away.home ? `Back ${[day(away.home.inDate), away.home.inTime].filter(Boolean).join(', ')}` : null].filter(Boolean).join('. ') : null}
         />
       ) : null}
 
@@ -204,8 +204,6 @@ export default function Overview() {
         </>
       ) : null}
 
-      <Notice icon="info">{`Planned by AI from ${trip.start_city ?? 'your city'}. Times and prices are estimates; check them on the booking site.`}</Notice>
-
       <Card onPress={() => router.push(`${base}/invite`)}>
         <Row gap={12}>
           <Faces people={members} ring={c.card} size={30} />
@@ -218,6 +216,10 @@ export default function Overview() {
           <Icon name="chevron-right" size={18} color={c.mute} />
         </Row>
       </Card>
+
+      <T v="caption" c="textSecondary">
+        Trip AI made this plan from what usually runs, how long things take and what they cost. The cost each gets exact as you book.
+      </T>
 
       {myRole === 'owner' ? <Button label="Delete this trip" kind="ghost" icon="trash" grow={false} onPress={() => setConfirmDelete(true)} /> : null}
       {myRole && myRole !== 'owner' ? <Button label="Leave this trip" kind="ghost" icon="x" grow={false} onPress={() => setConfirmLeave(true)} /> : null}
@@ -350,9 +352,6 @@ function Glance({ total, parts, days, people, spent, away }: { total: number; pa
           </T>
         </Row>
       ) : null}
-      <T v="label" c="mute">
-        AI estimate. Check prices when you book.
-      </T>
     </Card>
   );
 }

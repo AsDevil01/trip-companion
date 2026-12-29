@@ -8,12 +8,13 @@ import { AskBar } from '@/components/AskBar';
 import { Icon } from '@/components/Icon';
 import { headHeights, PageTab, PageTabs, TripHead, TripPoster, useGround } from '@/components/TripHead';
 import { Back, Button, Empty, Loading, Screen, T } from '@/components/ui';
-import { HeadRoomContext } from '@/lib/head';
+import { HeadRoomContext, type Page } from '@/lib/head';
 import { isOffline, savedAt } from '@/lib/offline';
 import { whereIs } from '@/lib/world/where';
 import { useChatSeen } from '@/lib/seen';
 import { useTrip } from '@/lib/trip';
 import { useTheme } from '@/theme';
+import { pages } from '@/theme/pages';
 
 const web = Platform.OS === 'web';
 
@@ -22,7 +23,7 @@ export default function TripTabs() {
   const { id, fresh: justPlanned } = useLocalSearchParams<{ id: string; fresh?: string }>();
   const { trip, loading, error, members, bookings, messages, me, offlineAt, here, refresh } = useTrip();
   const [trying, setTrying] = useState(false);
-  const { c } = useTheme();
+  const { c, dark } = useTheme();
   const path = usePathname();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
@@ -40,7 +41,9 @@ export default function TripTabs() {
   const place = trip?.destination ?? trip?.title ?? '';
   const at = useMemo(() => whereIs(place, trip?.theme).at, [place, trip?.theme]);
   const ground = useGround(at);
-  const rooms = useMemo(() => (web && !wide ? headHeights(insets.top) : { room: 0, tight: 0, max: wide ? 620 : undefined }), [wide, insets.top]);
+  // Days changes colour with the hour, so it says which one it opens on; the rest have one page colour each.
+  const [sky, setSky] = useState<Page | null>(null);
+  const rooms = useMemo(() => ({ ...(web && !wide ? headHeights(insets.top) : { room: 0, tight: 0, max: wide ? 620 : undefined }), setPage: setSky }), [wide, insets.top]);
 
   if (loading) return <Loading label="Opening your trip…" />;
   if (error || !trip) {
@@ -80,6 +83,7 @@ export default function TripTabs() {
     } else if (router.canGoBack()) router.back();
     else router.replace('/trips');
   };
+  const page: Page | undefined = last === 'timeline' ? (sky ?? undefined) : pages[dark ? 'dark' : 'light'][last];
   // The router finds the tabs by looking at the children of <Tabs> itself, so each TabList below sits right inside it.
   const tabs = (
     <>
@@ -87,16 +91,16 @@ export default function TripTabs() {
         <PageTab label="Plan" />
       </TabTrigger>
       <TabTrigger name="timeline" href={`${base}/timeline` as never} asChild>
-        <PageTab label="Days" />
+        <PageTab label="Days" ink={page?.ink} />
       </TabTrigger>
       <TabTrigger name="map" href={`${base}/map` as never} asChild>
-        <PageTab label="Map" />
+        <PageTab label="Map" ink={page?.ink} />
       </TabTrigger>
       <TabTrigger name="bookings" href={`${base}/bookings` as never} asChild>
-        <PageTab label="Book" />
+        <PageTab label="Book" ink={page?.ink} />
       </TabTrigger>
       <TabTrigger name="expenses" href={`${base}/expenses` as never} asChild>
-        <PageTab label="Money" />
+        <PageTab label="Money" ink={page?.ink} />
       </TabTrigger>
       {/* The chat opens from the Chat button, the faces and the ask bar; its tab shows only while you're in it. */}
       <TabTrigger name="chat" href={`${base}/chat` as never} asChild>
@@ -104,7 +108,7 @@ export default function TripTabs() {
       </TabTrigger>
     </>
   );
-  const row = { active: Math.max(0, TAB_ORDER.indexOf(last)), count: inChat ? 6 : 5, ground };
+  const row = { active: Math.max(0, TAB_ORDER.indexOf(last)), count: inChat ? 6 : 5, ground, page };
   const head = { trip, members, bookings, here, fresh, inChat, onBack: back };
   const foot = offlineAt ? <OfflineBar at={offlineAt} /> : inChat ? null : <AskBar tripId={trip.id} hint={HINTS[last]} />;
 
@@ -121,7 +125,7 @@ export default function TripTabs() {
             </TabList>
           ) : web ? null : (
             <TabList asChild>
-              <TripHead {...head} row={row} host={host} path={path}>
+              <TripHead {...head} slim={TAB_ORDER.indexOf(last) > 0} row={row} host={host} path={path}>
                 {tabs}
               </TripHead>
             </TabList>
@@ -130,7 +134,7 @@ export default function TripTabs() {
           {foot}
           {web && !wide ? (
             <TabList asChild>
-              <TripHead {...head} row={row} host={host} path={path}>
+              <TripHead {...head} slim={TAB_ORDER.indexOf(last) > 0} row={row} host={host} path={path}>
                 {tabs}
               </TripHead>
             </TabList>

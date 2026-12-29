@@ -12,6 +12,7 @@ import { T } from '@/components/ui';
 import { World } from '@/components/World';
 import { useChrome } from '@/lib/chrome';
 import { compactRange } from '@/lib/format';
+import type { Page } from '@/lib/head';
 import { motionTag } from '@/lib/motion';
 import { type Sky, skyAt } from '@/lib/world/sky';
 import { useAir } from '@/lib/world/weather';
@@ -42,9 +43,10 @@ type Props = {
   inChat: boolean;
   onBack: () => void;
 };
-type TabRow = { active: number; count: number; ground: string };
+type TabRow = { active: number; count: number; ground: string; page?: Page };
 
-export function TripHead({ trip, members, bookings, here, fresh, inChat, onBack, row, host, path, children, style: _style, ...rest }: Props & TabListProps & { row: TabRow; host: React.RefObject<unknown>; path: string }) {
+/** Only the plan opens on the picture. The other tabs are pages of their own, so there the header stays small. */
+export function TripHead({ trip, members, bookings, here, fresh, inChat, slim, onBack, row, host, path, children, style: _style, ...rest }: Props & TabListProps & { slim: boolean; row: TabRow; host: React.RefObject<unknown>; path: string }) {
   const insets = useSafeAreaInsets();
   const { room, tight } = headHeights(insets.top);
   const place = trip.destination ?? trip.title;
@@ -92,7 +94,7 @@ export function TripHead({ trip, members, bookings, here, fresh, inChat, onBack,
     };
     const isPage = (n: EventTarget | null): n is HTMLElement => n instanceof HTMLElement && n.scrollHeight > n.clientHeight && n.clientHeight > 220 && /(auto|scroll)/.test(getComputedStyle(n).overflowY);
     const on = (e: Event) => {
-      if (inChat || !isPage(e.target)) return;
+      if (slim || !isPage(e.target)) return;
       y = e.target.scrollTop;
       if (!raf) raf = requestAnimationFrame(put);
     };
@@ -100,8 +102,8 @@ export function TripHead({ trip, members, bookings, here, fresh, inChat, onBack,
     // A different tab: fold or unfold to where that one is.
     if (head.current) head.current.dataset.ease = '1';
     const settle = () => {
-      const page = inChat ? null : [...el.querySelectorAll('div')].find((n) => n.offsetParent && isPage(n));
-      y = inChat ? max : (page?.scrollTop ?? 0);
+      const page = slim ? null : [...el.querySelectorAll('div')].find((n) => n.offsetParent && isPage(n));
+      y = slim ? max : (page?.scrollTop ?? 0);
       put();
     };
     settle();
@@ -113,7 +115,7 @@ export function TripHead({ trip, members, bookings, here, fresh, inChat, onBack,
       clearTimeout(u);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [host, room, tight, inChat, path, size, fresh]);
+  }, [host, room, tight, inChat, slim, path, size, fresh]);
 
   return (
     <View
@@ -307,8 +309,9 @@ const SHIRTS = ['#F4C56E', '#A9CDEE', '#F0A493', '#A6D5BD'];
 
 // ---------- tabs ----------
 /** The tabs as the tops of pages: the open one is the page below. */
-export function PageTabs({ children, style: _style, active = 0, count = 5, ground, wide, ...rest }: TabListProps & { active?: number; count?: number; ground?: string; wide?: boolean }) {
+export function PageTabs({ children, style: _style, active = 0, count = 5, ground, page, wide, ...rest }: TabListProps & { active?: number; count?: number; ground?: string; page?: Page; wide?: boolean }) {
   const { c } = useTheme();
+  const paper = page?.bg ?? c.page;
   const [w, setW] = useState(0);
   const inset = 12;
   const seg = w ? (w - inset * 2) / count : 0;
@@ -316,13 +319,13 @@ export function PageTabs({ children, style: _style, active = 0, count = 5, groun
     <View {...rest} role="tablist" onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ height: TABS, flexDirection: 'row', paddingHorizontal: inset, backgroundColor: ground, borderBottomWidth: 0, ...(wide ? { height: TABS + 12, paddingTop: 12 } : null) }}>
       {seg ? (
         <View pointerEvents="none" {...motionTag({ pill: '' })} style={{ position: 'absolute', left: inset, top: wide ? 16 : 4, bottom: 0, width: seg, transform: [{ translateX: active * seg }] }}>
-          <View style={{ flex: 1, backgroundColor: c.page, borderTopLeftRadius: 9, borderTopRightRadius: 9 }} />
+          <View {...motionTag({ paper: '' })} style={{ flex: 1, backgroundColor: paper, borderTopLeftRadius: 9, borderTopRightRadius: 9 }} />
           {/* Where the tab spreads into its page. */}
           <Svg width={9} height={9} viewBox="0 0 9 9" style={{ position: 'absolute', left: -8.5, bottom: 0 }}>
-            <Path d="M9 0v9H0A9 9 0 0 0 9 0z" fill={c.page} />
+            <Path d="M9 0v9H0A9 9 0 0 0 9 0z" fill={paper} />
           </Svg>
           <Svg width={9} height={9} viewBox="0 0 9 9" style={{ position: 'absolute', right: -8.5, bottom: 0 }}>
-            <Path d="M0 0v9h9A9 9 0 0 1 0 0z" fill={c.page} />
+            <Path d="M0 0v9h9A9 9 0 0 1 0 0z" fill={paper} />
           </Svg>
         </View>
       ) : null}
@@ -331,7 +334,7 @@ export function PageTabs({ children, style: _style, active = 0, count = 5, groun
   );
 }
 
-export function PageTab({ label, hide, isFocused, ref: _ref, ...props }: TabTriggerSlotProps & { label: string; hide?: boolean }) {
+export function PageTab({ label, hide, ink, isFocused, ref: _ref, ...props }: TabTriggerSlotProps & { label: string; hide?: boolean; /** Words on the page this tab opens. */ ink?: string }) {
   const { dark } = useTheme();
   return (
     <Pressable
@@ -341,7 +344,7 @@ export function PageTab({ label, hide, isFocused, ref: _ref, ...props }: TabTrig
       aria-selected={!!isFocused}
       style={({ pressed }) => [{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 3 }, hide && { display: 'none' }, pointer, pressed && !isFocused && { opacity: 0.7 }]}>
       <View>
-        <T v="label" c={isFocused ? 'text' : '#BCC8DE'} style={{ fontSize: 15, lineHeight: 19, fontFamily: isFocused ? 'Anek_700' : 'Anek_600' }}>
+        <T v="label" c={isFocused ? (ink ?? 'text') : '#BCC8DE'} style={{ fontSize: 15, lineHeight: 19, fontFamily: isFocused ? 'Anek_700' : 'Anek_600' }}>
           {label}
         </T>
         {/* At night the open page is nearly as dark as the ground; the line says which one it is. */}

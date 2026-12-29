@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Platform } from 'react-native';
 
 // Photos of places from Wikipedia (Wikimedia Commons, free licences). Lookups run in the person's browser,
@@ -313,6 +313,32 @@ export function usePhoto(place?: string | null, near?: string | null): Photo | n
   }, [key, place, near, known]);
   return known;
 }
+
+/** The photos of several places at once, by the name asked for. Places still being looked up are missing from it. */
+export function usePhotos(places: string[], near?: string | null): Map<string, Photo | null> {
+  const key = places.join('|');
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    let live = true;
+    key.split('|').forEach((p) => p && recall(`p:${`${p}|${near ?? ''}`.toLowerCase()}`) === undefined && findPhoto(p, near).then(() => live && setN((x) => x + 1)));
+    return () => {
+      live = false;
+    };
+  }, [key, near]);
+  return useMemo(() => {
+    const out = new Map<string, Photo | null>();
+    for (const p of key.split('|')) {
+      const got = p ? recall(`p:${`${p}|${near ?? ''}`.toLowerCase()}`) : undefined;
+      if (got !== undefined) out.set(p, got);
+    }
+    return out;
+    // n counts the answers that have come in.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, near, n]);
+}
+
+/** The same photo, small enough for a pin or a thumbnail. (Wikimedia keeps ready-made copies at a few widths.) */
+export const smallPhoto = (url: string, width: 120 | 250 | 330 | 500 = 250): string => url.replace(/\/\d+px-(?=[^/]+$)/, `/${width}px-`);
 
 /** Starts looking up several places at once (one request for all of them). */
 export function prefetchPhotos(places: string[]) {

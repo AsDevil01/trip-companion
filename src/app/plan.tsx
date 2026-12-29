@@ -487,7 +487,7 @@ export default function Plan() {
       <Row gap={6}>
         <Icon name="lock" size={14} color={c.textSecondary} />
         <T v="caption" c="textSecondary" style={{ flex: 1 }}>
-          Costs are estimates. You can change anything after the plan is made.
+          You can change anything after the plan is made.
         </T>
       </Row>
 

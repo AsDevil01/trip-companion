@@ -168,14 +168,14 @@ function ConsentGate() {
   return (
     <View
       role="dialog"
-      aria-label="Welcome to the test"
+      aria-label="Welcome"
       {...motionTag({ slip: '' })}
       style={[
         { position: 'absolute', bottom: (wide ? 20 : 8) + insets.bottom, left: wide ? 20 : 8, right: wide ? undefined : 8, width: wide ? 420 : undefined, zIndex: 40, backgroundColor: c.card, borderRadius: 12, padding: 16, gap: 12 },
         { boxShadow: '0 1px 0 rgba(3, 8, 22, 0.35), 0 10px 30px -6px rgba(3, 8, 22, 0.55)' } as ViewStyle,
       ]}>
       <View style={{ gap: 3 }}>
-        <T v="title">Welcome to the test</T>
+        <T v="title">Welcome</T>
         <T v="caption" c="textSecondary" style={{ lineHeight: 19 }}>
           To improve the app we record screens and taps, with anything you type hidden. The AI is on a free plan, so Google may use what you type: keep ID and bank numbers out of it.
         </T>

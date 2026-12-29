@@ -115,7 +115,12 @@
       @keyframes tc-breathe { 0%, 100% { opacity: 0.9; } 50% { opacity: 0.35; } }
       [data-breathe] { animation: tc-breathe 1.6s ease-in-out infinite; }
       @keyframes tc-shimmer { to { background-position: -200% 0; } }
-      [data-pill] { transition: transform 0.42s var(--sheet); }
+      [data-pill] { transition: transform 0.42s var(--sheet), background-color 0.3s linear; }
+      [data-paper] { transition: background-color 0.3s linear; }
+      /* Turning to another day: it comes in from the side you went to. */
+      @keyframes tc-turn { from { transform: translateX(var(--from)); opacity: 0; } }
+      [data-turn] { --from: 44px; animation: tc-turn 0.32s var(--sheet) both; }
+      [data-turn="back"] { --from: -44px; }
       /* A trip's header folds with the scroll (components/TripHead.tsx). Changing tabs, it eases to its new size. */
       [data-head][data-ease="1"], [data-head][data-ease="1"] [data-move] { transition: transform 0.34s var(--sheet), opacity 0.2s linear; }
       [data-word] { max-width: 90px; overflow: hidden; white-space: nowrap; transition: max-width 0.24s var(--sheet), opacity 0.14s linear, margin 0.24s var(--sheet); }
@@ -144,7 +149,7 @@
       /* Less motion when the phone or browser asks for it. */
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
-        [data-stand], [data-check], [data-breathe], [data-slip] { animation: none !important; }
+        [data-stand], [data-check], [data-breathe], [data-slip], [data-turn] { animation: none !important; }
         ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
       }
     </style>

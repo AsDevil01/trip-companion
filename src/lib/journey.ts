@@ -7,6 +7,7 @@ import { currentPick } from './picks';
 import { clockText, itemMinutes } from './today';
 import { departDay } from './travelDates';
 import type { Booking, BookingKind, TicketFields, TravelMode, Trip } from './types';
+import { kindOfRide } from './ways';
 
 export type Ride = {
   booking: Booking | null;
@@ -23,6 +24,8 @@ export type Ride = {
   inTime: string | null;
   inAt: number | null;
   ticket: TicketFields | null;
+  /** The time is from a ticket or a real timetable. Otherwise it's when this kind of ride usually leaves. */
+  sure: boolean;
 };
 
 export type Phase =
@@ -123,7 +126,8 @@ function ride(trip: Trip, bookings: Booking[], back: boolean): Ride | null {
   return {
     booking,
     kind: o?.mode ?? booking?.kind ?? 'other',
-    title: same ? (o?.title ?? booking!.title) : ticket!.operator!,
+    // Without a ticket nobody knows which bus it will be, so it goes by its kind.
+    title: !same ? ticket!.operator! : !o ? booking!.title : o.rail || ticket?.operator ? o.title : kindOfRide(o),
     from: stop,
     date,
     time: at != null ? clockText(at) : (o?.depart ?? null),
@@ -132,6 +136,7 @@ function ride(trip: Trip, bookings: Booking[], back: boolean): Ride | null {
     inTime: inAt != null ? clockText(inAt) : (o?.arrive ?? null),
     inAt,
     ticket,
+    sure: !!ticket?.depart || !!o?.rail,
   };
 }
 
@@ -179,10 +184,13 @@ export function inBy(r: Ride, now = new Date()): string | null {
   return n === 1 ? `${r.inTime} tomorrow` : n > 1 ? `${r.inTime} on ${shortDay(r.inDate)}` : r.inTime;
 }
 
+/** "at 9:30 PM" when the time is known, "around 9:30 PM" when it's the usual one. */
+export const atTime = (r: Ride): string => (r.time ? `${r.sure ? 'at' : 'around'} ${r.time}` : '');
+
 /** One line about when you go: "You leave tonight at 9:30 PM". */
 export function leavingLine(p: Phase, now = new Date()): string | null {
-  if (p.k === 'leaving') return `You leave ${partOfDay(p.ride.at)}${p.ride.at != null ? ` at ${p.ride.time}` : ''}`;
-  if (p.k === 'ahead') return p.days === 1 ? `You leave tomorrow${p.ride?.at != null ? ` at ${p.ride.time}` : ''}` : `You leave in ${p.days} days`;
+  if (p.k === 'leaving') return `You leave ${partOfDay(p.ride.at)}${p.ride.at != null ? ` ${atTime(p.ride)}` : ''}`;
+  if (p.k === 'ahead') return p.days === 1 ? `You leave tomorrow${p.ride?.at != null ? ` ${atTime(p.ride)}` : ''}` : `You leave in ${p.days} days`;
   if (p.k === 'going' || p.k === 'home') {
     const by = inBy(p.ride, now);
     return `You’re on the way${p.k === 'home' ? ' home' : ''}${by ? `, in by ${by}` : ''}`;

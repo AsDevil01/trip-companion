@@ -4,13 +4,14 @@ import { useEffect, useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { DAY_COLOURS, TripMap } from '@/components/TripMap';
+import { TripMap } from '@/components/TripMap';
 import { Card, Row, SectionTitle, T, useToast } from '@/components/ui';
 import { track } from '@/lib/analytics';
 import { downloadCalendar, type TripGeo, tripGeo, type TripWeather, tripWeather, weatherLabel } from '@/lib/extras';
 import { shortDay } from '@/lib/format';
 import type { Trip } from '@/lib/types';
 import { useTheme } from '@/theme';
+import { dayColour } from '@/theme/pages';
 
 /** Where the trip's places are; asks again a little later while some are still being looked up. */
 export function useTripGeo(tripId?: string, planKey?: string) {
@@ -46,7 +47,7 @@ export function MapCard({ trip, geo, bare }: { trip: Trip; geo: TripGeo | null; 
       <Row gap={10} wrap>
         {days.map((d) => (
           <Row key={d} gap={5}>
-            <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: DAY_COLOURS[(d - 1) % DAY_COLOURS.length] }} />
+            <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: dayColour(d) }} />
             <T v="label" c="textSecondary">
               {`Day ${d}`}
             </T>
