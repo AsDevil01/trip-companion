@@ -1,0 +1,33 @@
+
+== Home shown 4652 ms, picture 6469 ms
+     0    165    205    9KB http/1.1   localhost:8081/
+   195    650    649   11KB http/1.1   localhost:8081/fonts/anek-tight-800.1.woff2
+   197    692    691   12KB http/1.1   localhost:8081/fonts/anek-400.1.woff2
+   197    699    699   13KB http/1.1   localhost:8081/fonts/anek-500.1.woff2
+   197    714    713   13KB http/1.1   localhost:8081/fonts/anek-600.1.woff2
+   197    723    721   13KB http/1.1   localhost:8081/fonts/anek-700.1.woff2
+   208    209    209    0KB http/1.1   imoawrlstbhajrtdelsi.supabase.co/auth/v1/signup
+   207   1387   1400    2KB h2 gzip  imoawrlstbhajrtdelsi.supabase.co/auth/v1/signup
+   219   3417   3410  559KB http/1.1   localhost:8081/_expo/static/js/web/entry-477c486cd51f81a7eca
+  3902   4536   4125   11KB http/1.1   localhost:8081/_expo/static/js/web/stage-dc1fe30d2750c78e438
+  3903   4535   4075    1KB http/1.1   localhost:8081/_expo/static/js/web/scene-1bef695f748651cbda5
+  4052   4053   4053    0KB http/1.1   imoawrlstbhajrtdelsi.supabase.co/auth/v1/settings
+  4050   5195   5126    1KB h2 gzip  imoawrlstbhajrtdelsi.supabase.co/auth/v1/settings
+  4068   4548   4462    1KB h2 br  imoawrlstbhajrtdelsi.supabase.co/rest/v1/profiles
+  4069   4069   4069    0KB http/1.1   imoawrlstbhajrtdelsi.supabase.co/rest/v1/profiles
+  4498   4499   4499    0KB http/1.1   imoawrlstbhajrtdelsi.supabase.co/rest/v1/trips
+  4426   4721   6141  177KB http/1.1   localhost:8081/places/bengaluru.s.e040cf9b.pic
+  4432   4835   4825   12KB http/1.1   localhost:8081/assets/assets/fonts/Anek_800.de5df9347ef5b656
+  4433   4836   4832   12KB http/1.1   localhost:8081/assets/assets/fonts/AnekWide_800.2a30d0c74d9e
+  4497   5644   5642    1KB h3   imoawrlstbhajrtdelsi.supabase.co/rest/v1/trips
+  4844   5212   5204    5KB http/1.1   localhost:8081/assets/assets/fonts/local/kannada.ed2a56af351
+  4845   5214   5211    5KB http/1.1   localhost:8081/assets/assets/fonts/local/tamil.82f1a3658148c
+  4845   5159   5140    2KB http/1.1   localhost:8081/assets/assets/fonts/local/odia.4352efe3c96b5f
+  4876   5193   5183    4KB http/1.1   localhost:8081/assets/assets/fonts/local/malayalam.985a94ee1
+  4883   5251   5247    8KB http/1.1   localhost:8081/assets/assets/fonts/local/devanagari.08568637
+  5050   5305   5948   61KB http/1.1   localhost:8081/places/clouds.02637567.webp
+  5051   5355   5462    8KB http/1.1   localhost:8081/places/moon.db1c1dd0.webp
+  5216   5484   5484    1KB http/1.1   api.open-meteo.com/v1/forecast
+  7126   7286   8380   75KB http/1.1   localhost:8081/places/gokarna.s.ebaa0641.pic
+  7127   7294   8802  118KB http/1.1   localhost:8081/places/dubai.s.215460fa.pic
+  7128   7301   9282  215KB http/1.1   localhost:8081/places/manali.s.2d1c3a21.pic

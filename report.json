@@ -1,0 +1,1445 @@
+{
+ "base": "http://localhost:8081",
+ "started": "2026-12-29T07:50:57.308Z",
+ "only": [
+  "plan",
+  "leaves",
+  "together"
+ ],
+ "steps": [
+  {
+   "name": "open-site",
+   "ok": true,
+   "ms": 10799
+  },
+  {
+   "name": "design-and-motion",
+   "ok": true,
+   "ms": 23987
+  },
+  {
+   "name": "speed-on-slow-4g",
+   "ok": true,
+   "ms": 11047
+  },
+  {
+   "name": "type-trip",
+   "ok": true,
+   "ms": 11332
+  },
+  {
+   "name": "edit-a-detail",
+   "ok": true,
+   "ms": 1430
+  },
+  {
+   "name": "type-a-change",
+   "ok": true,
+   "ms": 5465
+  },
+  {
+   "name": "plan-trip",
+   "ok": true,
+   "ms": 60931
+  },
+  {
+   "name": "share-pictures",
+   "ok": true,
+   "ms": 6965
+  },
+  {
+   "name": "leave-planner",
+   "ok": true,
+   "ms": 14831
+  },
+  {
+   "name": "holiday-card-to-planner",
+   "ok": true,
+   "ms": 3081
+  },
+  {
+   "name": "ask-the-group",
+   "ok": true,
+   "ms": 10937
+  },
+  {
+   "name": "private-answers",
+   "ok": true,
+   "ms": 10552
+  },
+  {
+   "name": "friends-say-yes",
+   "ok": true,
+   "ms": 132234
+  },
+  {
+   "name": "answers-stay-private",
+   "ok": true,
+   "ms": 11886
+  },
+  {
+   "name": "make-it-fit",
+   "ok": true,
+   "ms": 35934
+  },
+  {
+   "name": "ask-friends-first",
+   "ok": true,
+   "ms": 15529
+  },
+  {
+   "name": "friends-tick-their-weekends",
+   "ok": true,
+   "ms": 35355
+  },
+  {
+   "name": "three-trips-that-fit",
+   "ok": true,
+   "ms": 15486
+  },
+  {
+   "name": "plan-the-winner",
+   "ok": true,
+   "ms": 25286
+  }
+ ],
+ "checks": [
+  {
+   "name": "home loads within 15s",
+   "ok": true,
+   "detail": "4216 ms"
+  },
+  {
+   "name": "the example trip names a holiday that is still ahead",
+   "ok": true,
+   "detail": "4 of us, hills, Republic Day weekend, veg food, bus is fine"
+  },
+  {
+   "name": "Home draws its picture of the city",
+   "ok": true,
+   "detail": "{\"state\":\"up\",\"place\":\"bengaluru\",\"w\":556,\"h\":693,\"op\":1,\"label\":\"Photo: Vidhana Soudha, Bengaluru\"}"
+  },
+  {
+   "name": "the picture has real detail (not blank)",
+   "ok": true,
+   "detail": "83 KB for a 400px square"
+  },
+  {
+   "name": "the name is real text too",
+   "ok": true,
+   "detail": "Where to\nnext?"
+  },
+  {
+   "name": "the clock and the real temperature show",
+   "ok": true,
+   "detail": "28°, 1:21 pm"
+  },
+  {
+   "name": "Home offers a mix of places",
+   "ok": true,
+   "detail": "Gokarna, Manali, Sri Lanka, Alleppey, Goa, Bangkok, Ooty, Mahabaleshwar, Dubai"
+  },
+  {
+   "name": "every place has a picture of its own",
+   "ok": true,
+   "detail": "bengaluru, gokarna, manali, sri lanka, alleppey, goa"
+  },
+  {
+   "name": "the box offers ready examples",
+   "ok": true
+  },
+  {
+   "name": "typing a place turns the picture to it",
+   "ok": true,
+   "detail": "{\"state\":\"up\",\"place\":\"munnar\",\"w\":556,\"h\":693,\"op\":1,\"label\":\"Photo: Tea hills by Eravikulam, Munnar\"}"
+  },
+  {
+   "name": "it says what it understood",
+   "ok": true,
+   "detail": "മൂന്നാർ\nMunnar\nFrom Bengaluru\nDrizzle, 23°, 1:21 pm\nGot it: Munnar, 6 people, by train. Add dates, budget or food if you like.\nLink\nPhoto\nVoice\nBengaluru\nIdeas\nGokarna\nManali\nSri Lanka\nAlleppey\nGoa\nBangkok\nOoty\nMahabaleshwar\nDubai\nThe group trip that actually happens\nIt’s on when 4 say yes\nby Fri 1 Jan, 9 PM\nY\nSend one link on WhatsApp. Friends say yes, then tell Trip AI in private:\nThe weekends t"
+  },
+  {
+   "name": "Home scrolls smoothly (30+ frames a second even on the test machine)",
+   "ok": true,
+   "detail": "{\"fps\":61,\"worst\":17}"
+  },
+  {
+   "name": "Home suggests trips for you",
+   "ok": true,
+   "detail": "गोंय\nGoa\nFrom Bengaluru\n31°, 1:21 pm\nBeaches, cafés and old churches. About 650 km, an overnight bus.\nPlan Goa\nLink\nPhoto\nVoice\nBengaluru\nIdeas\nGokarna\nManali\nSri Lanka\nAlleppey\nGoa\nBangkok\nOoty\nMahab"
+  },
+  {
+   "name": "Home shows a clear end of the page",
+   "ok": true,
+   "detail": "\n2,550 km\nLangkawi\nRainforest islands, in Malaysia\nHAN\nVietnam\n3,150 km\nVietnam\nOld towns and Ha Long Bay\nEnd of the road\nThat’s everything for today. Tomorrow it goes somewhere new.\nBack to Bengaluru\nPlan a trip\nPhotos from Wikipedia. Costs get exact as you book.\nAbout this app\nHome\nTrips\nChats\nYou"
+  },
+  {
+   "name": "the road has near, far and abroad",
+   "ok": true,
+   "detail": "13"
+  },
+  {
+   "name": "the small pictures are drawn",
+   "ok": true,
+   "detail": "{\"up\":1,\"wait\":0}"
+  },
+  {
+   "name": "the picture says what it shows",
+   "ok": true,
+   "detail": "Photo: Cola beach, South Goa"
+  },
+  {
+   "name": "photos of places arrive",
+   "ok": true,
+   "detail": "{\"n\":10,\"kb\":1612,\"status\":200,\"keep\":\"public, max-age=0, must-revalidate\"}"
+  },
+  {
+   "name": "car, then bus, then train, then plane",
+   "ok": true,
+   "detail": "0 0 0 0 1 2 2 3 3 3 3 3"
+  },
+  {
+   "name": "opening a place slides a new page over",
+   "ok": true,
+   "detail": "1 transitions, now at http://localhost:8081/plan?destination=Goa&length=short"
+  },
+  {
+   "name": "a wrong address says so and leads home",
+   "ok": true,
+   "detail": "Wrong turn\nThere’s no page at this address. The link may be old, or a letter is missing.\nGo home"
+  },
+  {
+   "name": "Home shows within 10 s on slow 4G and a slow phone",
+   "ok": true,
+   "detail": "4652 ms"
+  },
+  {
+   "name": "typed trip read within 12s",
+   "ok": true,
+   "detail": "5250 ms"
+  },
+  {
+   "name": "read: place",
+   "ok": true,
+   "detail": "Coorg\nFrom Bengaluru, 12–14 Feb, 3 of you\n“Coorg from 12 to 14 February, 3 of us, veg food, bus is fine”\nEdit\nHere’s what I got\nFilled from your words\nWhere\nCoorg\nStarting from Bengaluru\nWhen\nFri 12 – Sun 14 Feb, 2 nights\nWho\n3 of you\nBudget\nFlexible\nGetting there\nBus\nFood and pace\nVegetarian, relaxed days\nAlso\nAnything else? (optional)\nWant to change something? Just type it\nYour name, so friends "
+  },
+  {
+   "name": "read: dates",
+   "ok": true,
+   "detail": "Coorg\nFrom Bengaluru, 12–14 Feb, 3 of you\n“Coorg from 12 to 14 February, 3 of us, veg food, bus is fine”\nEdit\nHere’s what I got\nFilled from your words\nWhere\nCoorg\nStarting from Bengaluru\nWhen\nFri 12 – Sun 14 Feb, 2 nights\nWho\n3 of you\nBudget\nFlexible\nGetting there\nBus\nFood and pace\nVegetarian, relaxed days\nAlso\nAnything else? (optional)\nWant to change something? Just type it\nYour name, so friends "
+  },
+  {
+   "name": "read: 3 people",
+   "ok": true,
+   "detail": "Coorg\nFrom Bengaluru, 12–14 Feb, 3 of you\n“Coorg from 12 to 14 February, 3 of us, veg food, bus is fine”\nEdit\nHere’s what I got\nFilled from your words\nWhere\nCoorg\nStarting from Bengaluru\nWhen\nFri 12 – Sun 14 Feb, 2 nights\nWho\n3 of you\nBudget\nFlexible\nGetting there\nBus\nFood and pace\nVegetarian, relax"
+  },
+  {
+   "name": "read: bus",
+   "ok": true
+  },
+  {
+   "name": "read: vegetarian",
+   "ok": true
+  },
+  {
+   "name": "budget can be changed",
+   "ok": true
+  },
+  {
+   "name": "a typed change is read within 15s",
+   "ok": true,
+   "detail": "3810 ms"
+  },
+  {
+   "name": "typed change: says what changed",
+   "ok": true,
+   "detail": "to 14 February, 3 of us, veg food, bus is fine. make it 4 of us, and a relaxed pace”\nEdit\nHere’s what I got\nFilled from your words\nWhere\nCoorg\nStarting from Bengaluru\nWhen\nFri 12 – Sun 14 Feb, 2 nights\nWho\n4 of you\nBudget\nAbout ₹8,000 each, all in\nGetting there\nBus\nFood and pace\nVegetarian, relaxed days\nAlso\nAnything else? (optional)\nWant to change something? Just type it\nChanged: Who: 4 of you\nYo"
+  },
+  {
+   "name": "typed change: Who shows 4",
+   "ok": true
+  },
+  {
+   "name": "typed change: the rest stays (place, dates, budget, bus, veg)",
+   "ok": true,
+   "detail": "Coorg\nFrom Bengaluru, 12–14 Feb, 4 of you\n“Coorg from 12 to 14 February, 3 of us, veg food, bus is fine. make it 4 of us, and a relaxed pace”\nEdit\nHere’s what I got\nFilled from your words\nWhere\nCoorg\nStarting from Bengaluru\nWhen\nFri 12 – Sun 14 Feb, 2 nights\nWho\n4 of you\nBudget\nAbout ₹8,000 each, all in\nGetting there\nBus\nFood and pace\nVegetarian, relaxed days\nAlso\nAnything else? (optional)\nWant to"
+  },
+  {
+   "name": "while it plans, the place goes up",
+   "ok": true,
+   "detail": "{\"state\":\"up\",\"place\":\"coorg\",\"w\":556,\"h\":232,\"op\":1,\"label\":\"Photo: Tadiandamol, Coorg\"}"
+  },
+  {
+   "name": "plan ready within 90s",
+   "ok": true,
+   "detail": "53s"
+  },
+  {
+   "name": "the trip has its place at the top",
+   "ok": true,
+   "detail": "{\"state\":\"up\",\"place\":\"coorg\",\"w\":556,\"h\":232,\"op\":1,\"label\":\"Photo: Tadiandamol, Coorg\"}"
+  },
+  {
+   "name": "the header folds as you scroll",
+   "ok": true,
+   "detail": "278 → 96"
+  },
+  {
+   "name": "and opens again at the top",
+   "ok": true,
+   "detail": "278"
+  },
+  {
+   "name": "the plan picture is made at full size",
+   "ok": true
+  },
+  {
+   "name": "the plan picture has the place in it",
+   "ok": true,
+   "detail": "905 KB"
+  },
+  {
+   "name": "the recap picture is made at full size",
+   "ok": true
+  },
+  {
+   "name": "the recap picture has the place in it",
+   "ok": true,
+   "detail": "1297 KB"
+  },
+  {
+   "name": "Home shows the holiday breaks ahead",
+   "ok": true,
+   "detail": "New Year, Fri 1 – Sun 3 Jan, 3 days, no leave needed | Republic Day, Sat 23 – Tue 26 Jan, 4 days if you take 1 off | Eid, Sat 6 – Wed 10 Mar, 5 days if you take 2 off | Holi, Sat 20 – Tue 23 Mar, 4 days if you take 1 off | Good Friday, Fri 26 – Sun 28 Mar, 3 days, no leave needed | Ram Navami and Mahavir Jayanti, Thu 15 – Mon 19 Apr, 5 days if you take 1 off"
+  },
+  {
+   "name": "one leave and ₹8,000 reach some places",
+   "ok": true,
+   "detail": "22"
+  },
+  {
+   "name": "three leaves reach at least as many",
+   "ok": true,
+   "detail": "22 then 22"
+  },
+  {
+   "name": "more money reaches more",
+   "ok": true,
+   "detail": "22 then 57"
+  },
+  {
+   "name": "tapping a lamp opens that place",
+   "ok": false,
+   "detail": "Plan a trip then Plan a trip"
+  },
+  {
+   "name": "the plan form knows the place, the days and the money",
+   "ok": true,
+   "detail": "Plan Ujjain: ?destination=Ujjain&start=2027-03-20&end=2027-03-28&people=4&budget=20000&label=Holi+and+Good+Friday+break Ujjain\nFrom Bengaluru, 20–28 Mar, 4 of you\nYour trip\nWhere\nUjjain\nStarting from Bengaluru\nWhen\nSat 20 – Sun 28 Mar, 8 nights\nHoli and Good Friday break\nWho\n4 of you\nBudget\nAbout ₹20,000 each, all in\nG"
+  },
+  {
+   "name": "a holiday card opens the planner on those days",
+   "ok": true,
+   "detail": "Four of us | Sat 23 – Tue 26 Jan, 4 days, Republic Day"
+  },
+  {
+   "name": "the card about who’s in is there as soon as the trip opens",
+   "ok": true
+  },
+  {
+   "name": "ask: four going starts at three yeses",
+   "ok": true
+  },
+  {
+   "name": "ask: plus makes it four",
+   "ok": true
+  },
+  {
+   "name": "ask: the message has place, cost, how many and by when",
+   "ok": true,
+   "detail": "https://wa.me/?text=Coorg, 12–14 Feb, about ₹7,500 each. It’s on if 3 of us say yes by Wed 30 Dec, 9 PM. Say yes, then set your dates and budget in private. Nobody sees your answers, only whether the trip fits all of us: http://localhost:8081/to/coorg.html?j=7c2a1ff408d44bc2"
+  },
+  {
+   "name": "ask: the terms are saved",
+   "ok": true,
+   "detail": "[{\"need\":3,\"by\":\"2026-12-30T15:30:00+00:00\",\"state\":\"asking\"}]"
+  },
+  {
+   "name": "answers-A: the slider says ₹9,000",
+   "ok": true,
+   "detail": "What’s the most you can spend?\nFor the whole trip: travel, stay, food, everything. The plan is about ₹7,500 each right now.\n₹9,000\n₹2,000\n₹1,00,000+\nNo limit\nWhatever the group picks is fine\nNobody in"
+  },
+  {
+   "name": "answers: dates, money, what you won’t do, tastes, sealed",
+   "ok": true,
+   "detail": "Free Fri 12 – Sun 14 Feb? | most you can spend? | won’t do? | what do you like? | Sealed"
+  },
+  {
+   "name": "one answer says nothing yet about whether it fits",
+   "ok": true,
+   "detail": "1 of 3 said yes\nBy Tomorrow, 9 PM\n32 hours left\nQ\nRemind them on WhatsApp\nOnce three of you have answered in private, this says whether the trip fits everyone. Sooner, and you could tell whose answer it was.\nChange my private answers\nSay it, and the plan changes\nStart Saturday later\nFind a cheaper stay\nAdd a sunset spot\nNext step\n0 of 3 done\nGetting there: AC sleeper bus\nTo book, nobody yet\nCompar"
+  },
+  {
+   "name": "invite: how many so far and until when",
+   "ok": true,
+   "detail": "ಕೊಡಗುCoorg\nQA Asha invited you\nCoorg weekend\nQ\nFri 12 – Sun 14 Feb. QA and 3 more are going.\nIt’s on if 3 say yes\n1 so far, until Wed 30 Dec, 9 PM\n✓\nI'm in\nCan't make it\nSay yes, then set your dates and budget in private. Nobody sees those answers, only whether the trip fits everyone. No app to install and no sign-up.\n\n"
+  },
+  {
+   "name": "nothing covers the private questions",
+   "ok": true
+  },
+  {
+   "name": "E-answers: the slider says ₹4,500",
+   "ok": true,
+   "detail": "What’s the most you can spend?\nFor the whole trip: travel, stay, food, everything. The plan is about ₹7,500 each right now.\n₹4,500\n₹2,000\n₹1,00,000+\nNo limit\nWhatever the group picks is fine\nNobody in"
+  },
+  {
+   "name": "two answers out of four say nothing yet, or each would know the other’s",
+   "ok": true,
+   "detail": "2 of 3 said yes\nBy Tomorrow, 9 PM\n32 hours left\nQ\nE\nShare the link\nOnce three of you have answered in private, this says whether the trip fits everyone. Sooner, and you could tell whose answer it was.\nChange my private answers\nSay it, and the plan changes\nStart Saturday later\nFind a cheaper stay\nAdd a sunset spot\nNext step\n0 of 3 done\nGetting there: AC sleeper bus\nTo book, nobody yet\nCompare and b"
+  },
+  {
+   "name": "nothing covers the private questions",
+   "ok": true
+  },
+  {
+   "name": "it’s on: the planner sees it without reloading",
+   "ok": false,
+   "detail": "3 of you are going\nBook the ride and the stay while there are seats.\nIT’S ON\nQ\nE\nF\nPlan it for 3 instead of 4\nCosts too much for at least one of you\nThe dates work for everyone\nAt least one of you won’t do the overnight bus\nMake it fit everyone\nChange my private answers\nSay it, and the plan changes\nStart Saturday later\nFind a cheaper stay\nAdd a sunset spot\nNext step\n0 of 3 done\nGetting there: AC s"
+  },
+  {
+   "name": "it says it costs too much for at least one",
+   "ok": true,
+   "detail": "3 of you are going\nBook the ride and the stay while there are seats.\nIT’S ON\nQ\nE\nF\nPlan it for 3 instead of 4\nCosts too much for at least one of you\nThe dates work for everyone\nAt least one of you won’t do the overnight bus\nMake it fit everyone\nChange my private answers\nSay it, and the plan changes\nStart Saturday later\nFind a cheaper stay\nAdd a sunset spot\nNext step\n0 of 3 done\nGetting there: AC s"
+  },
+  {
+   "name": "it says somebody won’t do the overnight bus",
+   "ok": true,
+   "detail": "3 of you are going\nBook the ride and the stay while there are seats.\nIT’S ON\nQ\nE\nF\nPlan it for 3 instead of 4\nCosts too much for at least one of you\nThe dates work for everyone\nAt least one of you won’t do the overnight bus\nMake it fit everyone\nChange my private answers\nSay it, and the plan changes\nStart Saturday later\nFind a cheaper stay\nAdd a sunset spot\nNext step\n0 of 3 done\nGetting there: AC s"
+  },
+  {
+   "name": "no number or name with it",
+   "ok": true,
+   "detail": "3 of you are going\nBook the ride and the stay while there are seats.\nIT’S ON\nQ\nE\nF\nPlan it for 3 instead of 4\nCosts too much for at least one of you\nThe dates work for everyone\nAt least one of you won’t do the overnight bus\nMake it fit everyone\nChange my private answers\nSay it, and the plan changes\nStart Saturday later\nFind a cheaper stay\nAdd a sunset spot\nNext step\n0 of 3 done\nGetting there: AC s"
+  },
+  {
+   "name": "chat: asked, yeses, and it’s on, in order",
+   "ok": false,
+   "detail": "QA Asha asked who's in. It's on when 3 say yes by Wed 30 Dec, 9:00 PM | QA Asha likes veg food | Esha QA joined the trip | Esha QA said yes | Farid QA joined the trip | Farid QA said yes | It's on! 3 people said yes."
+  },
+  {
+   "name": "chat never carries a private answer",
+   "ok": true,
+   "detail": "QA Asha asked who's in. It's on when 3 say yes by Wed 30 Dec, 9:00 PM | QA Asha likes veg food | Esha QA joined the trip | Esha QA said yes | Farid QA joined the trip | Farid QA said yes | It's on! 3 people said yes."
+  },
+  {
+   "name": "private: the planner can only read their own answers",
+   "ok": true,
+   "detail": "[{\"trip_id\":\"d76a4a45-e613-4d8a-b799-df347bd923cc\",\"user_id\":\"5967b05c-0178-4958-9b67-e6668ec23c77\",\"max_budget\":9000,\"no_limit\":false,\"free\":[],\"dates_ok\":true,\"dates_for\":\"2027-02-12/2027-02-14\",\"wont\":[\"trek\"],\"note\":null,\"updated_at\":\"2026-12-29T07:53:42.519178+00:00\"}]"
+  },
+  {
+   "name": "private: what the server tells the planner has no numbers or names",
+   "ok": true,
+   "detail": "{\"people\":3,\"answered\":3,\"waiting\":[],\"need\":3,\"ready\":true,\"budget\":\"over\",\"dates\":\"all\",\"windows\":null,\"clash\":[\"the overnight bus\"]}"
+  },
+  {
+   "name": "private: the friend can only read their own answers",
+   "ok": true,
+   "detail": "[{\"trip_id\":\"d76a4a45-e613-4d8a-b799-df347bd923cc\",\"user_id\":\"8d2e5dea-4573-4f31-ae20-008867cee6b3\",\"max_budget\":4500,\"no_limit\":false,\"free\":[],\"dates_ok\":true,\"dates_for\":\"2027-02-12/2027-02-14\",\"wont\":[\"night\"],\"note\":\"Bad knee, so no long walks\",\"updated_at\":\"2026-12-29T07:54:02.320593+00:00\"}]"
+  },
+  {
+   "name": "private: what the server tells the friend has no numbers or names",
+   "ok": true,
+   "detail": "{\"people\":3,\"answered\":3,\"waiting\":[],\"need\":3,\"ready\":true,\"budget\":\"over\",\"dates\":\"all\",\"windows\":null,\"clash\":[\"the overnight bus\"]}"
+  },
+  {
+   "name": "private: the other friend can only read their own answers",
+   "ok": true,
+   "detail": "[{\"trip_id\":\"d76a4a45-e613-4d8a-b799-df347bd923cc\",\"user_id\":\"6025a0b0-acd3-4be7-89dd-5fe3f49e5511\",\"max_budget\":null,\"no_limit\":true,\"free\":[],\"dates_ok\":true,\"dates_for\":\"2027-02-12/2027-02-14\",\"wont\":[],\"note\":null,\"updated_at\":\"2026-12-29T07:54:20.011746+00:00\"}]"
+  },
+  {
+   "name": "private: what the server tells the other friend has no numbers or names",
+   "ok": true,
+   "detail": "{\"people\":3,\"answered\":3,\"waiting\":[],\"need\":3,\"ready\":true,\"budget\":\"over\",\"dates\":\"all\",\"windows\":null,\"clash\":[\"the overnight bus\"]}"
+  },
+  {
+   "name": "private: nobody can write someone’s answers",
+   "ok": true,
+   "detail": "403"
+  },
+  {
+   "name": "private: without signing in there is nothing to read",
+   "ok": true,
+   "detail": "401"
+  },
+  {
+   "name": "made to fit: the budget fits",
+   "ok": true,
+   "detail": "{\"people\":3,\"answered\":3,\"waiting\":[],\"need\":3,\"ready\":true,\"budget\":\"fits\",\"dates\":\"all\",\"windows\":null,\"clash\":[]}"
+  },
+  {
+   "name": "made to fit: no overnight bus",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "the new plan never says why",
+   "ok": false,
+   "detail": "0},{\"kind\":\"sight\",\"note\":\"Gentle paved paths, good for bad knees.\",\"time\":\"4:00 PM\",\"place\":\"Raja's Seat\",\"title\":\"Visit Ra"
+  },
+  {
+   "name": "the lowest budget isn’t written on the trip",
+   "ok": true,
+   "detail": "{\"who\":\"friends\",\"food\":\"veg\",\"pace\":\"relaxed\",\"text\":\"Coorg from 12 to 14 February, 3 of us, veg food, bus is fine. make it 4 of us, and a relaxed pace\",\"modes\":[\"bus\"],\"length\":\"weekend\",\"end_date\":\"2027-02-14\",\"start_city\":\"Bengaluru\",\"start_date\":\"2027-02-12\",\"travellers\":4,\"destination\":\"Madike"
+  },
+  {
+   "name": "the slip says it fits",
+   "ok": true,
+   "detail": "3 of you are going\nBook the ride and the stay while there are seats.\nIT’S ON\nQ\nE\nF\nPlan it for 3 instead of 4\nFits everyone’s budget\nThe dates work for everyone\nChange my private answers\nSay it, and the plan changes\nFind a cheaper stay\nAdd a sunset spot\nNext step\n0 of 3 done\nGetting there: Mysuru Weekly Express (16218)\nTo book, nobody yet\nCompare and book\nAll\nAll-in, each\n₹4,350\n3\ndays\n4\npeople\nTr"
+  },
+  {
+   "name": "the plan names kinds of ride, not companies",
+   "ok": true,
+   "detail": "Your own car | Evening AC sleeper bus | Your own car"
+  },
+  {
+   "name": "the message says let’s go somewhere, and the link opens the invite",
+   "ok": true,
+   "detail": "Photo: Paddy fields below the Western Ghats, Karnataka\nAsk the group\nOur next trip. 1 of 4 have joined.\n1 of 3 said yes\nChange\nQ\nUntil Fri 1 Jan, 9 PM\nWhat they get\nLet’s go somewhere together. It’s on if 3 of us say yes by Fri 1 Jan, 9 PM. Say yes, tick the weekends you can make and set your budget. Nobody sees your answers, it just finds a trip that fits all of us: localhost:8081/join/446a127c58"
+  },
+  {
+   "name": "dates on offer are saved with it",
+   "ok": true,
+   "detail": "{\"need\":3,\"by\":\"2027-01-01T15:30:00+00:00\",\"state\":\"asking\",\"windows\":[{\"end\":\"2027-01-10\",\"start\":\"2027-01-08\"},{\"end\":\"2027-01-17\",\"start\":\"2027-01-15\"},{\"end\":\"2027-01-26\",\"label\":\"Republic Day\",\"start\":\"2027-01-23\"},{\"end\":\"2027-01-31\",\"start\":\"2027-01-29\"},{\"end\":\"2027-02-07\",\"start\":\"2027-02-0"
+  },
+  {
+   "name": "a trip without a place shows only who’s in and the chat",
+   "ok": true
+  },
+  {
+   "name": "gather-A: the slider says ₹9,000",
+   "ok": true,
+   "detail": "What’s the most you can spend?\nFor the whole trip: travel, stay, food, everything.\n₹9,000\n₹2,000\n₹1,00,000+\nNo limit\nWhatever the group picks is fine\nNobody in the trip sees this. They only see whethe"
+  },
+  {
+   "name": "nothing covers the private questions",
+   "ok": true
+  },
+  {
+   "name": "gather-E: the slider says ₹8,000",
+   "ok": true,
+   "detail": "What’s the most you can spend?\nFor the whole trip: travel, stay, food, everything.\n₹8,000\n₹2,000\n₹1,00,000+\nNo limit\nWhatever the group picks is fine\nNobody in the trip sees this, not even QA. They on"
+  },
+  {
+   "name": "nothing covers the private questions",
+   "ok": true
+  },
+  {
+   "name": "one weekend works for all three, and it comes first",
+   "ok": true,
+   "detail": "3 of you are going\nNext: a place all of you can make and afford.\nIT’S ON\nQ\nE\nF\nAll 3 of you have answered\nChange my private answers\nFind a trip that fits everyone\nFind trips that fit\nWe already have a place in mind\nDates on offer\nFri 15 – Sun 17 Jan\n3 days\nWorks for all\nSat 23 – Tue 26 Jan\nRepublic Day weekend, 4 days\n2 of 3\nFri 8 – Sun 10 Jan\n3 days\n1 of 3\nFri 29 – Sun 31 Jan\n3 days\n1 of 3\nFri 5 "
+  },
+  {
+   "name": "it’s on with three yeses",
+   "ok": true,
+   "detail": "3 of you are going\nNext: a place all of you can make and afford.\nIT’S ON\nQ\nE\nF\nAll 3 of you have answered\nChange my private answers\nFind a trip that fits everyone\nFind trips that fit\nWe already have a place in mind\nDates on offer\nFri 15 – Sun 17 Jan\n3 days\nWorks for all\nSat 23 – Tue 26 Jan\nRepublic Day weekend, 4 days\n2 of 3\nFri 8 – Sun 10 Jan\n3 days\n1 of 3\nFri 29 – Sun 31 Jan\n3 days\n1 of 3\nFri 5 "
+  },
+  {
+   "name": "three different places, each under the lowest budget",
+   "ok": true,
+   "detail": "[[\"Pondicherry\",6700],[\"Gokarna\",5900],[\"Hyderabad\",6500]]"
+  },
+  {
+   "name": "on the weekend everyone can make, and nobody flies",
+   "ok": true,
+   "detail": "[[3,3,\"Overnight train, about 7½ h\"],[3,3,\"Overnight train, about 8½ h\"],[3,3,\"Overnight train, about 10 h\"]]"
+  },
+  {
+   "name": "the reasons are about the place, not the people",
+   "ok": true,
+   "detail": "Cycle past colorful French villas and enjoy fresh croissants at cozy seaside cafes. | Walk along golden cliffside shores and relax at peaceful beachside shacks all day. | Savor rich authentic biryani and explore magnificent ancient royal forts and busy bazaars."
+  },
+  {
+   "name": "a friend’s vote shows live",
+   "ok": true
+  },
+  {
+   "name": "the trip has a place, dates, three people and a plan",
+   "ok": true,
+   "detail": "{\"title\":\"Gokarna weekend\",\"destination\":\"Gokarna, Karnataka\",\"start_date\":\"2027-01-15\",\"end_date\":\"2027-01-17\",\"travellers\":3,\"plan\":{\"days\":[{\"date\":\"2027-01-15\",\"items\":[{\"kind\":\"travel\",\"note\":\"Ov"
+  },
+  {
+   "name": "it fits what they ticked before there was a plan",
+   "ok": true,
+   "detail": "{\"people\":3,\"answered\":3,\"waiting\":[],\"need\":3,\"ready\":true,\"budget\":\"fits\",\"dates\":\"all\",\"windows\":null,\"clash\":[]}"
+  },
+  {
+   "name": "all five tabs are there now",
+   "ok": true
+  },
+  {
+   "name": "no page is wider than the screen",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "console": [
+  {
+   "who": "E",
+   "type": "error",
+   "text": "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+   "at": "/join/7c2a1ff408d44bc2"
+  },
+  {
+   "who": "E",
+   "type": "error",
+   "text": "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+   "at": "/join/446a127c588d460b"
+  },
+  {
+   "who": "E",
+   "type": "error",
+   "text": "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+   "at": "/trip/5022be93-4cd8-40d9-ad38-e8372685bdfc"
+  }
+ ],
+ "failedRequests": [
+  {
+   "who": "A",
+   "url": "https://imoawrlstbhajrtdelsi.supabase.co/functions/v1/geocode",
+   "error": "net::ERR_ABORTED",
+   "type": "fetch"
+  },
+  {
+   "who": "A",
+   "url": "https://imoawrlstbhajrtdelsi.supabase.co/functions/v1/fit",
+   "error": "net::ERR_ABORTED",
+   "type": "fetch"
+  }
+ ],
+ "badResponses": [],
+ "calls": [
+  {
+   "who": "A",
+   "fn": "parse-trip",
+   "status": 200,
+   "ms": 4963
+  },
+  {
+   "who": "A",
+   "fn": "parse-trip",
+   "status": 200,
+   "ms": 3663
+  },
+  {
+   "who": "A",
+   "fn": "plan-trip",
+   "status": 200,
+   "ms": 17293
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 5396
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 1372
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 3145
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 3466
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 1422
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 2028
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 2291
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 2616
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 2474
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 2604
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1364
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 2090
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1069
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1904
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 985
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1831
+  },
+  {
+   "who": "E",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1807
+  },
+  {
+   "who": "E",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 2212
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1082
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1829
+  },
+  {
+   "who": "E",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1158
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 951
+  },
+  {
+   "who": "E",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1037
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 3533
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1706
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 3779
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1004
+  },
+  {
+   "who": "E",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 3509
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1000
+  },
+  {
+   "who": "E",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 995
+  },
+  {
+   "who": "E",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1878
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 2647
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 2633
+  },
+  {
+   "who": "F",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1008
+  },
+  {
+   "who": "F",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 1338
+  },
+  {
+   "who": "A",
+   "fn": "plan-trip",
+   "status": 200,
+   "ms": 23174
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 2619
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 2742
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1812
+  },
+  {
+   "who": "F",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 3483
+  },
+  {
+   "who": "E",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 3444
+  },
+  {
+   "who": "F",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1923
+  },
+  {
+   "who": "E",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 2642
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 2529
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1053
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 8168
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 4074
+  },
+  {
+   "who": "F",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 8496
+  },
+  {
+   "who": "E",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 8615
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 8854
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 1028
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1990
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 2052
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1064
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 1075
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1142
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1063
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1189
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 973
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1092
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1005
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1886
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 977
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1073
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1041
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1338
+  },
+  {
+   "who": "E",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 1102
+  },
+  {
+   "who": "E",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1127
+  },
+  {
+   "who": "E",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1251
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 993
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1009
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1052
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1771
+  },
+  {
+   "who": "E",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1114
+  },
+  {
+   "who": "E",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1893
+  },
+  {
+   "who": "E",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1210
+  },
+  {
+   "who": "E",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1690
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 948
+  },
+  {
+   "who": "E",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1075
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 2519
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1666
+  },
+  {
+   "who": "E",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 2580
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 948
+  },
+  {
+   "who": "E",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1802
+  },
+  {
+   "who": "E",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 985
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1911
+  },
+  {
+   "who": "E",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 2554
+  },
+  {
+   "who": "E",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1742
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1775
+  },
+  {
+   "who": "F",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 979
+  },
+  {
+   "who": "F",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 985
+  },
+  {
+   "who": "F",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1751
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 920
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 984
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1058
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "find",
+   "status": 200,
+   "ms": 5294
+  },
+  {
+   "who": "E",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1146
+  },
+  {
+   "who": "E",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1196
+  },
+  {
+   "who": "E",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 2791
+  },
+  {
+   "who": "F",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1076
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1155
+  },
+  {
+   "who": "E",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1139
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 941
+  },
+  {
+   "who": "F",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 995
+  },
+  {
+   "who": "E",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 1032
+  },
+  {
+   "who": "A",
+   "fn": "plan-trip",
+   "status": 200,
+   "ms": 13072
+  },
+  {
+   "who": "A",
+   "fn": "fit",
+   "action": "status",
+   "status": 200,
+   "ms": 922
+  },
+  {
+   "who": "F",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 7789
+  },
+  {
+   "who": "E",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 8909
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 5058
+  },
+  {
+   "who": "A",
+   "fn": "geocode",
+   "status": 200,
+   "ms": 9333
+  }
+ ],
+ "notes": [
+  "places on Home: Bengaluru, Gokarna, Manali, Sri Lanka, Alleppey, Goa, Bangkok, Ooty, Mahabaleshwar, Dubai",
+  "scroll smoothness on Home (test runner, no GPU): {\"fps\":61,\"worst\":17}",
+  "stops on the road: Plan a trip to Goa | Plan a trip to Mysuru. Palace, silk and sandalwood. About 150 km by road | Plan a trip to Coorg. Coffee estates and waterfalls. About 250 km by road | Plan a trip to Pondicherry. French quarter and the sea. About 350 km by road | Plan a trip to Mahabalipuram. Shore temples by the sea. About 350 km by road | Plan a trip to Munnar. Rolling tea hills. About 400 km, an overnight bus | Plan a trip to Lonavala. Hills, forts and monsoon falls. About 1,000 km, by ",
+  "small pictures on Home: {\"up\":1,\"wait\":0}",
+  "place photos fetched on Home: {\"n\":10,\"kb\":1612,\"status\":200,\"keep\":\"public, max-age=0, must-revalidate\"}",
+  "slow 4G + 4x CPU: Home shown in 4652 ms, its picture in 6469 ms, largest paint 364 ms, about 1352 KB fetched (compressed sizes where reported), 3D drawn: true",
+  "slow 4G biggest files: 559 KB /_expo/static/js/web/entry-477c486cd51f81a7eca943b96057cd0e.js | 215 KB /places/manali.s.2d1c3a21.pic | 177 KB /places/bengaluru.s.e040cf9b.pic | 118 KB /places/dubai.s.215460fa.pic | 75 KB /places/gokarna.s.ebaa0641.pic | 61 KB /places/clouds.02637567.webp | 13 KB /fonts/anek-500.1.woff2 | 13 KB /fonts/anek-600.1.woff2 | 13 KB /fonts/anek-700.1.woff2 | 12 KB /fonts/anek-400.1.woff2",
+  "trip d76a4a45-e613-4d8a-b799-df347bd923cc planned in 53s",
+  "holiday breaks on Home: New Year, Fri 1 – Sun 3 Jan, 3 days, no leave needed | Republic Day, Sat 23 – Tue 26 Jan, 4 days if you take 1 off | Eid, Sat 6 – Wed 10 Mar, 5 days if you take 2 off | Holi, Sat 20 – Tue 23 Mar, 4 days if you take 1 off | Good Friday, Fri 26 – Sun 28 Mar, 3 days, no leave needed | Ram Navami and Mahavir Jayanti, Thu 15 – Mon 19 Apr, 5 days if you take 1 off",
+  "three leaves open on: Four of us | Sat 20 – Sun 28 Mar, 9 days, Holi and Good Friday",
+  "A opened https://wa.me/?text=Coorg%2C%2012%E2%80%9314%20Feb%2C%20about%20%E2%82%B97%2C500%20each.%20It%E2%80%99s%20on%20if%203%20of%20us%20say%20yes%20by%20Wed%2030%20Dec%2C%209%20PM.%20Say%20yes%2C%20then%20set%20your%20dates%20and%20budget%20in%20private.%20Nobody%20sees%20your%20answers%2C%20only%20whethe",
+  "made it fit in 23s",
+  "fits: ₹4350 each, there Mysuru Weekly Express (16218) 12:45 AM, back Gol Gumbaz Express (16535) 3:45 PM, stay Coffee-estate homestay near Madikeri ₹3000",
+  "ways: Your own car | Evening AC sleeper bus | Your own car",
+  "three trips found in 6s",
+  "ideas: Pondicherry 2027-01-15 ₹6700 Overnight train, about 7½ h (Cycle past colorful French villas and enjoy fresh croissants at cozy seaside cafes.) | Gokarna 2027-01-15 ₹5900 Overnight train, about 8½ h (Walk along golden cliffside shores and relax at peaceful beachside shacks all day.) | Hyderabad 2027-01-15 ₹6500 Overnight train, about 10 h (Savor rich authentic biryani and explore magnificent ancient royal forts and busy bazaars.)",
+  "the winner planned in 14s",
+  "planned: Gokarna weekend, Gokarna, Karnataka, 2027-01-15 to 2027-01-17, for 3, ₹6500"
+ ],
+ "images": [
+  {
+   "where": "discover",
+   "total": 0,
+   "loaded": 0,
+   "broken": [],
+   "pending": 0,
+   "hosts": []
+  },
+  {
+   "where": "overview",
+   "total": 3,
+   "loaded": 3,
+   "broken": [],
+   "pending": 0,
+   "hosts": [
+    "upload.wikimedia.org",
+    "thumb.wikimedia.org"
+   ]
+  }
+ ],
+ "finished": "2026-12-29T07:58:21.353Z",
+ "summary": {
+  "steps": 19,
+  "failedSteps": 0,
+  "checks": 99,
+  "failedChecks": 4,
+  "consoleErrors": 3,
+  "badResponses": 0
+ }
+}
