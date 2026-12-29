@@ -59,8 +59,8 @@ function ChatScreen() {
   const [aiPick, setAi] = useState<boolean | null>(params.ai === '1' || !!params.q ? true : null);
   const ai = aiPick ?? members.length <= 1;
   const [priv, setPriv] = useState(false);
-  // What Trip AI still has to answer, oldest first, each with the newest answer there was when it was asked.
-  const [open, setOpen] = useState<{ id: string; q: string; after?: string }[]>([]);
+  // What Trip AI still has to answer, oldest first, each with its message and the newest answer there was when it was asked.
+  const [open, setOpen] = useState<{ id: string; q: string; msg?: string; after?: string }[]>([]);
   const lastAnswer = [...messages].reverse().find((m) => m.kind === 'ai');
   // An answer can show up in the chat a moment before its request finishes: from then on it isn't thinking any more.
   const thinking = open.length > 1 || (open.length === 1 && !(lastAnswer && lastAnswer.id !== open[0].after && lastAnswer.payload?.asked === open[0].q.slice(0, 200)));
@@ -73,8 +73,12 @@ function ChatScreen() {
   const [handOver, setHandOver] = useState<string | null>(null);
   // Your messages go out one after another, so they arrive in the order you wrote them.
   const line = useRef<Promise<unknown>>(Promise.resolve());
-  // The ones for Trip AI are then answered one after another too.
+  // The ones for Trip AI go out when it is done with the one before. Two at once would both change the plan as it was, and
+  // it reads the chat to answer: with the next one already there, it would act on that too, and then again in its turn.
   const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const inTurn = (job: () => Promise<unknown>) => {
+    queue.current = queue.current.then(job).catch(() => {});
+  };
   // One that couldn't be sent: sent again, it keeps its id, so it can't end up in the chat twice.
   const unsent = useRef<{ id: string; body: string } | null>(null);
   // "Wrong?" on an AI answer opens a short report.
@@ -94,6 +98,7 @@ function ChatScreen() {
   // You're with the newest message until you scroll up to read. While you're reading, new ones wait behind a button
   // instead of pulling the page away.
   const atEnd = useRef(true);
+  const lastY = useRef(0);
   const [below, setBelow] = useState(false);
   const follow = () => {
     if (atEnd.current) scroll.current?.scrollToEnd({ animated: false });
@@ -142,32 +147,33 @@ function ChatScreen() {
   };
 
   /** Shows that Trip AI is on it, until the id this gives back is cleared. */
-  const wait = (q: string) => {
+  const wait = (q: string, msg?: string) => {
     const id = newId();
-    setOpen((o) => [...o, { id, q, after: lastAnswer?.id }]);
+    setOpen((o) => [...o, { id, q, msg, after: lastAnswer?.id }]);
     return id;
   };
   const clear = (id: string) => setOpen((o) => o.filter((x) => x.id !== id));
 
-  const ask = (q: string, isPriv: boolean, id = wait(q)) => {
+  const answer = async (q: string, isPriv: boolean, id: string) => {
+    let again: Replan | null | undefined;
+    try {
+      const out = await askTrip(trip.id, q, isPriv);
+      refresh();
+      if (out.landing === 'applied') haptic.applied();
+      else if (out.landing === 'suggested' || out.landing === 'conflict') haptic.warning();
+      again = out.replan;
+    } catch (e) {
+      setFailed({ q, priv: isPriv, msg: (e as Error).message });
+    }
+    clear(id);
+    // The next message is about the new plan, so it waits for it.
+    if (again) await replan(again);
+  };
+  const ask = (q: string, isPriv: boolean) => {
     setFailed(null);
     setHandOver(null);
-    // One at a time, in the order they were sent: two at once would both change the plan as it was, and one would be lost.
-    queue.current = queue.current.then(async () => {
-      let again: Replan | null | undefined;
-      try {
-        const out = await askTrip(trip.id, q, isPriv);
-        refresh();
-        if (out.landing === 'applied') haptic.applied();
-        else if (out.landing === 'suggested' || out.landing === 'conflict') haptic.warning();
-        again = out.replan;
-      } catch (e) {
-        setFailed({ q, priv: isPriv, msg: (e as Error).message });
-      }
-      clear(id);
-      // The next message is about the new plan, so it waits for it.
-      if (again) await replan(again);
-    });
+    const id = wait(q);
+    inTurn(() => answer(q, isPriv, id));
   };
 
   // One-tap questions and changes, so nobody has to type the common ones.
@@ -198,29 +204,34 @@ function ChatScreen() {
     if (!typed) setText('');
     setFailed(null);
     setHandOver(null);
-    const q = body.replace(/^@trip\s*/i, '');
-    const waiting = isAi ? wait(q) : undefined;
+    /** True when the server has it. */
+    const deliver = async () => {
+      const turn = line.current.then(() => sendMessage(trip.id, me, body, isPriv ? me : null, id));
+      line.current = turn.catch(() => {});
+      try {
+        putMessage(await turn);
+      } catch (e) {
+        if (dropMessage(id)) {
+          unsent.current = { id, body };
+          // Back in the box, so nothing you wrote is lost.
+          if (!typed) setText((t) => (t.trim() ? `${body} ${t}` : body));
+          toast((e as Error).message);
+          return false;
+        }
+      }
+      track('chat_sent', { ai: isAi, private: isPriv });
+      return true;
+    };
     if (isAi) {
+      const q = body.replace(/^@trip\s*/i, '');
+      const waiting = wait(q, id);
       // The keyboard steps aside, so there's room for the answer.
       if (isTouch()) (box.current as { blur?: () => void } | null)?.blur?.();
-    }
-    const turn = line.current.then(() => sendMessage(trip.id, me, body, isPriv ? me : null, id));
-    line.current = turn.catch(() => {});
-    try {
-      putMessage(await turn);
-    } catch (e) {
-      if (dropMessage(id)) {
-        unsent.current = { id, body };
-        if (waiting) clear(waiting);
-        // Back in the box, so nothing you wrote is lost.
-        if (!typed) setText((t) => (t.trim() ? `${body} ${t}` : body));
-        toast((e as Error).message);
-        return;
-      }
-    }
-    track('chat_sent', { ai: isAi, private: isPriv });
-    if (isAi) ask(q, isPriv, waiting);
-    else if (LOOKS_LIKE_CHANGE.test(body)) setHandOver(body);
+      inTurn(async () => {
+        if (await deliver()) await answer(q, isPriv, waiting);
+        else clear(waiting);
+      });
+    } else if ((await deliver()) && LOOKS_LIKE_CHANGE.test(body)) setHandOver(body);
   };
   useEffect(() => {
     if (!params.go || !params.q || asked.current === params.go) return;
@@ -268,7 +279,7 @@ function ChatScreen() {
       const again = out.replan;
       if (again) {
         // Anything asked meanwhile is about the new plan, so it waits its turn too.
-        queue.current = queue.current.then(() => replan(again, out.message_id));
+        inTurn(() => replan(again, out.message_id));
         return;
       }
       await refresh();
@@ -310,7 +321,10 @@ function ChatScreen() {
         scrollEventThrottle={100}
         onScroll={(e) => {
           const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
-          atEnd.current = contentOffset.y + layoutMeasurement.height > contentSize.height - 60;
+          // Only scrolling up leaves the end; a card growing below the last line doesn't.
+          if (contentOffset.y + layoutMeasurement.height > contentSize.height - 60) atEnd.current = true;
+          else if (contentOffset.y < lastY.current - 2) atEnd.current = false;
+          lastY.current = contentOffset.y;
           if (atEnd.current && below) setBelow(false);
         }}
         onLayout={follow}
@@ -377,6 +391,7 @@ function ChatScreen() {
               accent={theme.accent}
               canEdit={canEdit}
               latest={i === messages.length - 1 || (i === messages.length - 2 && messages[i + 1].kind !== 'user')}
+              queued={m.pending && (!!replanning || open.findIndex((o) => o.msg === m.id) > 0)}
               onChoice={canPost && !thinking ? (q) => send(q) : undefined}
               onApply={() => applyProposal(m)}
               onDismiss={() => dismiss(m)}
@@ -414,19 +429,19 @@ function ChatScreen() {
             </T>
           </Row>
         ) : null}
-        {thinking ? (
+        {thinking && !replanning ? (
           <Row gap={8} style={{ alignSelf: 'flex-start', maxWidth: '88%', backgroundColor: c.ai, borderRadius: 10, paddingVertical: 9, paddingHorizontal: 12 }}>
             <ActivityIndicator size="small" color={c.aiIcon} />
             <T v="caption" c="textSecondary" style={{ flexShrink: 1 }}>
               {slowFor === onIt ? 'Still working on it. The free AI is busy right now, so this can take a minute.' : 'Trip AI is thinking…'}
             </T>
           </Row>
-        ) : failed ? (
+        ) : failed && !thinking ? (
           <View style={{ alignSelf: 'flex-start', maxWidth: '88%', backgroundColor: c.ai, borderRadius: 10, borderBottomLeftRadius: 4, padding: 12, gap: 8 }}>
             <Row gap={5}>
               <Icon name="alert" size={13} color={c.aiIcon} />
-              <T v="label" c="textSecondary">
-                Trip AI couldn’t answer
+              <T v="label" c="textSecondary" lines={2} mask style={{ flexShrink: 1 }}>
+                {`Trip AI couldn’t answer${failed.q ? ` “${failed.q}”` : ''}`}
               </T>
             </Row>
             <T v="body">{failed.msg}</T>
@@ -1035,7 +1050,7 @@ function Toggle({ on, icon, label, onPress }: { on: boolean; icon: 'sparkles' | 
   );
 }
 
-function Bubble({ m, me, name, accent, canEdit, latest, onChoice, onApply, onDismiss, onFlag }: { m: Message; me: string; name: string; accent: string; canEdit: boolean; latest?: boolean; onChoice?: (q: string) => void; onApply: () => void; onDismiss: () => void; onFlag: () => void }) {
+function Bubble({ m, me, name, accent, canEdit, latest, queued, onChoice, onApply, onDismiss, onFlag }: { m: Message; me: string; name: string; accent: string; canEdit: boolean; latest?: boolean; queued?: boolean; onChoice?: (q: string) => void; onApply: () => void; onDismiss: () => void; onFlag: () => void }) {
   const { c } = useTheme();
   if (m.kind === 'system')
     return (
@@ -1145,7 +1160,7 @@ function Bubble({ m, me, name, accent, canEdit, latest, onChoice, onApply, onDis
         </T>
       </View>
       <T v="label" c="textSecondary" style={{ alignSelf: mine ? 'flex-end' : 'flex-start' }}>
-        {m.pending ? 'Sending…' : `${clock(m.created_at)}${m.visible_to ? ', only you' : ''}`}
+        {queued ? 'Next in line' : m.pending ? 'Sending…' : `${clock(m.created_at)}${m.visible_to ? ', only you' : ''}`}
       </T>
     </Col>
   );
