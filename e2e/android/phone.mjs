@@ -109,6 +109,11 @@ export class Phone {
     sh(`input swipe ${Math.round(this.w * x)} ${Math.round(this.h * from)} ${Math.round(this.w * x)} ${Math.round(this.h * to)} ${ms}`);
   }
 
+  /** A finger moving sideways across the screen (parts of its width), clear of the edges, where Android would take it for Back. */
+  sideways(from, to, ms = 300, y = 0.36) {
+    sh(`input swipe ${Math.round(this.w * from)} ${Math.round(this.h * y)} ${Math.round(this.w * to)} ${Math.round(this.h * y)} ${ms}`);
+  }
+
   /** The same, but comes back at once, so the screen can be photographed with the finger still on it. */
   swiping(from, to, ms, x = 0.7) {
     const p = spawn('adb', ['shell', `input swipe ${Math.round(this.w * x)} ${Math.round(this.h * from)} ${Math.round(this.w * x)} ${Math.round(this.h * to)} ${ms}`]);

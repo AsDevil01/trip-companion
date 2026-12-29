@@ -75,6 +75,33 @@ await step('Home opens', async () => {
   check('The menu leaves room for the gesture bar', Math.abs(s.menuBottom - s.menuTop - 62 - s.insetBottom) <= 1, `${s.menuBottom - s.menuTop} high, bar ${s.insetBottom}`);
 });
 
+await step('A page turns under the finger', async () => {
+  const place = () =>
+    phone.eval(() => {
+      const e = [...document.querySelectorAll('[data-world]')].find((x) => x.clientWidth);
+      return e ? [e.dataset.world, e.dataset.place] : null;
+    });
+  const until = async (ok) => {
+    let p = null;
+    for (let k = 0; k < 50; k++) {
+      p = await place();
+      if (p?.[0] === 'up' && ok(p[1])) break;
+      await sleep(400);
+    }
+    return p;
+  };
+  const home = (await place())[1];
+  phone.sideways(0.8, 0.2);
+  const next = await until((id) => id !== home);
+  await sleep(2500);
+  phone.shot('next-place');
+  check('A swipe turns to the next place', next?.[0] === 'up' && next[1] !== home, `${home} then ${JSON.stringify(next)}`);
+  phone.sideways(0.2, 0.8);
+  const back = await until((id) => id === home);
+  await sleep(1500);
+  check('A swipe the other way turns back', back?.[1] === home, JSON.stringify(back));
+});
+
 await step('The address bar slides away', async () => {
   const done = phone.swiping(0.75, 0.35, 5000);
   await sleep(3400);
