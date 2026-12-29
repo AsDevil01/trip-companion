@@ -1,0 +1,10 @@
+coorg-light coorg light flat -
+coorg-dark coorg dark flat -
+coorg-pick coorg light flat 1
+coorg-tilt coorg light tilt 4
+gokarna-light gokarna light flat -
+manali-tilt manali light tilt 1
+manali-light manali light flat -
+hampi-light hampi light flat 1
+bengaluru-light bengaluru light flat -
+manali-dark-tilt manali dark tilt 1

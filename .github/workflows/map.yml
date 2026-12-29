@@ -1,0 +1,44 @@
+# Pictures of the trip map's drawing style. Runs when e2e/map changes on the qa branch; results go to the qa-map branch.
+name: Map
+
+on:
+  push:
+    branches: [qa]
+    paths: ['e2e/map/**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: map
+  cancel-in-progress: true
+
+jobs:
+  map:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Take the pictures
+        run: |
+          mkdir -p /tmp/pw && cp -r e2e /tmp/pw/ && cd /tmp/pw && npm init -y >/dev/null && npm i --silent playwright@1.65.2
+          node e2e/map/run.mjs 2>&1 | tee map.txt; mv results map.txt "$GITHUB_WORKSPACE/" || true
+      - name: Publish to the qa-map branch
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p results && mv map.txt results/ 2>/dev/null; cd results
+          git config --global --add safe.directory '*'
+          git init -q -b qa-map
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Map pictures for ${GITHUB_SHA::7}" || true
+          git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:qa-map
