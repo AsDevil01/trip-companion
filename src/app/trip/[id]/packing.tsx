@@ -202,7 +202,8 @@ export default function Packing() {
       <View key={it.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderBottomWidth: n < arr.length - 1 ? 1 : 0, borderBottomColor: c.hairline }}>
         <Pressable
           accessibilityRole="checkbox"
-          accessibilityState={{ checked: packed, disabled: theirs }}
+          aria-checked={packed}
+          aria-disabled={theirs || undefined}
           accessibilityLabel={it.title}
           onPress={() => toggle(it)}
           hitSlop={8}

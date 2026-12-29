@@ -203,7 +203,7 @@ async function answerPrivately(page, o = {}, shots = '') {
   const seen = [];
   for (let i = 0; i < 7; i++) {
     const title = await page
-      .waitForFunction(() => { const t = document.body.innerText; return /Which one is you\?|^Free |\nFree .*\?|Which of these can you make\?|most you can spend\?|won’t do\?|what do you like\?|\nSealed\n/.exec(t)?.[0]?.trim() || null; }, null, { timeout: 30000 })
+      .waitForFunction(() => { const t = document.body.innerText; return /Which one is you\?|(?:^|\n)Free .*\?|Which of these can you make\?|most you can spend\?|won’t do\?|what do you like\?|(?:^|\n)Sealed(?=\n|$)/.exec(t)?.[0]?.trim() || null; }, null, { timeout: 30000 })
       .then((h) => h.jsonValue());
     seen.push(title);
     if (shots) await shot(page, `${shots}-${seen.length}`);
@@ -1661,9 +1661,10 @@ if (want('together')) {
     let link = null;
     await step('ask-the-group', p, async () => {
       await openTrip(p, `${BASE}/trip/${tripId}`, null);
-      await p.getByRole('button', { name: 'Ask the group' }).waitFor({ timeout: 20000 });
+      await p.getByRole('button', { name: 'Ask the group', exact: true }).waitFor({ timeout: 20000 });
+      check('the card about who’s in is there as soon as the trip opens', true);
       await shot(p, 'together-is-everyone-in');
-      await p.getByRole('button', { name: 'Ask the group' }).click();
+      await p.getByRole('button', { name: 'Ask the group', exact: true }).click();
       await p.getByRole('button', { name: 'Send it on WhatsApp' }).waitFor({ timeout: 15000 });
       await sleep(1200);
       check('ask: four going starts at three yeses', (await p.getByLabel('3 have to say yes').count()) > 0);

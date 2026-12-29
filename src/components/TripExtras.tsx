@@ -144,7 +144,7 @@ export function TripTools({ trip, link, canPost, over = false }: { trip: Trip; l
         }
       },
     },
-    { icon: 'poll', label: 'Vote', sub: 'Ask the group', hide: !canPost, onPress: () => router.push(`/trip/${trip.id}/chat?poll=1` as never) },
+    { icon: 'poll', label: 'Vote', sub: 'Start a poll', hide: !canPost, onPress: () => router.push(`/trip/${trip.id}/chat?poll=1` as never) },
   ];
   const shown = tools.filter((t) => !t.hide);
   return (
