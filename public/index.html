@@ -71,6 +71,13 @@
           background-color: #0a1228;
         }
       }
+      /* Dragging a row of cards past its end must not leave the page. (A trackpad's swipe back still works.) */
+      @media (pointer: coarse) {
+        html,
+        body {
+          overscroll-behavior-x: none;
+        }
+      }
       #root {
         display: flex;
         height: 100%;
